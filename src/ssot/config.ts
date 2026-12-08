@@ -34,6 +34,12 @@ const SCREEN_OPERATION = 'micro.screen-operation@1.0.0';
 /** The root of every source: the root of the file system, so that a file is read wherever it is. */
 export const ROOT = path.resolve('/');
 
+/** The directory below the root that holds what a run mounts: only the mounts are read from it. */
+export const EMBEDDED = '/.micro-contracts-embedded';
+
+/** Where an empty object is mounted: what an overlay action without an update lays over an operation. */
+export const NOTHING_FILE = `${EMBEDDED}/nothing.yaml`;
+
 /**
  * The path of `file` (absolute, or relative to the working directory, as micro-contracts has always resolved the
  * files of a project) in a source: below the root of the file system, starting with `/` and with `/` as the
@@ -43,20 +49,129 @@ export function sourcePath(file: string): string {
   return `/${path.relative(ROOT, path.resolve(file)).split(path.sep).join('/')}`;
 }
 
+/** A rule of the compose of a binding that lays a value over elements (compose.overlay of ssot-contracts). */
+type OverlayRule = NonNullable<NonNullable<Binding['compose']>['overlay']>[number];
+
 export interface BindingOptions {
   /** For an OpenAPI document: whether it is the document of a screen module (modules.<name>.screen). */
   screen?: boolean;
+  /** For an OpenAPI document: the rules that lay the overlays of its module over its operations (overlayRules). */
+  overlays?: OverlayRule[];
 }
 
-/** The bindings of the document of `kind` at `file` (relative to the root of a source). */
+/** The bindings of the document of `kind` at `file` (a path of a source, sourcePath). */
 export function bindingsOf(kind: DocumentKind, file: string, options: BindingOptions = {}): Binding[] {
   return STATIC.instances
     .filter((binding) => binding.files?.[0] === BOUND_FILE[kind])
     .map(({ files: _files, ...binding }) => ({
       ...binding,
       contract: options.screen && binding.contract === OPERATION ? SCREEN_OPERATION : binding.contract,
+      ...(options.overlays?.length ? { compose: { ...binding.compose, overlay: options.overlays } } : {}),
       paths: [file],
     }));
+}
+
+/** The bindings of the operations of an OpenAPI document: the elements an overlay action is laid over. */
+const OPERATIONS = STATIC.instances.filter((binding) => binding.files?.[0] === BOUND_FILE.openapi && binding.contract === OPERATION);
+
+/**
+ * How the value of an overlay brings in what its references reach: as the OpenAPI document does (the compose of
+ * its binding), with a reference into the document itself (`#/...`) naming the document the value is laid over.
+ */
+const OVERLAY_REFS = {
+  ...(STATIC.instances.find((binding) => binding.files?.[0] === BOUND_FILE.openapi && binding.select === undefined)!.compose!
+    .refs as { method: 'bundle'; targets: string[] }),
+  local: 'document',
+} as const;
+
+/**
+ * How the update of an overlay action is laid over an operation: each member of the update replaces the member of
+ * the operation, except the parameters (the parameter of the same name and location, compared through its $ref, is
+ * replaced in place and any other added at the end) and the responses (each status replaces that status).
+ */
+const OVERLAY_MERGE: OverlayRule['merge'] = {
+  '': 'shallow',
+  '/parameters': { method: 'concat', key: ['name', 'in'], resolveRefs: true },
+  '/responses': 'shallow',
+};
+
+/** What the target of an overlay action selects: the operations with the marker (and the marker's value). */
+export interface OverlayTarget {
+  /** The x-* member of an operation the target selects on; absent for `$.paths[*][*]` (every operation). */
+  marker?: string;
+  /** The value the marker holds (or, as an array, contains); absent when the target asks only for the marker. */
+  value?: string;
+}
+
+/**
+ * The operations the target of an action of the overlay `file` selects, as the condition of the rules of the action
+ * (the JSON Schema of an operation, or none for every operation). The forms are
+ * `$.paths[*][*][?(@.x-<marker> contains '<value>')]`, `$.paths[*][*][?(@.x-<marker>)]` (a marker that is not false,
+ * 0, "" or null) and `$.paths[*][*]`; any other target is an error, as it would apply nothing.
+ */
+export function overlayTarget(file: string, target: string): OverlayTarget & { when?: Record<string, unknown> } {
+  const contains = target.match(/\$\.paths\[\*\]\[\*\]\[\?\(@\.(x-[a-z-]+)\s+contains\s+'([^']+)'\)\]/);
+  if (contains) {
+    const [, marker, value] = contains as [string, string, string];
+    const holds = { anyOf: [{ type: 'array', contains: { const: value } }, { const: value }] };
+    return { marker, value, when: { type: 'object', required: [marker], properties: { [marker]: holds } } };
+  }
+  const exists = target.match(/\$\.paths\[\*\]\[\*\]\[\?\(@\.(x-[a-z-]+)\)\]/);
+  if (exists) {
+    const [, marker] = exists as [string, string];
+    return { marker, when: { type: 'object', required: [marker], properties: { [marker]: { not: { enum: [false, 0, '', null] } } } } };
+  }
+  if (target === '$.paths[*][*]') return {};
+  throw new Error(
+    `Overlay '${file}' has an unsupported target: ${target}. ` +
+      `Supported form: $.paths[*][*][?(@.x-<marker> contains '<value>')]`,
+  );
+}
+
+/**
+ * The overlay document `overlay` as the rules of its actions read it (placed at its file, so that its references and
+ * positions stay those of the file): in each update, the parameters come before the other members, so that an
+ * operation without parameters takes them before the members the update adds; an empty list of parameters, which
+ * adds nothing, is left out.
+ */
+export function overlayValue(overlay: { actions: unknown[] }): unknown {
+  return {
+    ...overlay,
+    actions: overlay.actions.map((action) => {
+      const update = (action as { update?: unknown }).update;
+      if (update === null || typeof update !== 'object' || Array.isArray(update)) return action;
+      const { parameters, ...rest } = update as Record<string, unknown>;
+      const laid = Array.isArray(parameters) && parameters.length === 0 ? rest : { parameters, ...rest };
+      return { ...(action as object), update: parameters === undefined ? rest : laid };
+    }),
+  };
+}
+
+/**
+ * The rules that lay the action `index` of the overlay `file` (as configured, for messages; at `filePath`, a path
+ * of a source) over the operations its target selects, recorded under `name`: the update of the action (nothing
+ * for an action without one) under OVERLAY_MERGE, a part that an earlier action laid differently handled by
+ * `collision`, and the components the references of the update reach brought into the document.
+ */
+export function overlayRules(
+  name: string,
+  file: string,
+  filePath: string,
+  index: number,
+  action: { target: string; update?: unknown },
+  collision: 'error' | 'warn' | 'last-wins',
+): OverlayRule[] {
+  const { when } = overlayTarget(file, action.target);
+  const value = action.update === undefined ? { file: NOTHING_FILE, value: '' } : { file: filePath, value: `/actions/${index}/update` };
+  return OPERATIONS.map((operation) => ({
+    select: operation.select!,
+    when: when === undefined ? operation.when : { allOf: [operation.when ?? true, when] },
+    ...value,
+    merge: OVERLAY_MERGE,
+    collision,
+    name,
+    refs: OVERLAY_REFS,
+  }));
 }
 
 /** A generate binding of the configuration of ssot-contracts. */

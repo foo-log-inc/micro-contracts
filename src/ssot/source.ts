@@ -5,10 +5,15 @@
  */
 import { directorySource, type Mount, type SpecSource } from 'ssot-contracts';
 import { CONTRACTS } from '../generated/contracts/index.js';
-import { ROOT, bindingsOf, sourcePath, generateBindings, type BindingOptions, type DocumentKind } from './config.js';
-
-/** The directory below the root that holds what a run mounts: only the mounts are read from it. */
-const EMBEDDED = '/.micro-contracts-embedded';
+import {
+  EMBEDDED,
+  ROOT,
+  bindingsOf,
+  sourcePath,
+  generateBindings,
+  type BindingOptions,
+  type DocumentKind,
+} from './config.js';
 
 /** Where the embedded Contracts are mounted. */
 const CONTRACTS_MOUNT = `${EMBEDDED}/contracts`;
@@ -23,10 +28,19 @@ const CONTRACT_FILES: Readonly<Record<string, string>> = Object.fromEntries(
 /** A document of a run: a file of the disk, or a value placed at a file (whose relative references it keeps). */
 export type DocumentInput = { file: string } | { file: string; value: unknown };
 
-/** A source with the embedded Contracts and the document `input` of `kind`, bound by the bindings of its kind. */
-export function documentSource(kind: DocumentKind, input: DocumentInput, options: BindingOptions = {}): SpecSource {
+/**
+ * A source with the embedded Contracts and the document `input` of `kind`, bound by the bindings of its kind, and the
+ * other documents `values` the bindings read (the overlays laid over an OpenAPI document), each placed at its file.
+ */
+export function documentSource(
+  kind: DocumentKind,
+  input: DocumentInput,
+  options: BindingOptions = {},
+  values: { file: string; value: unknown }[] = [],
+): SpecSource {
   const file = sourcePath(input.file);
   const mounts: Record<string, Mount> = { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES } };
+  for (const other of values) mounts[sourcePath(other.file)] = { file: jsonValue(other.value) };
   if ('value' in input) mounts[file] = { file: jsonValue(input.value) };
   return directorySource(ROOT, {
     config: { contracts: [CONTRACTS_MOUNT], instances: bindingsOf(kind, file, options) },
@@ -41,6 +55,9 @@ export function contractsSource(): SpecSource {
     mounts: { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES } },
   });
 }
+
+/** Where an OpenAPI document given as a value is placed (a file of no directory of the disk). */
+export const OPENAPI_VALUE_FILE = `${EMBEDDED}/openapi.yaml`;
 
 /** Where a project configuration given as a value is placed (a file of no directory of the disk). */
 export const CONFIG_VALUE_FILE = `${EMBEDDED}/micro-contracts.config.yaml`;

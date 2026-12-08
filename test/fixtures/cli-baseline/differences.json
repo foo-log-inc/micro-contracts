@@ -352,5 +352,149 @@
     "field": "files",
     "category": "MC-D2",
     "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the option --openapi whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: option '-i, --openapi <path>' argument is invalid. It must name a file that exists.\"), and writes nothing; the exit code 1 is the same (the handler wrote the starter files, then failed with \"OpenAPI file not found: <path>\" and left them)"
+  },
+  {
+    "id": "captured/generator/034 [\"generate\",\"--contracts-only\",\"-m\",\"screens\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/034 [\"generate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/034 [\"lint\",\"api/screens/screens.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/034 [\"deps\",\"--validate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/037 [\"generate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/037 [\"lint\",\"spec.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/037 [\"deps\",\"--validate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/038 [\"generate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/038 [\"lint\",\"spec.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/generator/038 [\"deps\",\"--validate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-conflict [\"lint\",\"spec.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-conflict [\"generate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-conflict [\"generate\",\"--skip-lint\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-conflict [\"deps\",\"--validate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-missing [\"lint\",\"spec.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-missing [\"generate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-missing [\"generate\",\"--skip-lint\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-missing [\"deps\",\"--validate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-unreadable [\"lint\",\"spec.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-unreadable [\"generate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-unreadable [\"generate\",\"--skip-lint\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "codes/external-ref-unreadable [\"deps\",\"--validate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of the error of an external $ref (ssot-contracts 0.21.6 compose.refs with the method bundle, contracts/ssot.config.yaml): the code of ssot-contracts and its message, which names the position in the document and the file the component comes from by its path; the same command fails with the same exit code at the same reference (the loader wrote its own sentence with the reference as written in the spec)"
+  },
+  {
+    "id": "captured/overlayProcessor/003 [\"generate\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of an overlay collision (ssot-contracts 0.21.6 compose.overlay with value): \"Overlay collision:\" and the message of ssot-contracts, which names the action of the later overlay, the position in the document (a JSON Pointer of the operation and the member) and the file of the earlier overlay; the same command fails with the same exit code at the same operation and status (the processor wrote \"<path>:<method>:response:<status>: <earlier> vs <later>\")"
+  },
+  {
+    "id": "captured/overlayProcessor/003 [\"generate\",\"--skip-lint\"]",
+    "field": "stderr",
+    "category": "MC-D9",
+    "reason": "Wording of an overlay collision (ssot-contracts 0.21.6 compose.overlay with value): \"Overlay collision:\" and the message of ssot-contracts, which names the action of the later overlay, the position in the document (a JSON Pointer of the operation and the member) and the file of the earlier overlay; the same command fails with the same exit code at the same operation and status (the processor wrote \"<path>:<method>:response:<status>: <earlier> vs <later>\")"
   }
 ]

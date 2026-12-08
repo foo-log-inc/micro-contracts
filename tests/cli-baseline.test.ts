@@ -12,9 +12,10 @@
  *   - the standard output and error are equal byte for byte, except that the items of an `Errors:` or
  *     `Warnings:` section of a lint report, and the keys listed under `Unknown configuration keys:`, are
  *     compared as a multiset (their order is not part of the interface)
- * The differences the replacement makes are declared in differences.json (category MC-D1 to MC-D6, or MC-D7
- * for the fix of a filed defect, and the reason per difference); the test requires the actual differences and
- * the declared ones to be identical.
+ * The differences the replacement makes are declared in differences.json (category MC-D1 to MC-D6, MC-D7 for
+ * the fix of a filed defect, MC-D8 for a failed generation that writes no file, MC-D9 for the wording of an error
+ * of an external $ref or of an overlay collision, and the reason per difference); the test requires the actual
+ * differences and the declared ones to be identical.
  * The baseline is never rewritten to make the comparison pass.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
@@ -48,7 +49,7 @@ interface Difference {
 }
 
 interface DeclaredDifference extends Difference {
-  category: 'MC-D1' | 'MC-D2' | 'MC-D3' | 'MC-D4' | 'MC-D5' | 'MC-D6' | 'MC-D7';
+  category: 'MC-D1' | 'MC-D2' | 'MC-D3' | 'MC-D4' | 'MC-D5' | 'MC-D6' | 'MC-D7' | 'MC-D8' | 'MC-D9';
   reason: string;
 }
 
@@ -64,7 +65,7 @@ interface Coverage {
   errorSites: Site[];
 }
 
-const CATEGORIES = ['MC-D1', 'MC-D2', 'MC-D3', 'MC-D4', 'MC-D5', 'MC-D6', 'MC-D7'];
+const CATEGORIES = ['MC-D1', 'MC-D2', 'MC-D3', 'MC-D4', 'MC-D5', 'MC-D6', 'MC-D7', 'MC-D8', 'MC-D9'];
 const manifest = readManifest();
 const baseline = readRecording();
 const declared = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, 'differences.json'), 'utf8')) as DeclaredDifference[];

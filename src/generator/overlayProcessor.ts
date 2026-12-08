@@ -1,39 +1,21 @@
 /**
- * OpenAPI Overlay Processor
- * 
- * Implements OpenAPI Overlay Specification for cross-cutting concerns.
- * Parses overlays and applies transformations to OpenAPI specs.
+ * OpenAPI overlays: what laying the overlays of a module over its OpenAPI document gives the generator, and the
+ * interfaces generated for them.
+ *
+ * ssot-contracts lays the overlays (src/ssot/: each action is a rule of the compose of the binding of the document,
+ * and records the operations it was laid over); this module reads those records into the extension information
+ * and the log.
  */
 
-import fs from 'fs';
 import path from 'path';
 import { resolveParameter } from '../types.js';
-import { checkOverlay, readYamlFile } from '../ssot/index.js';
-import type { OpenAPISpec, OperationObject, ParameterObject, ReferenceObject, ResponseObject } from '../types.js';
-import { bundleExternalRefs } from './specLoader.js';
+import { layOverlays } from '../ssot/index.js';
+import type { OpenAPISpec, ParameterObject, ReferenceObject, ResponseObject } from '../types.js';
 import { commentText, formatPropertyKey } from './typeGenerator.js';
 
 // =============================================================================
 // Types
 // =============================================================================
-
-interface OverlaySpec {
-  overlay: string;  // Version (e.g., "1.0.0")
-  info: {
-    title: string;
-    version: string;
-  };
-  actions: OverlayAction[];
-}
-
-interface OverlayAction {
-  target: string;  // JSONPath-like selector
-  description?: string;
-  update?: Record<string, unknown>;
-  /** Explicit name for this overlay action (used for type generation) */
-  'x-micro-contracts-overlay-name'?: string;
-}
-
 
 export interface ExtensionInfo {
   /** Extension name (e.g., 'requireAuth', 'tenantIsolation') */
@@ -106,46 +88,40 @@ export function processOverlays(
   overlayConfig: OverlayConfig,
   basePath: string = process.cwd()
 ): OverlayResult {
+  const laid = layOverlays(
+    spec,
+    overlayConfig.files.map(file => ({ file, path: path.resolve(basePath, file) })),
+    overlayConfig.collision || 'error'
+  );
+  for (const warning of laid.warnings) {
+    console.warn(`Warning: ${warning}`);
+  }
+
   const result: OverlayResult = {
-    spec: JSON.parse(JSON.stringify(spec)),  // Deep clone
+    spec: laid.spec,
     extensionInfo: new Map(),
-    appliedOverlays: [],
+    appliedOverlays: [...overlayConfig.files],
     log: [],
   };
 
-  const collision = overlayConfig.collision || 'error';
-  const injectedKeys = new Map<string, { overlay: string; content: unknown }>();
+  for (const action of laid.actions) {
+    if (action.operations.length === 0) continue;
+    const update = action.update;
+    // The injected parameters as they resolve, for the overlay's handler input
+    const declaredParams = action.parameters.map(param =>
+      resolveParameter(param as ParameterObject | ReferenceObject, result.spec, `overlay ${action.file}`)
+    );
+    const changes = update
+      ? [
+          ...declaredParams.map(param => `+${param.name} (${param.in})`),
+          ...(update.responses ? Object.keys(update.responses).map(statusCode => `+${statusCode}`) : []),
+          ...Object.keys(update).filter(key => key !== 'parameters' && key !== 'responses').map(key => `+${key}`),
+        ]
+      : [];
 
-  for (const overlayFile of overlayConfig.files) {
-    const overlayPath = path.resolve(basePath, overlayFile);
-    
-    if (!fs.existsSync(overlayPath)) {
-      // Skipping would generate artifacts without the overlay's injections
-      // (middleware, auth, headers) and still report success.
-      throw new Error(`Overlay file not found: ${overlayFile} (resolved to ${overlayPath})`);
-    }
-
-    const overlay = readYamlFile(overlayPath) as OverlaySpec;
-    // The overlay is checked against its Contract (micro.overlay). An action reports its own violations when it is
-    // reached, so it fails only after every action before it applied, as each action is applied in turn.
-    const check = checkOverlay(overlayFile, overlay);
-    if (check.error) throw check.error;
-
-    result.appliedOverlays.push(overlayFile);
-
-    let index = 0;
-    for (const action of overlay.actions) {
-      const actionError = check.actionError(index++, action as unknown as Record<string, unknown>);
-      if (actionError) throw actionError;
-      applyAction(
-        result,
-        overlay,
-        action,
-        overlayFile,
-        overlayPath,
-        collision,
-        injectedKeys
-      );
+    for (const { path: apiPath, method } of action.operations) {
+      result.log.push({ overlay: action.file, target: action.target, path: apiPath, method, changes });
+      extractExtensionInfo(result.extensionInfo, action, declaredParams, apiPath, method);
     }
   }
 
@@ -153,230 +129,16 @@ export function processOverlays(
 }
 
 /**
- * Apply a single overlay action
- */
-function applyAction(
-  result: OverlayResult,
-  _overlay: OverlaySpec,
-  action: OverlayAction,
-  overlayFile: string,
-  overlayPath: string,
-  collision: 'error' | 'warn' | 'last-wins',
-  injectedKeys: Map<string, { overlay: string; content: unknown }>
-): void {
-  const { target, update } = action;
-
-  // Parse the target JSONPath pattern
-  const parsed = parseTarget(target);
-  if (!parsed) {
-    // Returning here would apply nothing for this action and still succeed.
-    throw new Error(
-      `Overlay '${overlayFile}' has an unsupported target: ${target}. ` +
-      `Supported form: $.paths[*][*][?(@.x-<marker> contains '<value>')]`
-    );
-  }
-
-  // Find matching operations
-  const matches = findMatchingOperations(result.spec, parsed);
-
-  for (const match of matches) {
-    const { path: apiPath, method, operation } = match;
-    const changes: string[] = [];
-    // The injected parameters as they resolve, for the overlay's handler input
-    const declaredParams: ParameterObject[] = [];
-
-    if (update) {
-      // Apply updates (parameters, responses)
-      for (const param of (update.parameters ?? []) as Array<ParameterObject | ReferenceObject>) {
-        const injected = bundleExternalRefs(param, overlayPath, result.spec);
-        const declared = resolveParameter(injected, result.spec, `overlay ${overlayFile}`);
-        declaredParams.push(declared);
-        // A parameter is the pair of its location and its name, as the replacement below compares it.
-        const key = `${apiPath}:${method}:param:${declared.in}:${declared.name}`;
-        checkCollision(key, injected, overlayFile, collision, injectedKeys);
-
-        if (!operation.parameters) {
-          operation.parameters = [];
-        }
-        // Replace the operation's parameter of the same name and location
-        const existing = operation.parameters.findIndex(p => {
-          const current = resolveParameter(p, result.spec, `${method.toUpperCase()} ${apiPath}`);
-          return current.name === declared.name && current.in === declared.in;
-        });
-        if (existing >= 0) {
-          operation.parameters[existing] = injected;
-        } else {
-          operation.parameters.push(injected);
-        }
-        changes.push(`+${declared.name} (${declared.in})`);
-      }
-
-      if (update.responses) {
-        const responses = update.responses as Record<string, ResponseObject>;
-        for (const [statusCode, response] of Object.entries(responses)) {
-          const injectedResponse = bundleExternalRefs(response, overlayPath, result.spec);
-          const key = `${apiPath}:${method}:response:${statusCode}`;
-          checkCollision(key, injectedResponse, overlayFile, collision, injectedKeys);
-          
-          operation.responses[statusCode] = injectedResponse as ResponseObject;
-          changes.push(`+${statusCode}`);
-        }
-      }
-
-      for (const [key, value] of Object.entries(update)) {
-        if (key === 'parameters' || key === 'responses') continue;
-        const injectedValue = bundleExternalRefs(value, overlayPath, result.spec);
-        const collisionKey = `${apiPath}:${method}:${key}`;
-        checkCollision(collisionKey, injectedValue, overlayFile, collision, injectedKeys);
-        (operation as unknown as Record<string, unknown>)[key] = injectedValue;
-        changes.push(`+${key}`);
-      }
-    }
-
-    // Log the application
-    result.log.push({
-      overlay: overlayFile,
-      target,
-      path: apiPath,
-      method,
-      changes,
-    });
-
-    // Extract extension info
-    extractExtensionInfo(result.extensionInfo, parsed, action, declaredParams, apiPath, method);
-  }
-}
-
-/**
- * Parse overlay target into structured format
- * Supports: $.paths[*][*][?(@.x-ext contains 'value')]
- */
-interface ParsedTarget {
-  extensionMarker?: string;
-  extensionValue?: string;
-}
-
-function parseTarget(target: string): ParsedTarget | null {
-  // Pattern: $.paths[*][*][?(@.x-ext contains 'value')]
-  const containsMatch = target.match(
-    /\$\.paths\[\*\]\[\*\]\[\?\(@\.(x-[a-z-]+)\s+contains\s+'([^']+)'\)\]/
-  );
-  
-  if (containsMatch) {
-    return {
-      extensionMarker: containsMatch[1],
-      extensionValue: containsMatch[2],
-    };
-  }
-
-  // Pattern: $.paths[*][*][?(@.x-ext)]
-  const existsMatch = target.match(
-    /\$\.paths\[\*\]\[\*\]\[\?\(@\.(x-[a-z-]+)\)\]/
-  );
-  
-  if (existsMatch) {
-    return {
-      extensionMarker: existsMatch[1],
-    };
-  }
-
-  // Simple pattern: $.paths[*][*]
-  if (target === '$.paths[*][*]') {
-    return {};
-  }
-
-  return null;
-}
-
-/**
- * Find operations matching the parsed target
- */
-interface MatchedOperation {
-  path: string;
-  method: string;
-  operation: OperationObject;
-}
-
-function findMatchingOperations(
-  spec: OpenAPISpec,
-  parsed: ParsedTarget
-): MatchedOperation[] {
-  const matches: MatchedOperation[] = [];
-  const methods = ['get', 'post', 'put', 'patch', 'delete'] as const;
-
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    for (const method of methods) {
-      const operation = pathItem[method];
-      if (!operation) continue;
-
-      // Check if operation matches the target
-      if (parsed.extensionMarker) {
-        const extValue = (operation as unknown as Record<string, unknown>)[parsed.extensionMarker];
-        
-        if (!extValue) continue;
-        
-        if (parsed.extensionValue) {
-          // Check if array contains the value
-          if (Array.isArray(extValue)) {
-            if (!extValue.includes(parsed.extensionValue)) continue;
-          } else if (extValue !== parsed.extensionValue) {
-            continue;
-          }
-        }
-      }
-
-      matches.push({ path: apiPath, method, operation });
-    }
-  }
-
-  return matches;
-}
-
-/**
- * Check for collision and handle according to policy
- */
-function checkCollision(
-  key: string,
-  content: unknown,
-  overlayFile: string,
-  collision: 'error' | 'warn' | 'last-wins',
-  injectedKeys: Map<string, { overlay: string; content: unknown }>
-): void {
-  const existing = injectedKeys.get(key);
-  
-  if (existing) {
-    const contentStr = JSON.stringify(content);
-    const existingStr = JSON.stringify(existing.content);
-    
-    if (contentStr === existingStr) {
-      // Identical content - idempotent, allow
-      return;
-    }
-    
-    const message = `Overlay collision at ${key}: ${existing.overlay} vs ${overlayFile}`;
-    
-    switch (collision) {
-      case 'error':
-        throw new Error(message);
-      case 'warn':
-        console.warn(`Warning: ${message}`);
-        break;
-      case 'last-wins':
-        // Just overwrite
-        break;
-    }
-  }
-  
-  injectedKeys.set(key, { overlay: overlayFile, content });
-}
-
-/**
  * Extract extension information from overlay action
  */
 function extractExtensionInfo(
   extensionInfo: Map<string, ExtensionInfo>,
-  parsed: ParsedTarget,
-  action: OverlayAction,
+  action: {
+    marker?: string;
+    value?: string;
+    update?: Record<string, unknown>;
+    'x-micro-contracts-overlay-name'?: string;
+  },
   injectedParameters: ParameterObject[],
   apiPath: string,
   method: string
@@ -389,15 +151,15 @@ function extractExtensionInfo(
   // has no such value, so an action that wants handlers says so with
   // x-micro-contracts-overlay-name. An unnamed action injects into the spec only
   // (see examples/spec/_shared/overlays/correlation-id.overlay.yaml).
-  const overlayName = action['x-micro-contracts-overlay-name'] || parsed.extensionValue;
+  const overlayName = action['x-micro-contracts-overlay-name'] || action.value;
   if (!overlayName) return;
 
-  const key = parsed.extensionMarker ? `${parsed.extensionMarker}:${overlayName}` : overlayName;
+  const key = action.marker ? `${action.marker}:${overlayName}` : overlayName;
 
   if (!extensionInfo.has(key)) {
     extensionInfo.set(key, {
       name: overlayName,
-      marker: parsed.extensionMarker,
+      marker: action.marker,
       appliesTo: new Set(),
       injectedParameters: [],
       injectedResponses: {},

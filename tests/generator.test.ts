@@ -1403,7 +1403,7 @@ ${screenSchemas}`);
 `);
 
       await expect(generate(config, { contractsOnly: true, modules: 'screens' }))
-        .rejects.toThrow(/components\.schemas\.Order/);
+        .rejects.toThrow(/ref-conflict: #\/components\/schemas\/Order /);
     });
 
     it('brings in components of every kind, and keeps them in the published contract', async () => {

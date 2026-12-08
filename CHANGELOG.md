@@ -8,6 +8,8 @@
 - YAML（と JSON）の読み込みを、js-yaml から ssot-contracts の YAML の解析（`ssot-contracts/check` の `parseYaml`）に置き換えた。設定・guardrails の設定・overlay・OpenAPI の文書と、外部の `$ref` が指すファイルが対象である。
 - module の設定の解決（defaults からの継承、組み込みの既定値、出力のパスの `{module}`・`{Module}`・`{MODULE}` の置換）を、ssot-contracts の合成（contracts/ssot.config.yaml の設定の binding の `compose`）と micro.config の operation `resolvedModules` に置き換えた。組み込みの既定値は Contract の Schema の `default` に記載した。output の `output`・`template` の欠落の誤りは micro.module の不変条件で検査する。
 - 設定と guardrails の設定の TypeScript の型（`MultiModuleConfig`・`ModuleConfig`・`ModuleDefaults`・`OutputConfig`・`ServerConfig`・`FrontendConfig`・`GuardrailsConfig` など）を、Contract から生成した型（src/generated/contract-types.ts）にした。名前は従来と同じである。
+- OpenAPI の文書の外部の `$ref` の取り込みを、ssot-contracts の合成（contracts/ssot.config.yaml の OpenAPI の文書の binding の `compose.refs` の方式 `bundle`）に置き換えた。取り込める位置は、従来と同じく Components Object の section と `x-` の section の `#/components/<section>/<name>` である。
+- overlay の適用（action の target が選ぶ operation への parameters・responses・その他の member の重ね合わせ、衝突の方針、overlay の値の外部の `$ref` の取り込み）を、ssot-contracts の合成（`compose.overlay` の `value` の規則）に置き換えた。利用者の overlay の文書は、実行ごとに合成の規則に変換する（src/ssot/config.ts）。どの action がどの operation に重なったかは、合成の記録（`overlay-applied`）から読む。`processOverlays` と `loadOpenAPISpec` は従来どおり同期の関数である。
 
 ### 利用者への影響
 
@@ -15,6 +17,9 @@
 - guardrails の設定の値の型の誤り（例: `allowed` が文字列の配列でない、`checks.<名前>.command` が無い、`gate` が 1〜5 でない）と、mapping でない設定（配列など）を `Invalid guardrails config: <path>` として拒否する。従来は mapping でない値（配列を除く）だけを拒否していた。
 - overlay の文書・action の値の型の誤り（例: `target` が文字列でない）を `Overlay '<file>' is invalid at <位置>: <理由>` として拒否する。
 - YAML の解析が厳格になる。重複したキー、文字列でないキー、JSON に無い値、複数の document を持つファイルは誤りである。空のファイルは `null` として読む。
+- 外部の `$ref` の誤りの文言が、ssot-contracts の code と文言になる（例: `ref-unresolved: $ref #/components/schemas/Missing: not found in <path>`、`ref-conflict: …`、fragment の無い参照は `ref-format: …`、component でない位置への参照は `ref-outside-targets: …`）。誤りになる参照と終了コードは従来と同じである。
+- 外部の `$ref` が指すファイルは、拡張子によらず YAML（JSON を含む）として読む。従来は `.yaml`・`.yml`・`.json` の外の拡張子のファイルを `Unsupported file format` として拒否していた。module の `openapi` のファイル自体の拡張子の検査は従来と同じである。
+- overlay の衝突の文言が `Overlay collision: the overlay "<file>#/actions/<n>" lays at <operation と member の JSON Pointer> a value different from the one <先の overlay のパス> laid` になる（方針 `warn` の警告は先頭に `Warning: ` を付ける）。衝突の箇所と終了コードは従来と同じである。member の順だけが異なる 2 つの値は等しい値として扱い、衝突にしない（従来は JSON の文字列の比較で衝突にしていた）。
 - 公開の関数の非同期化（移行: 呼び出しに `await` を付ける）:
   - `resolveModuleConfig(moduleName, moduleConfig, defaults)` は `Promise<ResolvedModuleConfig>` を返す。引数の設定も検査し、形式の誤りを `loadConfig` と同じ文言で拒否する。
   - `micro-contracts/insight-provider` の `buildExternalInsight(projectRoot, options)` は `Promise<ExternalInsight>` を返す。

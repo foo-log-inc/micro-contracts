@@ -5,14 +5,32 @@
  * (src/generated/behaviors/), so that a run needs neither `typescript` nor a file of the package.
  */
 import fs from 'fs';
-import { generate, resolve, resolveInstance, validate, type ResolvedContract, type ValidateReport } from 'ssot-contracts';
+import path from 'path';
+import { generate, loadInstances, resolve, resolveInstance, validate, type ResolvedContract, type ValidateReport } from 'ssot-contracts';
 import { parseYaml, type CheckViolation } from 'ssot-contracts/check';
 import { compiledBehaviors, validators } from '../generated/behaviors/index.js';
-import { sourcePath, type BindingOptions, type DocumentKind } from './config.js';
-import { CONFIG_VALUE_FILE, configValueSource, contractsSource, documentSource, jsonValue, type DocumentInput } from './source.js';
+import { NOTHING_FILE, overlayRules, overlayTarget, overlayValue, sourcePath, type BindingOptions, type DocumentKind, type OverlayTarget } from './config.js';
+import {
+  CONFIG_VALUE_FILE,
+  OPENAPI_VALUE_FILE,
+  configValueSource,
+  contractsSource,
+  documentSource,
+  jsonValue,
+  type DocumentInput,
+} from './source.js';
 import type { ModuleConfig, ModuleDefaults, MultiModuleConfig } from '../generated/contract-types.js';
-import type { ResolvedModuleConfig } from '../types.js';
-import { configError, guardrailsError, moduleError, overlayActionError, overlayError } from './diagnostics.js';
+import type { OpenAPISpec, ResolvedModuleConfig } from '../types.js';
+import {
+  configError,
+  guardrailsError,
+  moduleError,
+  overlayActionError,
+  overlayCollision,
+  overlayError,
+  overlayLayError,
+  pointerTokens,
+} from './diagnostics.js';
 
 export type { DocumentKind } from './config.js';
 export type { DocumentInput } from './source.js';
@@ -60,7 +78,11 @@ function checkDocument(kind: keyof typeof CHECKED, value: unknown): CheckViolati
  * `null`; a file of more than one document is an error, as a project file is one document.
  */
 export function readYamlFile(file: string): unknown {
-  const documents = parseYaml(fs.readFileSync(file, 'utf-8'), file);
+  return oneDocument(file, parseYaml(fs.readFileSync(file, 'utf-8'), file));
+}
+
+/** The one document of the file `file` of `documents`: `null` for none, an error for more than one. */
+function oneDocument(file: string, documents: unknown[]): unknown {
   if (documents.length > 1) {
     throw new Error(`${file} holds ${documents.length} YAML documents; a micro-contracts file holds one.`);
   }
@@ -87,12 +109,122 @@ export function validateGuardrailsConfig(file: string, config: unknown): void {
  * The check of an overlay read from `file` against its Contract (micro.overlay): the error of the document outside
  * its actions, and the error of each action, which the action reports when it is applied.
  */
-export function checkOverlay(file: string, overlay: unknown): { error?: Error; actionError(index: number, action: Record<string, unknown>): Error | undefined } {
+function checkOverlay(file: string, overlay: unknown): { error?: Error; actionError(index: number, action: Record<string, unknown>): Error | undefined } {
   const violations = checkDocument('overlay', overlay);
   return {
     error: overlayError(file, violations),
     actionError: (index, action) => overlayActionError(file, index, action, violations),
   };
+}
+
+/**
+ * The OpenAPI document at `file`, with every component it references in another file brought into its own
+ * `components` (the compose of its binding: the reference becomes `#/components/<section>/<name>`), so that it
+ * references nothing outside itself. A file that is not YAML or JSON by its extension is an error.
+ */
+export function loadOpenAPISpec(file: string): OpenAPISpec {
+  const absolute = path.resolve(file);
+  if (!/\.(yaml|yml|json)$/.test(absolute)) throw new Error(`Unsupported file format: ${absolute}`);
+  return oneDocument(absolute, readDocuments('openapi', { file: absolute })) as OpenAPISpec;
+}
+
+/** An overlay file of a module: as configured (for messages), and its path. */
+interface OverlayFile {
+  file: string;
+  path: string;
+}
+
+/** An action of an overlay, and the operations it was laid over. */
+interface LaidAction extends OverlayTarget {
+  /** The overlay file, as configured. */
+  file: string;
+  target: string;
+  update?: Record<string, unknown>;
+  'x-micro-contracts-overlay-name'?: string;
+  /** The parameters of the update as they were laid: a $ref into another file as the reference into the document. */
+  parameters: unknown[];
+  /** The operations the action was laid over, in the order of the document (paths, then methods). */
+  operations: { path: string; method: string }[];
+}
+
+/**
+ * Lay the overlays `files` over the OpenAPI document `spec`, in order, under the collision policy `collision`: each
+ * overlay checked against its Contract (micro.overlay), each action converted into the rules of the compose of the
+ * document (src/ssot/config.ts) and laid by ssot-contracts. An action reports its own violation and an unsupported
+ * target before any rule is laid. Returns the document, each action with the operations it was laid over (the
+ * records of the rules), and the collisions the policy warn reports.
+ */
+export function layOverlays(
+  spec: OpenAPISpec,
+  files: OverlayFile[],
+  collision: 'error' | 'warn' | 'last-wins',
+): { spec: OpenAPISpec; actions: LaidAction[]; warnings: string[] } {
+  const rules: NonNullable<BindingOptions['overlays']> = [];
+  // The overlays as their rules read them, and the empty object an action without an update lays.
+  const values: { file: string; value: unknown }[] = [{ file: NOTHING_FILE, value: {} }];
+  // Each action with the name its records carry, and where its update is (the origin of what it lays).
+  const actions: (LaidAction & { name: string; filePath: string; index: number })[] = [];
+  for (const { file, path: overlayPath } of files) {
+    if (!fs.existsSync(overlayPath)) {
+      // Skipping would generate artifacts without the overlay's injections (middleware, auth, headers) and still
+      // report success.
+      throw new Error(`Overlay file not found: ${file} (resolved to ${overlayPath})`);
+    }
+    const overlay = readYamlFile(overlayPath) as { actions: Record<string, unknown>[] };
+    const check = checkOverlay(file, overlay);
+    if (check.error) throw check.error;
+    let index = 0;
+    for (const action of overlay.actions) {
+      const error = check.actionError(index, action);
+      if (error) throw error;
+      const { target, update } = action as { target: string; update?: Record<string, unknown> };
+      // The name the records of the rules carry: the action, unique among the actions of the run.
+      const at = `${file}#/actions/${index}`;
+      const name = actions.some((a) => a.name === at) ? `${at} (${actions.length})` : at;
+      const filePath = sourcePath(overlayPath);
+      rules.push(...overlayRules(name, file, filePath, index, { target, update }, collision));
+      const { marker, value } = overlayTarget(file, target);
+      const overlayName = action['x-micro-contracts-overlay-name'] as string | undefined;
+      actions.push({ name, filePath, index, file, target, update, marker, value, 'x-micro-contracts-overlay-name': overlayName, parameters: [], operations: [] });
+      index++;
+    }
+    values.push({ file: overlayPath, value: overlayValue(overlay) });
+  }
+
+  let laid: ReturnType<typeof loadInstances>;
+  try {
+    laid = loadInstances(documentSource('openapi', { file: OPENAPI_VALUE_FILE, value: spec }, { overlays: rules }, values));
+  } catch (error) {
+    throw overlayLayError(error);
+  }
+  const document = laid.find((instance) => instance.pointer === '')!;
+  const result = document.value as OpenAPISpec;
+  const order = Object.keys(result.paths ?? {});
+  for (const finding of document.findings.filter((f) => f.code === 'overlay-applied')) {
+    const [, apiPath, method] = pointerTokens(finding.pointer) as [string, string, string];
+    actions.find((action) => action.name === finding.name)!.operations.push({ path: apiPath, method });
+  }
+  for (const action of actions) {
+    action.operations.sort((a, b) => order.indexOf(a.path) - order.indexOf(b.path));
+    // A reference of the update is laid as the reference into the document that bundle makes of it: its fragment.
+    action.parameters = ((action.update?.parameters ?? []) as unknown[]).map((parameter) =>
+      isRef(parameter) ? { ...parameter, $ref: parameter.$ref.slice(parameter.$ref.indexOf('#')) } : parameter,
+    );
+  }
+  // The collisions in the order of the actions, then of the operations (the order the actions were laid in).
+  const actionOf = (origin?: { file: string; path: string }) =>
+    actions.findIndex((a) => a.filePath === origin?.file && origin.path.startsWith(`/actions/${a.index}/`));
+  const position = (pointer: string) => order.indexOf(pointerTokens(pointer)[1]!);
+  const warnings = document.findings
+    .filter((f) => f.code === 'overlay-collision')
+    .sort((a, b) => actionOf(a.origin) - actionOf(b.origin) || position(a.pointer) - position(b.pointer))
+    .map((f) => overlayCollision(f.message));
+  return { spec: result, actions: actions.map(({ name: _n, filePath: _f, index: _i, ...action }) => action), warnings };
+}
+
+/** A value that is a reference: an object with a `$ref` string. */
+function isRef(value: unknown): value is { $ref: string } {
+  return value !== null && typeof value === 'object' && typeof (value as { $ref?: unknown }).$ref === 'string';
 }
 
 

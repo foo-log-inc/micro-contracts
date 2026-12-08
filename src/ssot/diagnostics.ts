@@ -3,15 +3,20 @@
  * The messages are those of the loaders the Contracts replaced: the Contracts carry the migration hints and the
  * explanations (`x-ssot-violation` messages), and this module adds the subject the message is about.
  */
+import { ResolveError } from 'ssot-contracts';
 import type { CheckViolation } from 'ssot-contracts/check';
 
-/** The member names of a JSON Pointer, joined by `.` (`/modules/bff/server` → `modules.bff.server`). */
-function dotted(pointer: string): string {
+/** The member names of a JSON Pointer (RFC 6901), unescaped (`/paths/~1users/get` → `/users`, `get`). */
+export function pointerTokens(pointer: string): string[] {
   return pointer
     .split('/')
     .slice(1)
-    .map((token) => token.replace(/~1/g, '/').replace(/~0/g, '~'))
-    .join('.');
+    .map((token) => token.replace(/~1/g, '/').replace(/~0/g, '~'));
+}
+
+/** The member names of a JSON Pointer, joined by `.` (`/modules/bff/server` → `modules.bff.server`). */
+function dotted(pointer: string): string {
+  return pointerTokens(pointer).join('.');
 }
 
 /** A member name as a token of a JSON Pointer (RFC 6901). */
@@ -122,4 +127,21 @@ export function moduleError(name: string, outputs: string[], violations: CheckVi
   }
   const [first] = found;
   return new Error(`Module '${name}' is invalid at ${first.path || '(the module)'}: ${first.reason}`);
+}
+
+/** The message of a collision of two overlays (the reason ssot-contracts gives: where, and which overlays). */
+export function overlayCollision(reason: string): string {
+  return `Overlay collision: ${reason}`;
+}
+
+/**
+ * The error for `error`, thrown while the overlays were laid over an OpenAPI document: a collision of two overlays
+ * under the policy error, as an overlay collision; any other error (a $ref of an overlay that cannot be brought in)
+ * as it is.
+ */
+export function overlayLayError(error: unknown): unknown {
+  if (error instanceof ResolveError && error.errors.every((e) => e.code === 'overlay-collision')) {
+    return new Error(error.errors.map((e) => overlayCollision(e.message)).join('\n'));
+  }
+  return error;
 }

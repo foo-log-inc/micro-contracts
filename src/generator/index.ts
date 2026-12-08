@@ -21,7 +21,7 @@ import {
   validateConfigKeys,
   resolveOperation,
 } from '../types.js';
-import { readYamlFile, resolveModules } from '../ssot/index.js';
+import { loadOpenAPISpec, readYamlFile, resolveModules } from '../ssot/index.js';
 import { generateTypes, operationTypeNames } from './typeGenerator.js';
 import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
@@ -32,7 +32,6 @@ import {
   formatOverlayLog,
   type OverlayResult,
 } from './overlayProcessor.js';
-import { loadOpenAPISpec } from './specLoader.js';
 import {
   buildTemplateContext,
   renderTemplate,
@@ -48,7 +47,7 @@ export { lintSpec, formatLintResults } from './linter.js';
 export { processOverlays, generateExtensionInterfaces } from './overlayProcessor.js';
 export { buildTemplateContext, renderTemplate } from './templateProcessor.js';
 export type { ScreenContext, ScreenLink, ScreenAction, ScreenInteraction, TemplateContext } from './templateProcessor.js';
-export { loadOpenAPISpec } from './specLoader.js';
+export { loadOpenAPISpec } from '../ssot/index.js';
 
 /**
  * Write file only if content has changed (ignoring timestamp in header).
