@@ -15,7 +15,7 @@ export async function commandInsights(
   }
 
   const projectRoot = options.projectRoot ?? process.cwd();
-  const insight = buildExternalInsight(projectRoot, {
+  const insight = await buildExternalInsight(projectRoot, {
     configPath: options.config,
   });
 

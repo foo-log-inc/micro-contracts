@@ -9,6 +9,8 @@ import * as module6 from "./micro.overlay@1.0.0.js";
 import * as module7 from "./micro.screen-operation@1.0.0.js";
 
 export const compiledBehaviors = {
+  "micro.config@1.0.0": module1,
+  "micro.module@1.0.0": module3,
 };
 
 export const validators = {

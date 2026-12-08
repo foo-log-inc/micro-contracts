@@ -3,9 +3,33 @@
 # rest of each binding. Every Instance has the scope of its document.
 contracts: [contracts]
 instances:
-  # The project configuration: the document, and each module by its name.
-  - { files: [micro-contracts.config.yaml], contract: micro.config@1.0.0, id: config, scope: document }
-  - { files: [micro-contracts.config.yaml], contract: micro.module@1.0.0, select: /modules/*, id: "{1}", scope: document }
+  # The project configuration: the document, and each module by its name. A module inherits the defaults, takes the
+  # built-in defaults of the Schema and has its name in place of {module} in the paths of its output files.
+  - files: [micro-contracts.config.yaml]
+    contract: micro.config@1.0.0
+    id: config
+    scope: document
+    compose: &config
+      defaultValues:
+        - select: /modules/*
+          from: /defaults
+          members:
+            contract: { method: deep }
+            contractPublic: { method: deep }
+            server: { method: deep }
+            frontend: { method: deep }
+            overlays: { method: concat, from: /overlays/shared }
+            outputs: { method: deep }
+      merge: { /modules/*/outputs/*/config: shallow }
+      defaults: true
+      placeholders:
+        - { select: /modules/*/contract/output, names: &module { module: "{1}", Module: "{1|capitalize}", MODULE: "{1|upperSnake}" } }
+        - { select: /modules/*/contractPublic/output, names: *module }
+        - { select: /modules/*/server/output, names: *module }
+        - { select: /modules/*/server/servicesPath, names: *module }
+        - { select: /modules/*/frontend/output, names: *module }
+        - { select: /modules/*/outputs/*/output, names: *module }
+  - { files: [micro-contracts.config.yaml], contract: micro.module@1.0.0, select: /modules/*, id: "{1}", scope: document, compose: *config }
   # The guardrails configuration.
   - { files: [micro-contracts.guardrails.yaml], contract: micro.guardrails@1.0.0, id: guardrails, scope: document }
   # An overlay.
@@ -21,3 +45,8 @@ instances:
   - { files: [openapi.yaml], contract: micro.component@1.0.0, select: /components/responses/*, id: "#/components/responses/{1}", scope: document }
   - { files: [openapi.yaml], contract: micro.component@1.0.0, select: /components/parameters/*, id: "#/components/parameters/{1}", scope: document }
   - { files: [openapi.yaml], contract: micro.component@1.0.0, select: /components/requestBodies/*, id: "#/components/requestBodies/{1}", scope: document }
+# The modules as the generator reads them: the output of the operation resolvedModules of the configuration.
+generate:
+  - renderer: contracts/json.renderer.yaml
+    input: { contract: micro.config@1.0.0, operation: resolvedModules }
+    output: resolved-modules.json

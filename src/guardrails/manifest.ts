@@ -66,11 +66,11 @@ export function isGeneratedFile(patterns: string[] | undefined, file: string): b
  * (the one the run read), or the one found from the working directory.
  * Undefined without a project config.
  */
-function projectOutputs(configPath?: string | null): string[] | undefined {
+async function projectOutputs(configPath?: string | null): Promise<string[] | undefined> {
   const file = configPath ?? findConfigFile();
   if (!file) return undefined;
   const config = loadConfig(file);
-  return isMultiModuleConfig(config) ? configuredOutputs(config) : undefined;
+  return isMultiModuleConfig(config) ? await configuredOutputs(config) : undefined;
 }
 
 /** The deepest directory holding every one of `dirs` (absolute paths). */
@@ -93,14 +93,14 @@ function commonAncestor(dirs: string[]): string {
  * so that the manifest can record each output; with no project config, the
  * deepest directory holding everything the generated: patterns can match.
  */
-export function resolveManifestDir(
+export async function resolveManifestDir(
   explicit: string | undefined,
   rule: GeneratedFilesRule,
   configPath?: string | null
-): string {
+): Promise<string> {
   if (explicit) return explicit;
 
-  const outputs = projectOutputs(configPath);
+  const outputs = await projectOutputs(configPath);
   const dirs = outputs && outputs.length > 0
     ? outputs.map(output => path.dirname(path.resolve(output)))
     : rule.patterns
@@ -338,8 +338,8 @@ export async function verifyManifest(baseDir: string, rule: GeneratedFilesRule):
 }
 
 /** The configured generation outputs (see configuredOutputs) that lie outside `dir`. */
-function outputsOutside(dir: string, configPath?: string): string[] {
-  return (projectOutputs(configPath) ?? []).filter(output => {
+async function outputsOutside(dir: string, configPath?: string): Promise<string[]> {
+  return ((await projectOutputs(configPath)) ?? []).filter(output => {
     const relative = path.relative(path.resolve(dir), path.resolve(output));
     return relative.startsWith('..') || path.isAbsolute(relative);
   });
@@ -351,7 +351,7 @@ function outputsOutside(dir: string, configPath?: string): string[] {
 export async function runManifestCheck(options: CheckOptions): Promise<CheckResult> {
   const start = Date.now();
   const rule = generatedFilesRule(options.guardrailsPath);
-  const generatedDir = resolveManifestDir(options.generatedDir, rule, options.configPath);
+  const generatedDir = await resolveManifestDir(options.generatedDir, rule, options.configPath);
   
   try {
     // Nothing to verify is not the same as verified.
@@ -374,7 +374,7 @@ export async function runManifestCheck(options: CheckOptions): Promise<CheckResu
       // over zero files says the generated artifacts are intact when none are
       // being tracked at all.
       if (fileCount === 0) {
-        const elsewhere = outputsOutside(generatedDir, options.configPath);
+        const elsewhere = await outputsOutside(generatedDir, options.configPath);
         return {
           name: 'manifest',
           status: 'fail',

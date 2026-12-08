@@ -5,12 +5,14 @@
  * (src/generated/behaviors/), so that a run needs neither `typescript` nor a file of the package.
  */
 import fs from 'fs';
-import { resolve, resolveInstance, validate, type ResolvedContract, type ValidateReport } from 'ssot-contracts';
+import { generate, resolve, resolveInstance, validate, type ResolvedContract, type ValidateReport } from 'ssot-contracts';
 import { parseYaml, type CheckViolation } from 'ssot-contracts/check';
 import { compiledBehaviors, validators } from '../generated/behaviors/index.js';
 import { fromRoot, type BindingOptions, type DocumentKind } from './config.js';
-import { contractsSource, documentSource, type DocumentInput } from './source.js';
-import { configError, guardrailsError, overlayActionError, overlayError } from './diagnostics.js';
+import { CONFIG_VALUE_FILE, configValueSource, contractsSource, documentSource, jsonValue, type DocumentInput } from './source.js';
+import type { ModuleConfig, ModuleDefaults, MultiModuleConfig } from '../generated/contract-types.js';
+import type { ResolvedModuleConfig } from '../types.js';
+import { configError, guardrailsError, moduleError, overlayActionError, overlayError } from './diagnostics.js';
 
 export type { DocumentKind } from './config.js';
 export type { DocumentInput } from './source.js';
@@ -50,7 +52,7 @@ const CHECKED: Readonly<Record<'config' | 'guardrails' | 'overlay', keyof typeof
  * compile-behaviors generates beforehand (src/generated/behaviors/), with the Contract's violation declarations.
  */
 function checkDocument(kind: keyof typeof CHECKED, value: unknown): CheckViolation[] {
-  return validators[CHECKED[kind]](value);
+  return validators[CHECKED[kind]](jsonValue(value));
 }
 
 /**
@@ -91,4 +93,47 @@ export function checkOverlay(file: string, overlay: unknown): { error?: Error; a
     error: overlayError(file, violations),
     actionError: (index, action) => overlayActionError(file, index, action, violations),
   };
+}
+
+
+/**
+ * Every module of `config` as the generator reads it, in the order of `config.modules`: composed with the defaults
+ * it inherits, the built-in defaults and its name in place of {module} (the compose of the binding of the
+ * configuration, contracts/ssot.config.yaml), then read by the operation resolvedModules of micro.config. Throws
+ * when the configuration is not of its format, and for the first module, in order, with an output that names no file
+ * or no template.
+ */
+export async function resolveModules(config: MultiModuleConfig): Promise<ResolvedModuleConfig[]> {
+  validateConfigKeys(config);
+  const source = configValueSource(config);
+  const [document] = resolveInstance(source, { instance: CONFIG_VALUE_FILE }).documents;
+  const modules = (document.value as unknown as MultiModuleConfig).modules;
+  for (const [name, module] of Object.entries(modules)) {
+    const error = moduleError(name, Object.keys(module.outputs ?? {}), validators['micro.module@1.0.0'](module));
+    if (error) throw error;
+  }
+
+  // The one generate binding of contracts/ssot.config.yaml: the output of resolvedModules, one element per configuration.
+  const report = await generate(source, { content: true }, { behaviors: compiledBehaviors });
+  const resolved = (JSON.parse(report.files[0]!.content!) as ResolvedModuleConfig[][])[0]!;
+  // An operation reads the members of a map in code point order (the order of behavior-contracts in every language):
+  // the modules and their outputs are put back in the order the configuration declares them.
+  return Object.keys(modules).map((name) => {
+    const module = resolved.find((m) => m.name === name)!;
+    const order = Object.keys(modules[name]!.outputs ?? {});
+    return { ...module, outputs: [...module.outputs].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) };
+  });
+}
+
+/**
+ * The module `moduleName` of the configuration `{ defaults, modules: { [moduleName]: moduleConfig } }`, as the
+ * generator reads it (resolveModules).
+ */
+export async function resolveModuleConfig(
+  moduleName: string,
+  moduleConfig: ModuleConfig,
+  defaults: ModuleDefaults = {},
+): Promise<ResolvedModuleConfig> {
+  const [resolved] = await resolveModules({ defaults, modules: { [moduleName]: moduleConfig } });
+  return resolved!;
 }

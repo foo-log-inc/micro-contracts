@@ -25,8 +25,8 @@ describe("MicroContractsInsightProvider", () => {
     expect(insight.anchorMapping?.length).toBeGreaterThan(0);
   });
 
-  it("emits module-level api_dependency edges with api_contract_declaration evidence", () => {
-    const insight = buildExternalInsight(EXAMPLES_ROOT);
+  it("emits module-level api_dependency edges with api_contract_declaration evidence", async () => {
+    const insight = await buildExternalInsight(EXAMPLES_ROOT);
     const moduleEdge = insight.edges.find(
       (e) =>
         e.from === "billing" &&
@@ -39,8 +39,8 @@ describe("MicroContractsInsightProvider", () => {
     expect(moduleEdge!.evidence?.[0]?.kind).toBe("api_contract_declaration");
   });
 
-  it("emits operation-level api_operation_dependency edges", () => {
-    const insight = buildExternalInsight(EXAMPLES_ROOT);
+  it("emits operation-level api_operation_dependency edges", async () => {
+    const insight = await buildExternalInsight(EXAMPLES_ROOT);
     const opEdge = insight.edges.find(
       (e) =>
         e.from === "billing.Billing.createInvoice" &&
@@ -53,16 +53,16 @@ describe("MicroContractsInsightProvider", () => {
     );
   });
 
-  it("maps modules to OpenAPI and contract package paths", () => {
-    const insight = buildExternalInsight(EXAMPLES_ROOT);
+  it("maps modules to OpenAPI and contract package paths", async () => {
+    const insight = await buildExternalInsight(EXAMPLES_ROOT);
     const billingAnchor = insight.anchorMapping?.find((a) => a.domainId === "billing");
     expect(billingAnchor).toBeDefined();
     expect(billingAnchor!.filePaths).toContain("spec/billing/openapi/billing.yaml");
     expect(billingAnchor!.filePaths).toContain("packages/contract/billing");
   });
 
-  it("includes symbol-level AnchorMapping for API refs", () => {
-    const insight = buildExternalInsight(EXAMPLES_ROOT);
+  it("includes symbol-level AnchorMapping for API refs", async () => {
+    const insight = await buildExternalInsight(EXAMPLES_ROOT);
     const apiAnchor = insight.anchorMapping?.find(
       (a) => a.domainId === "core.User.getUserById",
     );
@@ -76,8 +76,8 @@ describe("MicroContractsInsightProvider", () => {
     );
   });
 
-  it("includes symbol-level AnchorMapping for source operations", () => {
-    const insight = buildExternalInsight(EXAMPLES_ROOT);
+  it("includes symbol-level AnchorMapping for source operations", async () => {
+    const insight = await buildExternalInsight(EXAMPLES_ROOT);
     const opAnchor = insight.anchorMapping?.find(
       (a) => a.domainId === "billing.Billing.createInvoice",
     );
@@ -117,7 +117,7 @@ describe("MicroContractsInsightProvider", () => {
 
   it("filters edges by artifactIds", async () => {
     const provider = new MicroContractsInsightProvider();
-    const fullInsight = buildExternalInsight(EXAMPLES_ROOT);
+    const fullInsight = await buildExternalInsight(EXAMPLES_ROOT);
     const filtered = await provider.provide({
       projectRoot: EXAMPLES_ROOT,
       artifactIds: ["billing.Billing.createInvoice"],
@@ -135,8 +135,8 @@ describe("MicroContractsInsightProvider", () => {
     );
   });
 
-  it("returns all edges when no filters are specified", () => {
-    const insight = buildExternalInsight(EXAMPLES_ROOT);
+  it("returns all edges when no filters are specified", async () => {
+    const insight = await buildExternalInsight(EXAMPLES_ROOT);
     const unfiltered = filterInsight(insight, { projectRoot: EXAMPLES_ROOT });
     expect(unfiltered.edges).toEqual(insight.edges);
     expect(unfiltered.anchorMapping).toEqual(insight.anchorMapping);
@@ -153,9 +153,9 @@ describe("buildExternalInsight error handling", () => {
     tempDirs.length = 0;
   });
 
-  it("throws when config is missing", () => {
+  it("throws when config is missing", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-insight-"));
     tempDirs.push(dir);
-    expect(() => buildExternalInsight(dir)).toThrow(/config/i);
+    await expect(buildExternalInsight(dir)).rejects.toThrow(/config/i);
   });
 });

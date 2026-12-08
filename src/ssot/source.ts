@@ -5,10 +5,13 @@
  */
 import { directorySource, type Mount, type SpecSource } from 'ssot-contracts';
 import { CONTRACTS } from '../generated/contracts/index.js';
-import { ROOT, bindingsOf, fromRoot, type BindingOptions, type DocumentKind } from './config.js';
+import { ROOT, bindingsOf, fromRoot, generateBindings, type BindingOptions, type DocumentKind } from './config.js';
 
-/** Where the embedded Contracts are mounted: a directory below the root that only the mount is read from. */
-const CONTRACTS_MOUNT = '.micro-contracts-embedded/contracts';
+/** The directory below the root that holds what a run mounts: only the mounts are read from it. */
+const EMBEDDED = '.micro-contracts-embedded';
+
+/** Where the embedded Contracts are mounted. */
+const CONTRACTS_MOUNT = `${EMBEDDED}/contracts`;
 
 /** The embedded Contracts and the definitions they share, below their directory, as the mount holds them. */
 const CONTRACT_FILES: Readonly<Record<string, string>> = Object.fromEntries(
@@ -24,7 +27,7 @@ export type DocumentInput = { file: string } | { file: string; value: unknown };
 export function documentSource(kind: DocumentKind, input: DocumentInput, options: BindingOptions = {}): SpecSource {
   const file = fromRoot(input.file);
   const mounts: Record<string, Mount> = { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES } };
-  if ('value' in input) mounts[file] = { file: JSON.parse(JSON.stringify(input.value ?? null)) as unknown };
+  if ('value' in input) mounts[file] = { file: jsonValue(input.value) };
   return directorySource(ROOT, {
     config: { contracts: [CONTRACTS_MOUNT], instances: bindingsOf(kind, file, options) },
     mounts,
@@ -37,4 +40,34 @@ export function contractsSource(): SpecSource {
     config: { contracts: [CONTRACTS_MOUNT], instances: [] },
     mounts: { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES } },
   });
+}
+
+/** Where a project configuration given as a value is placed (a file of no directory of the disk). */
+export const CONFIG_VALUE_FILE = `${EMBEDDED}/micro-contracts.config.yaml`;
+
+/**
+ * A source with the embedded Contracts and the project configuration `config` (a value) placed at
+ * CONFIG_VALUE_FILE: bound by the bindings of a configuration, which compose it, and by the generate bindings of
+ * contracts/ssot.config.yaml, which run the operations that read it.
+ */
+export function configValueSource(config: unknown): SpecSource {
+  return directorySource(ROOT, {
+    config: {
+      contracts: [CONTRACTS_MOUNT],
+      instances: bindingsOf('config', CONFIG_VALUE_FILE),
+      generate: generateBindings(CONTRACTS_MOUNT, EMBEDDED),
+    },
+    mounts: {
+      [CONTRACTS_MOUNT]: { files: CONTRACT_FILES },
+      [CONFIG_VALUE_FILE]: { file: jsonValue(config) },
+    },
+  });
+}
+
+/**
+ * `value` in the JSON data model that ssot-contracts reads: a member whose value is `undefined` (a JavaScript value a
+ * caller of the library may pass) is absent, as in a document read from a file.
+ */
+export function jsonValue(value: unknown): unknown {
+  return JSON.parse(JSON.stringify(value ?? null)) as unknown;
 }

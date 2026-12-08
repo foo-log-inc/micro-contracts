@@ -997,8 +997,8 @@ INTERACTION: {{this.name}} -> {{this.event.name}}
 // =====================================================================
 
 describe('Screen Spec - Module config', () => {
-  it('resolves screen: true in module config', () => {
-    const resolved = resolveModuleConfig('myScreens', {
+  it('resolves screen: true in module config', async () => {
+    const resolved = await resolveModuleConfig('myScreens', {
       openapi: 'spec/screens/screens.yaml',
       screen: true,
     });
@@ -1006,8 +1006,8 @@ describe('Screen Spec - Module config', () => {
     expect(resolved.screen).toBe(true);
   });
 
-  it('resolves screen: false by default', () => {
-    const resolved = resolveModuleConfig('api', {
+  it('resolves screen: false by default', async () => {
+    const resolved = await resolveModuleConfig('api', {
       openapi: 'spec/api/openapi.yaml',
     });
 

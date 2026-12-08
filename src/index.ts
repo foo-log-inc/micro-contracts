@@ -48,7 +48,6 @@ export {
   isMultiModuleConfig,
   resolveModuleConfig,
   validateConfigKeys,
-  expandPlaceholders,
 } from './types.js';
 export type {
   MultiModuleConfig,

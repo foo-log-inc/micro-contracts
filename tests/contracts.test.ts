@@ -77,8 +77,11 @@ describe('Contracts', () => {
       let errors: string[];
       try {
         readDocuments(recorded.kind, { file }, options);
+        // An invariant of a module (micro.module: an output that names no file or no template, after the defaults
+        // it inherits) is checked when the module is resolved (resolveModuleConfig), as before: not when a
+        // configuration is loaded.
         errors = (await validateDocument(recorded.kind, { file }, options))
-          .filter((v) => v.severity === 'error')
+          .filter((v) => v.severity === 'error' && !(v.kind === 'invariant' && v.contract === 'micro.module@1.0.0'))
           .map((v) => `${v.contract} ${v.path ?? ''}: ${v.reason}`);
       } catch (error) {
         // A document that ssot-contracts cannot read as an Instance (one that is not a mapping) is rejected.

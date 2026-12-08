@@ -21,7 +21,7 @@ import {
   validateConfigKeys,
   resolveOperation,
 } from '../types.js';
-import { readYamlFile } from '../ssot/index.js';
+import { readYamlFile, resolveModules } from '../ssot/index.js';
 import { generateTypes, operationTypeNames } from './typeGenerator.js';
 import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
@@ -140,7 +140,7 @@ export function loadConfig(configPath: string): MultiModuleConfig | GeneratorCon
  * A spec linted on its own is checked under the rules of its module, as
  * generation checks it: a screen spec is not linted as a service API.
  */
-export function findSpecModule(specPath: string): ResolvedModuleConfig | undefined {
+export async function findSpecModule(specPath: string): Promise<ResolvedModuleConfig | undefined> {
   const configPath = findConfigFile();
   if (!configPath) return undefined;
 
@@ -192,9 +192,8 @@ export async function generate(
  * published contract directories, its outputs, and its built-in server and
  * frontend files.
  */
-export function configuredOutputs(config: MultiModuleConfig): string[] {
-  return Object.entries(config.modules).flatMap(([moduleName, moduleConfig]) => {
-    const resolved = resolveModuleConfig(moduleName, moduleConfig, config.defaults);
+export async function configuredOutputs(config: MultiModuleConfig): Promise<string[]> {
+  return (await resolveModules(config)).flatMap((resolved) => {
     return [
       resolved.contractOutput,
       resolved.contractPublicOutput,
@@ -235,13 +234,9 @@ async function generateMultiModule(
 
   // Resolve every declared module, not just the targeted ones: cross-module
   // deps/ re-exports need the output directories of their dependency targets.
-  const resolvedModules = new Map<string, ResolvedModuleConfig>();
-  for (const moduleName of moduleNames) {
-    resolvedModules.set(
-      moduleName,
-      resolveModuleConfig(moduleName, config.modules[moduleName], config.defaults)
-    );
-  }
+  const resolvedModules = new Map<string, ResolvedModuleConfig>(
+    (await resolveModules(config)).map((resolved) => [resolved.name, resolved])
+  );
 
   // Generate each module
   for (const moduleName of targetModules) {

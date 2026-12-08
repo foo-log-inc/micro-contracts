@@ -41,10 +41,10 @@ function findConfigFile(): string | null {
   return null;
 }
 
-function loadModules(
+async function loadModules(
   configPath: string | undefined,
   moduleName: string | undefined,
-): { config: MultiModuleConfig; configPath: string; modules: ModuleEntry[] } {
+): Promise<{ config: MultiModuleConfig; configPath: string; modules: ModuleEntry[] }> {
   const resolved = configPath ? path.resolve(configPath) : findConfigFile();
   if (!resolved || !fs.existsSync(resolved)) {
     throw Object.assign(
@@ -67,7 +67,7 @@ function loadModules(
     const specPath = path.resolve(path.dirname(resolved), modConfig.openapi);
     if (!fs.existsSync(specPath)) continue;
     const spec = readInput(`OpenAPI spec ${specPath}`, () => loadOpenAPISpec(specPath));
-    modules.push({ name, spec, specPath, screen: resolveModuleConfig(name, modConfig, config.defaults).screen });
+    modules.push({ name, spec, specPath, screen: (await resolveModuleConfig(name, modConfig, config.defaults)).screen });
   }
 
   return { config, configPath: resolved, modules };
@@ -129,7 +129,7 @@ export async function buildAuditOpenapiContext(
   configPath: string | undefined,
   moduleName: string | undefined,
 ): Promise<string> {
-  const { config, configPath: resolved, modules } = loadModules(configPath, moduleName);
+  const { config, configPath: resolved, modules } = await loadModules(configPath, moduleName);
   const sections: string[] = [];
 
   sections.push("# OpenAPI Design Audit Request");
@@ -169,7 +169,7 @@ export async function buildReviewPublishedContext(
   configPath: string | undefined,
   moduleName: string | undefined,
 ): Promise<string> {
-  const { config, configPath: resolved, modules } = loadModules(configPath, moduleName);
+  const { config, configPath: resolved, modules } = await loadModules(configPath, moduleName);
   const sections: string[] = [];
 
   sections.push("# Published API Review Request");
@@ -245,7 +245,7 @@ export async function buildProposeOverlaysContext(
   configPath: string | undefined,
   moduleName: string | undefined,
 ): Promise<string> {
-  const { config, configPath: resolved, modules } = loadModules(configPath, moduleName);
+  const { config, configPath: resolved, modules } = await loadModules(configPath, moduleName);
   const sections: string[] = [];
 
   sections.push("# Overlay Proposal Request");

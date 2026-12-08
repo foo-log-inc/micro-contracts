@@ -6,3 +6,22 @@ authority: |
   document and what it overrides of the defaults. The binding names the Instance by the name of the module.
 schema:
   $ref: "config-defs.yaml#/$defs/ModuleConfig"
+behaviors:
+  outputsComplete:
+    kind: invariant
+    description: >-
+      Every output the module does not disable names a file and a template, after the defaults it inherits: an
+      output without either generates nothing.
+    source: |
+      @behavior static outputsComplete(self: Self): VerdictWithItems {
+        const outputs = self.outputs ?? {};
+        const items = Object.keys(outputs)
+          .filter((id) => outputs[id].enabled !== false && ((outputs[id].output ?? "") === "" || (outputs[id].template ?? "") === ""))
+          .map((id) => ({
+            path: `/outputs/${id}`,
+            reason: (outputs[id].output ?? "") === ""
+              ? ((outputs[id].template ?? "") === "" ? "missing output and template" : "missing output")
+              : "missing template",
+          }));
+        return { valid: items.length === 0, reason: "An output is missing its file or its template.", items: items };
+      }

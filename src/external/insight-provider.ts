@@ -145,10 +145,10 @@ function buildApiRefSymbolAnchor(
   };
 }
 
-export function buildExternalInsight(
+export async function buildExternalInsight(
   projectRoot: string,
   options: BuildInsightOptions = {},
-): ExternalInsight {
+): Promise<ExternalInsight> {
   const resolvedRoot = path.resolve(projectRoot);
   const configPath = options.configPath
     ? path.resolve(options.configPath)
@@ -171,7 +171,7 @@ export function buildExternalInsight(
   const contractOutputByModule = new Map<string, string>();
 
   for (const [moduleName, moduleConfig] of Object.entries(config.modules)) {
-    const resolved = resolveModuleConfig(moduleName, moduleConfig, defaults);
+    const resolved = await resolveModuleConfig(moduleName, moduleConfig, defaults);
     const openapiAbs = path.resolve(configDir, resolved.openapi);
     if (!fs.existsSync(openapiAbs)) {
       continue;
@@ -395,7 +395,7 @@ export class MicroContractsInsightProvider implements InsightProvider {
   readonly name = MICRO_CONTRACTS_INSIGHT_SOURCE;
 
   async provide(query: InsightQuery): Promise<ExternalInsight> {
-    const insight = buildExternalInsight(query.projectRoot);
+    const insight = await buildExternalInsight(query.projectRoot);
     return filterInsight(insight, query);
   }
 }

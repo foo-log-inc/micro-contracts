@@ -86,7 +86,6 @@ describe('published entries', () => {
       'isMultiModuleConfig',
       'resolveModuleConfig',
       'validateConfigKeys',
-      'expandPlaceholders',
       'isReference',
       'getRefName',
       'extractDependencies',

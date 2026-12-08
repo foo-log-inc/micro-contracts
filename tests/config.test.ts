@@ -136,38 +136,38 @@ modules:
 });
 
 describe('resolveModuleConfig', () => {
-  it('resolves server.template from the module, then defaults', () => {
-    expect(resolveModuleConfig('bff', { openapi: 'a.yaml', server: { template: 'module.hbs' } }, {
+  it('resolves server.template from the module, then defaults', async () => {
+    expect((await resolveModuleConfig('bff', { openapi: 'a.yaml', server: { template: 'module.hbs' } }, {
       server: { template: 'defaults.hbs' },
-    }).server?.template).toBe('module.hbs');
+    })).server?.template).toBe('module.hbs');
 
-    expect(resolveModuleConfig('bff', { openapi: 'a.yaml' }, {
+    expect((await resolveModuleConfig('bff', { openapi: 'a.yaml' }, {
       server: { template: 'defaults.hbs' },
-    }).server?.template).toBe('defaults.hbs');
+    })).server?.template).toBe('defaults.hbs');
   });
 
-  it('leaves legacy sections unresolved when undeclared', () => {
-    const resolved = resolveModuleConfig('bff', { openapi: 'a.yaml' }, {});
+  it('leaves legacy sections unresolved when undeclared', async () => {
+    const resolved = await resolveModuleConfig('bff', { openapi: 'a.yaml' }, {});
     expect(resolved.server).toBeNull();
     expect(resolved.frontend).toBeNull();
   });
 
-  it('honors enabled: false for a declared section', () => {
-    const resolved = resolveModuleConfig('bff', { openapi: 'a.yaml', server: { enabled: false } }, {
+  it('honors enabled: false for a declared section', async () => {
+    const resolved = await resolveModuleConfig('bff', { openapi: 'a.yaml', server: { enabled: false } }, {
       server: { template: 's.hbs', output: 'o.ts' },
     });
     expect(resolved.server).toBeNull();
   });
 
-  it('defaults server.output to a routes file path', () => {
-    const resolved = resolveModuleConfig('bff', { openapi: 'a.yaml', server: { template: 's.hbs' } }, {});
+  it('defaults server.output to a routes file path', async () => {
+    const resolved = await resolveModuleConfig('bff', { openapi: 'a.yaml', server: { template: 's.hbs' } }, {});
     expect(resolved.server?.output).toBe('server/src/bff/routes.generated.ts');
   });
 
-  it('rejects an output entry that resolves without a template', () => {
-    expect(() => resolveModuleConfig('bff', { openapi: 'a.yaml' }, {
+  it('rejects an output entry that resolves without a template', async () => {
+    await expect(resolveModuleConfig('bff', { openapi: 'a.yaml' }, {
       outputs: { routes: { output: 'routes.ts' } as never },
-    })).toThrow(/outputs\.routes for module 'bff' is missing template/);
+    })).rejects.toThrow(/outputs\.routes for module 'bff' is missing template/);
   });
 });
 

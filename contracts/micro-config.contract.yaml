@@ -39,3 +39,47 @@ schema:
         templates: { $ref: "config-defs.yaml#/$defs/RemovedTemplates" }
       additionalProperties: false
       x-ssot-violation: { keyword: "false", code: unknown-key }
+behaviors:
+  resolvedModules:
+    kind: operation
+    description: >-
+      Every module as the generator reads it, from the composed configuration (each module with the defaults it
+      inherits, the built-in defaults and its name in place of {module}): the files it writes, the server routes and
+      the frontend client unless disabled, its overlays and their collision policy, and the outputs it does not
+      disable.
+    source: |
+      @behavior static resolvedModules(self: Self): { name: string; openapi: string; screen: boolean; contractOutput: string; contractPublicOutput: string; serviceTemplate?: string | null; server: { output: string; servicesPath: string; template?: string | null } | null; frontend: { output: string; client: string; service: string; template?: string | null } | null; overlays: string[]; overlayCollision: string; outputs: { id: string; output: string; template: string; overwrite: boolean; condition: string; enabled: boolean; config?: WireValue | null }[]; dependsOn?: string[] | null }[] {
+        const collision = self.defaults?.overlays?.collision ?? "error";
+        return Object.keys(self.modules).map((name) => {
+          const m = self.modules[name];
+          const outputs = m.outputs ?? {};
+          return {
+            name: name,
+            openapi: m.openapi,
+            screen: m.screen === true,
+            contractOutput: m.contract?.output ?? "",
+            contractPublicOutput: m.contractPublic?.output ?? "",
+            serviceTemplate: m.contract?.serviceTemplate,
+            server: m.server === null || m.server?.enabled === false
+              ? null
+              : { output: m.server?.output ?? "", servicesPath: m.server?.servicesPath ?? "", template: m.server?.template },
+            frontend: m.frontend === null || m.frontend?.enabled === false
+              ? null
+              : { output: m.frontend?.output ?? "", client: m.frontend?.client ?? "", service: m.frontend?.service ?? "", template: m.frontend?.template },
+            overlays: m.overlays ?? [],
+            overlayCollision: collision,
+            outputs: Object.keys(outputs)
+              .filter((id) => outputs[id].enabled !== false)
+              .map((id) => ({
+                id: id,
+                output: outputs[id].output ?? "",
+                template: outputs[id].template ?? "",
+                overwrite: outputs[id].overwrite !== false,
+                condition: outputs[id].condition ?? "always",
+                enabled: true,
+                config: outputs[id].config,
+              })),
+            dependsOn: m.dependsOn,
+          };
+        });
+      }

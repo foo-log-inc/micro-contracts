@@ -57,3 +57,19 @@ export function bindingsOf(kind: DocumentKind, file: string, options: BindingOpt
       paths: [file],
     }));
 }
+
+/** A generate binding of the configuration of ssot-contracts. */
+type GenerateBinding = NonNullable<Config['generate']>[number];
+
+/**
+ * The generate bindings of contracts/ssot.config.yaml, with their Renderer Contract read from `contractsDir` (where the
+ * Contracts are mounted, in place of contracts/) and their output placed below `outputDir`. They run with `content`
+ * only: src/ssot/ reads the output, and nothing is written.
+ */
+export function generateBindings(contractsDir: string, outputDir: string): GenerateBinding[] {
+  return (STATIC.generate ?? []).map((binding) => ({
+    ...binding,
+    renderer: `${contractsDir}/${binding.renderer.slice('contracts/'.length)}`,
+    output: `${outputDir}/${binding.output}`,
+  }));
+}

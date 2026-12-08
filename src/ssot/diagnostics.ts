@@ -100,3 +100,26 @@ export function overlayError(file: string, violations: CheckViolation[]): Error 
   const other = errors(violations).find((v) => !/^\/actions\/\d+\//.test(v.path ?? ''));
   return other ? new Error(`Overlay '${file}' is invalid at ${other.path || '(the document)'}: ${other.reason}`) : undefined;
 }
+
+/**
+ * The error for the violations of the module `name` (micro.module), composed with the defaults it inherits, or
+ * undefined when it has none: an output that names no file or no template, the first in the order of `outputs`
+ * (the order the module declares them in).
+ */
+export function moduleError(name: string, outputs: string[], violations: CheckViolation[]): Error | undefined {
+  const found = errors(violations);
+  if (found.length === 0) return undefined;
+  const at = (v: CheckViolation) => outputs.findIndex((id) => v.path === `/outputs/${escape(id)}`);
+  const output = found
+    .filter((v) => v.kind === 'invariant' && at(v) >= 0)
+    .sort((a, b) => at(a) - at(b))[0];
+  if (output) {
+    const id = outputs[at(output)];
+    return new Error(
+      `outputs.${id} for module '${name}' is ${output.reason}. ` +
+        `Set it under defaults.outputs.${id} or modules.${name}.outputs.${id}, or disable it with enabled: false.`,
+    );
+  }
+  const [first] = found;
+  return new Error(`Module '${name}' is invalid at ${first.path || '(the module)'}: ${first.reason}`);
+}

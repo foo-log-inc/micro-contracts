@@ -74,7 +74,7 @@ export const handlers: CommandHandlers = {
 
         if (guardrailsConfig?.generated && guardrailsConfig.generated.length > 0) {
           const rule = generatedFilesRule();
-          const manifestDir = resolveManifestDir(opts.manifestDir, rule, configPath);
+          const manifestDir = await resolveManifestDir(opts.manifestDir, rule, configPath);
           if (fs.existsSync(manifestDir)) {
             const { manifest, changed } = await generateManifest(manifestDir, rule, {
               generatorVersion: VERSION,
@@ -108,7 +108,7 @@ export const handlers: CommandHandlers = {
 
       console.log(`Linting: ${specPath}\n`);
       const spec = loadOpenAPISpec(specPath);
-      const result = lintSpec(spec, { strict: opts.strict, screen: findSpecModule(specPath)?.screen });
+      const result = lintSpec(spec, { strict: opts.strict, screen: (await findSpecModule(specPath))?.screen });
 
       console.log(formatLintResults(result));
 
@@ -453,7 +453,7 @@ export const handlers: CommandHandlers = {
               const { config: guardrailsConfig } = loadGuardrailsConfigWithPath(opts.guardrails);
               if (guardrailsConfig?.generated && guardrailsConfig.generated.length > 0) {
                 const rule = generatedFilesRule(opts.guardrails);
-                const manifestDir = resolveManifestDir(opts.generatedDir, rule, configPath);
+                const manifestDir = await resolveManifestDir(opts.generatedDir, rule, configPath);
                 if (fs.existsSync(manifestDir)) {
                   const { manifest, changed } = await generateManifest(manifestDir, rule, {
                     generatorVersion: VERSION,
@@ -671,7 +671,7 @@ export const handlers: CommandHandlers = {
   manifest: async (opts) => {
     try {
       const rule = generatedFilesRule();
-      const baseDir = resolveManifestDir(opts.dir, rule);
+      const baseDir = await resolveManifestDir(opts.dir, rule);
 
       if (!fs.existsSync(baseDir)) {
         console.error(`Directory not found: ${baseDir}`);
