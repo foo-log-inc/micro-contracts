@@ -22,6 +22,7 @@ generators:
       emitClient: false
       emitValidators: true
       emitProgram: true
+      runtimeImport: behavior-contracts/runtime
 
 executionProfiles:
   local:
