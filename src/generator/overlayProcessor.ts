@@ -7,8 +7,8 @@
 
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
-import { MICRO_CONTRACTS_OPERATION_EXTENSIONS, resolveParameter } from '../types.js';
+import { resolveParameter } from '../types.js';
+import { checkOverlay, readYamlFile } from '../ssot/index.js';
 import type { OpenAPISpec, OperationObject, ParameterObject, ReferenceObject, ResponseObject } from '../types.js';
 import { bundleExternalRefs } from './specLoader.js';
 import { commentText, formatPropertyKey } from './typeGenerator.js';
@@ -34,8 +34,6 @@ interface OverlayAction {
   'x-micro-contracts-overlay-name'?: string;
 }
 
-/** Every key an overlay action may carry. Anything else is a typo or an invented setting. */
-const ACTION_KEYS = ['target', 'description', 'update', 'x-micro-contracts-overlay-name'];
 
 export interface ExtensionInfo {
   /** Extension name (e.g., 'requireAuth', 'tenantIsolation') */
@@ -127,12 +125,18 @@ export function processOverlays(
       throw new Error(`Overlay file not found: ${overlayFile} (resolved to ${overlayPath})`);
     }
 
-    const overlayContent = fs.readFileSync(overlayPath, 'utf-8');
-    const overlay = yaml.load(overlayContent) as OverlaySpec;
+    const overlay = readYamlFile(overlayPath) as OverlaySpec;
+    // The overlay is checked against its Contract (micro.overlay). An action reports its own violations when it is
+    // reached, so it fails only after every action before it applied, as each action is applied in turn.
+    const check = checkOverlay(overlayFile, overlay);
+    if (check.error) throw check.error;
 
     result.appliedOverlays.push(overlayFile);
 
+    let index = 0;
     for (const action of overlay.actions) {
+      const actionError = check.actionError(index++, action as unknown as Record<string, unknown>);
+      if (actionError) throw actionError;
       applyAction(
         result,
         overlay,
@@ -161,8 +165,6 @@ function applyAction(
   injectedKeys: Map<string, { overlay: string; content: unknown }>
 ): void {
   const { target, update } = action;
-
-  validateAction(action, overlayFile);
 
   // Parse the target JSONPath pattern
   const parsed = parseTarget(target);
@@ -241,36 +243,6 @@ function applyAction(
 
     // Extract extension info
     extractExtensionInfo(result.extensionInfo, parsed, action, declaredParams, apiPath, method);
-  }
-}
-
-/**
- * Reject action keys and injected extensions that nothing reads.
- *
- * An overlay that is accepted but does nothing is the worst outcome: the
- * declaration sits in the spec repository looking enforced while the generated
- * code carries none of it.
- */
-function validateAction(action: OverlayAction, overlayFile: string): void {
-  const unknownKeys = Object.keys(action).filter(key => !ACTION_KEYS.includes(key));
-  if (unknownKeys.length > 0) {
-    throw new Error(
-      `Overlay '${overlayFile}' has unsupported action ${unknownKeys.length === 1 ? 'key' : 'keys'}: ` +
-      `${unknownKeys.join(', ')}. Supported keys: ${ACTION_KEYS.join(', ')}. ` +
-      `Narrow an overlay through its target, not through a key the generator does not read.`
-    );
-  }
-
-  for (const key of Object.keys(action.update ?? {})) {
-    if (key.startsWith('x-micro-contracts-') && !MICRO_CONTRACTS_OPERATION_EXTENSIONS.includes(key)) {
-      throw new Error(
-        `Overlay '${overlayFile}' injects '${key}', which nothing reads. ` +
-        `The x-micro-contracts-* namespace belongs to the generator; injectable keys are ` +
-        `${MICRO_CONTRACTS_OPERATION_EXTENSIONS.join(', ')}. ` +
-        `To generate handlers for the selected operations, name the action with ` +
-        `x-micro-contracts-overlay-name; to carry your own data, use your own x-* key.`
-      );
-    }
   }
 }
 

@@ -20,7 +20,7 @@ const out = 'src/generated/behaviors';
 // `self` and of the referenced values of the Behaviors, and a part of the summary of their inputs, as in a run.
 const configFile = join(root, 'contracts', 'ssot.config.yaml');
 const [config] = parseYaml(readFileSync(configFile, 'utf8'), configFile) as [Config];
-const { files } = await compileBehaviors(directorySource(root, { config }), { out, check });
+const { files } = await compileBehaviors(directorySource(root, { config }), { out, check, validators: true });
 
 const drift = files.filter((f) => f.status === 'drift');
 if (check) {

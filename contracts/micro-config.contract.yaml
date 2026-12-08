@@ -13,7 +13,7 @@ schema:
     modules:
       type: object
       description: The modules by name.
-      additionalProperties: { x-ssot-type: micro.module }
+      additionalProperties: { $ref: "config-defs.yaml#/$defs/ModuleConfig" }
     spec: { $ref: "config-defs.yaml#/$defs/RemovedSpec" }
     docs: { $ref: "config-defs.yaml#/$defs/RemovedDocs" }
     spectral: { $ref: "config-defs.yaml#/$defs/RemovedSpectral" }

@@ -6,7 +6,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
+import { readYamlFile, validateGuardrailsConfig } from '../ssot/index.js';
 import type { GuardrailsConfig } from './types.js';
 
 /**
@@ -121,14 +121,10 @@ export function loadGuardrailsConfigWithPath(configPath?: string): LoadedGuardra
     };
   }
   
-  const content = fs.readFileSync(resolvedPath, 'utf-8');
-  const config = yaml.load(content) as GuardrailsConfig;
-  
-  // Validate basic structure
-  if (typeof config !== 'object' || config === null) {
-    throw new Error(`Invalid guardrails config: ${resolvedPath}`);
-  }
-  
+  const config = readYamlFile(resolvedPath) as GuardrailsConfig;
+  // The configuration is checked against its Contract (micro.guardrails).
+  validateGuardrailsConfig(resolvedPath, config);
+
   // Merge with defaults for any missing sections.
   // The config is protected whatever its own `protected` says, under every name it is
   // loaded as and the one it was loaded from: a change that edits the list deciding what

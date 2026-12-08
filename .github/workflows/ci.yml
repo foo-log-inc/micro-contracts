@@ -55,14 +55,16 @@ jobs:
       # package while version-sync reported the versions in sync.
       - name: Generate
         # Every generator of the repository: the CLI program (src/generated/) and docs/cli-reference.md of
-        # cli-contract.yaml, the embedded Contracts (src/generated/contracts/) and their Behaviors generated
-        # beforehand (src/generated/behaviors/) of contracts/, and the embeds of README.md and docs/. The agent
+        # cli-contract.yaml, the embedded Contracts (src/generated/contracts/), their Behaviors and checks generated
+        # beforehand (src/generated/behaviors/) and their types (src/generated/contract-types.ts) of contracts/,
+        # and the embeds of README.md and docs/. The agent
         # DSL module (src/generated/dsl/) is compared by its generator's own check, since a generation rewrites
         # the time in its manifest.
         run: |
           npm run contract:generate
           npm run embed
           npm run compile:behaviors
+          npm run types
           npm run docs:sync
           npx agent-runtime generate --config dsl/agent-runtime.config.yaml --check
       - name: Generated files match the committed files

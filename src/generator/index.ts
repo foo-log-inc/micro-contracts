@@ -21,6 +21,7 @@ import {
   validateConfigKeys,
   resolveOperation,
 } from '../types.js';
+import { readYamlFile } from '../ssot/index.js';
 import { generateTypes, operationTypeNames } from './typeGenerator.js';
 import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
@@ -126,8 +127,7 @@ export function findConfigFile(): string | null {
  * Load config from file (supports both legacy and multi-module formats)
  */
 export function loadConfig(configPath: string): MultiModuleConfig | GeneratorConfig {
-  const content = fs.readFileSync(configPath, 'utf-8');
-  const config = yaml.load(content) as MultiModuleConfig | GeneratorConfig;
+  const config = readYamlFile(configPath) as MultiModuleConfig | GeneratorConfig;
   if (isMultiModuleConfig(config)) {
     validateConfigKeys(config);
   }

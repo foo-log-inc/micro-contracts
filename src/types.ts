@@ -73,21 +73,6 @@ export interface OperationObject {
 }
 
 /**
- * The `x-micro-contracts-*` operation extensions above, as a runtime list.
- *
- * The namespace belongs to this tool, so a key in it that nothing reads is a
- * typo or an invented setting — see the overlay processor, which rejects one
- * rather than merging it into every operation and generating nothing.
- */
-export const MICRO_CONTRACTS_OPERATION_EXTENSIONS: readonly string[] = [
-  'x-micro-contracts-service',
-  'x-micro-contracts-method',
-  'x-micro-contracts-published',
-  'x-micro-contracts-non-exportable',
-  'x-micro-contracts-depend-on',
-];
-
-/**
  * Screen analytics event definition (used in x-events)
  * @deprecated Use InlineEventDefinition with inline x-event instead
  */
@@ -264,75 +249,24 @@ export interface SchemaObject {
 // Multi-Module Configuration
 // =============================================================================
 
-/**
- * Root configuration file structure
- */
-export interface MultiModuleConfig {
-  /** Default settings for all modules */
-  defaults?: ModuleDefaults;
-
-  /** Module definitions */
-  modules: Record<string, ModuleConfig>;
-}
-
-/**
- * Default settings applied to all modules (can be overridden per module)
- */
-export interface ModuleDefaults {
-  /** Contract package output config */
-  contract?: {
-    /** Output directory (supports {module} placeholder) */
-    output: string;
-    /** Path to custom Handlebars template for service interface generation */
-    serviceTemplate?: string;
-  };
-
-  /** Public contract extraction config */
-  contractPublic?: {
-    /** Output directory (supports {module} placeholder) */
-    output: string;
-  };
-
-  /** Server output config (legacy) */
-  server?: ServerConfig;
-
-  /** Frontend output config (legacy) */
-  frontend?: FrontendConfig;
-
-  /** Overlay configuration */
-  overlays?: OverlayConfig;
-
-  /** Flexible output configuration */
-  outputs?: Record<string, OutputConfig>;
-}
-
-/**
- * Overlay configuration
- */
-export interface OverlayConfig {
-  /** Shared overlays applied to all modules */
-  shared?: string[];
-  /** Collision policy: error | warn | last-wins */
-  collision?: 'error' | 'warn' | 'last-wins';
-}
-
-/**
- * Output configuration for flexible template-based generation
- */
-export interface OutputConfig {
-  /** Output file/directory path (supports {module} placeholder) */
-  output: string;
-  /** Template file path (relative to spec/) */
-  template: string;
-  /** Don't overwrite if file exists */
-  overwrite?: boolean;
-  /** Condition for generating this output */
-  condition?: 'hasPublicEndpoints' | 'hasOverlays' | 'always';
-  /** Enable/disable this output */
-  enabled?: boolean;
-  /** Template-specific configuration */
-  config?: Record<string, unknown>;
-}
+// The configuration types are generated from the Contracts of contracts/ (micro.config, micro.module): the
+// Contract is what loadConfig checks a configuration against, so its type and its check cannot disagree.
+export type {
+  MultiModuleConfig,
+  ModuleDefaults,
+  ModuleConfig,
+  OverlayConfig,
+  OutputConfig,
+  OutputsConfig,
+  ServerConfig,
+  ModuleServerConfig,
+  FrontendConfig,
+  ModuleFrontendConfig,
+  ContractConfig,
+  ContractPublicConfig,
+} from './generated/contract-types.js';
+import type { MultiModuleConfig, ModuleConfig, ModuleDefaults } from './generated/contract-types.js';
+export { validateConfigKeys } from './ssot/index.js';
 
 /**
  * Dependency reference format: {module}.{service}.{method}
@@ -368,76 +302,6 @@ export interface ModuleDependencies {
   operationLevelDeps: Map<string, DependencyRef[]>;  // operationId -> deps
   /** All unique dependencies */
   allDeps: DependencyRef[];
-}
-
-/**
- * Per-module configuration
- */
-export interface ModuleConfig {
-  /** Path to OpenAPI spec file (required) */
-  openapi: string;
-
-  /** Enable screen spec mode (parses x-screen-* extensions into ScreenContext) */
-  screen?: boolean;
-
-  /** Override contract output */
-  contract?: {
-    output?: string;
-    /** Path to custom Handlebars template for service interface generation */
-    serviceTemplate?: string;
-  };
-
-  /** Override public contract output */
-  contractPublic?: {
-    output?: string;
-  };
-
-  /** Override server config (legacy) */
-  server?: ServerConfig & {
-    /** Disable server generation for this module */
-    enabled?: boolean;
-  };
-
-  /** Override frontend config (legacy) */
-  frontend?: FrontendConfig & {
-    /** Disable frontend generation for this module */
-    enabled?: boolean;
-  };
-
-  /** Module-specific overlays */
-  overlays?: string[];
-
-  /** Module-specific output overrides */
-  outputs?: Record<string, Partial<OutputConfig> & { enabled?: boolean }>;
-
-  /** Explicit dependencies (must be subset of OpenAPI x-micro-contracts-depend-on) */
-  dependsOn?: string[];
-}
-
-/**
- * Server generation config
- */
-export interface ServerConfig {
-  /** Output file path for the generated routes (supports {module} placeholder) */
-  output?: string;
-  /** Path to the Handlebars template rendering the routes file */
-  template?: string;
-  /** Path to services object in Fastify (supports {module} placeholder) */
-  servicesPath?: string;
-}
-
-/**
- * Frontend generation config
- */
-export interface FrontendConfig {
-  /** Output directory (supports {module} placeholder) */
-  output?: string;
-  /** Path to the Handlebars template rendering the client file */
-  template?: string;
-  /** Client file name */
-  client?: string;
-  /** Service re-exports file name */
-  service?: string;
 }
 
 /**
@@ -575,107 +439,6 @@ export interface GeneratorConfig {
  */
 export function isMultiModuleConfig(config: unknown): config is MultiModuleConfig {
   return typeof config === 'object' && config !== null && 'modules' in config;
-}
-
-// =============================================================================
-// Config Validation
-// =============================================================================
-
-/**
- * Allowed keys per config object, mirroring the interfaces above.
- *
- * A key absent here is rejected, so a key added to an interface without being
- * added here fails loudly on first use instead of being silently ignored —
- * which is how `server.template` went unnoticed.
- *
- * `'*'` means "any key, each value validated against the given spec"
- * (used for the `modules` and `outputs` records).
- */
-type KeySpec = { [key: string]: KeySpec | null };
-
-const SERVER_KEYS: KeySpec = { output: null, template: null, servicesPath: null };
-const FRONTEND_KEYS: KeySpec = { output: null, template: null, client: null, service: null };
-const OUTPUT_KEYS: KeySpec = {
-  output: null, template: null, overwrite: null, condition: null, enabled: null, config: null,
-};
-const CONTRACT_KEYS: KeySpec = { output: null, serviceTemplate: null };
-
-const MODULE_KEYS: KeySpec = {
-  openapi: null,
-  screen: null,
-  contract: CONTRACT_KEYS,
-  contractPublic: { output: null },
-  server: { ...SERVER_KEYS, enabled: null },
-  frontend: { ...FRONTEND_KEYS, enabled: null },
-  overlays: null,
-  outputs: { '*': OUTPUT_KEYS },
-  dependsOn: null,
-};
-
-const CONFIG_KEYS: KeySpec = {
-  defaults: {
-    contract: CONTRACT_KEYS,
-    contractPublic: { output: null },
-    server: SERVER_KEYS,
-    frontend: FRONTEND_KEYS,
-    overlays: { shared: null, collision: null },
-    outputs: { '*': OUTPUT_KEYS },
-  },
-  modules: { '*': MODULE_KEYS },
-};
-
-/** Keys removed from the config format, with the replacement to use instead. */
-const REMOVED_KEYS: Record<string, string> = {
-  'defaults.docs': 'documentation generation was removed; run @redocly/cli against the generated spec',
-  'defaults.spectral': 'declare a lint command (e.g. npx @redocly/cli lint {files}) under checks in guardrails.yaml',
-  'defaults.sharedModuleName': 'never had an effect',
-  'spec': 'never had an effect; module spec paths come from modules.<name>.openapi',
-  'defaults.templates': 'use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate',
-  'defaults.server.routes': 'the file name is part of server.output (e.g. server/src/{module}/routes.generated.ts)',
-  'defaults.frontend.shared': 'no longer generated; declare an entry under outputs instead',
-};
-
-function collectUnknownKeys(value: unknown, spec: KeySpec, trail: string, found: string[]): void {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return;
-
-  const wildcard = spec['*'];
-  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-    const keyPath = trail ? `${trail}.${key}` : key;
-
-    if (wildcard !== undefined) {
-      if (wildcard) collectUnknownKeys(child, wildcard, keyPath, found);
-      continue;
-    }
-
-    if (!(key in spec)) {
-      // Report against the shape, not the module name, so `modules.a.templates`
-      // and `defaults.templates` share one migration hint.
-      const shapePath = trail.replace(/^modules\.[^.]+/, 'defaults');
-      const hint = REMOVED_KEYS[shapePath ? `${shapePath}.${key}` : key]
-        ?? REMOVED_KEYS[`defaults.${key}`];
-      found.push(`${keyPath}${hint ? ` (${hint})` : ''}`);
-      continue;
-    }
-
-    const childSpec = spec[key];
-    if (childSpec) collectUnknownKeys(child, childSpec, keyPath, found);
-  }
-}
-
-/**
- * Reject unknown config keys. A mistyped or removed key must fail loudly:
- * silently ignoring it looks like the setting was honored.
- */
-export function validateConfigKeys(config: unknown): void {
-  const unknown: string[] = [];
-  collectUnknownKeys(config, CONFIG_KEYS, '', unknown);
-
-  if (unknown.length > 0) {
-    throw new Error(
-      `Unknown configuration ${unknown.length === 1 ? 'key' : 'keys'}:\n` +
-      unknown.map(k => `  - ${k}`).join('\n')
-    );
-  }
 }
 
 /**

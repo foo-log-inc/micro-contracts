@@ -6,6 +6,33 @@
 # `unknown-key`. A member that the format had and removed is declared with a Removed<Name> definition: its
 # violation has the code `removed-key` and, as its message, what to use instead.
 $defs:
+  ModuleConfig:
+    type: object
+    description: A module, what it overrides of the defaults and its OpenAPI document.
+    properties:
+      openapi: { type: string, description: Path to the OpenAPI document of the module. }
+      screen: { type: boolean, description: Whether the document is a screen spec (x-screen-* extensions). }
+      contract: { $ref: "#/$defs/ContractConfig" }
+      contractPublic: { $ref: "#/$defs/ContractPublicConfig" }
+      server: { $ref: "#/$defs/ModuleServerConfig" }
+      frontend: { $ref: "#/$defs/ModuleFrontendConfig" }
+      overlays:
+        type: array
+        items: { type: string }
+        description: Overlay files of the module, applied after the shared ones.
+      outputs: { $ref: "#/$defs/OutputsConfig" }
+      dependsOn:
+        type: array
+        items: { type: string }
+        description: The operations of other modules the module depends on, as <module>.<service>.<method>.
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    required: [openapi]
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
   ContractConfig:
     type: object
     properties:

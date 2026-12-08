@@ -5,42 +5,13 @@
  * that protect generated artifacts and enforce change policies.
  */
 
-/**
- * Guardrails configuration file structure (guardrails.yaml)
- */
-export interface GuardrailsConfig {
-  /**
-   * Paths that can be edited in normal development PRs
-   * Supports glob patterns and negation (prefix with !)
-   */
-  allowed?: string[];
+// The configuration types are generated from the Contract of the guardrails configuration (micro.guardrails), the
+// Contract loadGuardrailsConfig checks a configuration against.
+import type { CheckCommandConfig, GuardrailsConfig } from '../generated/contract-types.js';
+export type { CheckCommandConfig, GuardrailsConfig };
 
-  /**
-   * Paths that require special approval (e.g., security config, CI)
-   * Supports glob patterns and negation (prefix with !)
-   */
-  protected?: string[];
-
-  /**
-   * Paths for generated artifacts (committed but only modified via generate)
-   * Supports glob patterns and negation (prefix with !)
-   */
-  generated?: string[];
-
-  /**
-   * Check command configurations
-   * Define custom commands for each guardrail check
-   */
-  checks?: ChecksConfig;
-}
-
-/**
- * Configuration for guardrail check commands
- */
-export interface ChecksConfig {
-  /** Checks by name; every one runs its own command */
-  [key: string]: CheckCommandConfig | undefined;
-}
+/** The check commands of a guardrails configuration, by name; every one runs its own command. */
+export type ChecksConfig = NonNullable<GuardrailsConfig['checks']>;
 
 /**
  * Gate numbers for guardrail checks
@@ -51,40 +22,7 @@ export interface ChecksConfig {
  * Gate 4: Code Quality (code-lint, code-typecheck, code-test)
  * Gate 5: Doc Consistency & Static Analysis (docs-sync, docs-links, security)
  */
-export type GateNumber = 1 | 2 | 3 | 4 | 5;
-
-/**
- * Configuration for a single check command
- */
-export interface CheckCommandConfig {
-  /**
-   * Command template to run.
-   * Supports placeholders:
-   * - {files} - space-separated list of target files (auto-detected)
-   * - {cwd} - current working directory
-   * 
-   * @example
-   * command: "npx @redocly/cli lint {files} --config spec/redocly.yaml"
-   */
-  command: string;
-
-  /**
-   * Whether this check is enabled (default: true)
-   */
-  enabled?: boolean;
-
-  /**
-   * Gate number this check belongs to (1-5)
-   * Used with --gate option to run checks by gate
-   * 
-   * Gate 1: Change Allowlist
-   * Gate 2: OpenAPI Contract Validation
-   * Gate 3: Generated Artifact Integrity
-   * Gate 4: Code Quality
-   * Gate 5: Doc Consistency & Static Analysis
-   */
-  gate?: GateNumber;
-}
+export type GateNumber = NonNullable<CheckCommandConfig['gate']>;
 
 /**
  * Result of allowlist verification

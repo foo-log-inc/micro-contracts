@@ -12,21 +12,16 @@
  * whatever the spec happens to define under that name, or to nothing at all.
  */
 
-import fs from 'fs';
 import path from 'path';
 import { isDeepStrictEqual } from 'util';
-import yaml from 'js-yaml';
+import { readYamlFile } from '../ssot/index.js';
 import type { OpenAPISpec } from '../types.js';
 import { parseComponentRef } from '../types.js';
 
-/** Parse a YAML or JSON document. */
+/** Parse a YAML or JSON document (by the parser of ssot-contracts; JSON is YAML). */
 function readDocument(filePath: string): unknown {
-  const content = fs.readFileSync(filePath, 'utf-8');
-
-  if (filePath.endsWith('.yaml') || filePath.endsWith('.yml')) {
-    return yaml.load(content);
-  } else if (filePath.endsWith('.json')) {
-    return JSON.parse(content);
+  if (filePath.endsWith('.yaml') || filePath.endsWith('.yml') || filePath.endsWith('.json')) {
+    return readYamlFile(filePath);
   }
   throw new Error(`Unsupported file format: ${filePath}`);
 }
