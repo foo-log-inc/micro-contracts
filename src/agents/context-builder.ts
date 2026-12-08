@@ -64,7 +64,7 @@ async function loadModules(
   const modules: ModuleEntry[] = [];
   for (const [name, modConfig] of Object.entries(config.modules)) {
     if (moduleName && name !== moduleName) continue;
-    const specPath = path.resolve(path.dirname(resolved), modConfig.openapi);
+    const specPath = path.resolve(modConfig.openapi);
     if (!fs.existsSync(specPath)) continue;
     const spec = readInput(`OpenAPI spec ${specPath}`, () => loadOpenAPISpec(specPath));
     modules.push({ name, spec, specPath, screen: (await resolveModuleConfig(name, modConfig, config.defaults)).screen });
@@ -82,13 +82,12 @@ function formatSpec(_spec: OpenAPISpec, specPath: string): string {
   return raw;
 }
 
-function collectOverlays(config: MultiModuleConfig, configPath: string): string[] {
+function collectOverlays(config: MultiModuleConfig): string[] {
   const overlays: string[] = [];
-  const baseDir = path.dirname(configPath);
 
   const sharedOverlays = config.defaults?.overlays?.shared ?? [];
   for (const o of sharedOverlays) {
-    const p = path.resolve(baseDir, o);
+    const p = path.resolve(o);
     if (fs.existsSync(p)) {
       overlays.push(`### ${o}\n\n\`\`\`yaml\n${fs.readFileSync(p, "utf-8")}\n\`\`\``);
     }
@@ -97,7 +96,7 @@ function collectOverlays(config: MultiModuleConfig, configPath: string): string[
   for (const [, modConfig] of Object.entries(config.modules)) {
     const modOverlays = modConfig.overlays ?? [];
     for (const o of modOverlays) {
-      const p = path.resolve(baseDir, o);
+      const p = path.resolve(o);
       if (fs.existsSync(p)) {
         overlays.push(`### ${o}\n\n\`\`\`yaml\n${fs.readFileSync(p, "utf-8")}\n\`\`\``);
       }
@@ -107,11 +106,11 @@ function collectOverlays(config: MultiModuleConfig, configPath: string): string[
   return overlays;
 }
 
-function buildDepsSection(config: MultiModuleConfig, configPath: string): string | null {
+function buildDepsSection(config: MultiModuleConfig): string | null {
   const lines: string[] = [];
 
   for (const [name, modConfig] of Object.entries(config.modules)) {
-    const specPath = path.resolve(path.dirname(configPath), modConfig.openapi);
+    const specPath = path.resolve(modConfig.openapi);
     if (!fs.existsSync(specPath)) continue;
     const spec = readInput(`OpenAPI spec ${specPath}`, () => loadOpenAPISpec(specPath));
     const deps = spec.info["x-micro-contracts-depend-on"] ?? [];
@@ -152,12 +151,12 @@ export async function buildAuditOpenapiContext(
     }
   }
 
-  const overlays = collectOverlays(config, resolved);
+  const overlays = collectOverlays(config);
   if (overlays.length > 0) {
     sections.push(`## Existing Overlays\n\n${overlays.join("\n\n")}`);
   }
 
-  const deps = buildDepsSection(config, resolved);
+  const deps = buildDepsSection(config);
   if (deps) {
     sections.push(`## Module Dependency Graph\n\n${deps}`);
   }
@@ -169,7 +168,7 @@ export async function buildReviewPublishedContext(
   configPath: string | undefined,
   moduleName: string | undefined,
 ): Promise<string> {
-  const { config, configPath: resolved, modules } = await loadModules(configPath, moduleName);
+  const { config, modules } = await loadModules(configPath, moduleName);
   const sections: string[] = [];
 
   sections.push("# Published API Review Request");
@@ -208,7 +207,7 @@ export async function buildReviewPublishedContext(
     }
   }
 
-  const deps = buildDepsSection(config, resolved);
+  const deps = buildDepsSection(config);
   if (deps) {
     sections.push(`## Module Dependency Graph\n\n${deps}`);
   }
@@ -258,7 +257,7 @@ export async function buildProposeOverlaysContext(
     );
   }
 
-  const overlays = collectOverlays(config, resolved);
+  const overlays = collectOverlays(config);
   if (overlays.length > 0) {
     sections.push(`## Existing Overlays\n\n${overlays.join("\n\n")}`);
   } else {
@@ -332,7 +331,7 @@ export async function buildAuditGuardrailsContext(
     );
 
     for (const [name, modConfig] of Object.entries(config.modules)) {
-      const specPath = path.resolve(path.dirname(resolved), modConfig.openapi);
+      const specPath = path.resolve(modConfig.openapi);
       if (fs.existsSync(specPath)) {
         sections.push(`## Module Spec: ${name}\n\nPath: ${modConfig.openapi}`);
       }

@@ -49,6 +49,46 @@ export function sourcePath(file: string): string {
   return `/${path.relative(ROOT, path.resolve(file)).split(path.sep).join('/')}`;
 }
 
+/** The members of a project configuration that name the files its modules read. */
+interface ModuleInputs {
+  defaults?: { overlays?: { shared?: unknown } };
+  modules: Record<string, { openapi?: unknown; overlays?: unknown }>;
+}
+
+/**
+ * `config`, read from the file `configFile`, with the files its modules read (each module's OpenAPI document and the
+ * overlays, shared and the module's own) named from the working directory. They are written relative to the
+ * directory of the configuration file: this is the one place that decides it, so that every command reads the same
+ * files whichever directory it runs in. A path that names the same file from the working directory is kept as
+ * written; an absolute path is kept.
+ */
+export function withModuleInputsFromConfigDir<T extends ModuleInputs>(config: T, configFile: string): T {
+  const dir = path.dirname(path.resolve(configFile));
+  const fromDir = (file: unknown): unknown => {
+    if (typeof file !== 'string' || path.isAbsolute(file)) return file;
+    const resolved = path.resolve(dir, file);
+    return path.resolve(file) === resolved ? file : path.relative(process.cwd(), resolved);
+  };
+  const files = (list: unknown): unknown => (Array.isArray(list) ? list.map(fromDir) : list);
+  const shared = config.defaults?.overlays?.shared;
+  return {
+    ...config,
+    ...(shared === undefined
+      ? {}
+      : { defaults: { ...config.defaults, overlays: { ...config.defaults!.overlays, shared: files(shared) } } }),
+    modules: Object.fromEntries(
+      Object.entries(config.modules).map(([name, module]) => [
+        name,
+        {
+          ...module,
+          ...(module.openapi === undefined ? {} : { openapi: fromDir(module.openapi) }),
+          ...(module.overlays === undefined ? {} : { overlays: files(module.overlays) }),
+        },
+      ]),
+    ),
+  };
+}
+
 /** A rule of the compose of a binding that lays a value over elements (compose.overlay of ssot-contracts). */
 type OverlayRule = NonNullable<NonNullable<Binding['compose']>['overlay']>[number];
 

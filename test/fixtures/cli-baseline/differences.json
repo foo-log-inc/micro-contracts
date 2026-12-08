@@ -496,5 +496,29 @@
     "field": "stderr",
     "category": "MC-D9",
     "reason": "Wording of an overlay collision (ssot-contracts 0.21.6 compose.overlay with value): \"Overlay collision:\" and the message of ssot-contracts, which names the action of the later overlay, the position in the document (a JSON Pointer of the operation and the member) and the file of the earlier overlay; the same command fails with the same exit code at the same operation and status (the processor wrote \"<path>:<method>:response:<status>: <earlier> vs <later>\")"
+  },
+  {
+    "id": "captured/pipeline/008 [\"generate\",\"--config\",\"conf/real.yaml\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#220 (a config passed with -c from another directory: deps reads the OpenAPI document of a module relative to the config file while generate read it relative to the working directory, and generate fails): every command reads the files of a module (the OpenAPI document and the overlays) relative to the config file. The input conf/real.yaml names api/core.yaml, which is relative to the working directory: generate now looks for conf/api/core.yaml and fails with \"OpenAPI spec not found\" and exit code 1, writing no file (it read <root>/api/core.yaml, the file deps and lint do not read for this config)"
+  },
+  {
+    "id": "captured/pipeline/008 [\"generate\",\"--config\",\"conf/real.yaml\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#220 (a config passed with -c from another directory: deps reads the OpenAPI document of a module relative to the config file while generate read it relative to the working directory, and generate fails): every command reads the files of a module (the OpenAPI document and the overlays) relative to the config file. The input conf/real.yaml names api/core.yaml, which is relative to the working directory: generate now looks for conf/api/core.yaml and fails with \"OpenAPI spec not found\" and exit code 1, writing no file (it read <root>/api/core.yaml, the file deps and lint do not read for this config)"
+  },
+  {
+    "id": "captured/pipeline/008 [\"generate\",\"--config\",\"conf/real.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#220 (a config passed with -c from another directory: deps reads the OpenAPI document of a module relative to the config file while generate read it relative to the working directory, and generate fails): every command reads the files of a module (the OpenAPI document and the overlays) relative to the config file. The input conf/real.yaml names api/core.yaml, which is relative to the working directory: generate now looks for conf/api/core.yaml and fails with \"OpenAPI spec not found\" and exit code 1, writing no file (it read <root>/api/core.yaml, the file deps and lint do not read for this config)"
+  },
+  {
+    "id": "captured/pipeline/008 [\"generate\",\"--config\",\"conf/real.yaml\"]",
+    "field": "files",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#220 (a config passed with -c from another directory: deps reads the OpenAPI document of a module relative to the config file while generate read it relative to the working directory, and generate fails): every command reads the files of a module (the OpenAPI document and the overlays) relative to the config file. The input conf/real.yaml names api/core.yaml, which is relative to the working directory: generate now looks for conf/api/core.yaml and fails with \"OpenAPI spec not found\" and exit code 1, writing no file (it read <root>/api/core.yaml, the file deps and lint do not read for this config)"
   }
 ]

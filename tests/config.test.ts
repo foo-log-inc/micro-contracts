@@ -133,6 +133,31 @@ modules:
 
     expect(() => loadConfig(configPath)).toThrow(/modules\.bff\.server\.tempalte/);
   });
+
+  it('reads the files of a module relative to the config file, from any working directory', () => {
+    // A config in another directory (passed with --config): generate, deps and lint read the same files.
+    const configPath = path.join(tmpDir, 'conf', 'micro-contracts.config.yaml');
+    fs.mkdirSync(path.join(tmpDir, 'conf', 'openapi'), { recursive: true });
+    fs.writeFileSync(configPath, `
+defaults:
+  overlays:
+    shared: [overlays/shared.yaml, ${path.join(tmpDir, 'abs.yaml')}]
+modules:
+  core:
+    openapi: openapi/core.yaml
+    overlays: [overlays/core.yaml]
+`);
+
+    const config = loadConfig(configPath) as { defaults: { overlays: { shared: string[] } }; modules: Record<string, { openapi: string; overlays: string[] }> };
+
+    const conf = path.join(tmpDir, 'conf');
+    expect(path.resolve(config.modules.core.openapi)).toBe(path.join(conf, 'openapi/core.yaml'));
+    expect(config.modules.core.overlays.map((file) => path.resolve(file))).toEqual([path.join(conf, 'overlays/core.yaml')]);
+    expect(config.defaults.overlays.shared.map((file) => path.resolve(file))).toEqual([
+      path.join(conf, 'overlays/shared.yaml'),
+      path.join(tmpDir, 'abs.yaml'),
+    ]);
+  });
 });
 
 describe('resolveModuleConfig', () => {

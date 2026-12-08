@@ -25,10 +25,9 @@ export async function findOpenAPISpecs(_options: CheckOptions): Promise<string[]
   if (configPath) {
     const config = loadConfig(configPath);
     if (isMultiModuleConfig(config)) {
-      const configDir = path.dirname(configPath);
       const declared = Object.entries(config.modules).map(([moduleName, moduleConfig]) => ({
         moduleName,
-        specPath: path.resolve(configDir, moduleConfig.openapi),
+        specPath: path.resolve(moduleConfig.openapi),
       }));
 
       const missing = declared.filter(({ specPath }) => !fs.existsSync(specPath));

@@ -165,14 +165,13 @@ export async function buildExternalInsight(
     throw new Error("Insight provider requires multi-module config with modules.");
   }
 
-  const configDir = path.dirname(configPath);
   const defaults = config.defaults ?? {};
   const moduleContexts: ModuleContext[] = [];
   const contractOutputByModule = new Map<string, string>();
 
   for (const [moduleName, moduleConfig] of Object.entries(config.modules)) {
     const resolved = await resolveModuleConfig(moduleName, moduleConfig, defaults);
-    const openapiAbs = path.resolve(configDir, resolved.openapi);
+    const openapiAbs = path.resolve(resolved.openapi);
     if (!fs.existsSync(openapiAbs)) {
       continue;
     }

@@ -80,7 +80,8 @@ modules:
 
       const config = loadConfig(configPath) as MultiModuleConfig;
       expect(config.modules.core).toBeDefined();
-      expect(config.modules.core.openapi).toBe('docs/openapi.yaml');
+      // Read relative to the config file, and named from the working directory.
+      expect(path.resolve(config.modules.core.openapi)).toBe(path.join(tmpDir, 'docs/openapi.yaml'));
     });
   });
 

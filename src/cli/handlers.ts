@@ -608,7 +608,7 @@ export const handlers: CommandHandlers = {
       for (const [moduleName, moduleConfig] of Object.entries(config.modules)) {
         if (opts.module && moduleName !== opts.module) continue;
 
-        const openapiPath = path.resolve(path.dirname(configPath), moduleConfig.openapi);
+        const openapiPath = path.resolve(moduleConfig.openapi);
         if (!fs.existsSync(openapiPath)) {
           // Skipping the module would present a dependency graph, impact
           // analysis or validation result that silently omits it.

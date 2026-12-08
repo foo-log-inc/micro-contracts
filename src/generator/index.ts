@@ -21,7 +21,7 @@ import {
   validateConfigKeys,
   resolveOperation,
 } from '../types.js';
-import { loadOpenAPISpec, readYamlFile, resolveModules } from '../ssot/index.js';
+import { loadOpenAPISpec, readYamlFile, resolveModules, withModuleInputsFromConfigDir } from '../ssot/index.js';
 import { generateTypes, operationTypeNames } from './typeGenerator.js';
 import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
@@ -129,6 +129,7 @@ export function loadConfig(configPath: string): MultiModuleConfig | GeneratorCon
   const config = readYamlFile(configPath) as MultiModuleConfig | GeneratorConfig;
   if (isMultiModuleConfig(config)) {
     validateConfigKeys(config);
+    return withModuleInputsFromConfigDir(config, configPath);
   }
   return config;
 }
@@ -148,7 +149,7 @@ export async function findSpecModule(specPath: string): Promise<ResolvedModuleCo
 
   const target = path.resolve(specPath);
   for (const [moduleName, moduleConfig] of Object.entries(config.modules)) {
-    if (path.resolve(path.dirname(configPath), moduleConfig.openapi) === target) {
+    if (path.resolve(moduleConfig.openapi) === target) {
       return resolveModuleConfig(moduleName, moduleConfig, config.defaults);
     }
   }

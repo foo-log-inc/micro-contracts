@@ -11,7 +11,13 @@
 - OpenAPI の文書の外部の `$ref` の取り込みを、ssot-contracts の合成（contracts/ssot.config.yaml の OpenAPI の文書の binding の `compose.refs` の方式 `bundle`）に置き換えた。取り込める位置は、従来と同じく Components Object の section と `x-` の section の `#/components/<section>/<name>` である。
 - overlay の適用（action の target が選ぶ operation への parameters・responses・その他の member の重ね合わせ、衝突の方針、overlay の値の外部の `$ref` の取り込み）を、ssot-contracts の合成（`compose.overlay` の `value` の規則）に置き換えた。利用者の overlay の文書は、実行ごとに合成の規則に変換する（src/ssot/config.ts）。どの action がどの operation に重なったかは、合成の記録（`overlay-applied`）から読む。`processOverlays` と `loadOpenAPISpec` は従来どおり同期の関数である。
 
+### 修正
+
+- 別のディレクトリの設定を `-c`（`--config`）で渡すと、`deps`・`lint` などは module の OpenAPI の文書を設定のファイルのディレクトリから読み、`generate` は作業ディレクトリから読んで失敗していた欠陥を修正した（foo-log-inc/micro-contracts#220「別のディレクトリの設定を -c で渡すと、deps と generate で openapi のパスの基準が異なり generate が失敗する」）。module の OpenAPI の文書と overlay（`defaults.overlays.shared`・`modules.<名前>.overlays`）の相対のパスは、全ての command で設定のファイルのディレクトリから読む。決めるのは設定の読み込み（`loadConfig`）の 1 か所である。
+
 ### 利用者への影響
+
+- 作業ディレクトリと異なるディレクトリの設定を `generate` に渡し、module の `openapi`・`overlays` を作業ディレクトリからの相対のパスで書いていた場合は、設定のファイルのディレクトリからの相対のパスに書き換える。`loadConfig` が返す設定の `openapi`・`overlays` は、作業ディレクトリから同じファイルを指すパスになる（設定が作業ディレクトリにある場合は書いたまま）。出力のパスと template のパスは従来どおり作業ディレクトリから読む。
 
 - 設定の値の型の誤り（例: `modules.<名前>.openapi` が文字列でない、`modules` が mapping でない、`outputs.<ID>.condition` が `hasPublicEndpoints`・`hasOverlays`・`always` のいずれでもない）を、`Invalid configuration value(s):` の誤りとして拒否する。従来は検査せず、後の処理で失敗するか、値を無視していた。`validateConfigKeys` も同じ検査を行う。
 - guardrails の設定の値の型の誤り（例: `allowed` が文字列の配列でない、`checks.<名前>.command` が無い、`gate` が 1〜5 でない）と、mapping でない設定（配列など）を `Invalid guardrails config: <path>` として拒否する。従来は mapping でない値（配列を除く）だけを拒否していた。

@@ -33,6 +33,7 @@ import {
 } from './diagnostics.js';
 
 export type { DocumentKind } from './config.js';
+export { withModuleInputsFromConfigDir } from './config.js';
 export type { DocumentInput } from './source.js';
 
 /** A violation of a Contract, as ssot-contracts reports it. */
