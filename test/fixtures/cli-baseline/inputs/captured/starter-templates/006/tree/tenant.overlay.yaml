@@ -1,0 +1,8 @@
+
+overlay: 1.0.0
+info: { title: tenant, version: 1.0.0 }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'tenant-isolation')]"
+    update:
+      parameters:
+        - { name: X-Tenant-Id, in: header, required: true, schema: { type: string } }

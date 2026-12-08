@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info:
+  title: Shop
+  version: 1.0.0
+paths:
+  /api/v1/order-items:
+    get:
+      operationId: listOrderItems
+      responses:
+        '200':
+          description: OK
+    post:
+      responses:
+        '201':
+          description: Created
+  /api/v1/order-items/{id}:
+    get:
+      responses:
+        '200':
+          description: OK
+    delete:
+      x-micro-contracts-service: Orders
+      responses:
+        '204':
+          description: Deleted
+  /{tenant}/status:
+    get:
+      responses:
+        '200':
+          description: OK

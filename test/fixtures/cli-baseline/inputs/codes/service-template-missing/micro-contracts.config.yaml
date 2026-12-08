@@ -1,0 +1,6 @@
+defaults:
+  contract:
+    serviceTemplate: templates/nosuch.hbs
+modules:
+  app:
+    openapi: spec.yaml

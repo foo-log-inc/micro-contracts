@@ -1,0 +1,19 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: api/orders/openapi.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: Orders
+  version: 1.0.0
+paths:
+  /orders:
+    get:
+      operationId: getOrders
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getOrders
+      responses:
+        '200':
+          description: ok

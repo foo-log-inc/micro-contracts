@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info:
+  title: Codes
+  version: 1.0.0
+paths:
+  /items:
+    get:
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: listItems
+      operationId: listItems
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        owner:
+          $ref: '#/definitions/Owner'

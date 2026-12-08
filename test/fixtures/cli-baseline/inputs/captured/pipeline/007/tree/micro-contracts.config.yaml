@@ -1,0 +1,10 @@
+defaults:
+  contract:
+    output: packages/contract/{module}
+  outputs:
+    routes:
+      output: server/src/{module}/routes.generated.ts
+      template: routes.hbs
+modules:
+  core:
+    openapi: api/core.yaml

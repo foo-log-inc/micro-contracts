@@ -1,0 +1,19 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec/core/openapi/core.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.0
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /a:
+    get:
+      operationId: getA
+      x-micro-contracts-service: A
+      x-micro-contracts-method: get
+      responses:
+        '200':
+          description: ok

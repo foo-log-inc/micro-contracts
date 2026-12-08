@@ -1,0 +1,56 @@
+defaults:
+  contract:
+    output: contract/{module}
+  contractPublic:
+    output: contract-published/{module}
+  overlays:
+    shared: []
+    collision: error
+  outputs:
+    server-routes:
+      output: server/routes.generated.ts
+      template: templates/fastify-routes.hbs
+      config:
+        contractPackage: ../contract/{module}
+        servicesPath: fastify.services.{module}
+    lambda-routes:
+      output: server/lambda.generated.ts
+      template: templates/lambda-routes.hbs
+      config:
+        contractPackage: ../contract/{module}
+        servicesPath: fastify.services.{module}
+    overlay-adapter:
+      output: server/overlayAdapter.generated.ts
+      template: templates/overlay-adapter.hbs
+      config:
+        contractPackage: ../contract/{module}
+        servicesPath: fastify.services.{module}
+      condition: hasOverlays
+    frontend-client:
+      output: frontend/api.generated.ts
+      template: templates/fetch-client.hbs
+      config:
+        contractPackage: ../contract/{module}
+        servicesPath: fastify.services.{module}
+    shared-client:
+      output: frontend/shared.api.generated.ts
+      template: templates/fetch-client.hbs
+      config:
+        contractPackage: ../contract-published/{module}
+      condition: hasPublicEndpoints
+    service-stubs:
+      output: server/services.stubs.ts
+      template: templates/service-stubs.hbs
+      config:
+        contractPackage: ../contract/{module}
+        servicesPath: fastify.services.{module}
+    overlay-stubs:
+      output: server/overlays.stubs.ts
+      template: templates/overlay-stubs.hbs
+      config:
+        contractPackage: ../contract/{module}
+        servicesPath: fastify.services.{module}
+      condition: hasOverlays
+modules:
+  m:
+    openapi: spec.yaml

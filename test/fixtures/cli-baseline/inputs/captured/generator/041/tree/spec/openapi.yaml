@@ -1,0 +1,43 @@
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /users/{userId}/orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      operationId: getOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getOrder
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+components:
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+  schemas:
+    Order:
+      type: object
+      properties:
+        orderId:
+          type: string

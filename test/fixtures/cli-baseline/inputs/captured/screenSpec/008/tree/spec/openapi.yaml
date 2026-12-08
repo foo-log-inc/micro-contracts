@@ -1,0 +1,132 @@
+openapi: 3.1.0
+info:
+  title: Inline Event Test
+  version: 1.0.0
+servers:
+  - url: /
+paths:
+  /calendar/{yearMonth}:
+    get:
+      operationId: renderCalendarPage
+      summary: Calendar page
+      security:
+        - session: []
+      x-screen-const: CALENDAR
+      x-screen-id: SCR-010
+      x-screen-name: CalendarPage
+      x-back-navigation: true
+      x-event:
+        $ref: '#/components/x-event-defs/itemTap/extra'
+      x-interactions:
+        - name: daySwipe
+          description: Horizontal day-by-day swipe navigation
+          x-event:
+            name: day_swipe
+            params:
+              direction: string
+        - name: itemSelect
+          description: Select an item from choices
+          x-event:
+            name: item_select
+            params:
+              itemId: string
+          module: '@ui/selector'
+      responses:
+        '200':
+          description: Calendar ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarViewModel'
+          links:
+            goToDetail:
+              operationId: renderDetailPage
+              x-event:
+                $ref: '#/components/x-event-defs/itemTap'
+    post:
+      operationId: actionCalendarPage
+      summary: Calendar action
+      x-event: mode_switch
+      responses:
+        '200':
+          description: OK
+    delete:
+      operationId: deleteCalendarItem
+      summary: Delete calendar item
+      x-event:
+        name: item_delete
+        params:
+          itemId: string
+      responses:
+        '200':
+          description: OK
+  /detail/{itemId}:
+    get:
+      operationId: renderDetailPage
+      summary: Detail page
+      x-screen-const: DETAIL
+      x-screen-id: SCR-011
+      x-screen-name: DetailPage
+      x-back-navigation: true
+      x-event:
+        name: detail_view
+        type: screen_view
+      responses:
+        '200':
+          description: Detail ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailViewModel'
+  /oauth/callback:
+    get:
+      operationId: renderOAuthCallback
+      summary: OAuth callback
+      x-screen-const: OAUTH_CALLBACK
+      x-screen-id: SCR-012
+      x-screen-name: OAuthCallbackPage
+      x-event:
+        name: oauth_callback_result
+        type: system
+        params:
+          success: boolean
+      responses:
+        '200':
+          description: Callback result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthResultViewModel'
+  /simple:
+    get:
+      operationId: renderSimplePage
+      summary: Simple page with no events
+      x-screen-const: SIMPLE
+      x-screen-id: SCR-013
+      x-screen-name: SimplePage
+      responses:
+        '200':
+          description: Simple ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimpleViewModel'
+components:
+  schemas:
+    CalendarViewModel:
+      type: object
+      properties: {}
+    DetailViewModel:
+      type: object
+      properties: {}
+    OAuthResultViewModel:
+      type: object
+      properties: {}
+    SimpleViewModel:
+      type: object
+      properties: {}
+  x-event-defs:
+    itemTap:
+      name: item_tap
+      params:
+        itemId: string

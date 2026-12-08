@@ -1,0 +1,5 @@
+modules:
+  bff:
+    openapi: a.yaml
+    serverr:
+      template: t.hbs

@@ -1,0 +1,10 @@
+defaults:
+  contract:
+    output: contracts/{module}
+  contractPublic:
+    output: contracts-published/{module}
+modules:
+  bff:
+    openapi: bff.openapi.json
+    server:
+      output: contracts/bff/server/routes.generated.ts

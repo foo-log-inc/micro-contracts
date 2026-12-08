@@ -1,0 +1,43 @@
+
+openapi: 3.0.3
+info:
+  title: core
+  version: 1.0.0
+paths:
+  /users:
+    get:
+      operationId: getUsers
+      x-micro-contracts-service: User
+      x-micro-contracts-method: getUsers
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /secrets:
+    get:
+      operationId: getSecrets
+      x-micro-contracts-service: Secret
+      x-micro-contracts-method: getSecrets
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Secret'
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+    Secret:
+      type: object
+      properties:
+        token:
+          type: string

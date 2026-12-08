@@ -1,0 +1,11 @@
+
+overlay: 1.0.0
+info:
+  title: Bad Target
+  version: 1.0.0
+actions:
+  - target: "$.definitely[not]supported"
+    update:
+      responses:
+        '401':
+          description: Unauthorized

@@ -1,0 +1,11 @@
+defaults:
+  contract:
+    output: contracts/{module}
+  contractPublic:
+    output: contracts-published/{module}
+modules:
+  orders:
+    openapi: api/orders/openapi.yaml
+  screens:
+    openapi: api/screens/screens.yaml
+    screen: true

@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "generatorVersion": "0.20.8",
+  "files": {
+    "contracts/orders/docs/openapi.generated.yaml": {
+      "sha256": "e90c396e46c4198ec18745bfc8060e7a6a41015d632ea555332fdd5ff9c64633"
+    },
+    "contracts/orders/errors/index.ts": {
+      "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
+    },
+    "contracts/orders/http/index.ts": {
+      "sha256": "8d3a12c8600eeff268cf724d872ff246aa6425da44c75909d0c3663fe49a913d"
+    },
+    "contracts/orders/index.ts": {
+      "sha256": "50f49555781e77ee7830b69b719cad256939278ad14c87a522e2fd0dcfe86479"
+    },
+    "contracts/orders/schemas/index.ts": {
+      "sha256": "7bc8d5ef473d819f1466ed70422b325da29da0313fd7f54a9a1d657d97794f2a"
+    },
+    "contracts/orders/schemas/types.ts": {
+      "sha256": "fdb97f7297109b1d55f7bd2f5067eb62df285411e94ff0cca5c7a88bdbd20f08"
+    },
+    "contracts/orders/schemas/validators.ts": {
+      "sha256": "e74e194a96a5d25d26815b53c33205e04a23857dffdbab62841473a700a3cf47"
+    },
+    "contracts/orders/services/OrderServiceApi.ts": {
+      "sha256": "5ef52f60949eede1d2299de2986b839dd397b762af0771f1d3eee0a31b62f2b1"
+    },
+    "contracts/orders/services/index.ts": {
+      "sha256": "2a964cc0693470e4dea76f1e227af54c0d7ae0d95e9a66435b52fedee82aa95d"
+    }
+  },
+  "updatedAt": "2026-12-08T15:36:28.037Z"
+}

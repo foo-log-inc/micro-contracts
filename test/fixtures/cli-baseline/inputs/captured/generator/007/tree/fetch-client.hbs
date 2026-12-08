@@ -1,0 +1,16 @@
+
+// Auto-generated API client
+const BASE_URL = '';
+
+{{#each services}}
+export const {{camelCase name}}ServiceApi = {
+{{#each operations}}
+  async {{name}}(): Promise<any> {
+    const response = await fetch(BASE_URL + '{{../path}}');
+    return response.json();
+  },
+{{/each}}
+};
+{{/each}}
+
+export function getUsers() { return userServiceApi.getUsers(); }

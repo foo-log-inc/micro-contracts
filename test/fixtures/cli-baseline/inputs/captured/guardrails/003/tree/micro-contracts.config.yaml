@@ -1,0 +1,3 @@
+modules:
+  bff:
+    openapi: contracts/openapi/bff.openapi.json

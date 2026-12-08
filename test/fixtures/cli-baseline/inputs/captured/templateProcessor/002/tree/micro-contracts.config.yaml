@@ -1,0 +1,10 @@
+modules:
+  users:
+    openapi: spec/openapi.yaml
+    outputs:
+      context:
+        output: context.json
+        template: context.hbs
+        config:
+          servicesPath: fastify.services.users
+          contractPackage: '@myapp/contract/users'

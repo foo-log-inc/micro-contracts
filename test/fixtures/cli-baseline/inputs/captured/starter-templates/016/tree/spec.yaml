@@ -1,0 +1,34 @@
+
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /pub:
+    get:
+      operationId: pub
+      x-micro-contracts-service: P
+      x-micro-contracts-method: pub
+      x-micro-contracts-published: true
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Pub' } } } }
+  /priv:
+    get:
+      operationId: priv
+      x-micro-contracts-service: P
+      x-micro-contracts-method: priv
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Priv' } } } }
+  /priv-events:
+    get:
+      operationId: privEvents
+      x-micro-contracts-service: P
+      x-micro-contracts-method: privEvents
+      responses:
+        '200': { description: events, content: { text/event-stream: { x-stream-event: { $ref: '#/components/schemas/Ev' } } } }
+components:
+  schemas:
+    Pub: { type: object, properties: { a: { type: string } } }
+    Priv: { type: object, properties: { b: { type: string } } }
+    Ev:
+      oneOf: [ { $ref: '#/components/schemas/EvA' } ]
+      discriminator: { propertyName: type }
+    EvA: { type: object, required: [type], properties: { type: { type: string, enum: [a] } } }

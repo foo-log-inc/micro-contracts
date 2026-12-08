@@ -1,0 +1,4 @@
+modules:
+  myScreens:
+    openapi: spec/screens/screens.yaml
+    screen: true

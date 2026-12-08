@@ -1,0 +1,8 @@
+defaults:
+  overlays:
+    shared:
+      - spec/overlays/typo-missing.overlay.yaml
+    collision: error
+modules:
+  app:
+    openapi: spec/openapi.yaml

@@ -1,0 +1,15 @@
+defaults:
+  contract:
+    output: contracts/{module}
+  contractPublic:
+    output: contracts-published/{module}
+  outputs:
+    server-routes:
+      output: server/routes.generated.ts
+      template: fastify-routes.hbs
+      config:
+        contractPackage: ../contracts/{module}
+        servicesPath: fastify.services.{module}
+modules:
+  core:
+    openapi: spec.yaml

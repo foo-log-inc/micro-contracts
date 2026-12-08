@@ -1,0 +1,9 @@
+defaults:
+  server:
+    template: s.hbs
+    output: o.ts
+modules:
+  bff:
+    openapi: a.yaml
+    server:
+      enabled: false

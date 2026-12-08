@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "generatorVersion": "0.20.8",
+  "files": {
+    "contract/test/docs/openapi.generated.yaml": {
+      "sha256": "3098a66994ef5c42b931858ea75461618607e8cfdf94a45c7fbc9484ef0f7d79"
+    },
+    "contract/test/errors/index.ts": {
+      "sha256": "15c3889be6aad4115986192312fb9b7181aa5548d0ed73021a2adcf2fe1eaad5"
+    },
+    "contract/test/http/index.ts": {
+      "sha256": "8d3a12c8600eeff268cf724d872ff246aa6425da44c75909d0c3663fe49a913d"
+    },
+    "contract/test/index.ts": {
+      "sha256": "50f49555781e77ee7830b69b719cad256939278ad14c87a522e2fd0dcfe86479"
+    },
+    "contract/test/schemas/index.ts": {
+      "sha256": "7bc8d5ef473d819f1466ed70422b325da29da0313fd7f54a9a1d657d97794f2a"
+    },
+    "contract/test/schemas/types.ts": {
+      "sha256": "d2a485d2910bcc5b01bdaf8b8211f6e9b9407d67670422a957f01afc01298a8b"
+    },
+    "contract/test/schemas/validators.ts": {
+      "sha256": "ae12a352f261cee4fb9c55dbfcd2cf614bb9bae0622ed06209d42735674bf69d"
+    },
+    "contract/test/services/HealthServiceApi.ts": {
+      "sha256": "bc6d8907a7a5cf764229e015bf3fbbe13d6c887f0185c50c8976272660f19510"
+    },
+    "contract/test/services/index.ts": {
+      "sha256": "d0d867d41bff04f1ee8603b1ac39cb99e0e8cc4180f1cd3454a8d140f5909572"
+    }
+  },
+  "updatedAt": "2026-12-08T15:36:28.674Z"
+}

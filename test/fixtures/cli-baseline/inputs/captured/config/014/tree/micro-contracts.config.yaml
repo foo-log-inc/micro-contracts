@@ -1,0 +1,6 @@
+defaults:
+  server:
+    template: defaults.hbs
+modules:
+  bff:
+    openapi: a.yaml

@@ -1,0 +1,14 @@
+
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /patients/{patientId}:
+    get:
+      operationId: getPatient
+      x-micro-contracts-service: Patient
+      x-micro-contracts-method: getPatient
+      parameters:
+        - { name: patientId, in: path, required: true, schema: { type: string } }
+        - { name: phrPeriod, in: query, required: false, schema: { type: string, enum: [1W, 1M, 3M] } }
+      responses:
+        '200': { description: ok }

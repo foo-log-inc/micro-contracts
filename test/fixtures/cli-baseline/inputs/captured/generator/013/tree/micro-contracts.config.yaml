@@ -1,0 +1,9 @@
+defaults:
+  contract:
+    output: packages/contract/{module}
+    serviceTemplate: service-interface-custom.hbs
+  contractPublic:
+    output: packages/contract-published/{module}
+modules:
+  aiChat:
+    openapi: spec.yaml

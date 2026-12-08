@@ -1,0 +1,208 @@
+openapi: 3.1.0
+info:
+  title: view-contracts admin sample
+  version: 0.1.0
+  description: |
+    Screen Contract sample. OpenAPI is used as the SSoT for ViewModel and Action contracts.
+    micro-contracts can generate the TypeScript types, client, validators, and mocks from this file.
+paths:
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      summary: Get admin dashboard ViewModel
+      x-screen-id: SCR-ADMIN-DASHBOARD
+      x-screen-const: ADMIN_DASHBOARD
+      x-screen-name: AdminDashboard
+      responses:
+        '200':
+          description: Admin dashboard ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboardViewModel'
+  /admin/projects/{projectId}/approve:
+    post:
+      operationId: approveProject
+      summary: Approve a project
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Updated dashboard ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboardViewModel'
+  /admin/projects/create:
+    post:
+      operationId: createProject
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectInput'
+      responses:
+        '200':
+          description: Updated dashboard ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboardViewModel'
+  /admin/projects/export.csv:
+    get:
+      operationId: exportProjectsCsv
+      summary: Export projects CSV
+      responses:
+        '200':
+          description: CSV download URL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportResult'
+components:
+  schemas:
+    AdminDashboardViewModel:
+      type: object
+      required: [screenId, title, navigation, status, kpis, projects, form]
+      properties:
+        screenId:
+          type: string
+        title:
+          type: string
+        navigation:
+          type: array
+          items:
+            $ref: '#/components/schemas/NavItemViewModel'
+        status:
+          $ref: '#/components/schemas/StatusMessageViewModel'
+        kpis:
+          type: array
+          items:
+            $ref: '#/components/schemas/KpiCardViewModel'
+        projects:
+          $ref: '#/components/schemas/ProjectTableViewModel'
+        form:
+          $ref: '#/components/schemas/CreateProjectFormViewModel'
+    NavItemViewModel:
+      type: object
+      required: [id, label, active, navVariant]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        active:
+          type: boolean
+        navVariant:
+          type: string
+          enum: [nav, nav-active]
+    StatusMessageViewModel:
+      type: object
+      required: [id, visible, tone, boxVariant, title, message]
+      properties:
+        id:
+          type: string
+        visible:
+          type: boolean
+        tone:
+          $ref: '#/components/schemas/Tone'
+        boxVariant:
+          type: string
+          enum: [alert-success, alert-warning, alert-danger, alert]
+        title:
+          type: string
+        message:
+          type: string
+    KpiCardViewModel:
+      type: object
+      required: [id, label, value, tone, note]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        value:
+          type: string
+        tone:
+          $ref: '#/components/schemas/Tone'
+        note:
+          type: string
+    ProjectTableViewModel:
+      type: object
+      required: [id, title, description, rows]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectRowViewModel'
+    ProjectRowViewModel:
+      type: object
+      required: [id, name, owner, status, statusTone, amount, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        owner:
+          type: string
+        status:
+          type: string
+        statusTone:
+          $ref: '#/components/schemas/Tone'
+        amount:
+          type: string
+        updatedAt:
+          type: string
+    CreateProjectFormViewModel:
+      type: object
+      required: [id, title, statusOptions]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        statusOptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionViewModel'
+    CreateProjectInput:
+      type: object
+      required: [projectName, owner, status]
+      properties:
+        projectName:
+          type: string
+        owner:
+          type: string
+        status:
+          type: string
+        memo:
+          type: string
+    OptionViewModel:
+      type: object
+      required: [label, value]
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+    ExportResult:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+    Tone:
+      type: string
+      enum: [default, muted, primary, success, warning, danger]

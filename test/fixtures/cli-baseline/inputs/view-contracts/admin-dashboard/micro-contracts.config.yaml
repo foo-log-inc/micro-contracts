@@ -1,0 +1,11 @@
+# micro-contracts configuration for the admin-dashboard example
+
+defaults:
+  contract:
+    output: generated/contract
+
+modules:
+  admin:
+    openapi: contracts/openapi.yaml
+    screen: true
+    dependsOn: []

@@ -1,0 +1,40 @@
+defaults:
+  contract:
+    output: contracts/{module}
+    serviceTemplate: t.hbs
+  contractPublic:
+    output: contracts-published/{module}
+  server:
+    output: server/routes.ts
+    template: s.hbs
+    servicesPath: fastify.services.{module}
+  frontend:
+    output: frontend/{module}
+    template: f.hbs
+    client: api.ts
+    service: svc.ts
+  outputs:
+    routes:
+      output: a.ts
+      template: b.hbs
+      config:
+        servicesPath: x
+  overlays:
+    shared:
+      - o.yaml
+    collision: error
+modules:
+  bff:
+    openapi: openapi/bff.yaml
+    screen: false
+    server:
+      template: s.hbs
+      output: o.ts
+      enabled: true
+    outputs:
+      routes:
+        enabled: false
+    overlays:
+      - x.yaml
+    dependsOn:
+      - core.User.getUsers

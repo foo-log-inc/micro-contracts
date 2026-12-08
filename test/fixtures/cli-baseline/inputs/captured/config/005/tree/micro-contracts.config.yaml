@@ -1,0 +1,4 @@
+defaults:
+  templates:
+    server: t.hbs
+modules: {}

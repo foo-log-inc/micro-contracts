@@ -1,0 +1,59 @@
+
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /messages:
+    post:
+      operationId: postMessage
+      x-micro-contracts-service: Msg
+      x-micro-contracts-method: postMessage
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Message' } } }
+      responses:
+        '200': { description: ok }
+  /notes:
+    post:
+      operationId: postNote
+      x-micro-contracts-service: Msg
+      x-micro-contracts-method: postNote
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Note' } } }
+      responses:
+        '200': { description: ok }
+  /plain:
+    post:
+      operationId: postPlain
+      x-micro-contracts-service: Msg
+      x-micro-contracts-method: postPlain
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Plain' } } }
+      responses:
+        '200': { description: ok }
+components:
+  schemas:
+    Ping:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties: { kind: { type: string, enum: [ping] } }
+    Text:
+      type: object
+      additionalProperties: false
+      required: [kind, text]
+      properties: { kind: { type: string, enum: [text] }, text: { type: string } }
+    TextOptional:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties: { kind: { type: string, enum: [text] }, text: { type: string } }
+    Message:
+      oneOf: [ { $ref: '#/components/schemas/Ping' }, { $ref: '#/components/schemas/Text' } ]
+      discriminator: { propertyName: kind }
+    Note:
+      oneOf: [ { $ref: '#/components/schemas/Ping' }, { $ref: '#/components/schemas/TextOptional' } ]
+      discriminator: { propertyName: kind }
+    Plain:
+      oneOf: [ { $ref: '#/components/schemas/Ping' }, { $ref: '#/components/schemas/TextOptional' } ]

@@ -1,0 +1,29 @@
+
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /items/{id}:
+    get:
+      operationId: getItem
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: getItem
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: ok
+          content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } }
+        '4XX':
+          description: failed
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
+components:
+  schemas:
+    Item: { type: object, properties: { id: { type: integer } } }
+    ProblemDetails:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }

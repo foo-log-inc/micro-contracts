@@ -1,0 +1,6 @@
+
+modules:
+  bff:
+    openapi: openapi/bff.yaml
+    server:
+      tempalte: templates/routes.hbs

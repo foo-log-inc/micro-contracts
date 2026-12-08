@@ -1,0 +1,20 @@
+
+openapi: 3.0.3
+info: { title: core, version: 1.0.0 }
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: listOrders
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: ok
+          headers:
+            X-RateLimit-Limit: { $ref: './shared/common.yaml#/components/headers/RateLimit' }
+          content:
+            application/json:
+              schema: { type: object, properties: { orderId: { type: string } } }
+              examples:
+                one: { $ref: './shared/common.yaml#/components/examples/OrderEx' }

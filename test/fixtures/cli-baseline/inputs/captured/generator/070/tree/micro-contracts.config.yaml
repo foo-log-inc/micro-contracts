@@ -1,0 +1,20 @@
+defaults:
+  contract:
+    output: contracts/{module}
+  contractPublic:
+    output: contracts-published/{module}
+  outputs:
+    routes:
+      enabled: false
+      output: never.ts
+      template: never.hbs
+    frontend-api:
+      enabled: false
+      output: never.ts
+      template: never.hbs
+    adapter:
+      output: server/adapter.generated.txt
+      template: adapter.hbs
+modules:
+  core:
+    openapi: spec.yaml

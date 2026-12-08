@@ -1,0 +1,3 @@
+modules:
+  core:
+    openapi: spec/core/openapi/does-not-exist.yaml

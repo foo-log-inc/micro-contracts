@@ -1,0 +1,6 @@
+
+components:
+  headers:
+    RateLimit: { description: limit, schema: { type: integer } }
+  examples:
+    OrderEx: { value: { orderId: '1' } }

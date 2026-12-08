@@ -1,0 +1,6 @@
+allowed:
+  - "**"
+checks:
+  spec-lint:
+    command: "node -e \"process.exit(0)\" {files}"
+    gate: 2

@@ -1,0 +1,70 @@
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: createOrder
+      requestBody:
+        $ref: '#/components/requestBodies/CreateOrderBody'
+      responses:
+        '201':
+          $ref: '#/components/responses/OrderResponse'
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getOrder
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/OrderResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  requestBodies:
+    CreateOrderBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateOrderRequest'
+  responses:
+    OrderResponse:
+      description: the order
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Order'
+    NotFound:
+      description: not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Order:
+      type: object
+      properties:
+        orderId:
+          type: string
+    CreateOrderRequest:
+      type: object
+      properties:
+        quantity:
+          type: integer
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string

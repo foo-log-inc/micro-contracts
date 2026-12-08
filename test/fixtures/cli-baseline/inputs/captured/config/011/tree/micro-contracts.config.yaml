@@ -1,0 +1,10 @@
+modules:
+  bff:
+    openapi: a.yaml
+    outputs:
+      routes:
+        output: a.ts
+        template: b.hbs
+        config:
+          anything:
+            nested: true

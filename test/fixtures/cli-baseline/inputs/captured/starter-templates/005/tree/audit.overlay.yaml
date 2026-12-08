@@ -1,0 +1,9 @@
+
+overlay: 1.0.0
+info: { title: audit, version: 1.0.0 }
+actions:
+  - target: "$.paths[*][*]"
+    x-micro-contracts-overlay-name: audit
+    update:
+      parameters:
+        - { name: session, in: cookie, schema: { type: string } }

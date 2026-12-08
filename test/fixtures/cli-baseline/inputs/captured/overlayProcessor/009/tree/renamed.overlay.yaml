@@ -1,0 +1,12 @@
+
+overlay: 1.0.0
+info:
+  title: Renamed Overlay
+  version: 1.0.0
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'requireAdmin')]"
+    x-micro-contracts-overlay-name: auth
+    update:
+      responses:
+        '403':
+          description: Forbidden

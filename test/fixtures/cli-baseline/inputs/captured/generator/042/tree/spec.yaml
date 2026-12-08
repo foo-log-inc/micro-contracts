@@ -1,0 +1,13 @@
+
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getOrder
+      parameters:
+        - $ref: '#/components/parameters/Missing'
+      responses:
+        '200': { description: ok }

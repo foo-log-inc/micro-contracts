@@ -1,0 +1,13 @@
+defaults:
+  contract:
+    output: packages/contract/{module}
+  contractPublic:
+    output: packages/contract-published/{module}
+  frontend:
+    output: frontend/src/{module}
+    template: fetch-client.hbs
+    client: api.generated.ts
+    service: service.generated.ts
+modules:
+  core:
+    openapi: spec.yaml

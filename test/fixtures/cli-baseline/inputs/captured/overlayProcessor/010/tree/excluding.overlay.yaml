@@ -1,0 +1,14 @@
+
+overlay: 1.0.0
+info:
+  title: Excluding Overlay
+  version: 1.0.0
+actions:
+  - target: "$.paths[*][*]"
+    x-micro-contracts-overlay-name: auth
+    exclude:
+      - /api/health
+    update:
+      responses:
+        '401':
+          description: Unauthorized

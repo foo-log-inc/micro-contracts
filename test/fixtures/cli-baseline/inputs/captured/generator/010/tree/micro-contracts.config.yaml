@@ -1,0 +1,10 @@
+defaults:
+  contract:
+    output: packages/contract/{module}
+  contractPublic:
+    output: packages/contract-published/{module}
+modules:
+  core:
+    openapi: core.yaml
+  users:
+    openapi: users.yaml

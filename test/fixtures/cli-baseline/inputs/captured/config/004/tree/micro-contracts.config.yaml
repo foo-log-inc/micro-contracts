@@ -1,0 +1,7 @@
+defaults:
+  contract:
+    outputt: x
+modules:
+  bff:
+    openapi: a.yaml
+    frontendd: {}

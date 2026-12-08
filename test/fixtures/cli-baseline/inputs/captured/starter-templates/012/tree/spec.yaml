@@ -1,0 +1,15 @@
+
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /reports:
+    get:
+      operationId: getReport
+      x-micro-contracts-service: Report
+      x-micro-contracts-method: getReport
+      parameters:
+        - { name: X-Tenant-Id, in: header, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: ok
+          content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } }

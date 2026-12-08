@@ -1,0 +1,29 @@
+
+openapi: 3.0.3
+info: { title: Screens, version: 1.0.0 }
+paths:
+  /orders/{orderId}:
+    get:
+      operationId: renderOrderPage
+      x-screen-const: ORDER
+      x-screen-id: SCR-001
+      x-screen-name: OrderPage
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Order page ViewModel
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderPageViewModel' }
+components:
+  schemas:
+    OrderPageViewModel:
+      type: object
+      required: [order]
+      properties:
+        order: { $ref: '../orders/openapi.yaml#/components/schemas/Order' }
+    Order:
+      type: object
+      properties:
+        label: { type: string }

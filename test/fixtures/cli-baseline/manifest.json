@@ -1,0 +1,8104 @@
+{
+  "baselineCommit": "4aa8c44cb18b7b46f05d1850e9ec06d112be45ca",
+  "git": {
+    "branch": "main",
+    "env": {
+      "GIT_AUTHOR_NAME": "cli-baseline",
+      "GIT_AUTHOR_EMAIL": "cli-baseline@example.invalid",
+      "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z",
+      "GIT_COMMITTER_NAME": "cli-baseline",
+      "GIT_COMMITTER_EMAIL": "cli-baseline@example.invalid",
+      "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z"
+    }
+  },
+  "normalization": [
+    {
+      "id": "uncaught-exception",
+      "description": "The report Node.js writes for an uncaught exception: its location, source excerpt, stack and Node.js version depend on the build and the runtime; the lines of the error are kept",
+      "kind": "uncaught",
+      "scope": "output"
+    },
+    {
+      "id": "root",
+      "description": "The copy of the input the run executes in (and its real path)",
+      "kind": "root",
+      "replacement": "<root>",
+      "scope": "all"
+    },
+    {
+      "id": "timestamp",
+      "description": "The time of the run, written as extractedAt (extract), updatedAt (the manifest of generated files) and generatedAt (insights)",
+      "kind": "pattern",
+      "pattern": "(\"?(?:extractedAt|updatedAt|generatedAt)\"?: ?\"?)\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z",
+      "flags": "g",
+      "replacement": "$1<time>",
+      "scope": "all"
+    },
+    {
+      "id": "duration-ms",
+      "description": "Durations the check and pipeline commands print",
+      "kind": "pattern",
+      "pattern": "\\b\\d+ms\\b",
+      "flags": "g",
+      "replacement": "<n>ms",
+      "scope": "output"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "examples",
+      "repoDir": "examples",
+      "git": {},
+      "source": "examples/ of the repository",
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "-c",
+          "micro-contracts.config.yaml"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml",
+          "--strict"
+        ],
+        [
+          "lint",
+          "spec/billing/openapi/billing.yaml"
+        ],
+        [
+          "lint",
+          "spec/billing/openapi/billing.yaml",
+          "--strict"
+        ],
+        [
+          "lint",
+          "spec/nosuch.yaml"
+        ],
+        [
+          "deps"
+        ],
+        [
+          "deps",
+          "-m",
+          "billing"
+        ],
+        [
+          "deps",
+          "--graph"
+        ],
+        [
+          "deps",
+          "--impact",
+          "core"
+        ],
+        [
+          "deps",
+          "--impact",
+          "core.User.getUsers"
+        ],
+        [
+          "deps",
+          "--who-depends-on",
+          "core.User.getUsers"
+        ],
+        [
+          "deps",
+          "--who-depends-on",
+          "nosuch"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ],
+        [
+          "manifest",
+          "--verify"
+        ],
+        [
+          "check",
+          "--list"
+        ],
+        [
+          "check",
+          "--list-gates"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "check",
+          "--only",
+          "drift,manifest,allowlist",
+          "-v"
+        ],
+        [
+          "check",
+          "--gate",
+          "9"
+        ],
+        [
+          "pipeline",
+          "--skip",
+          "spec-lint,spec-breaking,package-typecheck,code-lint,code-typecheck"
+        ],
+        [
+          "pipeline",
+          "--skip",
+          "spec-lint,spec-breaking,package-typecheck,code-lint,code-typecheck",
+          "--verbose"
+        ],
+        [
+          "guardrails-init"
+        ],
+        [
+          "guardrails-init",
+          "--output",
+          "new.guardrails.yaml"
+        ],
+        [
+          "insights",
+          "--format",
+          "json"
+        ],
+        [
+          "insights",
+          "--format",
+          "yaml"
+        ],
+        [
+          "lint",
+          "README.md"
+        ],
+        [
+          "extract",
+          "--all",
+          "--format",
+          "json"
+        ],
+        [
+          "extract",
+          "--all",
+          "--format",
+          "yaml"
+        ],
+        [
+          "extract",
+          "generate"
+        ],
+        [
+          "extract"
+        ],
+        [
+          "--version"
+        ],
+        [
+          "--help"
+        ],
+        [],
+        [
+          "generate",
+          "--help"
+        ],
+        [
+          "lint",
+          "--help"
+        ],
+        [
+          "init",
+          "--help"
+        ],
+        [
+          "check",
+          "--help"
+        ],
+        [
+          "pipeline",
+          "--help"
+        ],
+        [
+          "deps",
+          "--help"
+        ],
+        [
+          "insights",
+          "--help"
+        ],
+        [
+          "guardrails-init",
+          "--help"
+        ],
+        [
+          "manifest",
+          "--help"
+        ],
+        [
+          "audit-openapi",
+          "--help"
+        ],
+        [
+          "review-published",
+          "--help"
+        ],
+        [
+          "propose-overlays",
+          "--help"
+        ],
+        [
+          "audit-guardrails",
+          "--help"
+        ],
+        [
+          "extract",
+          "--help"
+        ],
+        [
+          "audit-openapi"
+        ],
+        [
+          "audit-openapi",
+          "--introspect"
+        ],
+        [
+          "audit-openapi",
+          "--show-prompt"
+        ],
+        [
+          "audit-openapi",
+          "--adapter",
+          "mock"
+        ],
+        [
+          "audit-openapi",
+          "--adapter",
+          "gemini"
+        ],
+        [
+          "audit-openapi",
+          "--adapter",
+          "nosuch"
+        ],
+        [
+          "audit-openapi",
+          "--fail-on",
+          "nosuch",
+          "--show-prompt"
+        ],
+        [
+          "audit-openapi",
+          "--report-format",
+          "nosuch",
+          "--show-prompt"
+        ],
+        [
+          "audit-openapi",
+          "-c",
+          "nosuch.config.yaml"
+        ],
+        [
+          "review-published"
+        ],
+        [
+          "review-published",
+          "--introspect"
+        ],
+        [
+          "review-published",
+          "--show-prompt"
+        ],
+        [
+          "review-published",
+          "--adapter",
+          "mock"
+        ],
+        [
+          "review-published",
+          "--adapter",
+          "gemini"
+        ],
+        [
+          "review-published",
+          "--adapter",
+          "nosuch"
+        ],
+        [
+          "review-published",
+          "--fail-on",
+          "nosuch",
+          "--show-prompt"
+        ],
+        [
+          "review-published",
+          "--report-format",
+          "nosuch",
+          "--show-prompt"
+        ],
+        [
+          "review-published",
+          "-c",
+          "nosuch.config.yaml"
+        ],
+        [
+          "propose-overlays"
+        ],
+        [
+          "propose-overlays",
+          "--introspect"
+        ],
+        [
+          "propose-overlays",
+          "--show-prompt"
+        ],
+        [
+          "propose-overlays",
+          "--adapter",
+          "mock"
+        ],
+        [
+          "propose-overlays",
+          "--adapter",
+          "gemini"
+        ],
+        [
+          "propose-overlays",
+          "--adapter",
+          "nosuch"
+        ],
+        [
+          "propose-overlays",
+          "--fail-on",
+          "nosuch",
+          "--show-prompt"
+        ],
+        [
+          "propose-overlays",
+          "--report-format",
+          "nosuch",
+          "--show-prompt"
+        ],
+        [
+          "propose-overlays",
+          "-c",
+          "nosuch.config.yaml"
+        ],
+        [
+          "audit-guardrails"
+        ],
+        [
+          "audit-guardrails",
+          "--introspect"
+        ],
+        [
+          "audit-guardrails",
+          "--show-prompt"
+        ],
+        [
+          "audit-guardrails",
+          "--adapter",
+          "mock"
+        ],
+        [
+          "audit-guardrails",
+          "--adapter",
+          "gemini"
+        ],
+        [
+          "audit-guardrails",
+          "--adapter",
+          "nosuch"
+        ],
+        [
+          "audit-guardrails",
+          "--fail-on",
+          "nosuch",
+          "--show-prompt"
+        ],
+        [
+          "audit-guardrails",
+          "--report-format",
+          "nosuch",
+          "--show-prompt"
+        ],
+        [
+          "audit-guardrails",
+          "-c",
+          "nosuch.config.yaml"
+        ],
+        {
+          "args": [
+            "audit-openapi",
+            "--adapter",
+            "openai"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "audit-openapi",
+            "--adapter",
+            "openai",
+            "--fail-on",
+            "critical"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "audit-openapi",
+            "--adapter",
+            "openai",
+            "--report-format",
+            "json"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "audit-openapi",
+            "--adapter",
+            "openai",
+            "--report-format",
+            "yaml",
+            "--output",
+            "report.yaml"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "audit-openapi",
+            "--adapter",
+            "openai"
+          ],
+          "llm": "llm/clean.md"
+        },
+        {
+          "args": [
+            "review-published",
+            "--adapter",
+            "openai"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "review-published",
+            "--adapter",
+            "openai",
+            "--fail-on",
+            "critical"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "review-published",
+            "--adapter",
+            "openai",
+            "--report-format",
+            "json"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "review-published",
+            "--adapter",
+            "openai",
+            "--report-format",
+            "yaml",
+            "--output",
+            "report.yaml"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "review-published",
+            "--adapter",
+            "openai"
+          ],
+          "llm": "llm/clean.md"
+        },
+        {
+          "args": [
+            "propose-overlays",
+            "--adapter",
+            "openai"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "propose-overlays",
+            "--adapter",
+            "openai",
+            "--fail-on",
+            "critical"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "propose-overlays",
+            "--adapter",
+            "openai",
+            "--report-format",
+            "json"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "propose-overlays",
+            "--adapter",
+            "openai",
+            "--report-format",
+            "yaml",
+            "--output",
+            "report.yaml"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "propose-overlays",
+            "--adapter",
+            "openai"
+          ],
+          "llm": "llm/clean.md"
+        },
+        {
+          "args": [
+            "audit-guardrails",
+            "--adapter",
+            "openai"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "audit-guardrails",
+            "--adapter",
+            "openai",
+            "--fail-on",
+            "critical"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "audit-guardrails",
+            "--adapter",
+            "openai",
+            "--report-format",
+            "json"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "audit-guardrails",
+            "--adapter",
+            "openai",
+            "--report-format",
+            "yaml",
+            "--output",
+            "report.yaml"
+          ],
+          "llm": "llm/findings.md"
+        },
+        {
+          "args": [
+            "audit-guardrails",
+            "--adapter",
+            "openai"
+          ],
+          "llm": "llm/clean.md"
+        },
+        [
+          "generate",
+          "--introspect"
+        ],
+        [
+          "generate",
+          "--nope"
+        ],
+        [
+          "lint"
+        ],
+        [
+          "init"
+        ],
+        [
+          "nosuch"
+        ]
+      ]
+    },
+    {
+      "id": "examples-clean",
+      "repoDir": "examples",
+      "git": {},
+      "remove": {
+        "manifest": ".generated-manifest.json",
+        "except": [
+          "**/api-reference.html",
+          "packages/contract/package.json",
+          "packages/contract/tsconfig.json",
+          "packages/contract/_shared/overlays/index.ts"
+        ]
+      },
+      "source": "examples/ of the repository, committed, with the files generate writes deleted from the working tree",
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "-m",
+          "core"
+        ],
+        [
+          "generate",
+          "-m",
+          "billing"
+        ],
+        [
+          "generate",
+          "-m",
+          "nosuch"
+        ],
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate",
+          "--output",
+          "*routes*"
+        ],
+        [
+          "generate",
+          "--output",
+          "nomatch"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate",
+          "--no-manifest"
+        ],
+        [
+          "generate",
+          "--server-only"
+        ],
+        [
+          "generate",
+          "--frontend-only"
+        ],
+        [
+          "generate",
+          "--manifest-dir",
+          "packages"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "manifest",
+          "--verify"
+        ],
+        [
+          "pipeline",
+          "--skip",
+          "spec-lint,spec-breaking,package-typecheck,code-lint,code-typecheck"
+        ]
+      ]
+    },
+    {
+      "id": "view-contracts/admin-dashboard",
+      "dir": "inputs/view-contracts/admin-dashboard",
+      "source": "foo-log-inc/view-contracts f6e0ac3 examples/admin-dashboard (micro-contracts.config.yaml, contracts/openapi.yaml): the two calls view-contracts makes",
+      "runs": [
+        [
+          "generate",
+          "-c",
+          "micro-contracts.config.yaml"
+        ],
+        [
+          "lint",
+          "contracts/openapi.yaml"
+        ]
+      ]
+    },
+    {
+      "id": "captured/config/001",
+      "dir": "inputs/captured/config/001/tree",
+      "tests": [
+        "validateConfigKeys > accepts the documented config surface"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "openapi/bff.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/002",
+      "dir": "inputs/captured/config/002/tree",
+      "tests": [
+        "validateConfigKeys > rejects an unknown module key"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/003",
+      "dir": "inputs/captured/config/003/tree",
+      "tests": [
+        "validateConfigKeys > rejects an unknown nested key"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/004",
+      "dir": "inputs/captured/config/004/tree",
+      "tests": [
+        "validateConfigKeys > reports every unknown key at once"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/005",
+      "dir": "inputs/captured/config/005/tree",
+      "tests": [
+        "validateConfigKeys > points removed keys at their replacement"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/006",
+      "dir": "inputs/captured/config/006/tree",
+      "tests": [
+        "validateConfigKeys > points removed keys at their replacement"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/007",
+      "dir": "inputs/captured/config/007/tree",
+      "tests": [
+        "validateConfigKeys > rejects settings that no longer do anything"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/008",
+      "dir": "inputs/captured/config/008/tree",
+      "tests": [
+        "validateConfigKeys > rejects settings that no longer do anything"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/009",
+      "dir": "inputs/captured/config/009/tree",
+      "tests": [
+        "validateConfigKeys > rejects settings that no longer do anything"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/010",
+      "dir": "inputs/captured/config/010/tree",
+      "tests": [
+        "validateConfigKeys > rejects settings that no longer do anything"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/011",
+      "dir": "inputs/captured/config/011/tree",
+      "tests": [
+        "validateConfigKeys > does not constrain keys of freeform template config"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: validateConfigKeys"
+    },
+    {
+      "id": "captured/config/012",
+      "dir": "inputs/captured/config/012/tree",
+      "tests": [
+        "loadConfig > rejects a config file with an unknown key"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "openapi/bff.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadConfig"
+    },
+    {
+      "id": "captured/config/013",
+      "dir": "inputs/captured/config/013/tree",
+      "tests": [
+        "resolveModuleConfig > resolves server.template from the module, then defaults"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: resolveModuleConfig"
+    },
+    {
+      "id": "captured/config/014",
+      "dir": "inputs/captured/config/014/tree",
+      "tests": [
+        "resolveModuleConfig > resolves server.template from the module, then defaults"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: resolveModuleConfig"
+    },
+    {
+      "id": "captured/config/015",
+      "dir": "inputs/captured/config/015/tree",
+      "tests": [
+        "resolveModuleConfig > leaves legacy sections unresolved when undeclared"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: resolveModuleConfig"
+    },
+    {
+      "id": "captured/config/016",
+      "dir": "inputs/captured/config/016/tree",
+      "tests": [
+        "resolveModuleConfig > honors enabled: false for a declared section"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: resolveModuleConfig"
+    },
+    {
+      "id": "captured/config/017",
+      "dir": "inputs/captured/config/017/tree",
+      "tests": [
+        "resolveModuleConfig > defaults server.output to a routes file path"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: resolveModuleConfig"
+    },
+    {
+      "id": "captured/config/018",
+      "dir": "inputs/captured/config/018/tree",
+      "tests": [
+        "resolveModuleConfig > rejects an output entry that resolves without a template"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "a.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: resolveModuleConfig"
+    },
+    {
+      "id": "captured/config/019",
+      "dir": "inputs/captured/config/019/tree",
+      "tests": [
+        "x-private guardrail > detects a private schema reached through properties"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/020",
+      "dir": "inputs/captured/config/020/tree",
+      "tests": [
+        "x-private guardrail > detects a private schema reached through array items"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/021",
+      "dir": "inputs/captured/config/021/tree",
+      "tests": [
+        "x-private guardrail > detects a private schema reached through additionalProperties"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/022",
+      "dir": "inputs/captured/config/022/tree",
+      "tests": [
+        "x-private guardrail > detects a private schema reached through allOf"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/023",
+      "dir": "inputs/captured/config/023/tree",
+      "tests": [
+        "x-private guardrail > detects a private schema reached through oneOf"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/024",
+      "dir": "inputs/captured/config/024/tree",
+      "tests": [
+        "x-private guardrail > detects a private schema reached through anyOf"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/025",
+      "dir": "inputs/captured/config/025/tree",
+      "tests": [
+        "public surface reachability > detects a private schema behind a $ref request body"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/026",
+      "dir": "inputs/captured/config/026/tree",
+      "tests": [
+        "public surface reachability > detects a private schema behind a non-2xx response"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/027",
+      "dir": "inputs/captured/config/027/tree",
+      "tests": [
+        "public surface reachability > detects a private schema behind a $ref parameter"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/028",
+      "dir": "inputs/captured/config/028/tree",
+      "tests": [
+        "public surface reachability > accepts a public endpoint that reaches nothing private"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/029",
+      "dir": "inputs/captured/config/029/tree",
+      "tests": [
+        "non-exportable guardrail > rejects a non-exportable schema reachable from a published endpoint"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/030",
+      "dir": "inputs/captured/config/030/tree",
+      "tests": [
+        "non-exportable guardrail > rejects an operation that is both published and non-exportable"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/031",
+      "dir": "inputs/captured/config/031/tree",
+      "tests": [
+        "non-exportable guardrail > accepts a non-exportable schema that no published endpoint reaches"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/032",
+      "dir": "inputs/captured/config/032/tree",
+      "tests": [
+        "lintSpec identifier rules > rejects extension values that are not valid TypeScript identifiers"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/config/033",
+      "dir": "inputs/captured/config/033/tree",
+      "tests": [
+        "lintSpec identifier rules > accepts identifier-shaped extension values"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/001",
+      "dir": "inputs/captured/generator/001/tree",
+      "tests": [
+        "generator > loadOpenAPISpec > should load YAML spec"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/002",
+      "dir": "inputs/captured/generator/002/tree",
+      "tests": [
+        "generator > loadOpenAPISpec > should load JSON spec"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.json"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/003",
+      "dir": "inputs/captured/generator/003/tree",
+      "tests": [
+        "generator > loadOpenAPISpec > should throw on unsupported format"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.txt"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/004",
+      "dir": "inputs/captured/generator/004/tree",
+      "tests": [
+        "generator > loadConfig > should load multi-module config"
+      ],
+      "runs": [
+        [
+          "generate",
+          "-c",
+          "config.yaml"
+        ],
+        [
+          "lint",
+          "docs/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate",
+          "-c",
+          "config.yaml"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadConfig"
+    },
+    {
+      "id": "captured/generator/005",
+      "dir": "inputs/captured/generator/005/tree",
+      "tests": [
+        "generator > generate > should generate contract package"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/006",
+      "dir": "inputs/captured/generator/006/tree",
+      "tests": [
+        "generator > generate > should generate server routes"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--server-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/007",
+      "dir": "inputs/captured/generator/007/tree",
+      "tests": [
+        "generator > generate > should generate frontend client"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--frontend-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/008",
+      "dir": "inputs/captured/generator/008/tree",
+      "tests": [
+        "generator > generate > should apply overlays and generate extension interfaces"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/009",
+      "dir": "inputs/captured/generator/009/tree",
+      "tests": [
+        "generator > generate > generates the overlay adapter and route wiring for a $.paths[*][*] overlay"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/010",
+      "dir": "inputs/captured/generator/010/tree",
+      "tests": [
+        "generator > generate > should filter to specific modules"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "--skip-lint",
+          "-m",
+          "core"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "core.yaml"
+        ],
+        [
+          "lint",
+          "users.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/011",
+      "dir": "inputs/captured/generator/011/tree",
+      "tests": [
+        "generator > generate > should skip outputs with enabled: false"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/012",
+      "dir": "inputs/captured/generator/012/tree",
+      "tests": [
+        "generator > generate > should skip legacy frontend with enabled: false"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/013",
+      "dir": "inputs/captured/generator/013/tree",
+      "tests": [
+        "generator > generate > should use custom service template when serviceTemplate is specified"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/014",
+      "dir": "inputs/captured/generator/014/tree",
+      "tests": [
+        "generator > generate > should fall back to hardcoded generation when serviceTemplate is not specified"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/015",
+      "dir": "inputs/captured/generator/015/tree",
+      "tests": [
+        "generator > generate > should pass extensions to custom service template"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/016",
+      "dir": "inputs/captured/generator/016/tree",
+      "tests": [
+        "generator > built-in server generation > honors a module-level server.template and writes output as a file",
+        "generator > built-in server generation > regenerates over an existing output file"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--server-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "bff.openapi.json"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/017",
+      "dir": "inputs/captured/generator/017/tree",
+      "tests": [
+        "generator > built-in server generation > regenerates over an existing output file"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--server-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "bff.openapi.json"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/018",
+      "dir": "inputs/captured/generator/018/tree",
+      "tests": [
+        "generator > built-in server generation > leaves no directory behind when the template is missing"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--server-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "bff.openapi.json"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/019",
+      "dir": "inputs/captured/generator/019/tree",
+      "tests": [
+        "generator > built-in server generation > does not require a frontend template when only server is declared"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "bff.openapi.json"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/020",
+      "dir": "inputs/captured/generator/020/tree",
+      "tests": [
+        "generator > published contract > keeps only components the public endpoints reach"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/021",
+      "dir": "inputs/captured/generator/021/tree",
+      "tests": [
+        "generator > outputs generation > generates an output from its configured template"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/022",
+      "dir": "inputs/captured/generator/022/tree",
+      "tests": [
+        "generator > outputs generation > fails when a template cannot be rendered"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/023",
+      "dir": "inputs/captured/generator/023/tree",
+      "tests": [
+        "generator > outputs generation > fails when a configured template does not exist"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/024",
+      "dir": "inputs/captured/generator/024/tree",
+      "tests": [
+        "generator > outputs generation > uses the configured template path, not a same-named file under the spec directory"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/025",
+      "dir": "inputs/captured/generator/025/tree",
+      "tests": [
+        "generator > outputs generation > selects outputs by id"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--output",
+          "routes"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/026",
+      "dir": "inputs/captured/generator/026/tree",
+      "tests": [
+        "generator > outputs generation > selects outputs by glob pattern"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--output",
+          "*routes*"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/027",
+      "dir": "inputs/captured/generator/027/tree",
+      "tests": [
+        "generator > outputs generation > fails when --output matches no configured output"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--output",
+          "typo"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/028",
+      "dir": "inputs/captured/generator/028/tree",
+      "tests": [
+        "generator > outputs generation > rejects --server-only against an outputs configuration"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--server-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/029",
+      "dir": "inputs/captured/generator/029/tree",
+      "tests": [
+        "generator > deps/ re-exports > writes deps files under the configured contract output"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "core.yaml"
+        ],
+        [
+          "lint",
+          "billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/030",
+      "dir": "inputs/captured/generator/030/tree",
+      "tests": [
+        "generator > deps/ re-exports > re-exports only the types the declared dependency reaches"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "core.yaml"
+        ],
+        [
+          "lint",
+          "billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/031",
+      "dir": "inputs/captured/generator/031/tree",
+      "tests": [
+        "generator > deps/ re-exports > fails when a declared dependency names no operation in the target"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "core.yaml"
+        ],
+        [
+          "lint",
+          "billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/032",
+      "dir": "inputs/captured/generator/032/tree",
+      "tests": [
+        "generator > deps/ re-exports > fails when a declared dependency is not published by the target"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "core.yaml"
+        ],
+        [
+          "lint",
+          "billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/033",
+      "dir": "inputs/captured/generator/033/tree",
+      "tests": [
+        "generator > $ref into another file > brings the referenced schema, and what it references, into the module"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "-m",
+          "screens"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/orders/openapi.yaml"
+        ],
+        [
+          "lint",
+          "api/screens/screens.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/034",
+      "dir": "inputs/captured/generator/034/tree",
+      "tests": [
+        "generator > $ref into another file > fails when the referenced name is already a different schema in the module"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "-m",
+          "screens"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/orders/openapi.yaml"
+        ],
+        [
+          "lint",
+          "api/screens/screens.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/035",
+      "dir": "inputs/captured/generator/035/tree",
+      "tests": [
+        "generator > $ref into another file > brings in components of every kind, and keeps them in the published contract"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/036",
+      "dir": "inputs/captured/generator/036/tree",
+      "tests": [
+        "generator > $ref into another file > adds no components to a spec that references nothing in another file"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "plain.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/037",
+      "dir": "inputs/captured/generator/037/tree",
+      "tests": [
+        "generator > $ref into another file > fails on a reference to another file that does not name a component"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/038",
+      "dir": "inputs/captured/generator/038/tree",
+      "tests": [
+        "generator > $ref into another file > fails on a reference into a part of components that is not a section, leaving Object.prototype as it was"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/039",
+      "dir": "inputs/captured/generator/039/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > takes parameters from components.parameters and from the path item"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/040",
+      "dir": "inputs/captured/generator/040/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > takes parameters from components.parameters and from the path item"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/041",
+      "dir": "inputs/captured/generator/041/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > takes parameters from components.parameters and from the path item"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/generator/042",
+      "dir": "inputs/captured/generator/042/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > fails on a parameter $ref that does not resolve"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/043",
+      "dir": "inputs/captured/generator/043/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > resolves responses and request bodies held in components"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/044",
+      "dir": "inputs/captured/generator/044/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > resolves responses and request bodies held in components"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/045",
+      "dir": "inputs/captured/generator/045/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > resolves responses and request bodies held in components"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/generator/046",
+      "dir": "inputs/captured/generator/046/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > fails on a response $ref that does not resolve"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/047",
+      "dir": "inputs/captured/generator/047/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > validates the query of an operation that also has path parameters (starter Fastify routes)"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/048",
+      "dir": "inputs/captured/generator/048/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > validates an inline request body (starter Fastify routes)"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/049",
+      "dir": "inputs/captured/generator/049/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > names an inline request body of any shape, and validates and passes it (starter Fastify routes)"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/050",
+      "dir": "inputs/captured/generator/050/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > answers a 202 or 2XX operation with that response, in the service and the route alike"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/051",
+      "dir": "inputs/captured/generator/051/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > answers a 202 or 2XX operation with that response, in the service and the route alike"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/052",
+      "dir": "inputs/captured/generator/052/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > answers a 202 or 2XX operation with that response, in the service and the route alike"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/generator/053",
+      "dir": "inputs/captured/generator/053/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > names an inline success response, and types, validates and routes it by that name"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/054",
+      "dir": "inputs/captured/generator/054/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > names an inline success response, and types, validates and routes it by that name"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/055",
+      "dir": "inputs/captured/generator/055/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > names an inline success response, and types, validates and routes it by that name"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/generator/056",
+      "dir": "inputs/captured/generator/056/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > fails on a request body in a media type generated code cannot carry"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/057",
+      "dir": "inputs/captured/generator/057/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > fails on a request body in a media type generated code cannot carry"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/058",
+      "dir": "inputs/captured/generator/058/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > fails on a request body in a media type generated code cannot carry"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/059",
+      "dir": "inputs/captured/generator/059/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > fails on a success response in a media type generated code cannot carry"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/060",
+      "dir": "inputs/captured/generator/060/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > fails on a success response in a media type generated code cannot carry"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/061",
+      "dir": "inputs/captured/generator/061/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > fails on a success response in a media type generated code cannot carry"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/062",
+      "dir": "inputs/captured/generator/062/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > types a form's files as bytes, and validates and routes it by its schema"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/063",
+      "dir": "inputs/captured/generator/063/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > types a form's files as bytes, and validates and routes it by its schema"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/064",
+      "dir": "inputs/captured/generator/064/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > types a form's files as bytes, and validates and routes it by its schema"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/065",
+      "dir": "inputs/captured/generator/065/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > types a form's files as bytes, and validates and routes it by its schema"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/066",
+      "dir": "inputs/captured/generator/066/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > types a form's files as bytes, and validates and routes it by its schema"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/generator/067",
+      "dir": "inputs/captured/generator/067/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > gives the service an inline form without files as its schema types it"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/068",
+      "dir": "inputs/captured/generator/068/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > gives the service an inline form without files as its schema types it"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/069",
+      "dir": "inputs/captured/generator/069/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > gives the service an inline form without files as its schema types it"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/generator/070",
+      "dir": "inputs/captured/generator/070/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > generates the contract of a module whose form operation's routes and client are not generated"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/071",
+      "dir": "inputs/captured/generator/071/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > fails on a form without a schema"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/072",
+      "dir": "inputs/captured/generator/072/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > fails on a form without a schema"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/073",
+      "dir": "inputs/captured/generator/073/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > fails on a form whose schema is not an object"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/074",
+      "dir": "inputs/captured/generator/074/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > fails on a form whose schema is not an object"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/075",
+      "dir": "inputs/captured/generator/075/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > fails on a form with an object property"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/076",
+      "dir": "inputs/captured/generator/076/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > fails on a form with an object property"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/077",
+      "dir": "inputs/captured/generator/077/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > fails on a form with a nullable field"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/078",
+      "dir": "inputs/captured/generator/078/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > form bodies > fails on a form with a nullable field"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/079",
+      "dir": "inputs/captured/generator/079/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > types, validates and routes the events of a text/event-stream response"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/080",
+      "dir": "inputs/captured/generator/080/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > types, validates and routes the events of a text/event-stream response"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/081",
+      "dir": "inputs/captured/generator/081/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > types, validates and routes the events of a text/event-stream response"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/generator/082",
+      "dir": "inputs/captured/generator/082/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > types, validates and routes the events of a application/x-ndjson response"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--contracts-only"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/generator/083",
+      "dir": "inputs/captured/generator/083/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > types, validates and routes the events of a application/x-ndjson response"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/084",
+      "dir": "inputs/captured/generator/084/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > types, validates and routes the events of a application/x-ndjson response"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/generator/085",
+      "dir": "inputs/captured/generator/085/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > fails on a text/event-stream response without x-stream-event"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/086",
+      "dir": "inputs/captured/generator/086/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > fails on a text/event-stream response without x-stream-event"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/087",
+      "dir": "inputs/captured/generator/087/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > fails on a application/x-ndjson response without x-stream-event"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/088",
+      "dir": "inputs/captured/generator/088/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > fails on a application/x-ndjson response without x-stream-event"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/089",
+      "dir": "inputs/captured/generator/089/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > fails on text/event-stream events without a discriminator"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/090",
+      "dir": "inputs/captured/generator/090/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > fails on text/event-stream events without a discriminator"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/generator/091",
+      "dir": "inputs/captured/generator/091/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > fails on application/x-ndjson events without a discriminator"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: loadOpenAPISpec"
+    },
+    {
+      "id": "captured/generator/092",
+      "dir": "inputs/captured/generator/092/tree",
+      "tests": [
+        "generator > operation parameters, request bodies and responses > stream responses > fails on application/x-ndjson events without a discriminator"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/overlayProcessor/001",
+      "dir": "inputs/captured/overlayProcessor/001/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > should apply overlay actions to matching operations",
+        "overlayProcessor > processOverlays > should log applied overlays"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/002",
+      "dir": "inputs/captured/overlayProcessor/002/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > should extract extension info from overlays"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/003",
+      "dir": "inputs/captured/overlayProcessor/003/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > should detect collision when same key is injected with different content"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/004",
+      "dir": "inputs/captured/overlayProcessor/004/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > fails when a configured overlay file does not exist"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/005",
+      "dir": "inputs/captured/overlayProcessor/005/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > fails on an unsupported overlay target"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/006",
+      "dir": "inputs/captured/overlayProcessor/006/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > reaches code generation for a $.paths[*][*] overlay, not just the spec"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/007",
+      "dir": "inputs/captured/overlayProcessor/007/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > injects a parameter held in components.parameters as that parameter"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/008",
+      "dir": "inputs/captured/overlayProcessor/008/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > keeps an unnamed $.paths[*][*] overlay a spec-only injection"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/009",
+      "dir": "inputs/captured/overlayProcessor/009/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > selects operations by target when the overlay name is not the marker value"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/010",
+      "dir": "inputs/captured/overlayProcessor/010/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > fails on an action key nothing reads"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/011",
+      "dir": "inputs/captured/overlayProcessor/011/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > fails on an injected x-micro-contracts-* extension nothing reads"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/012",
+      "dir": "inputs/captured/overlayProcessor/012/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > should allow identical content on collision (idempotent)"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/overlayProcessor/013",
+      "dir": "inputs/captured/overlayProcessor/013/tree",
+      "tests": [
+        "overlayProcessor > processOverlays > should apply arbitrary update properties beyond parameters and responses"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: processOverlays"
+    },
+    {
+      "id": "captured/screenSpec/001",
+      "dir": "inputs/captured/screenSpec/001/tree",
+      "tests": [
+        "Screen Spec - Legacy ScreenContext extraction > extracts screens from spec when screen mode is enabled",
+        "Screen Spec - Legacy ScreenContext extraction > extracts correct screen properties",
+        "Screen Spec - Legacy ScreenContext extraction > extracts navigation links from response",
+        "Screen Spec - Legacy ScreenContext extraction > extracts events with params",
+        "Screen Spec - Legacy ScreenContext extraction > handles back navigation correctly",
+        "Screen Spec - Legacy ScreenContext extraction > detects auth requirement from security field",
+        "Screen Spec - Legacy ScreenContext extraction > handles screens with no links",
+        "Screen Spec - Legacy ScreenContext extraction > handles screens with no events",
+        "Screen Spec - Legacy ScreenContext extraction > populates new fields with defaults for legacy specs",
+        "Screen Spec - Template rendering (legacy) > renders navigation template with screens context",
+        "Screen Spec - Template rendering (legacy) > renders events template with screens context"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/screenSpec/002",
+      "dir": "inputs/captured/screenSpec/002/tree",
+      "tests": [
+        "Screen Spec - Legacy ScreenContext extraction > returns empty screens when screen mode is disabled"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/screenSpec/003",
+      "dir": "inputs/captured/screenSpec/003/tree",
+      "tests": [
+        "Screen Spec - Inline x-event parser > resolves string form x-event on GET to screenEvent",
+        "Screen Spec - Inline x-event parser > resolves object form x-event on GET",
+        "Screen Spec - Inline x-event parser > resolves $ref form x-event on links",
+        "Screen Spec - Inline x-event parser > resolves x-event on post action",
+        "Screen Spec - Inline x-event parser > resolves x-event on delete action with params",
+        "Screen Spec - Inline x-event parser > collects put/patch/delete as ScreenActions",
+        "Screen Spec - Inline x-event parser > allows type override to system",
+        "Screen Spec - Inline x-event parser > handles screen with no x-event",
+        "Screen Spec - Params auto-derivation > derives params from GET path for screenEvent",
+        "Screen Spec - Params auto-derivation > derives params from link target route",
+        "Screen Spec - Params auto-derivation > does NOT auto-derive params for action x-events",
+        "Screen Spec - Params auto-derivation > does NOT auto-derive params for interaction x-events",
+        "Screen Spec - Params auto-derivation > explicit params are not overwritten by auto-derivation",
+        "Screen Spec - Params auto-derivation > extracts pathParams for the screen route",
+        "Screen Spec - x-interactions parser > maps x-interactions array to ScreenContext.interactions",
+        "Screen Spec - x-interactions parser > resolves x-interactions[].x-event as ScreenInteraction.event",
+        "Screen Spec - x-interactions parser > returns empty interactions when x-interactions is absent",
+        "Screen Spec - x-interactions parser > passes through extra fields into extras",
+        "Screen Spec - Template rendering (inline x-event) > renders screenEvent in template",
+        "Screen Spec - Template rendering (inline x-event) > renders link events in template",
+        "Screen Spec - Template rendering (inline x-event) > renders action events in template",
+        "Screen Spec - Template rendering (inline x-event) > renders interaction events in template",
+        "Screen Spec - Template rendering (inline x-event) > hasEvent helper works",
+        "Screen Spec - Template rendering (inline x-event) > eventParamsSignature helper works"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/screenSpec/004",
+      "dir": "inputs/captured/screenSpec/004/tree",
+      "tests": [
+        "Screen Spec - Inline x-event parser > rejects an x-event $ref with no matching x-event-defs entry"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/005",
+      "dir": "inputs/captured/screenSpec/005/tree",
+      "tests": [
+        "Screen Spec - Inline x-event parser > rejects an x-event $ref with no matching x-event-defs entry"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/screenSpec/006",
+      "dir": "inputs/captured/screenSpec/006/tree",
+      "tests": [
+        "Screen Spec - Inline x-event parser > rejects an x-event $ref into x-event-defs that names no single entry"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/007",
+      "dir": "inputs/captured/screenSpec/007/tree",
+      "tests": [
+        "Screen Spec - Inline x-event parser > rejects an x-event $ref into x-event-defs that names no single entry"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/screenSpec/008",
+      "dir": "inputs/captured/screenSpec/008/tree",
+      "tests": [
+        "Screen Spec - Inline x-event parser > rejects an x-event $ref into x-event-defs that names no single entry"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/009",
+      "dir": "inputs/captured/screenSpec/009/tree",
+      "tests": [
+        "Screen Spec - Inline x-event parser > rejects an x-event $ref into x-event-defs that names no single entry"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/screenSpec/010",
+      "dir": "inputs/captured/screenSpec/010/tree",
+      "tests": [
+        "Screen Spec - Lint rules (legacy) > passes lint for valid legacy screen spec in screen mode (with deprecation warning)",
+        "Screen Spec - Lint rules (legacy) > suppresses x-micro-contracts-service/method warnings in screen mode",
+        "Screen Spec - Lint rules (inline x-event) > emits deprecation warning for x-events"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/011",
+      "dir": "inputs/captured/screenSpec/011/tree",
+      "tests": [
+        "Screen Spec - Lint rules (legacy) > errors on missing x-micro-contracts-service/method without screen mode"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/012",
+      "dir": "inputs/captured/screenSpec/012/tree",
+      "tests": [
+        "Screen Spec - Lint rules (legacy) > errors when x-screen-id present but x-screen-const missing"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/013",
+      "dir": "inputs/captured/screenSpec/013/tree",
+      "tests": [
+        "Screen Spec - Lint rules (legacy) > errors when x-screen-id present but x-screen-name missing"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/014",
+      "dir": "inputs/captured/screenSpec/014/tree",
+      "tests": [
+        "Screen Spec - Lint rules (legacy) > errors when x-screen-id present but operationId missing"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/015",
+      "dir": "inputs/captured/screenSpec/015/tree",
+      "tests": [
+        "Screen Spec - Lint rules (legacy) > errors on invalid x-events (not an array)"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/016",
+      "dir": "inputs/captured/screenSpec/016/tree",
+      "tests": [
+        "Screen Spec - Lint rules (legacy) > errors on x-events item missing required fields"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/017",
+      "dir": "inputs/captured/screenSpec/017/tree",
+      "tests": [
+        "Screen Spec - Lint rules (inline x-event) > passes lint for valid inline x-event spec"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/018",
+      "dir": "inputs/captured/screenSpec/018/tree",
+      "tests": [
+        "Screen Spec - Lint rules (inline x-event) > errors on x-event with invalid type (number)"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/019",
+      "dir": "inputs/captured/screenSpec/019/tree",
+      "tests": [
+        "Screen Spec - Lint rules (inline x-event) > errors on x-event object without name or $ref"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/020",
+      "dir": "inputs/captured/screenSpec/020/tree",
+      "tests": [
+        "Screen Spec - Lint rules (inline x-event) > errors when x-events and x-event coexist"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/021",
+      "dir": "inputs/captured/screenSpec/021/tree",
+      "tests": [
+        "Screen Spec - Lint rules (inline x-event) > validates x-event on links"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/022",
+      "dir": "inputs/captured/screenSpec/022/tree",
+      "tests": [
+        "Screen Spec - Lint rules (inline x-event) > errors when x-interactions is not an array"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/023",
+      "dir": "inputs/captured/screenSpec/023/tree",
+      "tests": [
+        "Screen Spec - Lint rules (inline x-event) > errors when x-interactions entry lacks name"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/024",
+      "dir": "inputs/captured/screenSpec/024/tree",
+      "tests": [
+        "Screen Spec - Lint rules (inline x-event) > validates x-event inside x-interactions entries"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: lintSpec"
+    },
+    {
+      "id": "captured/screenSpec/025",
+      "dir": "inputs/captured/screenSpec/025/tree",
+      "tests": [
+        "Screen Spec - Module config > resolves screen: true in module config"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/screens/screens.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: resolveModuleConfig"
+    },
+    {
+      "id": "captured/screenSpec/026",
+      "dir": "inputs/captured/screenSpec/026/tree",
+      "tests": [
+        "Screen Spec - Module config > resolves screen: false by default"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/api/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: resolveModuleConfig"
+    },
+    {
+      "id": "captured/templateProcessor/001",
+      "dir": "inputs/captured/templateProcessor/001/tree",
+      "tests": [
+        "templateProcessor > buildTemplateContext > should extract routes from spec",
+        "templateProcessor > buildTemplateContext > should extract services from routes",
+        "templateProcessor > buildTemplateContext > should convert path params to Fastify format",
+        "templateProcessor > buildTemplateContext > should include extension info when provided",
+        "templateProcessor > buildTemplateContext > wires an overlay onto the operations its target selected, and no others",
+        "templateProcessor > buildTemplateContext > should identify public routes",
+        "templateProcessor > processTemplate > should render template with context",
+        "templateProcessor > processTemplate > should iterate over routes",
+        "templateProcessor > renderTemplate > throws when the configured template does not exist"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/templateProcessor/002",
+      "dir": "inputs/captured/templateProcessor/002/tree",
+      "tests": [
+        "templateProcessor > buildTemplateContext > should set correct module name and paths"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/templateProcessor/003",
+      "dir": "inputs/captured/templateProcessor/003/tree",
+      "tests": [
+        "templateProcessor > renderTemplate > renders the configured template"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/templateProcessor/004",
+      "dir": "inputs/captured/templateProcessor/004/tree",
+      "tests": [
+        "templateProcessor > renderTemplate > throws when the template cannot be rendered"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: buildTemplateContext"
+    },
+    {
+      "id": "captured/pipeline/001",
+      "dir": "inputs/captured/pipeline/001/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/001/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > keeps hand-written packages out of the manifest"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/orders/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/002",
+      "dir": "inputs/captured/pipeline/002/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/002/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > keeps hand-written packages out of the manifest"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/orders/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/003",
+      "dir": "inputs/captured/pipeline/003/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/003/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > keeps hand-written packages out of the manifest"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/orders/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/004",
+      "dir": "inputs/captured/pipeline/004/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/004/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > keeps hand-written packages out of the manifest"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--manifest-dir",
+          "packages/"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/orders/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/005",
+      "dir": "inputs/captured/pipeline/005/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/005/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > keeps hand-written packages out of the manifest"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest",
+          "--generated-dir",
+          "packages/"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/orders/openapi.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/006",
+      "dir": "inputs/captured/pipeline/006/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/006/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > records a project generating both into packages/ and next to its server code"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/007",
+      "dir": "inputs/captured/pipeline/007/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/007/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > records a project generating both into packages/ and next to its server code"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/008",
+      "dir": "inputs/captured/pipeline/008/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/008/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > places the manifest by the config passed with --config, not the one in the working directory"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--config",
+          "conf/real.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "api/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/009",
+      "dir": "inputs/captured/pipeline/009/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/009/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > generate --no-manifest writes no manifest"
+      ],
+      "runs": [
+        [
+          "generate",
+          "--no-manifest"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/010",
+      "dir": "inputs/captured/pipeline/010/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/010/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > a generated file edited by hand, its manifest hash rewritten to match > is generated again by generate, and drift fails",
+        "pipeline command > CLI integration tests > a generated file edited by hand, its manifest hash rewritten to match > is generated again by pipeline, and drift fails"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/011",
+      "dir": "inputs/captured/pipeline/011/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/011/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > a generated file edited by hand, its manifest hash rewritten to match > is generated again by generate, and drift fails"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/012",
+      "dir": "inputs/captured/pipeline/012/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/012/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > a generated file edited by hand, its manifest hash rewritten to match > is generated again by generate, and drift fails"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/013",
+      "dir": "inputs/captured/pipeline/013/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/013/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > a generated file edited by hand, its manifest hash rewritten to match > is generated again by pipeline, and drift fails"
+      ],
+      "runs": [
+        [
+          "pipeline"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/014",
+      "dir": "inputs/captured/pipeline/014/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/014/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > pipeline --no-manifest writes no manifest"
+      ],
+      "runs": [
+        [
+          "pipeline",
+          "--no-manifest",
+          "--skip",
+          "drift,manifest"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/015",
+      "dir": "inputs/captured/pipeline/015/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/015/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > does not call a pipeline that ran nothing successful"
+      ],
+      "runs": [
+        [
+          "pipeline",
+          "--skip",
+          "allowlist,drift,manifest"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/016",
+      "dir": "inputs/captured/pipeline/016/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/016/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the documented quick start end to end",
+        "pipeline command > CLI integration tests > runs the documented setup through a passing check"
+      ],
+      "runs": [
+        [
+          "init",
+          "core",
+          "--openapi",
+          "my-spec.json"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/017",
+      "dir": "inputs/captured/pipeline/017/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/017/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the documented quick start end to end"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/018",
+      "dir": "inputs/captured/pipeline/018/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/018/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > init writes a spec that generate reads as it reads the one init was given"
+      ],
+      "runs": [
+        [
+          "init",
+          "core",
+          "--openapi",
+          "my-spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/019",
+      "dir": "inputs/captured/pipeline/019/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/019/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the quick start with --lambda end to end, generating the Lambda handler as the server"
+      ],
+      "runs": [
+        [
+          "init",
+          "core",
+          "--openapi",
+          "my-spec.json",
+          "--lambda"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/020",
+      "dir": "inputs/captured/pipeline/020/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/020/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the quick start with --lambda end to end, generating the Lambda handler as the server"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/021",
+      "dir": "inputs/captured/pipeline/021/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/021/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > answers impact by module and by operation, and rejects unknown refs"
+      ],
+      "runs": [
+        [
+          "deps",
+          "--impact",
+          "core"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "lint",
+          "spec/billing/openapi/billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/022",
+      "dir": "inputs/captured/pipeline/022/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/022/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > answers impact by module and by operation, and rejects unknown refs"
+      ],
+      "runs": [
+        [
+          "deps",
+          "--impact",
+          "core.User.getUsers"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "lint",
+          "spec/billing/openapi/billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/023",
+      "dir": "inputs/captured/pipeline/023/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/023/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > answers impact by module and by operation, and rejects unknown refs"
+      ],
+      "runs": [
+        [
+          "deps",
+          "--who-depends-on",
+          "core"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "lint",
+          "spec/billing/openapi/billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/024",
+      "dir": "inputs/captured/pipeline/024/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/024/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > answers impact by module and by operation, and rejects unknown refs"
+      ],
+      "runs": [
+        [
+          "deps",
+          "--impact",
+          "nosuch.Thing.method"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "lint",
+          "spec/billing/openapi/billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/025",
+      "dir": "inputs/captured/pipeline/025/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/025/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > answers impact by module and by operation, and rejects unknown refs"
+      ],
+      "runs": [
+        [
+          "deps",
+          "--who-depends-on",
+          "cor"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "lint",
+          "spec/billing/openapi/billing.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/026",
+      "dir": "inputs/captured/pipeline/026/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/026/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the documented setup through a passing check"
+      ],
+      "runs": [
+        [
+          "guardrails-init"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/027",
+      "dir": "inputs/captured/pipeline/027/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/027/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the documented setup through a passing check"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/028",
+      "dir": "inputs/captured/pipeline/028/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/028/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the documented setup through a passing check"
+      ],
+      "runs": [
+        [
+          "check"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/029",
+      "dir": "inputs/captured/pipeline/029/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/029/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the documented setup through a passing check"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/030",
+      "dir": "inputs/captured/pipeline/030/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/030/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the documented setup through a passing check"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/core.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/031",
+      "dir": "inputs/captured/pipeline/031/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/031/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the screen-spec quick start end to end",
+        "pipeline command > CLI integration tests > lints a screen spec on its own under the rules generate applies to it"
+      ],
+      "runs": [
+        [
+          "init",
+          "home",
+          "--screens"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/032",
+      "dir": "inputs/captured/pipeline/032/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/032/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > runs the screen-spec quick start end to end"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/home/openapi/home.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/033",
+      "dir": "inputs/captured/pipeline/033/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/033/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > lints a screen spec on its own under the rules generate applies to it"
+      ],
+      "runs": [
+        [
+          "lint",
+          "spec/home/openapi/home.yaml",
+          "--strict"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/home/openapi/home.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/034",
+      "dir": "inputs/captured/pipeline/034/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/034/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > honors lint --strict"
+      ],
+      "runs": [
+        [
+          "lint",
+          "warned.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/035",
+      "dir": "inputs/captured/pipeline/035/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/035/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > honors lint --strict"
+      ],
+      "runs": [
+        [
+          "lint",
+          "warned.yaml",
+          "--strict"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/036",
+      "dir": "inputs/captured/pipeline/036/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/036/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > deps fails instead of reporting an incomplete graph"
+      ],
+      "runs": [
+        [
+          "deps",
+          "--graph"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/core/openapi/does-not-exist.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/037",
+      "dir": "inputs/captured/pipeline/037/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/037/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > should show help for pipeline command"
+      ],
+      "runs": [
+        [
+          "pipeline",
+          "--help"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/038",
+      "dir": "inputs/captured/pipeline/038/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/038/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > should run pipeline without config (skips generation)",
+        "pipeline command > CLI integration tests > should support --skip option"
+      ],
+      "runs": [
+        [
+          "pipeline",
+          "--skip",
+          "drift,manifest"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/039",
+      "dir": "inputs/captured/pipeline/039/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/039/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > should support --verbose option"
+      ],
+      "runs": [
+        [
+          "pipeline",
+          "--verbose"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/040",
+      "dir": "inputs/captured/pipeline/040/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/040/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > should run full pipeline with config and spec"
+      ],
+      "runs": [
+        [
+          "pipeline",
+          "--contracts-only",
+          "--skip",
+          "drift,manifest"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/041",
+      "dir": "inputs/captured/pipeline/041/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/041/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > should run full pipeline with verbose mode"
+      ],
+      "runs": [
+        [
+          "pipeline",
+          "--contracts-only",
+          "--skip",
+          "drift,manifest",
+          "-v"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/042",
+      "dir": "inputs/captured/pipeline/042/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/042/head"
+      },
+      "tests": [
+        "pipeline command > CLI integration tests > should continue on error with --continue-on-error"
+      ],
+      "runs": [
+        [
+          "pipeline",
+          "--continue-on-error",
+          "--skip",
+          "drift"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: cli"
+    },
+    {
+      "id": "captured/pipeline/043",
+      "dir": "inputs/captured/pipeline/043/tree",
+      "git": {
+        "head": "inputs/captured/pipeline/043/head"
+      },
+      "tests": [
+        "pipeline command > unit tests (no build required) > should create test fixtures correctly"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec/test/openapi/test.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/starter-templates/001",
+      "dir": "inputs/captured/starter-templates/001/tree",
+      "tests": [
+        "starter templates > generate code that type-checks from descriptions and summaries holding */"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/002",
+      "dir": "inputs/captured/starter-templates/002/tree",
+      "tests": [
+        "starter templates > overlays > refuse an operation whose overlay handler is not registered",
+        "starter templates > overlays > run the operation once its overlay handler admits the request",
+        "starter templates > overlays > generate an adapter that type-checks for a module with a single overlay"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/003",
+      "dir": "inputs/captured/starter-templates/003/tree",
+      "tests": [
+        "starter templates > overlays > build the service input from where each parameter is declared, never from a query key of its name"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/004",
+      "dir": "inputs/captured/starter-templates/004/tree",
+      "tests": [
+        "starter templates > overlays > read an in: cookie parameter from the Cookie header, never from a header of that name"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/005",
+      "dir": "inputs/captured/starter-templates/005/tree",
+      "tests": [
+        "starter templates > overlays > generate handler stubs that implement the overlay registry"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/006",
+      "dir": "inputs/captured/starter-templates/006/tree",
+      "tests": [
+        "starter templates > overlays > generate overlay types, an adapter and stubs that type-check for an overlay named outside identifier syntax"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/007",
+      "dir": "inputs/captured/starter-templates/007/tree",
+      "tests": [
+        "starter templates > overlays > refuse a request without a required overlay parameter before the overlay runs"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/008",
+      "dir": "inputs/captured/starter-templates/008/tree",
+      "tests": [
+        "starter templates > overlays > fail generation on an overlay parameter in a location requests do not have"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/009",
+      "dir": "inputs/captured/starter-templates/009/tree",
+      "tests": [
+        "starter templates > success responses > answer with the declared status, the body shaped by the schema declared for it",
+        "starter templates > success responses > generate routes and a client that type-check against the service interfaces"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/010",
+      "dir": "inputs/captured/starter-templates/010/tree",
+      "tests": [
+        "starter templates > success responses > generate service stubs that implement the service interfaces"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/011",
+      "dir": "inputs/captured/starter-templates/011/tree",
+      "tests": [
+        "starter templates > request validation > reads the cookie parameters an operation declares, validated, into the service input"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/012",
+      "dir": "inputs/captured/starter-templates/012/tree",
+      "tests": [
+        "starter templates > request validation > refuses a request without a required header the operation declares, before the service"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/013",
+      "dir": "inputs/captured/starter-templates/013/tree",
+      "tests": [
+        "starter templates > request validation > accepts every oneOf member, tagged or not, unchanged, with the validator options the README gives"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/014",
+      "dir": "inputs/captured/starter-templates/014/tree",
+      "tests": [
+        "starter templates > error responses > shape an error body by the schema declared under 404"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/015",
+      "dir": "inputs/captured/starter-templates/015/tree",
+      "tests": [
+        "starter templates > error responses > shape an error body by the schema declared under 4XX"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/016",
+      "dir": "inputs/captured/starter-templates/016/tree",
+      "tests": [
+        "starter templates > generate the shared client over the published operations alone, against the published contract"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/017",
+      "dir": "inputs/captured/starter-templates/017/tree",
+      "tests": [
+        "starter templates > reach a service named ...Service under its ServiceRegistry key"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/018",
+      "dir": "inputs/captured/starter-templates/018/tree",
+      "tests": [
+        "starter templates > stream responses > send each event as an SSE frame as the service yields it, shaped by the event schema",
+        "starter templates > stream responses > send each event as an NDJSON line",
+        "starter templates > stream responses > end the stream at an event the contract does not declare, and close the service",
+        "starter templates > stream responses > close the service when the client goes away",
+        "starter templates > stream responses > fail before the first event through the error handler, as a JSON operation does",
+        "starter templates > stream responses > deliver the events to the generated client as a typed AsyncIterable",
+        "starter templates > stream responses > generate routes, a client and stubs that type-check"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/019",
+      "dir": "inputs/captured/starter-templates/019/tree",
+      "tests": [
+        "starter templates > form bodies > refuse to register without @fastify/multipart, which reads the forms",
+        "starter templates > form bodies > read each field and file into the service input, typed by the schema, a file as its bytes",
+        "starter templates > form bodies > refuse a missing required file with 400, before the service",
+        "starter templates > form bodies > refuse a file over its maxLength with 400, before the service",
+        "starter templates > form bodies > refuse a field its schema refuses with 400, before the service",
+        "starter templates > form bodies > refuse a field sent as a file with 400, before the service",
+        "starter templates > form bodies > refuse a file sent as a field with 400, before the service",
+        "starter templates > form bodies > refuse two files for a property taking one with 400, before the service",
+        "starter templates > form bodies > refuse a file under a name the schema does not declare with 400, before the service",
+        "starter templates > form bodies > refuse a file @fastify/multipart cut at its size limit with 413, before the service",
+        "starter templates > form bodies > send a form from the generated client, a file as its bytes",
+        "starter templates > form bodies > lambda handler > read each field and file into the service input, as the Fastify route reads them",
+        "starter templates > form bodies > lambda handler > refuse a form its schema refuses with 400, and a body that is not a form with 415, before the service",
+        "starter templates > form bodies > generate routes, a Lambda handler, a client and stubs that type-check"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/starter-templates/020",
+      "dir": "inputs/captured/starter-templates/020/tree",
+      "tests": [
+        "starter templates > lambda handler > route each event to its operation, answering with its success status and the body its schema shapes",
+        "starter templates > lambda handler > build the service input from where each parameter is declared, never from a query key of its name",
+        "starter templates > lambda handler > answer a path no route has with 404, and another method of a route's path with 405 and Allow",
+        "starter templates > lambda handler > route under a base path, and nothing outside it",
+        "starter templates > lambda handler > answer a request its schemas refuse with 400, worded as Fastify words it, before the service",
+        "starter templates > lambda handler > run the operation's overlays, answering a refusal as the contract's error shape",
+        "starter templates > lambda handler > answer a service's error with the status it carries, else 500",
+        "starter templates > lambda handler > answer a stream operation with its events together from the buffered handler",
+        "starter templates > lambda handler > stream handler > send each event as its service yields it, shaped by the event schema",
+        "starter templates > lambda handler > stream handler > close the service when the response stream goes away",
+        "starter templates > lambda handler > stream handler > answer an operation that fails before its first event, and any other, as the buffered handler does"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: generate"
+    },
+    {
+      "id": "captured/guardrails/001",
+      "dir": "inputs/captured/guardrails/001/tree",
+      "tests": [
+        "loadGuardrailsConfig > a config that no longer protects itself > still needs approval to change it (micro-contracts.guardrails.yaml)"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/002",
+      "dir": "inputs/captured/guardrails/002/tree",
+      "tests": [
+        "loadGuardrailsConfig > a config that no longer protects itself > still needs approval to change it (guardrails.yml)"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/003",
+      "dir": "inputs/captured/guardrails/003/tree",
+      "tests": [
+        "findOpenAPISpecs > resolves the specs the config declares, whatever the layout or format"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "contracts/openapi/bff.openapi.json"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/004",
+      "dir": "inputs/captured/guardrails/004/tree",
+      "tests": [
+        "findOpenAPISpecs > fails when a declared spec does not exist"
+      ],
+      "runs": [
+        [
+          "generate"
+        ],
+        [
+          "lint",
+          "contracts/openapi/missing.json"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/005",
+      "dir": "inputs/captured/guardrails/005/tree",
+      "tests": [
+        "custom command checks > fails instead of running a command with an unexpanded {files}"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/006",
+      "dir": "inputs/captured/guardrails/006/tree",
+      "tests": [
+        "custom command checks > reports a failed command by its exit code, not by counting words in its output"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/007",
+      "dir": "inputs/captured/guardrails/007/tree",
+      "git": {
+        "head": "inputs/captured/guardrails/007/head"
+      },
+      "tests": [
+        "the approval a pull request carries for its protected paths > fails a protected change that carries no approval"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/008",
+      "dir": "inputs/captured/guardrails/008/tree",
+      "git": {
+        "head": "inputs/captured/guardrails/008/head"
+      },
+      "tests": [
+        "the approval a pull request carries for its protected paths > passes a protected change the label approves, and says what it let through",
+        "the approval a pull request carries for its protected paths > shows the approval in ordinary, non-verbose output"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/009",
+      "dir": "inputs/captured/guardrails/009/tree",
+      "git": {
+        "head": "inputs/captured/guardrails/009/head"
+      },
+      "tests": [
+        "the approval a pull request carries for its protected paths > fails a protected change carrying some other label"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/010",
+      "dir": "inputs/captured/guardrails/010/tree",
+      "git": {
+        "head": "inputs/captured/guardrails/010/head"
+      },
+      "tests": [
+        "the approval a pull request carries for its protected paths > passes a change that touches nothing protected, and stays quiet about it"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/011",
+      "dir": "inputs/captured/guardrails/011/tree",
+      "git": {
+        "head": "inputs/captured/guardrails/011/head"
+      },
+      "tests": [
+        "the approval a pull request carries for its protected paths > stays strict in a working copy, whatever an event payload lying around says"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "captured/guardrails/012",
+      "dir": "inputs/captured/guardrails/012/tree",
+      "git": {
+        "head": "inputs/captured/guardrails/012/head"
+      },
+      "tests": [
+        "the approval a pull request carries for its protected paths > fails loudly when the pull request it must read is unreadable"
+      ],
+      "runs": [
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "check",
+          "--only",
+          "drift"
+        ],
+        [
+          "check",
+          "--only",
+          "allowlist"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "manifest"
+        ]
+      ],
+      "source": "captured: snapshot"
+    },
+    {
+      "id": "codes/depends-on-undeclared",
+      "dir": "inputs/codes/depends-on-undeclared",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/depends-on-unknown-module",
+      "dir": "inputs/codes/depends-on-unknown-module",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/external-ref-conflict",
+      "dir": "inputs/codes/external-ref-conflict",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/external-ref-missing",
+      "dir": "inputs/codes/external-ref-missing",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/external-ref-unreadable",
+      "dir": "inputs/codes/external-ref-unreadable",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/frontend-without-template",
+      "dir": "inputs/codes/frontend-without-template",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/guardrails-not-a-mapping",
+      "dir": "inputs/codes/guardrails-not-a-mapping",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ],
+        [
+          "check",
+          "--only",
+          "manifest"
+        ],
+        [
+          "manifest"
+        ]
+      ]
+    },
+    {
+      "id": "codes/legacy-config",
+      "dir": "inputs/codes/legacy-config",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/no-content-with-content",
+      "dir": "inputs/codes/no-content-with-content",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/no-success-response",
+      "dir": "inputs/codes/no-success-response",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/null-operation",
+      "dir": "inputs/codes/null-operation",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/param-ref-cycle",
+      "dir": "inputs/codes/param-ref-cycle",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/param-ref-missing",
+      "dir": "inputs/codes/param-ref-missing",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/param-ref-wrong-section",
+      "dir": "inputs/codes/param-ref-wrong-section",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/param-twice",
+      "dir": "inputs/codes/param-twice",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/private-in-required",
+      "dir": "inputs/codes/private-in-required",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/ref-not-component",
+      "dir": "inputs/codes/ref-not-component",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/service-template-missing",
+      "dir": "inputs/codes/service-template-missing",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/two-bodies",
+      "dir": "inputs/codes/two-bodies",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.yaml"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "codes/unsupported-format",
+      "dir": "inputs/codes/unsupported-format",
+      "source": "minimal input",
+      "runs": [
+        [
+          "lint",
+          "spec.txt"
+        ],
+        [
+          "generate"
+        ],
+        [
+          "generate",
+          "--skip-lint"
+        ],
+        [
+          "deps",
+          "--validate"
+        ]
+      ]
+    },
+    {
+      "id": "init/core",
+      "runs": [
+        [
+          "init",
+          "core"
+        ]
+      ],
+      "source": "init"
+    },
+    {
+      "id": "init/openapi",
+      "dir": "inputs/init/openapi",
+      "runs": [
+        [
+          "init",
+          "core",
+          "--openapi",
+          "api.yaml"
+        ],
+        [
+          "init",
+          "core",
+          "--openapi",
+          "api.yaml",
+          "--output",
+          "spec/out.yaml"
+        ],
+        [
+          "init",
+          "core",
+          "--openapi",
+          "nosuch.yaml"
+        ]
+      ],
+      "source": "init"
+    },
+    {
+      "id": "init/screens",
+      "runs": [
+        [
+          "init",
+          "home",
+          "--screens"
+        ]
+      ],
+      "source": "init"
+    },
+    {
+      "id": "init/lambda",
+      "runs": [
+        [
+          "init",
+          "billing",
+          "--lambda"
+        ]
+      ],
+      "source": "init"
+    },
+    {
+      "id": "init/skip-templates",
+      "runs": [
+        [
+          "init",
+          "users",
+          "--skip-templates"
+        ]
+      ],
+      "source": "init"
+    },
+    {
+      "id": "init/dir",
+      "runs": [
+        [
+          "init",
+          "core",
+          "--dir",
+          "server/src"
+        ]
+      ],
+      "source": "init"
+    }
+  ]
+}

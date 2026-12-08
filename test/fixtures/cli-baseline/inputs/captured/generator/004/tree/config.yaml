@@ -1,0 +1,7 @@
+
+defaults:
+  contract:
+    output: packages/contract/{module}
+modules:
+  core:
+    openapi: docs/openapi.yaml

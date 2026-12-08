@@ -1,0 +1,5 @@
+allowed:
+  - docs/**/*.md
+protected:
+  - .github/**
+generated: []

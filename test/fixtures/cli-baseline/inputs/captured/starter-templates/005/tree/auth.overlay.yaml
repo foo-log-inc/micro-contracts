@@ -1,0 +1,10 @@
+
+overlay: 1.0.0
+info: { title: auth, version: 1.0.0 }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'requireAuth')]"
+    update:
+      parameters:
+        - { name: Authorization, in: header, required: true, schema: { type: string } }
+      responses:
+        '401': { description: Unauthorized }

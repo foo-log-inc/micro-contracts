@@ -1,0 +1,16 @@
+openapi: 3.0.0
+info: {title: T, version: 1.0.0}
+x-base: &base {x-micro-contracts-service: A}
+paths:
+  /a:
+    get:
+      <<: *base
+      operationId: getA
+      x-micro-contracts-method: get
+      description: "日本語の説明 🎉 long text long text long text long text long text long text long text long text long text long text long text long text long text long text long text long text long text long text long text long text "
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {type: object, properties: {d: {type: string, example: "2024-01-01"}, t: {type: string, example: 2024-01-01}}}

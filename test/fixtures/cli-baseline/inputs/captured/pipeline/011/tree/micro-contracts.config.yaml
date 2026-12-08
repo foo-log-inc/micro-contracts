@@ -1,0 +1,9 @@
+
+# Minimal config for testing
+defaults:
+  contract:
+    output: packages/contract/{module}
+
+modules:
+  test:
+    openapi: spec/test/openapi/test.yaml

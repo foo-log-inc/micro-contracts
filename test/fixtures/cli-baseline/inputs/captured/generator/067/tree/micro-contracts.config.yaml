@@ -1,0 +1,8 @@
+defaults:
+  contract:
+    output: contracts/{module}
+  contractPublic:
+    output: contracts-published/{module}
+modules:
+  core:
+    openapi: spec.yaml

@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /public:
+    get:
+      operationId: getPublic
+      x-micro-contracts-service: Public
+      x-micro-contracts-method: get
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wrapper'
+components:
+  schemas:
+    Wrapper:
+      type: object
+      properties:
+        thing:
+          oneOf:
+            - $ref: '#/components/schemas/PrivateThing'
+    PrivateThing:
+      type: object
+      x-private: true
+      properties:
+        internalToken:
+          type: string

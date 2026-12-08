@@ -1,0 +1,12 @@
+import type {
+{{#each imports}}
+  {{this}},
+{{/each}}
+} from '../schemas/types.js';
+
+export interface {{interfaceName}} {
+{{#each methods}}
+  // cache={{extensions.x-custom-cache}} timeout={{extensions.x-custom-timeout}} params={{parameters.length}}
+  {{name}}(input: {{inputType}}): {{returnTypeStr}};
+{{/each}}
+}

@@ -1,0 +1,18 @@
+
+overlay: 1.0.0
+info:
+  title: Access Control Overlay
+  version: 1.0.0
+actions:
+  - target: "$.paths[*][*]"
+    x-micro-contracts-overlay-name: auth
+    update:
+      parameters:
+        - name: Authorization
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '401':
+          description: Unauthorized

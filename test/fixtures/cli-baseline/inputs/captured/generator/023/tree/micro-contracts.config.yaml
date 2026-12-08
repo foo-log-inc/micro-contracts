@@ -1,0 +1,12 @@
+defaults:
+  contract:
+    output: contracts/{module}
+  contractPublic:
+    output: contracts-published/{module}
+  outputs:
+    missing:
+      output: out/missing.generated.ts
+      template: does-not-exist.hbs
+modules:
+  core:
+    openapi: spec.yaml

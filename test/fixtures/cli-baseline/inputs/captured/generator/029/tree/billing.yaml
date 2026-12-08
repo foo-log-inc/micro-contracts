@@ -1,0 +1,19 @@
+
+openapi: 3.0.3
+info:
+  title: billing
+  version: 1.0.0
+  x-micro-contracts-depend-on:
+    - core.User.getUsers
+paths:
+  /billing:
+    get:
+      operationId: getInvoice
+      x-micro-contracts-service: Invoice
+      x-micro-contracts-method: getUsers
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: Success
+components:
+  schemas: {}

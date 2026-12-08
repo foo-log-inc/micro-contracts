@@ -1,0 +1,12 @@
+defaults:
+  contract:
+    output: contracts/{module}
+  contractPublic:
+    output: contracts-published/{module}
+  outputs:
+    broken:
+      output: out/broken.generated.ts
+      template: broken.hbs
+modules:
+  core:
+    openapi: spec.yaml

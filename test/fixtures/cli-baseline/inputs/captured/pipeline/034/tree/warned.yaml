@@ -1,0 +1,18 @@
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /home:
+    get:
+      operationId: getHome
+      x-micro-contracts-service: Home
+      x-micro-contracts-method: get
+      x-events:
+        - name: home_view
+          type: screen_view
+      responses:
+        '200':
+          description: ok
+components:
+  schemas: {}

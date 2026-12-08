@@ -1,0 +1,11 @@
+
+overlay: 1.0.0
+info:
+  title: Test Overlay
+  version: 1.0.0
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'requireAuth')]"
+    update:
+      responses:
+        '401':
+          description: Unauthorized

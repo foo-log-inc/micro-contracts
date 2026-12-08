@@ -1,0 +1,16 @@
+
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /files:
+    post:
+      operationId: upload
+      x-micro-contracts-service: File
+      x-micro-contracts-method: upload
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { type: object, properties: { name: { type: string } } }
+      responses:
+        '200': { description: ok }

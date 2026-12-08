@@ -1,0 +1,5 @@
+modules:
+  core:
+    openapi: spec/core/openapi/core.yaml
+  billing:
+    openapi: spec/billing/openapi/billing.yaml

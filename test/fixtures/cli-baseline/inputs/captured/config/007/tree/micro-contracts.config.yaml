@@ -1,0 +1,4 @@
+defaults:
+  docs:
+    enabled: false
+modules: {}

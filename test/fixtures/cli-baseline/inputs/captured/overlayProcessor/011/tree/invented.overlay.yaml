@@ -1,0 +1,13 @@
+
+overlay: 1.0.0
+info:
+  title: Invented Extension Overlay
+  version: 1.0.0
+actions:
+  - target: "$.paths[*][*]"
+    update:
+      x-micro-contracts-overlays:
+        auth:
+          handler: auth
+          exclude:
+            - /api/health

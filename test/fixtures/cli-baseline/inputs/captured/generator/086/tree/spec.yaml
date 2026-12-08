@@ -1,0 +1,24 @@
+
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /chat:
+    post:
+      operationId: chat
+      x-micro-contracts-service: Chat
+      x-micro-contracts-method: chat
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }
+      responses:
+        '200':
+          description: events
+          content:
+            text/event-stream:
+              schema: { type: string }
+components:
+  schemas:
+    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }
+    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }
+    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }
+    ChatEvent:
+      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]
+      discriminator: { propertyName: type }

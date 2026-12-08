@@ -1,0 +1,10 @@
+defaults:
+  contract:
+    output: contracts/{module}
+  contractPublic:
+    output: contracts-published/{module}
+modules:
+  core:
+    openapi: core.yaml
+  billing:
+    openapi: billing.yaml

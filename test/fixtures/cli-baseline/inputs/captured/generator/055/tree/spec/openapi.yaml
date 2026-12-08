@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /stats:
+    get:
+      operationId: getStats
+      x-micro-contracts-service: Stats
+      x-micro-contracts-method: getStats
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - count
+                properties:
+                  count:
+                    type: integer

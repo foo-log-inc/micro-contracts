@@ -1,0 +1,54 @@
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /jobs:
+    post:
+      operationId: startJob
+      x-micro-contracts-service: Job
+      x-micro-contracts-method: startJob
+      responses:
+        '202':
+          description: accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+  /things:
+    get:
+      operationId: listThings
+      x-micro-contracts-service: Job
+      x-micro-contracts-method: listThings
+      responses:
+        '400':
+          description: bad
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        2XX:
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Things'
+components:
+  schemas:
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+    Things:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+    Problem:
+      type: object
+      properties:
+        title:
+          type: string

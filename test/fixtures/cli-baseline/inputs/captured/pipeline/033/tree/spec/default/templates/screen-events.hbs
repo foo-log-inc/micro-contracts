@@ -1,0 +1,26 @@
+/**
+ * Auto-generated analytics event hooks from OpenAPI screen specification
+ * Generated from: {{title}} v{{version}}
+ * DO NOT EDIT MANUALLY
+ */
+
+import { trackEvent } from '@/lib/analytics';
+
+{{#each screens}}
+{{#if events.length}}
+export function use{{screenName}}Events() {
+  return {
+{{#each events}}
+{{#if this.params}}
+    {{this.method}}: ({{#each this.params}}{{@key}}: {{#if (eq this 'integer')}}number{{else}}{{this}}{{/if}}{{#unless @last}}, {{/unless}}{{/each}}) =>
+      trackEvent('{{this.name}}', '{{this.type}}', { {{#each this.params}}{{@key}}{{#unless @last}}, {{/unless}}{{/each}} }),
+{{else}}
+    {{this.method}}: () =>
+      trackEvent('{{this.name}}', '{{this.type}}', {}),
+{{/if}}
+{{/each}}
+  };
+}
+
+{{/if}}
+{{/each}}

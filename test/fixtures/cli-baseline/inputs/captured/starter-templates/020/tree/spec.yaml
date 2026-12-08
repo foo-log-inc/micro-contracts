@@ -1,0 +1,70 @@
+
+openapi: 3.0.3
+info: { title: Shop, version: 1.0.0 }
+paths:
+  /items/{id}:
+    get:
+      operationId: getItem
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: getItem
+      x-middleware: [requireAuth]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: fields, in: query, required: false, schema: { type: string } }
+        - { name: X-Tenant-Id, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: cart_id, in: cookie, required: true, schema: { type: string, minLength: 2 } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } } }
+        '404': { description: missing, content: { application/json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } } }
+    delete:
+      operationId: deleteItem
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: deleteItem
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204': { description: deleted }
+  /items/latest:
+    get:
+      operationId: latestItem
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: latestItem
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } } }
+  /items:
+    post:
+      operationId: createItem
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: createItem
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NewItem' } } } }
+      responses:
+        '201': { description: created, content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } } }
+        '4XX': { description: refused, content: { application/json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } } }
+  /items/{id}/events:
+    get:
+      operationId: watchItem
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: watchItem
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: events
+          content:
+            text/event-stream:
+              x-stream-event:
+                oneOf: [ { $ref: '#/components/schemas/Changed' }, { $ref: '#/components/schemas/Removed' } ]
+                discriminator: { propertyName: type }
+components:
+  schemas:
+    NewItem: { type: object, required: [name], properties: { name: { type: string, minLength: 1 }, qty: { type: integer } } }
+    Item: { type: object, required: [id, name], properties: { id: { type: integer }, name: { type: string } } }
+    Changed: { type: object, required: [type, qty], properties: { type: { type: string, enum: [changed] }, qty: { type: integer } } }
+    Removed: { type: object, required: [type], properties: { type: { type: string, enum: [removed] } } }
+    ProblemDetails:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }

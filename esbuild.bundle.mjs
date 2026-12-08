@@ -3,6 +3,11 @@ import { build } from "esbuild";
 import { readFileSync, statSync } from "node:fs";
 
 const minify = process.argv.includes("--minify");
+// --outfile <path>: write the bundle elsewhere (the CLI baseline test bundles into its own
+// directory, so that it does not race tests/bundle.test.ts over dist/).
+const outfileAt = process.argv.indexOf("--outfile");
+const outfile = outfileAt >= 0 ? process.argv[outfileAt + 1] : "dist/micro-contracts.bundle.mjs";
+if (!outfile) throw new Error("--outfile needs a path");
 
 const externalSdks = [
   "@anthropic-ai/claude-agent-sdk",
@@ -28,7 +33,7 @@ const result = await build({
   format: "esm",
   platform: "node",
   target: "node20",
-  outfile: "dist/micro-contracts.bundle.mjs",
+  outfile,
   minify,
   sourcemap: true,
   external: externalSdks,
@@ -49,7 +54,7 @@ const result = await build({
 });
 
 if (result.errors.length > 0) process.exit(1);
-const stat = statSync("dist/micro-contracts.bundle.mjs");
+const stat = statSync(outfile);
 const sizeKB = (stat.size / 1024).toFixed(1);
 const sizeMB = (stat.size / 1024 / 1024).toFixed(2);
-console.log(`\n✓ dist/micro-contracts.bundle.mjs  ${sizeKB} KB (${sizeMB} MB)`);
+console.log(`\n✓ ${outfile}  ${sizeKB} KB (${sizeMB} MB)`);

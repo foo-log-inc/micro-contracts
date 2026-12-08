@@ -1,0 +1,4 @@
+modules:
+  bff:
+    openapi: a.yaml
+    spectral: spectral.yaml

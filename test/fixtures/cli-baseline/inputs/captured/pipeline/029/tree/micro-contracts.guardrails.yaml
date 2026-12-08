@@ -1,0 +1,61 @@
+# AI-Driven Development Guardrails Configuration
+# 
+# This file defines which files can be modified in normal development PRs.
+# Patterns use gitignore-style matching with glob patterns.
+# Prefix with ! to negate (exclude) a pattern.
+
+# Files that can be edited in normal development PRs
+allowed:
+  # OpenAPI specs (source of truth)
+  - spec/**/openapi/*.yaml
+  - spec/**/templates/*.hbs
+  
+  # Service implementations (human-written). `init` scaffolds these under
+  # src/<module>/ by default, and under server/src/ when run with --dir.
+  - src/**/*.ts
+  - server/src/**/services/**/*.ts
+  - server/src/**/container.ts
+  - server/src/server.ts
+  
+  # Module-specific overlays (NOT _shared)
+  - server/src/*/overlays/**/*.ts
+  - "!server/src/_shared/overlays/**"
+  
+  # Configuration
+  # A dependency change moves a manifest and its lock together, in whichever project of the
+  # tree it belongs to.
+  - micro-contracts.config.yaml
+  - "**/package.json"
+  - "**/package-lock.json"
+  - tsconfig.json
+  
+  # Documentation
+  - docs/**/*.md
+  - README.md
+
+# Files that require special approval
+protected:
+  # Lint rules (Redocly)
+  - spec/redocly.yaml
+  
+  # Shared overlay definitions
+  - spec/_shared/overlays/**
+  
+  # Shared security overlay implementations
+  - server/src/_shared/overlays/**
+  
+  # This guardrails configuration
+  - micro-contracts.guardrails.yaml
+  
+  # CI/workflow definitions
+  - .github/**
+
+# Generated artifacts (committed, but only modified via generate)
+generated:
+  # Contract packages
+  - packages/**
+  
+  # Generated files
+  - "**/*.generated.ts"
+  - "**/*.generated.yaml"
+  - "**/*.generated.yml"

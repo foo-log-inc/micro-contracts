@@ -1,0 +1,34 @@
+
+openapi: 3.1.0
+info: { title: T, version: 1.0.0 }
+paths:
+  /photos:
+    post:
+      operationId: upload
+      x-micro-contracts-service: Photo
+      x-micro-contracts-method: upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [jan], properties: { jan: { type: string } } }
+            encoding:
+              photo: { contentType: image/jpeg }
+      responses:
+        '201':
+          description: stored
+          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }
+components:
+  schemas:
+    PhotoUpload:
+      type: object
+      required: [jan, photo]
+      additionalProperties: false
+      properties:
+        jan: { type: string, pattern: '^[0-9]{13}$' }
+        rating: { type: integer }
+        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }
+        scans: { type: array, items: { type: string, format: binary } }
+        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }
+    Tag: { type: string, enum: [front, back] }
+    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }

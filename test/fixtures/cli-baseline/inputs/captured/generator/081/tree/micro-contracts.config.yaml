@@ -1,0 +1,7 @@
+modules:
+  core:
+    openapi: spec/openapi.yaml
+    outputs:
+      context:
+        output: context.json
+        template: context.hbs

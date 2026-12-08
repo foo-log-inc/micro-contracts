@@ -1,0 +1,16 @@
+
+openapi: 3.0.3
+info:
+  title: Core API
+  version: 1.0.0
+paths:
+  /api/core:
+    get:
+      operationId: getCoreData
+      x-micro-contracts-service: Core
+      x-micro-contracts-method: getData
+      responses:
+        '200':
+          description: Success
+components:
+  schemas: {}

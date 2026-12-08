@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /public:
+    post:
+      operationId: postPublic
+      x-micro-contracts-service: Public
+      x-micro-contracts-method: post
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: ok
+      parameters:
+        - $ref: '#/components/parameters/SecretParam'
+components:
+  schemas:
+    Secret:
+      type: object
+      x-private: true
+      properties:
+        token:
+          type: string
+  requestBodies:
+    SecretBody:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Secret'
+  parameters:
+    SecretParam:
+      name: q
+      in: query
+      schema:
+        $ref: '#/components/schemas/Secret'

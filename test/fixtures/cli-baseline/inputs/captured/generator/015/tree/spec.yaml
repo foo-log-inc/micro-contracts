@@ -1,0 +1,30 @@
+
+openapi: 3.0.3
+info:
+  title: Test API
+  version: 1.0.0
+paths:
+  /api/items:
+    get:
+      operationId: getItems
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: getItems
+      x-custom-cache: true
+      x-custom-timeout: 5000
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemList'
+components:
+  schemas:
+    ItemList:
+      type: object

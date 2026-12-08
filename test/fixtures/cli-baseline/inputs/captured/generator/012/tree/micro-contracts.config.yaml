@@ -1,0 +1,18 @@
+defaults:
+  contract:
+    output: packages/contract/{module}
+  contractPublic:
+    output: packages/contract-published/{module}
+  server:
+    output: server/src/{module}/routes.generated.ts
+    template: server.hbs
+  frontend:
+    output: frontend/src/{module}
+    template: frontend.hbs
+    client: api.generated.ts
+    service: service.generated.ts
+modules:
+  core:
+    openapi: spec.yaml
+    frontend:
+      enabled: false

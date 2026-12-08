@@ -1,0 +1,25 @@
+defaults:
+  contract:
+    output: packages/contract/{module}
+  contractPublic:
+    output: packages/contract-published/{module}
+  outputs:
+    overlay-adapter:
+      output: server/src/{module}/overlayAdapter.generated.ts
+      template: _repo/examples/spec/default/templates/overlay-adapter.hbs
+      condition: hasOverlays
+      config:
+        contractPackage: '@project/contract/{module}'
+    server-routes:
+      output: server/src/{module}/routes.generated.ts
+      template: _repo/examples/spec/default/templates/fastify-routes.hbs
+      config:
+        servicesPath: fastify.services.{module}
+        contractPackage: '@project/contract/{module}'
+  overlays:
+    shared:
+      - access-control.overlay.yaml
+    collision: error
+modules:
+  core:
+    openapi: spec.yaml

@@ -1,0 +1,7 @@
+defaults:
+  outputs:
+    routes:
+      output: routes.ts
+modules:
+  bff:
+    openapi: a.yaml

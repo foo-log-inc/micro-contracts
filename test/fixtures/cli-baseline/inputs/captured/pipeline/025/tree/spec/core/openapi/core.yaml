@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info:
+  title: core
+  version: 1.0.0
+paths:
+  /core:
+    get:
+      operationId: get_core
+      x-micro-contracts-service: User
+      x-micro-contracts-method: getUsers
+      responses:
+        '200':
+          description: ok
+components:
+  schemas: {}

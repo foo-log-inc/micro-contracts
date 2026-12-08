@@ -1,0 +1,11 @@
+
+allowed:
+  - spec/**
+  - "*.yaml"
+  - "*.md"
+
+protected:
+  - .github/**
+
+generated:
+  - packages/**

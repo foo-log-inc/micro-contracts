@@ -1,0 +1,12 @@
+defaults:
+  contract:
+    output: packages/contract/{module}
+  contractPublic:
+    output: packages/contract-published/{module}
+  overlays:
+    shared:
+      - auth.overlay.yaml
+    collision: error
+modules:
+  core:
+    openapi: spec.yaml

@@ -1,0 +1,21 @@
+/**
+ * {{serviceName}} Service API Interface
+ * Auto-generated from custom template
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+{{#each imports}}
+  {{this}},
+{{/each}}
+} from '../schemas/types.js';
+
+export interface {{interfaceName}} {
+{{#each methods}}
+{{#if extensions.x-micro-contracts-sse}}
+  {{name}}(input: {{inputType}}, req: FastifyRequest, reply: FastifyReply): Promise<void>;
+{{else}}
+  {{name}}(input: {{inputType}}): {{returnTypeStr}};
+{{/if}}
+{{/each}}
+}

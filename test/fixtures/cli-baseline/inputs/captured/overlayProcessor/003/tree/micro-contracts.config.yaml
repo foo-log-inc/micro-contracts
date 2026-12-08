@@ -1,0 +1,9 @@
+defaults:
+  overlays:
+    shared:
+      - overlay1.yaml
+      - overlay2.yaml
+    collision: error
+modules:
+  app:
+    openapi: spec/openapi.yaml

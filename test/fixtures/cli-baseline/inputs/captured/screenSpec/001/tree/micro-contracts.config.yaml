@@ -1,0 +1,8 @@
+modules:
+  testScreens:
+    openapi: spec/openapi.yaml
+    screen: true
+    outputs:
+      context:
+        output: context.json
+        template: context.hbs

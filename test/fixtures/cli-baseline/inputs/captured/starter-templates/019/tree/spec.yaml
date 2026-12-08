@@ -1,0 +1,45 @@
+
+openapi: 3.1.0
+info: { title: Photos, version: 1.0.0 }
+paths:
+  /albums/{albumId}/photos:
+    post:
+      operationId: upload
+      x-micro-contracts-service: Photo
+      x-micro-contracts-method: upload
+      parameters:
+        - { name: albumId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/PhotoUpload' }
+            encoding:
+              photo: { contentType: image/jpeg }
+      responses:
+        '201': { description: stored, content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } } }
+  /notes:
+    post:
+      operationId: note
+      x-micro-contracts-service: Photo
+      x-micro-contracts-method: note
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [text], properties: { text: { type: string, minLength: 1 } } }
+      responses:
+        '204': { description: noted }
+components:
+  schemas:
+    PhotoUpload:
+      type: object
+      required: [caption, photo]
+      additionalProperties: false
+      properties:
+        caption: { type: string, pattern: '^[a-z ]+$' }
+        rating: { type: integer, minimum: 1 }
+        tags: { type: array, items: { type: string } }
+        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 16 }
+        thumbnails: { type: array, items: { type: string, format: binary } }
+    Stored: { type: object, required: [size], properties: { size: { type: integer } } }

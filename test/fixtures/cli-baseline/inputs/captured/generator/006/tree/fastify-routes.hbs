@@ -1,0 +1,11 @@
+
+// Auto-generated routes
+import type { FastifyInstance } from 'fastify';
+
+export async function registerRoutes(fastify: FastifyInstance, services: any) {
+{{#each routes}}
+  fastify.{{lowercase method}}('{{path}}', async (request, reply) => {
+    return services.{{serviceKey}}.{{handler}}(request.body);
+  });
+{{/each}}
+}
