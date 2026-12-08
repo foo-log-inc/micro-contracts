@@ -1,1 +1,356 @@
-[]
+[
+  {
+    "id": "examples [\"lint\",\"spec/nosuch.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the argument input whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: argument 'input' is invalid. It must name a file that exists.\"); the exit code 1 is the same (the handler wrote \"OpenAPI spec not found: <path>\")"
+  },
+  {
+    "id": "examples [\"extract\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.3: the generated program rejects the built-in extract given neither a command ID nor --all as a requiredOneOf of the command (\"error: argument 'commands' or option '-a, --all' is required\", exit 1); cli-contracts 0.34 wrote {\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"} and exited 2"
+  },
+  {
+    "id": "examples [\"extract\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.3: the generated program rejects the built-in extract given neither a command ID nor --all as a requiredOneOf of the command (\"error: argument 'commands' or option '-a, --all' is required\", exit 1); cli-contracts 0.34 wrote {\"code\":\"INVALID_ARGS\",\"message\":\"Specify command IDs or use --all\"} and exited 2"
+  },
+  {
+    "id": "examples [\"generate\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D1",
+    "reason": "Help wrap column: commander 12 wrapped an option description at 79 columns; the program cli-contracts 0.37 generates wraps at 80, by the rule of commander 14. The text, the items and their order are the same"
+  },
+  {
+    "id": "examples [\"check\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D1",
+    "reason": "Help wrap column: commander 12 wrapped an option description at 79 columns; the program cli-contracts 0.37 generates wraps at 80, by the rule of commander 14. The text, the items and their order are the same"
+  },
+  {
+    "id": "examples [\"pipeline\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D1",
+    "reason": "Help wrap column: commander 12 wrapped an option description at 79 columns; the program cli-contracts 0.37 generates wraps at 80, by the rule of commander 14. The text, the items and their order are the same"
+  },
+  {
+    "id": "examples [\"manifest\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D1",
+    "reason": "Help wrap column: commander 12 wrapped an option description at 79 columns; the program cli-contracts 0.37 generates wraps at 80, by the rule of commander 14. The text, the items and their order are the same"
+  },
+  {
+    "id": "examples [\"review-published\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D1",
+    "reason": "Help wrap column: commander 12 wrapped an option description at 79 columns; the program cli-contracts 0.37 generates wraps at 80, by the rule of commander 14. The text, the items and their order are the same"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D1",
+    "reason": "Help wrap column: commander 12 wrapped an option description at 79 columns; the program cli-contracts 0.37 generates wraps at 80, by the rule of commander 14. The text, the items and their order are the same"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--adapter\",\"nosuch\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --adapter before the handler, with exit code 1 and a message that does not write the value; the handler failed to find the adapter (\"Unknown adapter\", exit code 12)"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--adapter\",\"nosuch\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --adapter before the handler, with exit code 1 and a message that does not write the value; the handler failed to find the adapter (\"Unknown adapter\", exit code 12)"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"-c\",\"nosuch.config.yaml\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"-c\",\"nosuch.config.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+  },
+  {
+    "id": "examples [\"review-published\",\"--adapter\",\"nosuch\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --adapter before the handler, with exit code 1 and a message that does not write the value; the handler failed to find the adapter (\"Unknown adapter\", exit code 12)"
+  },
+  {
+    "id": "examples [\"review-published\",\"--adapter\",\"nosuch\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --adapter before the handler, with exit code 1 and a message that does not write the value; the handler failed to find the adapter (\"Unknown adapter\", exit code 12)"
+  },
+  {
+    "id": "examples [\"review-published\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"review-published\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"review-published\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"review-published\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"review-published\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"review-published\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"review-published\",\"-c\",\"nosuch.config.yaml\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+  },
+  {
+    "id": "examples [\"review-published\",\"-c\",\"nosuch.config.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--adapter\",\"nosuch\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --adapter before the handler, with exit code 1 and a message that does not write the value; the handler failed to find the adapter (\"Unknown adapter\", exit code 12)"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--adapter\",\"nosuch\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --adapter before the handler, with exit code 1 and a message that does not write the value; the handler failed to find the adapter (\"Unknown adapter\", exit code 12)"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"-c\",\"nosuch.config.yaml\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"-c\",\"nosuch.config.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--adapter\",\"nosuch\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --adapter before the handler, with exit code 1 and a message that does not write the value; the handler failed to find the adapter (\"Unknown adapter\", exit code 12)"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--adapter\",\"nosuch\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --adapter before the handler, with exit code 1 and a message that does not write the value; the handler failed to find the adapter (\"Unknown adapter\", exit code 12)"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--fail-on\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "exitCode",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--report-format\",\"nosuch\",\"--show-prompt\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.0 and 0.37.1: the generated program rejects a value outside the enum of the option --fail-on or --report-format before the handler, with exit code 1 and a message that does not write the value; the value reached the handler, which wrote the prompt of --show-prompt and exited 0"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"-c\",\"nosuch.config.yaml\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"-c\",\"nosuch.config.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+  },
+  {
+    "id": "examples [\"generate\",\"--nope\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the message of an unknown option writes the word only with a suggestion (\"error: unknown option\"); the exit code 1 is the same"
+  },
+  {
+    "id": "examples [\"nosuch\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the message of an unknown command writes the word only with a suggestion (\"error: unknown command\"); the exit code 1 is the same"
+  },
+  {
+    "id": "captured/config/012 [\"lint\",\"openapi/bff.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the argument input whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: argument 'input' is invalid. It must name a file that exists.\"); the exit code 1 is the same (the handler wrote \"OpenAPI spec not found: <path>\")"
+  },
+  {
+    "id": "captured/generator/004 [\"lint\",\"docs/openapi.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the argument input whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: argument 'input' is invalid. It must name a file that exists.\"); the exit code 1 is the same (the handler wrote \"OpenAPI spec not found: <path>\")"
+  },
+  {
+    "id": "captured/pipeline/036 [\"lint\",\"spec/core/openapi/does-not-exist.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the argument input whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: argument 'input' is invalid. It must name a file that exists.\"); the exit code 1 is the same (the handler wrote \"OpenAPI spec not found: <path>\")"
+  },
+  {
+    "id": "captured/pipeline/037 [\"pipeline\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D1",
+    "reason": "Help wrap column: commander 12 wrapped an option description at 79 columns; the program cli-contracts 0.37 generates wraps at 80, by the rule of commander 14. The text, the items and their order are the same"
+  },
+  {
+    "id": "captured/guardrails/004 [\"lint\",\"contracts/openapi/missing.json\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the argument input whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: argument 'input' is invalid. It must name a file that exists.\"); the exit code 1 is the same (the handler wrote \"OpenAPI spec not found: <path>\")"
+  },
+  {
+    "id": "init/openapi [\"init\",\"core\",\"--openapi\",\"nosuch.yaml\"]",
+    "field": "stdout",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the option --openapi whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: option '-i, --openapi <path>' argument is invalid. It must name a file that exists.\"), and writes nothing; the exit code 1 is the same (the handler wrote the starter files, then failed with \"OpenAPI file not found: <path>\" and left them)"
+  },
+  {
+    "id": "init/openapi [\"init\",\"core\",\"--openapi\",\"nosuch.yaml\"]",
+    "field": "stderr",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the option --openapi whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: option '-i, --openapi <path>' argument is invalid. It must name a file that exists.\"), and writes nothing; the exit code 1 is the same (the handler wrote the starter files, then failed with \"OpenAPI file not found: <path>\" and left them)"
+  },
+  {
+    "id": "init/openapi [\"init\",\"core\",\"--openapi\",\"nosuch.yaml\"]",
+    "field": "files",
+    "category": "MC-D2",
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the option --openapi whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: option '-i, --openapi <path>' argument is invalid. It must name a file that exists.\"), and writes nothing; the exit code 1 is the same (the handler wrote the starter files, then failed with \"OpenAPI file not found: <path>\" and left them)"
+  }
+]

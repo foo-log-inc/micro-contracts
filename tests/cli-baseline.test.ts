@@ -12,8 +12,9 @@
  *   - the standard output and error are equal byte for byte, except that the items of an `Errors:` or
  *     `Warnings:` section of a lint report, and the keys listed under `Unknown configuration keys:`, are
  *     compared as a multiset (their order is not part of the interface)
- * The differences the replacement makes are declared in differences.json (category MC-D1 to MC-D6 and the
- * reason per difference); the test requires the actual differences and the declared ones to be identical.
+ * The differences the replacement makes are declared in differences.json (category MC-D1 to MC-D6, or MC-D7
+ * for the fix of a filed defect, and the reason per difference); the test requires the actual differences and
+ * the declared ones to be identical.
  * The baseline is never rewritten to make the comparison pass.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
@@ -32,6 +33,7 @@ import {
   repoRoot,
   runAll,
   type Entry,
+  type NormalizationRule,
   type Recording,
 } from '../scripts/cli-baseline.js';
 
@@ -46,7 +48,7 @@ interface Difference {
 }
 
 interface DeclaredDifference extends Difference {
-  category: 'MC-D1' | 'MC-D2' | 'MC-D3' | 'MC-D4' | 'MC-D5' | 'MC-D6';
+  category: 'MC-D1' | 'MC-D2' | 'MC-D3' | 'MC-D4' | 'MC-D5' | 'MC-D6' | 'MC-D7';
   reason: string;
 }
 
@@ -62,7 +64,7 @@ interface Coverage {
   errorSites: Site[];
 }
 
-const CATEGORIES = ['MC-D1', 'MC-D2', 'MC-D3', 'MC-D4', 'MC-D5', 'MC-D6'];
+const CATEGORIES = ['MC-D1', 'MC-D2', 'MC-D3', 'MC-D4', 'MC-D5', 'MC-D6', 'MC-D7'];
 const manifest = readManifest();
 const baseline = readRecording();
 const declared = JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, 'differences.json'), 'utf8')) as DeclaredDifference[];
@@ -99,6 +101,20 @@ function compareEntries(base: Entry, now: Entry): Difference[] {
   if (canonical(base.stderr) !== canonical(now.stderr)) found.push({ id: base.id, field: 'stderr' });
   if (JSON.stringify(base.files) !== JSON.stringify(now.files)) found.push({ id: base.id, field: 'files' });
   return found;
+}
+
+/**
+ * The replacements a normalisation rule made in a run: the text it put in their place, counted in the
+ * normalised output of the run (and in the files it wrote, for a rule that applies to them).
+ */
+function replacements(rule: NormalizationRule, entry: Entry, contents: Recording['contents']): number {
+  const placeholder =
+    rule.kind === 'uncaught' ? '<uncaught exception>' : (rule.replacement ?? `<${rule.kind}>`).replace(/\$\d/g, '');
+  const texts = [entry.stdout, entry.stderr];
+  if (rule.scope !== 'output') {
+    for (const hash of Object.values(entry.files)) if (hash !== null) texts.push(contents[hash]);
+  }
+  return texts.reduce((sum, text) => sum + text.split(placeholder).length - 1, 0);
 }
 
 function differenceKey(d: Difference): string {
@@ -197,7 +213,18 @@ describe('CLI baseline: the CLI does what the CLI before the replacement did', (
   it('the normalisation rules replace what they replaced in the baseline', () => {
     expect(Object.keys(baseline.normalization)).toEqual(manifest.normalization.map((rule) => rule.id));
     for (const [rule, count] of Object.entries(baseline.normalization)) expect(count, rule).toBeGreaterThan(0);
-    expect(first.normalization).toEqual(baseline.normalization);
+    // A run with a declared difference replaces what its own output holds: the runs without one replace
+    // what they replaced in the baseline.
+    const declaredRuns = new Set(declared.map((d) => d.id));
+    const inDeclaredRuns = (recording: Recording, rule: NormalizationRule): number =>
+      recording.entries
+        .filter((entry) => declaredRuns.has(entry.id))
+        .reduce((sum, entry) => sum + replacements(rule, entry, recording.contents), 0);
+    for (const rule of manifest.normalization) {
+      expect(first.normalization[rule.id] - inDeclaredRuns(first, rule), rule.id).toBe(
+        baseline.normalization[rule.id] - inDeclaredRuns(baseline, rule),
+      );
+    }
   });
 
   it('the declared differences are well formed and name recorded runs', () => {
