@@ -8,7 +8,7 @@ import fs from 'fs';
 import { generate, resolve, resolveInstance, validate, type ResolvedContract, type ValidateReport } from 'ssot-contracts';
 import { parseYaml, type CheckViolation } from 'ssot-contracts/check';
 import { compiledBehaviors, validators } from '../generated/behaviors/index.js';
-import { fromRoot, type BindingOptions, type DocumentKind } from './config.js';
+import { sourcePath, type BindingOptions, type DocumentKind } from './config.js';
 import { CONFIG_VALUE_FILE, configValueSource, contractsSource, documentSource, jsonValue, type DocumentInput } from './source.js';
 import type { ModuleConfig, ModuleDefaults, MultiModuleConfig } from '../generated/contract-types.js';
 import type { ResolvedModuleConfig } from '../types.js';
@@ -26,7 +26,7 @@ export type Violation = ValidateReport['violations'][number];
  */
 export function readDocuments(kind: DocumentKind, input: DocumentInput, options: BindingOptions = {}): Record<string, unknown>[] {
   const source = documentSource(kind, input, options);
-  return resolveInstance(source, { instance: fromRoot(input.file) }).documents.map((d) => d.value);
+  return resolveInstance(source, { instance: sourcePath(input.file) }).documents.map((d) => d.value);
 }
 
 /** The violations of the document `input` of `kind` against the Contracts that bind it. */

@@ -5,10 +5,10 @@
  */
 import { directorySource, type Mount, type SpecSource } from 'ssot-contracts';
 import { CONTRACTS } from '../generated/contracts/index.js';
-import { ROOT, bindingsOf, fromRoot, generateBindings, type BindingOptions, type DocumentKind } from './config.js';
+import { ROOT, bindingsOf, sourcePath, generateBindings, type BindingOptions, type DocumentKind } from './config.js';
 
 /** The directory below the root that holds what a run mounts: only the mounts are read from it. */
-const EMBEDDED = '.micro-contracts-embedded';
+const EMBEDDED = '/.micro-contracts-embedded';
 
 /** Where the embedded Contracts are mounted. */
 const CONTRACTS_MOUNT = `${EMBEDDED}/contracts`;
@@ -25,7 +25,7 @@ export type DocumentInput = { file: string } | { file: string; value: unknown };
 
 /** A source with the embedded Contracts and the document `input` of `kind`, bound by the bindings of its kind. */
 export function documentSource(kind: DocumentKind, input: DocumentInput, options: BindingOptions = {}): SpecSource {
-  const file = fromRoot(input.file);
+  const file = sourcePath(input.file);
   const mounts: Record<string, Mount> = { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES } };
   if ('value' in input) mounts[file] = { file: jsonValue(input.value) };
   return directorySource(ROOT, {

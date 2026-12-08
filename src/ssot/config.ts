@@ -36,10 +36,11 @@ export const ROOT = path.resolve('/');
 
 /**
  * The path of `file` (absolute, or relative to the working directory, as micro-contracts has always resolved the
- * files of a project) relative to the root of a source, with `/` as the separator.
+ * files of a project) in a source: below the root of the file system, starting with `/` and with `/` as the
+ * separator (the absolute path, as a source whose root is the root of the file system names its files).
  */
-export function fromRoot(file: string): string {
-  return path.relative(ROOT, path.resolve(file)).split(path.sep).join('/');
+export function sourcePath(file: string): string {
+  return `/${path.relative(ROOT, path.resolve(file)).split(path.sep).join('/')}`;
 }
 
 export interface BindingOptions {
