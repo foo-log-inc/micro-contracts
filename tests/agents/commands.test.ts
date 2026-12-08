@@ -150,6 +150,18 @@ describe("the LLM command handlers end an invalid input with exit code 3", () =>
     }
   });
 
+  it("audit-guardrails: a guardrails config given that does not exist", async () => {
+    const missing = resolve(examplesDir, "nosuch.guardrails.yaml");
+    const { exitCode, stderr } = await run(() =>
+      handlers.auditGuardrails(
+        { ...options, config: configPath, guardrails: missing },
+        { ...options, config: configPath, guardrails: missing },
+      ),
+    );
+    expect(exitCode).toBe(3);
+    expect(stderr).toBe(`Cannot read guardrails config: Guardrails config not found: ${missing}`);
+  });
+
   // audit-guardrails does not read the specs.
   it.each(llmHandlers.filter(([name]) => name !== "audit-guardrails"))(
     "%s: a spec that is not valid YAML",

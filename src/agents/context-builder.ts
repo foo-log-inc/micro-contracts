@@ -291,12 +291,6 @@ export async function buildAuditGuardrailsContext(
   sections.push("# Guardrails Coverage Audit Request");
 
   const loaded = readInput("guardrails config", () => loadGuardrailsConfigWithPath(guardrailsPath));
-  if (!loaded.config) {
-    throw Object.assign(
-      new Error(`guardrails.yaml not found${guardrailsPath ? `: ${guardrailsPath}` : ""}`),
-      { exitCode: EXIT_INPUT_INVALID },
-    );
-  }
 
   if (loaded.configPath) {
     sections.push(

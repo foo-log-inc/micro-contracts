@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { resolve } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import {
   buildAuditOpenapiContext,
   buildReviewPublishedContext,
@@ -141,12 +143,32 @@ describe("buildAuditGuardrailsContext", () => {
     ).rejects.toMatchObject({ exitCode: 3 });
   });
 
-  it("falls back to defaults when guardrails.yaml not found", async () => {
+  // The guardrails config given (-g) is the one the audit is about: a path that names no file is an invalid
+  // input, not a reason to audit the defaults instead.
+  it("throws with exitCode 3 when the guardrails config given does not exist", async () => {
     const configPath = resolve(examplesDir, "micro-contracts.config.yaml");
-    const ctx = await buildAuditGuardrailsContext(configPath, "/nonexistent/guardrails.yaml");
+    await expect(
+      buildAuditGuardrailsContext(configPath, "/nonexistent/guardrails.yaml"),
+    ).rejects.toMatchObject({
+      exitCode: 3,
+      message: "Cannot read guardrails config: Guardrails config not found: /nonexistent/guardrails.yaml",
+    });
+  });
 
-    expect(ctx).toContain("# Guardrails Coverage Audit Request");
-    expect(ctx).toContain("## Project Configuration");
-    expect(ctx).not.toContain("## Guardrails Configuration");
+  it("falls back to the defaults when no guardrails config is given and none is found", async () => {
+    const configPath = resolve(examplesDir, "micro-contracts.config.yaml");
+    const dir = mkdtempSync(join(tmpdir(), "context-builder-"));
+    const previous = process.cwd();
+    process.chdir(dir);
+    try {
+      const ctx = await buildAuditGuardrailsContext(configPath, undefined);
+
+      expect(ctx).toContain("# Guardrails Coverage Audit Request");
+      expect(ctx).toContain("## Project Configuration");
+      expect(ctx).not.toContain("## Guardrails Configuration");
+    } finally {
+      process.chdir(previous);
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

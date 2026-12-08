@@ -92,7 +92,7 @@ export interface LoadedGuardrailsConfig {
 
 /**
  * Load guardrails configuration from file
- * Falls back to defaults if file not found
+ * Falls back to defaults when no path is given and no file is found (see loadGuardrailsConfigWithPath)
  */
 export function loadGuardrailsConfig(configPath?: string): GuardrailsConfig {
   const result = loadGuardrailsConfigWithPath(configPath);
@@ -102,11 +102,17 @@ export function loadGuardrailsConfig(configPath?: string): GuardrailsConfig {
 /**
  * Load guardrails configuration with path information
  * Returns both the config and the base directory for relative path resolution
+ *
+ * `configPath` names the config the run must read (--guardrails): a file that is not there is an error. The
+ * defaults apply only when no path is given and none of the default names is found.
  */
 export function loadGuardrailsConfigWithPath(configPath?: string): LoadedGuardrailsConfig {
+  if (configPath && !fs.existsSync(configPath)) {
+    throw new Error(`Guardrails config not found: ${path.resolve(configPath)}`);
+  }
   const resolvedPath = configPath || findGuardrailsConfig();
-  
-  if (!resolvedPath || !fs.existsSync(resolvedPath)) {
+
+  if (!resolvedPath) {
     // Return default config with current directory as base
     return {
       config: DEFAULT_GUARDRAILS,
