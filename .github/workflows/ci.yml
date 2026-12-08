@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,20 +45,65 @@ jobs:
         run: npm run audit:signatures
       - name: Lint
         run: npm run lint --if-present
+      - name: Verify the contract version matches the package version
+        run: npx cli-contracts version-sync --check
+      - name: Build
+        run: npm run build
       # version-sync alone only reconciles cli-contract.yaml with package.json. The CLI's
       # embedded contract and cli-reference.md are generated from that file and nothing
       # regenerated them, so `micro-contracts extract` shipped 0.18.11 out of a 0.18.15
-      # package while this step reported the versions in sync.
-      - name: Verify the contract and everything generated from it match the package version
-        run: npm run contract:check
+      # package while version-sync reported the versions in sync.
+      - name: Generate
+        # Every generator of the repository: the CLI program (src/generated/) and docs/cli-reference.md of
+        # cli-contract.yaml, and the embeds of README.md and docs/. The agent DSL module (src/generated/dsl/)
+        # is compared by its generator's own check, since a generation rewrites the time in its manifest.
+        run: |
+          npm run contract:generate
+          npm run docs:sync
+          npx agent-runtime generate --config dsl/agent-runtime.config.yaml --check
+      - name: Generated files match the committed files
+        # A file the generators change or add is a generated file that differs from the committed one.
+        run: |
+          git diff --exit-code
+          status="$(git status --porcelain)"
+          if [ -n "$status" ]; then
+            echo "$status"
+            exit 1
+          fi
+      - name: Verify package contents
+        run: npm pack --dry-run
+
+  test:
+    # The tests run on the committed generated files: this job runs none of the generators. The build is
+    # the CLI tests/pipeline.test.ts executes (dist/cli.js); tests/cli-baseline.test.ts bundles the CLI and
+    # compares its output with the baseline of the CLI before the replacement.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --legacy-peer-deps --ignore-scripts
       - name: Build
         run: npm run build
       - name: Test
         run: npm run test:ci
-      - name: Docs in sync
-        run: npm run docs:check
-      - name: Verify package contents
-        run: npm pack --dry-run
+
+  ci:
+    # The required status check of main: it passes only when the checks and the tests passed.
+    if: always()
+    needs: [checks, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: The checks and the tests passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "checks: $CHECKS, test: $TEST"
+          test "$CHECKS" = success && test "$TEST" = success
 
   # The example project is what the README tells a reader to copy, and its own guardrail check is
   # the eight gates this package exists to provide. Nothing ran it: `examples/` was outside every
