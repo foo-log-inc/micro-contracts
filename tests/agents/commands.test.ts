@@ -136,4 +136,36 @@ describe("the LLM command handlers end an invalid input with exit code 3", () =>
       }
     },
   );
+
+  it.each(llmHandlers)("%s: a config that is not valid YAML", async (_name, handler) => {
+    const dir = mkdtempSync(join(tmpdir(), "llm-command-config-"));
+    try {
+      const config = join(dir, "micro-contracts.config.yaml");
+      writeFileSync(config, "modules: [unclosed\n");
+      const { exitCode, stderr } = await run(() => handler(config));
+      expect(exitCode).toBe(3);
+      expect(stderr).toMatch(new RegExp(`^Cannot read config ${config.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}: \\S`));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // audit-guardrails does not read the specs.
+  it.each(llmHandlers.filter(([name]) => name !== "audit-guardrails"))(
+    "%s: a spec that is not valid YAML",
+    async (_name, handler) => {
+      const dir = mkdtempSync(join(tmpdir(), "llm-command-config-"));
+      try {
+        const config = join(dir, "micro-contracts.config.yaml");
+        const spec = join(dir, "core.yaml");
+        writeFileSync(config, "modules:\n  core:\n    openapi: core.yaml\n");
+        writeFileSync(spec, "openapi: 3.0.3\npaths: {a: [\n");
+        const { exitCode, stderr } = await run(() => handler(config));
+        expect(exitCode).toBe(3);
+        expect(stderr).toMatch(new RegExp(`^Cannot read OpenAPI spec ${spec.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}: \\S`));
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
 });

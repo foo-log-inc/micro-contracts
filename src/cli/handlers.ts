@@ -784,8 +784,8 @@ export const handlers: CommandHandlers = {
 
 /**
  * Runs an LLM command. An error that carries an exit code the contract declares for the LLM commands ends
- * the command with its message on stderr and that exit code: 3, the config or the guardrails config is
- * missing or invalid; 11, agent-contracts-runtime is not installed; 12, the LLM provider or the adapter
+ * the command with its message on stderr and that exit code: 3, the config, a spec or the guardrails config
+ * is missing or invalid; 11, agent-contracts-runtime is not installed; 12, the LLM provider or the adapter
  * failed. Any other error is unexpected (exit code 1).
  */
 async function runLlmCommand(run: () => Promise<void | string>): Promise<void | string> {

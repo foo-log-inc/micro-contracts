@@ -5,8 +5,19 @@ import type { MultiModuleConfig, OpenAPISpec } from "../types.js";
 import { isMultiModuleConfig, resolveModuleConfig } from "../types.js";
 import { loadGuardrailsConfigWithPath } from "../guardrails/index.js";
 
-/** Exit code of an input the context cannot be built from: a config or guardrails config missing or invalid. */
+/** Exit code of an input the context cannot be built from: a config, a spec or the guardrails config missing or invalid. */
 export const EXIT_INPUT_INVALID = 3;
+
+/** Reads an input of the context (`what`): an error reading it is an invalid input, `Cannot read <what>: <error>`. */
+function readInput<T>(what: string, read: () => T): T {
+  try {
+    return read();
+  } catch (err) {
+    throw Object.assign(new Error(`Cannot read ${what}: ${err instanceof Error ? err.message : String(err)}`), {
+      exitCode: EXIT_INPUT_INVALID,
+    });
+  }
+}
 
 interface ModuleEntry {
   name: string;
@@ -42,7 +53,7 @@ function loadModules(
     );
   }
 
-  const config = loadConfig(resolved);
+  const config = readInput(`config ${resolved}`, () => loadConfig(resolved));
   if (!isMultiModuleConfig(config)) {
     throw Object.assign(
       new Error("Config must be a multi-module config with modules defined."),
@@ -55,7 +66,7 @@ function loadModules(
     if (moduleName && name !== moduleName) continue;
     const specPath = path.resolve(path.dirname(resolved), modConfig.openapi);
     if (!fs.existsSync(specPath)) continue;
-    const spec = loadOpenAPISpec(specPath);
+    const spec = readInput(`OpenAPI spec ${specPath}`, () => loadOpenAPISpec(specPath));
     modules.push({ name, spec, specPath, screen: resolveModuleConfig(name, modConfig, config.defaults).screen });
   }
 
@@ -102,7 +113,7 @@ function buildDepsSection(config: MultiModuleConfig, configPath: string): string
   for (const [name, modConfig] of Object.entries(config.modules)) {
     const specPath = path.resolve(path.dirname(configPath), modConfig.openapi);
     if (!fs.existsSync(specPath)) continue;
-    const spec = loadOpenAPISpec(specPath);
+    const spec = readInput(`OpenAPI spec ${specPath}`, () => loadOpenAPISpec(specPath));
     const deps = spec.info["x-micro-contracts-depend-on"] ?? [];
     const configDeps = modConfig.dependsOn ?? [];
     const allDeps = [...new Set([...deps, ...configDeps])];
@@ -274,12 +285,12 @@ export async function buildAuditGuardrailsContext(
     );
   }
 
-  const config = loadConfig(resolved);
+  const config = readInput(`config ${resolved}`, () => loadConfig(resolved));
   const sections: string[] = [];
 
   sections.push("# Guardrails Coverage Audit Request");
 
-  const loaded = loadGuardrailsConfigWithPath(guardrailsPath);
+  const loaded = readInput("guardrails config", () => loadGuardrailsConfigWithPath(guardrailsPath));
   if (!loaded.config) {
     throw Object.assign(
       new Error(`guardrails.yaml not found${guardrailsPath ? `: ${guardrailsPath}` : ""}`),
