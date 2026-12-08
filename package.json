@@ -45,6 +45,10 @@
     "prepublishOnly": "npm run build && npm run bundle:min && npm test",
     "test:ci": "vitest run",
     "baseline:cli": "tsx scripts/cli-baseline.ts",
+    "embed": "node scripts/embed-contracts.mjs",
+    "embed:check": "node scripts/embed-contracts.mjs --check",
+    "compile:behaviors": "tsx scripts/compile-behaviors.ts",
+    "compile:behaviors:check": "tsx scripts/compile-behaviors.ts --check",
     "audit:signatures": "npx --yes npm@11.19.1 audit signatures"
   },
   "keywords": [
@@ -70,7 +74,8 @@
   },
   "dependencies": {
     "handlebars": "^4.7.10",
-    "js-yaml": "^4.3.2"
+    "js-yaml": "^4.3.2",
+    "ssot-contracts": "0.21.4"
   },
   "devDependencies": {
     "@fastify/multipart": "^10.1.8",

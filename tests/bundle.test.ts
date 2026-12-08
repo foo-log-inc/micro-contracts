@@ -12,6 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { execFileSync } from 'child_process';
+import { createRequire } from 'module';
 
 // Each test builds the bundle with esbuild before running it.
 // Real work, not a hang: the default 30s trips on a loaded machine.
@@ -69,5 +70,21 @@ describe('published bundle', () => {
   it('reports its version when run from an install layout (minified)', () => {
     buildBundle(true);
     expect(runInstalledBundle()).toBe(PKG_VERSION);
+  });
+
+  // The bundle carries the Contracts and their Behaviors generated beforehand (src/generated/), so a run reads no
+  // file of the package and needs neither typescript nor the generator of behavior-contracts.
+  it('lints the example from an install layout without typescript', () => {
+    buildBundle(true);
+    expect(runInstalledBundle()).toBe(PKG_VERSION);
+    const installedBundle = path.join(packageDir, 'dist', 'micro-contracts.bundle.mjs');
+    expect(() => createRequire(installedBundle).resolve('typescript')).toThrow();
+
+    const output = execFileSync(process.execPath, [installedBundle, 'lint', 'spec/core/openapi/core.yaml'], {
+      cwd: path.join(REPO_ROOT, 'examples'),
+      encoding: 'utf-8',
+      stdio: 'pipe',
+    });
+    expect(output).toContain('Lint passed');
   });
 });

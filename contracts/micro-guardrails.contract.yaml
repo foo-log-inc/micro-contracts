@@ -1,0 +1,38 @@
+id: micro.guardrails
+version: 1.0.0
+typeName: GuardrailsConfig
+authority: |
+  The guardrails configuration of a micro-contracts project (micro-contracts.guardrails.yaml): the paths a
+  change may edit, the paths that need approval, the generated paths, and the check commands. The patterns
+  are gitignore-style globs; a pattern starting with ! negates. A member that the Schema does not declare is
+  kept.
+schema:
+  type: object
+  properties:
+    allowed:
+      type: array
+      items: { type: string }
+      description: Paths that can be edited in normal development changes.
+    protected:
+      type: array
+      items: { type: string }
+      description: Paths that require special approval.
+    generated:
+      type: array
+      items: { type: string }
+      description: Generated artifacts, committed but only modified through generation.
+    checks:
+      type: object
+      description: The check commands by name.
+      additionalProperties: { $ref: "#/$defs/CheckCommandConfig" }
+  $defs:
+    CheckCommandConfig:
+      type: object
+      description: A check command; {files} and {cwd} in the command are replaced when it runs.
+      properties:
+        command: { type: string, description: The command to run. }
+        enabled: { type: boolean, description: Whether the check runs (default true). }
+        gate:
+          enum: [1, 2, 3, 4, 5]
+          description: The gate the check belongs to.
+      required: [command]

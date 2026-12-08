@@ -1,0 +1,12 @@
+id: micro.component
+version: 1.0.0
+typeName: Component
+authority: |
+  A component of an OpenAPI document (/components/<section>/<name> for the sections schemas, responses,
+  parameters and requestBodies), named by its local reference "#/components/<section>/<name>". The Schema
+  declares the type of the members micro-contracts reads and keeps every other member.
+schema:
+  type: object
+  properties:
+    x-private: { type: boolean, description: A private schema is not allowed in a published operation. }
+    x-micro-contracts-non-exportable: { type: boolean, description: A published operation must not reach it. }

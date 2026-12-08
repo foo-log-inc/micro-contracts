@@ -1,0 +1,33 @@
+id: micro.openapi
+version: 1.0.0
+typeName: OpenApiDocument
+authority: |
+  The OpenAPI document of a module of a micro-contracts project (modules.<name>.openapi), and a document
+  that one references with $ref. The Schema declares the type of the members micro-contracts reads and
+  keeps every other member: it does not check the OpenAPI format. Each operation is an Instance of
+  micro.operation (micro.screen-operation for a screen module), and each component an Instance of
+  micro.component.
+schema:
+  type: object
+  properties:
+    openapi: { type: string }
+    info:
+      type: object
+      properties:
+        title: { type: string }
+        version: { type: string }
+        x-micro-contracts-depend-on:
+          type: array
+          items: { type: string }
+          description: The operations of other modules the module depends on, as <module>.<service>.<method>.
+    paths:
+      type: object
+      additionalProperties: { type: object }
+    components:
+      type: object
+      properties:
+        schemas: { type: object }
+        responses: { type: object }
+        parameters: { type: object }
+        requestBodies: { type: object }
+        x-event-defs: { type: object }

@@ -1,0 +1,41 @@
+id: micro.config
+version: 1.0.0
+typeName: MultiModuleConfig
+authority: |
+  A micro-contracts project configuration (micro-contracts.config.yaml) of the multi-module format: the
+  defaults of every module and the modules by name. Each module is an Instance of micro.module of its own.
+  Every object is closed: a member that it does not declare is a violation of code unknown-key, and a member
+  that the format removed is a violation of code removed-key whose message is what to use instead.
+schema:
+  type: object
+  properties:
+    defaults: { $ref: "#/$defs/ModuleDefaults" }
+    modules:
+      type: object
+      description: The modules by name.
+      additionalProperties: { x-ssot-type: micro.module }
+    spec: { $ref: "config-defs.yaml#/$defs/RemovedSpec" }
+    docs: { $ref: "config-defs.yaml#/$defs/RemovedDocs" }
+    spectral: { $ref: "config-defs.yaml#/$defs/RemovedSpectral" }
+    sharedModuleName: { $ref: "config-defs.yaml#/$defs/RemovedSharedModuleName" }
+    templates: { $ref: "config-defs.yaml#/$defs/RemovedTemplates" }
+  required: [modules]
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-key }
+  $defs:
+    ModuleDefaults:
+      type: object
+      description: Settings of every module; a module overrides them.
+      properties:
+        contract: { $ref: "config-defs.yaml#/$defs/ContractConfig" }
+        contractPublic: { $ref: "config-defs.yaml#/$defs/ContractPublicConfig" }
+        server: { $ref: "config-defs.yaml#/$defs/ServerConfig" }
+        frontend: { $ref: "config-defs.yaml#/$defs/FrontendConfig" }
+        overlays: { $ref: "config-defs.yaml#/$defs/OverlayConfig" }
+        outputs: { $ref: "config-defs.yaml#/$defs/OutputsConfig" }
+        docs: { $ref: "config-defs.yaml#/$defs/RemovedDocs" }
+        spectral: { $ref: "config-defs.yaml#/$defs/RemovedSpectral" }
+        sharedModuleName: { $ref: "config-defs.yaml#/$defs/RemovedSharedModuleName" }
+        templates: { $ref: "config-defs.yaml#/$defs/RemovedTemplates" }
+      additionalProperties: false
+      x-ssot-violation: { keyword: "false", code: unknown-key }

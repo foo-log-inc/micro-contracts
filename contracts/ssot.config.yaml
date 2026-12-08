@@ -1,0 +1,23 @@
+# The bindings of the documents of a micro-contracts project (the format of ssot.config.yaml of ssot-contracts).
+# The files named here are the default names: a run binds the files it reads (src/ssot/config.ts) and keeps the
+# rest of each binding. Every Instance has the scope of its document.
+contracts: [contracts]
+instances:
+  # The project configuration: the document, and each module by its name.
+  - { files: [micro-contracts.config.yaml], contract: micro.config@1.0.0, id: config, scope: document }
+  - { files: [micro-contracts.config.yaml], contract: micro.module@1.0.0, select: /modules/*, id: "{1}", scope: document }
+  # The guardrails configuration.
+  - { files: [micro-contracts.guardrails.yaml], contract: micro.guardrails@1.0.0, id: guardrails, scope: document }
+  # An overlay.
+  - { files: [overlay.yaml], contract: micro.overlay@1.0.0, id: overlay, scope: document }
+  # An OpenAPI document: the document, its operations (micro.screen-operation for a screen module) and its components.
+  - { files: [openapi.yaml], contract: micro.openapi@1.0.0, id: openapi, scope: document }
+  - { files: [openapi.yaml], contract: micro.operation@1.0.0, select: /paths/*/get, when: { type: object }, id: "get {1}", scope: document }
+  - { files: [openapi.yaml], contract: micro.operation@1.0.0, select: /paths/*/post, when: { type: object }, id: "post {1}", scope: document }
+  - { files: [openapi.yaml], contract: micro.operation@1.0.0, select: /paths/*/put, when: { type: object }, id: "put {1}", scope: document }
+  - { files: [openapi.yaml], contract: micro.operation@1.0.0, select: /paths/*/patch, when: { type: object }, id: "patch {1}", scope: document }
+  - { files: [openapi.yaml], contract: micro.operation@1.0.0, select: /paths/*/delete, when: { type: object }, id: "delete {1}", scope: document }
+  - { files: [openapi.yaml], contract: micro.component@1.0.0, select: /components/schemas/*, id: "#/components/schemas/{1}", scope: document }
+  - { files: [openapi.yaml], contract: micro.component@1.0.0, select: /components/responses/*, id: "#/components/responses/{1}", scope: document }
+  - { files: [openapi.yaml], contract: micro.component@1.0.0, select: /components/parameters/*, id: "#/components/parameters/{1}", scope: document }
+  - { files: [openapi.yaml], contract: micro.component@1.0.0, select: /components/requestBodies/*, id: "#/components/requestBodies/{1}", scope: document }

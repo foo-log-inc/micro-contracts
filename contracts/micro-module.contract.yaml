@@ -1,0 +1,31 @@
+id: micro.module
+version: 1.0.0
+typeName: ModuleConfig
+authority: |
+  A module of a micro-contracts project configuration (an element of modules of micro.config): its OpenAPI
+  document and what it overrides of the defaults. The binding names the Instance by the name of the module.
+schema:
+  type: object
+  properties:
+    openapi: { type: string, description: Path to the OpenAPI document of the module. }
+    screen: { type: boolean, description: Whether the document is a screen spec (x-screen-* extensions). }
+    contract: { $ref: "config-defs.yaml#/$defs/ContractConfig" }
+    contractPublic: { $ref: "config-defs.yaml#/$defs/ContractPublicConfig" }
+    server: { $ref: "config-defs.yaml#/$defs/ModuleServerConfig" }
+    frontend: { $ref: "config-defs.yaml#/$defs/ModuleFrontendConfig" }
+    overlays:
+      type: array
+      items: { type: string }
+      description: Overlay files of the module, applied after the shared ones.
+    outputs: { $ref: "config-defs.yaml#/$defs/OutputsConfig" }
+    dependsOn:
+      type: array
+      items: { type: string }
+      description: The operations of other modules the module depends on, as <module>.<service>.<method>.
+    docs: { $ref: "config-defs.yaml#/$defs/RemovedDocs" }
+    spectral: { $ref: "config-defs.yaml#/$defs/RemovedSpectral" }
+    sharedModuleName: { $ref: "config-defs.yaml#/$defs/RemovedSharedModuleName" }
+    templates: { $ref: "config-defs.yaml#/$defs/RemovedTemplates" }
+  required: [openapi]
+  additionalProperties: false
+  x-ssot-violation: { keyword: "false", code: unknown-key }

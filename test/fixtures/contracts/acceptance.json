@@ -1,0 +1,3044 @@
+[
+ {
+  "kind": "config",
+  "file": "examples/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/001/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/002/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/003/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/004/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration keys:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/005/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/006/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/007/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/008/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/009/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/010/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/011/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/012/tree/micro-contracts.config.yaml",
+  "current": "rejected",
+  "reason": "Unknown configuration key:"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/013/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/014/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/015/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/016/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/017/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/018/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/019/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/020/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/021/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/022/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/023/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/024/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/025/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/026/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/027/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/028/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/029/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/030/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/031/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/032/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/033/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/001/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/002/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/003/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/004/tree/config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/005/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/006/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/007/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/008/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/009/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/010/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/011/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/012/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/013/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/014/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/015/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/016/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/017/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/018/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/019/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/020/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/021/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/022/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/023/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/024/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/025/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/026/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/027/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/028/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/029/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/030/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/031/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/032/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/033/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/034/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/035/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/036/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/037/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/038/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/039/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/040/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/041/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/042/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/043/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/044/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/045/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/046/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/047/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/048/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/049/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/050/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/051/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/052/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/053/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/054/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/055/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/056/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/057/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/058/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/059/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/060/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/061/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/062/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/063/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/064/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/065/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/066/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/067/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/068/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/069/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/070/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/071/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/072/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/073/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/074/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/075/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/076/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/077/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/078/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/079/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/080/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/081/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/082/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/083/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/084/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/085/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/086/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/087/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/088/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/089/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/090/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/091/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/092/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/003/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/004/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/001/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/002/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/003/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/004/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/005/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/006/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/007/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/008/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/009/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/010/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/011/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/012/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/013/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/001/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/002/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/003/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/004/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/005/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/006/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/007/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/008/tree/conf/real.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/008/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/009/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/010/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/011/head/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/011/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/012/head/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/012/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/013/head/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/013/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/014/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/017/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/020/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/021/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/022/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/023/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/024/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/025/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/026/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/027/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/028/head/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/028/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/029/head/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/029/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/030/head/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/030/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/032/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/033/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/036/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/040/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/041/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/043/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/001/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/002/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/003/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/004/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/005/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/006/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/007/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/008/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/009/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/010/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/011/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/012/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/013/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/014/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/015/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/016/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/017/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/018/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/019/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/020/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/021/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/022/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/023/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/024/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/025/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/026/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/001/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/002/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/003/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/004/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/005/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/006/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/007/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/008/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/009/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/010/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/011/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/012/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/013/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/014/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/015/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/016/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/017/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/018/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/019/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/020/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/templateProcessor/001/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/templateProcessor/002/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/templateProcessor/003/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/captured/templateProcessor/004/tree/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/depends-on-undeclared/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/depends-on-unknown-module/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/external-ref-conflict/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/external-ref-missing/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/external-ref-unreadable/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/frontend-without-template/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/guardrails-not-a-mapping/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/legacy-config/micro-contracts.config.yaml",
+  "current": "other",
+  "reason": "not the multi-module format"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/no-content-with-content/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/no-success-response/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/null-operation/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/param-ref-cycle/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/param-ref-missing/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/param-ref-wrong-section/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/param-twice/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/private-in-required/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/ref-not-component/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/service-template-missing/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/two-bodies/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/codes/unsupported-format/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "config",
+  "file": "test/fixtures/cli-baseline/inputs/view-contracts/admin-dashboard/micro-contracts.config.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "examples/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/001/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/002/tree/guardrails.yml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/005/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/006/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/007/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/007/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/008/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/008/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/009/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/009/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/010/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/010/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/011/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/011/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/012/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/012/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/001/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/002/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/003/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/004/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/005/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/006/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/007/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/008/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/009/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/009/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/010/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/010/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/011/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/011/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/012/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/012/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/013/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/013/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/014/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/014/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/015/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/015/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/027/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/028/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/028/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/029/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/029/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/030/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/030/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/038/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/038/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/039/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/039/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/040/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/040/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/041/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/041/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/042/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/042/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/043/head/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/043/tree/micro-contracts.guardrails.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "guardrails",
+  "file": "test/fixtures/cli-baseline/inputs/codes/guardrails-not-a-mapping/micro-contracts.guardrails.yaml",
+  "current": "rejected",
+  "reason": "Invalid guardrails config: /Users/ogawa/Work/my-libs/.worktrees/micro-contracts/contractscommon-epic/test/fixtures/cli-baseline/inputs/codes/guardrails-not-a-mapping/micro-contracts.guardrails.yaml"
+ },
+ {
+  "kind": "openapi",
+  "file": "examples/README.md",
+  "current": "other",
+  "reason": "Unsupported file format: /Users/ogawa/Work/my-libs/.worktrees/micro-contracts/contractscommon-epic/examples/README.md"
+ },
+ {
+  "kind": "openapi",
+  "file": "examples/spec/billing/openapi/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "examples/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/001/tree/openapi/bff.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/002/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/003/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/004/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/006/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/008/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/011/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/013/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/014/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/015/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/016/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/017/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/018/tree/a.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/019/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/020/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/021/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/022/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/023/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/024/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/025/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/026/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/027/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/028/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/029/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/030/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/031/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/032/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/config/033/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/001/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/002/tree/spec.json",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/003/tree/spec.txt",
+  "current": "other",
+  "reason": "Unsupported file format: /Users/ogawa/Work/my-libs/.worktrees/micro-contracts/contractscommon-epic/test/fixtures/cli-baseline/inputs/captured/generator/003/tree/spec.txt"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/005/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/006/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/007/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/008/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/009/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/010/tree/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/010/tree/users.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/011/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/012/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/013/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/014/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/015/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/016/tree/bff.openapi.json",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/017/tree/bff.openapi.json",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/018/tree/bff.openapi.json",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/019/tree/bff.openapi.json",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/020/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/021/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/022/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/023/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/024/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/025/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/026/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/027/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/028/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/029/tree/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/029/tree/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/030/tree/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/030/tree/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/031/tree/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/031/tree/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/032/tree/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/032/tree/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/033/tree/api/orders/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/033/tree/api/screens/screens.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/034/tree/api/orders/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/034/tree/api/screens/screens.yaml",
+  "screen": true,
+  "current": "other",
+  "reason": "$ref 'test/fixtures/cli-baseline/inputs/captured/generator/034/tree/api/orders/openapi.yaml#/components/schemas/Order' brings in components.schemas.Order, but the spec already defines a different components.schemas.Order. Rename one of them."
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/035/tree/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/036/tree/plain.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/037/tree/spec.yaml",
+  "current": "other",
+  "reason": "Unsupported $ref './order.yaml' in test/fixtures/cli-baseline/inputs/captured/generator/037/tree/spec.yaml: a reference into another file must point at a component, #/components/<section>/<name>."
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/038/tree/spec.yaml",
+  "current": "other",
+  "reason": "Unsupported $ref './shared.yaml#/components/__proto__/only' in test/fixtures/cli-baseline/inputs/captured/generator/038/tree/spec.yaml: a reference into another file must point at a component, #/components/<section>/<name>."
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/039/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/040/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/041/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/042/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/043/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/044/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/045/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/046/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/047/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/048/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/049/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/050/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/051/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/052/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/053/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/054/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/055/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/056/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/057/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/058/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/059/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/060/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/061/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/062/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/063/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/064/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/065/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/066/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/067/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/068/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/069/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/070/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/071/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/072/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/073/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/074/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/075/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/076/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/077/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/078/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/079/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/080/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/081/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/082/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/083/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/084/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/085/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/086/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/087/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/088/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/089/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/090/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/091/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/092/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/guardrails/003/tree/contracts/openapi/bff.openapi.json",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/001/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/002/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/003/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/004/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/005/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/006/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/007/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/008/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/009/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/010/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/011/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/012/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/013/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/001/tree/api/orders/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/002/tree/api/orders/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/003/tree/api/orders/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/004/tree/api/orders/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/005/tree/api/orders/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/006/tree/api/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/007/tree/api/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/008/tree/api/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/009/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/010/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/011/head/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/011/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/012/head/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/012/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/013/head/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/013/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/014/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/017/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/020/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/021/tree/spec/billing/openapi/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/021/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/022/tree/spec/billing/openapi/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/022/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/023/tree/spec/billing/openapi/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/023/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/024/tree/spec/billing/openapi/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/024/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/025/tree/spec/billing/openapi/billing.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/025/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/026/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/027/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/028/head/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/028/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/029/head/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/029/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/030/head/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/030/tree/spec/core/openapi/core.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/032/tree/spec/home/openapi/home.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/033/tree/spec/home/openapi/home.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/034/tree/warned.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/035/tree/warned.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/040/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/041/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/pipeline/043/tree/spec/test/openapi/test.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/001/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/002/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/003/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/004/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/005/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/006/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/007/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/008/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/009/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/010/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/011/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/012/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/013/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/014/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/015/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/016/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/017/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/018/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/019/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/020/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/021/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/022/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/023/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/024/tree/spec/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/025/tree/spec/screens/screens.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/screenSpec/026/tree/spec/api/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/001/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/002/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/003/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/004/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/005/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/006/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/007/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/008/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/009/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/010/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/011/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/012/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/013/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/014/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/015/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/016/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/017/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/018/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/019/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/020/tree/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/templateProcessor/001/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/templateProcessor/002/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/templateProcessor/003/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/captured/templateProcessor/004/tree/spec/openapi.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/depends-on-undeclared/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/depends-on-unknown-module/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/external-ref-conflict/spec.yaml",
+  "current": "other",
+  "reason": "$ref 'test/fixtures/cli-baseline/inputs/codes/external-ref-conflict/b.yaml#/components/schemas/Item' and 'test/fixtures/cli-baseline/inputs/codes/external-ref-conflict/a.yaml#/components/schemas/Item' both bring in components.schemas.Item, with different definitions. Rename one of them."
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/external-ref-missing/spec.yaml",
+  "current": "other",
+  "reason": "$ref 'shared.yaml#/components/schemas/Missing' in test/fixtures/cli-baseline/inputs/codes/external-ref-missing/spec.yaml does not resolve: test/fixtures/cli-baseline/inputs/codes/external-ref-missing/shared.yaml has no components.schemas.Missing."
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/external-ref-unreadable/spec.yaml",
+  "current": "other",
+  "reason": "Cannot read $ref 'nosuch.yaml#/components/schemas/Item' in test/fixtures/cli-baseline/inputs/codes/external-ref-unreadable/spec.yaml: ENOENT: no such file or directory, open '/Users/ogawa/Work/my-libs/.worktrees/micro-contracts/contractscommon-epic/test/fixtures/cli-baseline/inputs/codes/external-ref-unreadable/nosuch.yaml'"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/frontend-without-template/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/guardrails-not-a-mapping/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/legacy-config/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/no-content-with-content/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/no-success-response/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/null-operation/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/param-ref-cycle/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/param-ref-missing/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/param-ref-wrong-section/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/param-twice/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/private-in-required/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/ref-not-component/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/service-template-missing/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/two-bodies/spec.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/codes/unsupported-format/spec.txt",
+  "current": "other",
+  "reason": "Unsupported file format: /Users/ogawa/Work/my-libs/.worktrees/micro-contracts/contractscommon-epic/test/fixtures/cli-baseline/inputs/codes/unsupported-format/spec.txt"
+ },
+ {
+  "kind": "openapi",
+  "file": "test/fixtures/cli-baseline/inputs/view-contracts/admin-dashboard/contracts/openapi.yaml",
+  "screen": true,
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "examples/spec/_shared/overlays/correlation-id.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "examples/spec/_shared/overlays/middleware.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "examples/spec/billing/overlays/payment.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "examples/spec/core/overlays/cache.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/008/tree/auth.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/generator/009/tree/access-control.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/001/tree/test.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/002/tree/test.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/003/tree/overlay1.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/003/tree/overlay2.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/005/tree/bad-target.overlay.yaml",
+  "current": "accepted",
+  "reason": "Overlay '/Users/ogawa/Work/my-libs/.worktrees/micro-contracts/contractscommon-epic/test/fixtures/cli-baseline/inputs/captured/overlayProcessor/005/tree/bad-target.overlay.yaml' has an unsupported target: $.definitely[not]supported. Supported form: $.paths[*][*][?(@.x-<marker> contains '<value>')]"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/006/tree/access-control.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/007/tree/tenant.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/008/tree/correlation-id.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/009/tree/renamed.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/010/tree/excluding.overlay.yaml",
+  "current": "rejected",
+  "reason": "Overlay '/Users/ogawa/Work/my-libs/.worktrees/micro-contracts/contractscommon-epic/test/fixtures/cli-baseline/inputs/captured/overlayProcessor/010/tree/excluding.overlay.yaml' has unsupported action key: exclude. Supported keys: target, description, update, x-micro-contracts-overlay-name. Narrow an overlay through its target, not through a key the generator does not read."
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/011/tree/invented.overlay.yaml",
+  "current": "rejected",
+  "reason": "Overlay '/Users/ogawa/Work/my-libs/.worktrees/micro-contracts/contractscommon-epic/test/fixtures/cli-baseline/inputs/captured/overlayProcessor/011/tree/invented.overlay.yaml' injects 'x-micro-contracts-overlays', which nothing reads. The x-micro-contracts-* namespace belongs to the generator; injectable keys are x-micro-contracts-service, x-micro-contracts-method, x-micro-contracts-published, x-micro-contracts-non-exportable, x-micro-contracts-depend-on. To generate handlers for the selected operations, name the action with x-micro-contracts-overlay-name; to carry your own data, use your own x-* key."
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/012/tree/overlay1.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/012/tree/overlay2.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/overlayProcessor/013/tree/test.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/001/tree/auth.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/002/tree/auth.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/003/tree/auth.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/004/tree/auth.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/005/tree/audit.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/005/tree/auth.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/006/tree/tenant.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/007/tree/session.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/008/tree/auth.overlay.yaml",
+  "current": "accepted"
+ },
+ {
+  "kind": "overlay",
+  "file": "test/fixtures/cli-baseline/inputs/captured/starter-templates/020/tree/auth.overlay.yaml",
+  "current": "accepted"
+ }
+]

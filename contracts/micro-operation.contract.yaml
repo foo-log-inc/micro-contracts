@@ -1,0 +1,29 @@
+id: micro.operation
+version: 1.0.0
+typeName: Operation
+authority: |
+  An operation of the OpenAPI document of a service module (/paths/<path>/<method> for the methods get,
+  post, put, patch and delete), named "<method> <path>". The Schema declares the type of the members
+  micro-contracts reads and keeps every other member.
+schema:
+  type: object
+  properties:
+    operationId: { type: string }
+    summary: { type: string }
+    description: { type: string }
+    tags: { type: array, items: { type: string } }
+    parameters: { type: array }
+    requestBody: { type: object }
+    responses: { type: object }
+    security: { type: array }
+    x-micro-contracts-service: { type: string, description: The service the operation belongs to. }
+    x-micro-contracts-method: { type: string, description: The method of the service. }
+    x-micro-contracts-published: { type: boolean, description: Whether the operation is in the public contract. }
+    x-micro-contracts-non-exportable: { type: boolean, description: Whether a published operation must not reach it. }
+    x-micro-contracts-depend-on:
+      type: array
+      items: { type: string }
+      description: The operations of other modules the operation depends on, as <module>.<service>.<method>.
+    x-auth: { enum: [required, optional, none] }
+    x-authz: { type: array, items: { type: string } }
+    x-middleware: { type: array, items: { type: string } }

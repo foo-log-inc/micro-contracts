@@ -1,0 +1,182 @@
+# The parts of a micro-contracts project configuration (micro-contracts.config.yaml) that the defaults and the
+# modules share. micro.config and micro.module name them with $ref; each definition is one type of the
+# generated src/generated/contract-types.ts.
+#
+# Every object of the configuration is closed: a member that it does not declare is a violation of code
+# `unknown-key`. A member that the format had and removed is declared with a Removed<Name> definition: its
+# violation has the code `removed-key` and, as its message, what to use instead.
+$defs:
+  ContractConfig:
+    type: object
+    properties:
+      output: { type: string, description: "Output directory of the contract package (supports {module})." }
+      serviceTemplate: { type: string, description: "Handlebars template of the service interfaces." }
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
+  ContractPublicConfig:
+    type: object
+    properties:
+      output: { type: string, description: "Output directory of the public contract package (supports {module})." }
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
+  ServerConfig:
+    type: object
+    description: Server routes generation (legacy) under defaults.
+    properties:
+      output: { type: string, description: "Output file of the generated routes (supports {module})." }
+      template: { type: string, description: "Handlebars template of the routes file." }
+      servicesPath: { type: string, description: "Path to the services object in Fastify (supports {module})." }
+      routes: { $ref: "#/$defs/RemovedServerRoutes" }
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
+  ModuleServerConfig:
+    type: object
+    description: Server routes generation (legacy) of a module; enabled false disables it.
+    properties:
+      output: { type: string, description: "Output file of the generated routes (supports {module})." }
+      template: { type: string, description: "Handlebars template of the routes file." }
+      servicesPath: { type: string, description: "Path to the services object in Fastify (supports {module})." }
+      enabled: { type: boolean, description: "Whether the module generates the routes." }
+      routes: { $ref: "#/$defs/RemovedServerRoutes" }
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
+  FrontendConfig:
+    type: object
+    description: Frontend client generation (legacy) under defaults.
+    properties:
+      output: { type: string, description: "Output directory of the client files (supports {module})." }
+      template: { type: string, description: "Handlebars template of the client file." }
+      client: { type: string, description: "Client file name." }
+      service: { type: string, description: "Service re-exports file name." }
+      shared: { $ref: "#/$defs/RemovedFrontendShared" }
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
+  ModuleFrontendConfig:
+    type: object
+    description: Frontend client generation (legacy) of a module; enabled false disables it.
+    properties:
+      output: { type: string, description: "Output directory of the client files (supports {module})." }
+      template: { type: string, description: "Handlebars template of the client file." }
+      client: { type: string, description: "Client file name." }
+      service: { type: string, description: "Service re-exports file name." }
+      enabled: { type: boolean, description: "Whether the module generates the client." }
+      shared: { $ref: "#/$defs/RemovedFrontendShared" }
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
+  OverlayConfig:
+    type: object
+    description: The overlays of every module.
+    properties:
+      shared:
+        type: array
+        items: { type: string }
+        description: Overlay files applied to every module, before the module's own.
+      collision:
+        enum: [error, warn, last-wins]
+        description: What two overlays injecting the same parameter or response do.
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
+  OutputConfig:
+    type: object
+    description: A file generated from a template, for each module.
+    properties:
+      output: { type: string, description: "Output file (supports {module})." }
+      template: { type: string, description: "Handlebars template." }
+      overwrite: { type: boolean, description: "Whether an existing file is overwritten." }
+      condition:
+        enum: [hasPublicEndpoints, hasOverlays, always]
+        description: When the file is generated.
+      enabled: { type: boolean, description: "Whether the file is generated." }
+      config:
+        type: object
+        description: Values the template reads; free-form.
+      docs: { $ref: "#/$defs/RemovedDocs" }
+      spectral: { $ref: "#/$defs/RemovedSpectral" }
+      sharedModuleName: { $ref: "#/$defs/RemovedSharedModuleName" }
+      templates: { $ref: "#/$defs/RemovedTemplates" }
+    additionalProperties: false
+    x-ssot-violation: { keyword: "false", code: unknown-key }
+
+  OutputsConfig:
+    type: object
+    description: The generated files by ID.
+    additionalProperties: { $ref: "#/$defs/OutputConfig" }
+
+  # Members removed from the format. Each accepts no value; the message is the replacement.
+  RemovedDocs:
+    not: {}
+    x-ssot-violation:
+      keyword: not
+      code: removed-key
+      message: "documentation generation was removed; run @redocly/cli against the generated spec"
+  RemovedSpectral:
+    not: {}
+    x-ssot-violation:
+      keyword: not
+      code: removed-key
+      message: "declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"
+  RemovedSharedModuleName:
+    not: {}
+    x-ssot-violation:
+      keyword: not
+      code: removed-key
+      message: "never had an effect"
+  RemovedSpec:
+    not: {}
+    x-ssot-violation:
+      keyword: not
+      code: removed-key
+      message: "never had an effect; module spec paths come from modules.<name>.openapi"
+  RemovedTemplates:
+    not: {}
+    x-ssot-violation:
+      keyword: not
+      code: removed-key
+      message: "use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"
+  RemovedServerRoutes:
+    not: {}
+    x-ssot-violation:
+      keyword: not
+      code: removed-key
+      message: "the file name is part of server.output (e.g. server/src/{{module}}/routes.generated.ts)"
+  RemovedFrontendShared:
+    not: {}
+    x-ssot-violation:
+      keyword: not
+      code: removed-key
+      message: "no longer generated; declare an entry under outputs instead"

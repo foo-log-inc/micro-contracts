@@ -1,0 +1,15 @@
+id: micro.screen-operation
+version: 1.0.0
+typeName: ScreenOperation
+extends: micro.operation@1.0.0
+authority: |
+  An operation of the OpenAPI document of a screen module (modules.<name>.screen: true): a screen and its
+  navigation, events and interactions (the x-screen-* extensions), named as micro.operation names it.
+schema:
+  properties:
+    x-screen-const: { type: string }
+    x-screen-id: { type: string }
+    x-screen-name: { type: string }
+    x-back-navigation: { type: boolean }
+    x-view-model: { type: string }
+    x-view-props: { type: string }
