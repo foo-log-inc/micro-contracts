@@ -5,6 +5,9 @@ import type { MultiModuleConfig, OpenAPISpec } from "../types.js";
 import { isMultiModuleConfig, resolveModuleConfig } from "../types.js";
 import { loadGuardrailsConfigWithPath } from "../guardrails/index.js";
 
+/** Exit code of an input the context cannot be built from: a config or guardrails config missing or invalid. */
+export const EXIT_INPUT_INVALID = 3;
+
 interface ModuleEntry {
   name: string;
   spec: OpenAPISpec;
@@ -35,7 +38,7 @@ function loadModules(
   if (!resolved || !fs.existsSync(resolved)) {
     throw Object.assign(
       new Error(`Config file not found: ${resolved ?? "micro-contracts.config.yaml"}`),
-      { exitCode: 3 },
+      { exitCode: EXIT_INPUT_INVALID },
     );
   }
 
@@ -43,7 +46,7 @@ function loadModules(
   if (!isMultiModuleConfig(config)) {
     throw Object.assign(
       new Error("Config must be a multi-module config with modules defined."),
-      { exitCode: 3 },
+      { exitCode: EXIT_INPUT_INVALID },
     );
   }
 
@@ -267,7 +270,7 @@ export async function buildAuditGuardrailsContext(
   if (!resolved || !fs.existsSync(resolved)) {
     throw Object.assign(
       new Error(`Config file not found: ${resolved ?? "micro-contracts.config.yaml"}`),
-      { exitCode: 3 },
+      { exitCode: EXIT_INPUT_INVALID },
     );
   }
 
@@ -280,7 +283,7 @@ export async function buildAuditGuardrailsContext(
   if (!loaded.config) {
     throw Object.assign(
       new Error(`guardrails.yaml not found${guardrailsPath ? `: ${guardrailsPath}` : ""}`),
-      { exitCode: 3 },
+      { exitCode: EXIT_INPUT_INVALID },
     );
   }
 

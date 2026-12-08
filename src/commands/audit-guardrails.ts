@@ -1,4 +1,3 @@
-import { styleText } from "node:util";
 import { buildAuditGuardrailsContext } from "../agents/context-builder.js";
 import {
   runAgentTask,
@@ -6,8 +5,6 @@ import {
   computeExitCode,
   formatResult,
   writeOutput,
-  EXIT_RUNTIME_MISSING,
-  EXIT_ADAPTER_ERROR,
 } from "../agents/index.js";
 import type { AuditConfig, AuditOptions, ReportFormat } from "../agents/index.js";
 
@@ -38,25 +35,16 @@ export async function commandAuditGuardrails(opts: CommandAuditGuardrailsOptions
     logFile: opts.logFile,
   };
 
-  try {
-    const result = await runAgentTask(
-      context,
-      TASK_IDS.auditGuardrails,
-      auditConfig,
-      auditOpts,
-    );
+  const result = await runAgentTask(
+    context,
+    TASK_IDS.auditGuardrails,
+    auditConfig,
+    auditOpts,
+  );
 
-    const content = formatResult(result, opts.reportFormat ?? "text");
-    await writeOutput(content, opts.output);
+  const content = formatResult(result, opts.reportFormat ?? "text");
+  await writeOutput(content, opts.output);
 
-    const exitCode = computeExitCode(result, auditOpts);
-    if (exitCode !== 0) process.exit(exitCode);
-  } catch (err: unknown) {
-    const exitCode = (err as { exitCode?: number }).exitCode;
-    if (exitCode === EXIT_RUNTIME_MISSING || exitCode === EXIT_ADAPTER_ERROR) {
-      console.error(styleText("red", (err as Error).message, { stream: process.stderr }));
-      process.exit(exitCode);
-    }
-    throw err;
-  }
+  const exitCode = computeExitCode(result, auditOpts);
+  if (exitCode !== 0) process.exit(exitCode);
 }

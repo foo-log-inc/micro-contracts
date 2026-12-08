@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
+import { styleText } from 'node:util';
 import type { CommandHandlers } from '../generated/program.js';
 import { generate, loadConfig, findConfigFile, findSpecModule, loadOpenAPISpec, lintSpec, formatLintResults } from '../generator/index.js';
 import type { GeneratorConfig, MultiModuleConfig } from '../types.js';
@@ -31,6 +32,7 @@ import { commandReviewPublished } from '../commands/review-published.js';
 import { commandProposeOverlays } from '../commands/propose-overlays.js';
 import { commandAuditGuardrails } from '../commands/audit-guardrails.js';
 import { commandInsights } from '../commands/insights.js';
+import { EXIT_INPUT_INVALID, EXIT_RUNTIME_MISSING, EXIT_ADAPTER_ERROR } from '../agents/index.js';
 import { VERSION } from '../version.js';
 
 export const handlers: CommandHandlers = {
@@ -707,7 +709,7 @@ export const handlers: CommandHandlers = {
 
   // ── audit-openapi (LLM) ──────────────────────────────
   auditOpenapi: async (opts) => {
-    return commandAuditOpenapi({
+    return runLlmCommand(() => commandAuditOpenapi({
       config: opts.config,
       module: opts.module,
       adapter: opts.adapter,
@@ -717,12 +719,12 @@ export const handlers: CommandHandlers = {
       output: opts.output,
       reportFormat: opts.reportFormat as 'json' | 'text' | 'yaml' | undefined,
       logFile: opts.logFile,
-    });
+    }));
   },
 
   // ── review-published (LLM) ───────────────────────────
   reviewPublished: async (opts) => {
-    return commandReviewPublished({
+    return runLlmCommand(() => commandReviewPublished({
       config: opts.config,
       module: opts.module,
       adapter: opts.adapter,
@@ -732,12 +734,12 @@ export const handlers: CommandHandlers = {
       output: opts.output,
       reportFormat: opts.reportFormat as 'json' | 'text' | 'yaml' | undefined,
       logFile: opts.logFile,
-    });
+    }));
   },
 
   // ── propose-overlays (LLM) ───────────────────────────
   proposeOverlays: async (opts) => {
-    return commandProposeOverlays({
+    return runLlmCommand(() => commandProposeOverlays({
       config: opts.config,
       module: opts.module,
       adapter: opts.adapter,
@@ -747,7 +749,7 @@ export const handlers: CommandHandlers = {
       output: opts.output,
       reportFormat: opts.reportFormat as 'json' | 'text' | 'yaml' | undefined,
       logFile: opts.logFile,
-    });
+    }));
   },
 
   // ── insights ─────────────────────────────────────────
@@ -766,7 +768,7 @@ export const handlers: CommandHandlers = {
 
   // ── audit-guardrails (LLM) ───────────────────────────
   auditGuardrails: async (opts) => {
-    return commandAuditGuardrails({
+    return runLlmCommand(() => commandAuditGuardrails({
       config: opts.config,
       guardrails: opts.guardrails,
       adapter: opts.adapter,
@@ -776,9 +778,28 @@ export const handlers: CommandHandlers = {
       output: opts.output,
       reportFormat: opts.reportFormat as 'json' | 'text' | 'yaml' | undefined,
       logFile: opts.logFile,
-    });
+    }));
   },
 };
+
+/**
+ * Runs an LLM command. An error that carries an exit code the contract declares for the LLM commands ends
+ * the command with its message on stderr and that exit code: 3, the config or the guardrails config is
+ * missing or invalid; 11, agent-contracts-runtime is not installed; 12, the LLM provider or the adapter
+ * failed. Any other error is unexpected (exit code 1).
+ */
+async function runLlmCommand(run: () => Promise<void | string>): Promise<void | string> {
+  try {
+    return await run();
+  } catch (err: unknown) {
+    const exitCode = (err as { exitCode?: number }).exitCode;
+    if (exitCode === EXIT_INPUT_INVALID || exitCode === EXIT_RUNTIME_MISSING || exitCode === EXIT_ADAPTER_ERROR) {
+      console.error(styleText('red', (err as Error).message, { stream: process.stderr }));
+      process.exit(exitCode);
+    }
+    throw err;
+  }
+}
 
 // =============================================================================
 // Helper functions (used by init, deps commands)
