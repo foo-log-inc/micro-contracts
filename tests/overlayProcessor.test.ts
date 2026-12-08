@@ -190,6 +190,34 @@ actions:
       fs.rmdirSync(tmpDir);
     });
 
+    it('adds parameters of the same name in different locations without a collision', () => {
+      // A parameter is the pair of its name and its location: the injection adds a query id and a header id as two
+      // parameters, so the collision check compares the same pair.
+      const overlay = (location: string) => `
+overlay: 1.0.0
+info:
+  title: Overlay ${location}
+  version: 1.0.0
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'requireAuth')]"
+    update:
+      parameters:
+        - name: id
+          in: ${location}
+          schema: { type: string }
+`;
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-test-'));
+      fs.writeFileSync(path.join(tmpDir, 'query.yaml'), overlay('query'));
+      fs.writeFileSync(path.join(tmpDir, 'header.yaml'), overlay('header'));
+
+      const result = processOverlays(baseSpec, { collision: 'error', files: ['query.yaml', 'header.yaml'] }, tmpDir);
+
+      const parameters = result.spec.paths['/api/users'].get!.parameters as Array<{ name: string; in: string }>;
+      expect(parameters.map((p) => `${p.in} ${p.name}`)).toEqual(['query id', 'header id']);
+
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    });
+
     it('fails when a configured overlay file does not exist', () => {
       // Skipping it would generate artifacts without the overlay's injections
       // and still report success.
