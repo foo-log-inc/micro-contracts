@@ -16,7 +16,8 @@ import {
   lintSpec,
 } from '../src/generator/index.js';
 import { getStarterTemplates } from '../src/cli/templates.js';
-import type { MultiModuleConfig } from '../src/types.js';
+import type { MultiModuleConfig, OpenAPISpec } from '../src/types.js';
+import { resolveOperations } from '../src/ssot/index.js';
 
 describe('generator', () => {
   let tmpDir: string;
@@ -1905,6 +1906,51 @@ paths:
 
       await expect((async () => lintSpec(loadOpenAPISpec(specPath)))()).rejects.toThrow(message);
       await expect(generate(config, { skipLint: true, contractsOnly: true })).rejects.toThrow(message);
+    });
+
+    describe('malformed references and null values', () => {
+      /** A document with the operation GET /items of `operation` (YAML, indented under it) and `components` (YAML). */
+      const itemsSpec = (operation: string, components = '{}') => yaml.load(`
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /items:
+    get:
+${operation}
+components: ${components}
+`) as OpenAPISpec;
+
+      it('rejects a $ref that is not a string, naming its value', async () => {
+        await expect(lintSpec(itemsSpec(`      parameters: [{ $ref: 5 }]
+      responses: { '200': { description: ok } }`))).rejects.toThrow(
+          "$ref '5' at GET /items must point at #/components/parameters/<name>."
+        );
+        await expect(lintSpec(itemsSpec(`      parameters: [{ $ref: '#/components/parameters/Hop' }]
+      responses: { '200': { description: ok } }`, '{ parameters: { Hop: { $ref: [1, 2] } } }'))).rejects.toThrow(
+          "$ref '[1,2]' at GET /items must point at #/components/parameters/<name>."
+        );
+      });
+
+      it('rejects a $ref to an inherited member name, which names no component', async () => {
+        await expect(lintSpec(itemsSpec(`      parameters: [{ $ref: '#/components/parameters/constructor' }]
+      responses: { '200': { description: ok } }`, '{ parameters: { q: { name: q, in: query } } }'))).rejects.toThrow(
+          "$ref '#/components/parameters/constructor' at GET /items does not resolve: components.parameters has no 'constructor'."
+        );
+      });
+
+      it('reads a null parameter, response, media type or event as a value of no members', async () => {
+        const operations = resolveOperations(itemsSpec(`      parameters: [null]
+      responses:
+        '200': { content: { application/json: null } }
+        '404': null`));
+        const resolved = await operations.get('/items', 'get');
+        expect(resolved.parameters).toEqual([null]);
+        expect(resolved.success).toEqual({ statusCode: '200', status: 200, body: { kind: 'json', mediaType: 'application/json', schema: {} } });
+        expect(resolved.otherResponses).toEqual([{ statusCode: '404', body: undefined }]);
+        await expect(resolveOperations(itemsSpec(`      responses: { '200': { content: { text/event-stream: { x-stream-event: null } } } }`)).get('/items', 'get')).rejects.toThrow(
+          "GET /items response 200 declares 'text/event-stream' without x-stream-event."
+        );
+      });
     });
 
     describe('form bodies', () => {

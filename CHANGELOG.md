@@ -27,8 +27,8 @@
 - 外部の `$ref` の誤りの文言が、ssot-contracts の code と文言になる（例: `ref-unresolved: $ref #/components/schemas/Missing: not found in <path>`、`ref-conflict: …`、fragment の無い参照は `ref-format: …`、component でない位置への参照は `ref-outside-targets: …`）。誤りになる参照と終了コードは従来と同じである。
 - 外部の `$ref` が指すファイルは、拡張子によらず YAML（JSON を含む）として読む。従来は `.yaml`・`.yml`・`.json` の外の拡張子のファイルを `Unsupported file format` として拒否していた。module の `openapi` のファイル自体の拡張子の検査は従来と同じである。
 - overlay の衝突の文言が `Overlay collision: the overlay "<file>#/actions/<n>" lays at <operation と member の JSON Pointer> a value different from the one <先の overlay のパス> laid` になる（方針 `warn` の警告は先頭に `Warning: ` を付ける）。衝突の箇所と終了コードは従来と同じである。member の順だけが異なる 2 つの値は等しい値として扱い、衝突にしない（従来は JSON の文字列の比較で衝突にしていた）。
-- operation の parameter・応答・media type・x-stream-event の値が null の文書と、文字列でない `$ref` の文書は、従来は TypeError（`Cannot read properties of null` など）で異常終了していた。null の値は member の無い値として読み（null の x-stream-event は x-stream-event の無い誤り）、文字列でない `$ref` は `must point at #/components/<section>/<name>` の誤りにする。
-- `$ref` の名前が `constructor`・`toString` のような JavaScript の object の継承した member の名前の場合、従来はその member（関数）を部品として読んでいた。部品の無い参照として `does not resolve` の誤りにする。
+- operation の parameter・応答・media type・x-stream-event の値が null の文書と、文字列でない `$ref` の文書は、従来は TypeError（`Cannot read properties of null` など）で異常終了していた（foo-log-inc/micro-contracts#222「null・文字列でない $ref で TypeError」）。null の値は member の無い値として読み（null の x-stream-event は x-stream-event の無い誤り）、文字列でない `$ref` は、その値の JSON の文字列を示して `$ref '5' at GET /items must point at #/components/parameters/<name>.` のように誤りにする。
+- `$ref` の名前が `constructor`・`toString` のような JavaScript の object の継承した member の名前の場合、従来はその member（関数）を部品として読んでいた（foo-log-inc/micro-contracts#223「constructor などの名前の $ref の誤データ」）。部品の無い参照として `does not resolve` の誤りにする。
 - 公開の関数の非同期化（移行: 呼び出しに `await` を付ける）:
   - `resolveModuleConfig(moduleName, moduleConfig, defaults)` は `Promise<ResolvedModuleConfig>` を返す。引数の設定も検査し、形式の誤りを `loadConfig` と同じ文言で拒否する。
   - `micro-contracts/insight-provider` の `buildExternalInsight(projectRoot, options)` は `Promise<ExternalInsight>` を返す。

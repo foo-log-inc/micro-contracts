@@ -57,7 +57,9 @@ behaviors:
       reference.
     source: |
       @behavior static resolvedOperations(self: Self, nodes: OpenApiNode[]): { operations: { path: string; method: string; error: string; parameters: string[][]; requestBody: string[] | null; responses: { statusCode: string; at: string[] }[]; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string }; success: { statusCode: string; status: Int; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string } }; otherResponses: { statusCode: string; json: boolean; schema: string[] | null }[] }[]; parameters: { at: string[]; pre: string; post: string }[] } {
-        // Each object at its position (what it is, and the names of its position), and its reference.
+        // Each object at its position (what it is, and the names of its position), and its reference: a $ref that is not
+        // a string is named by its position (a name no reference has, starting with a line feed), so that each is told
+        // apart, and is shown as its JSON text.
         const ns = nodes.map((n) => ({
           k: n["x-micro-contracts-node"],
           p: n["x-micro-contracts-node-path"] ?? "",
@@ -68,7 +70,7 @@ behaviors:
           c: n["x-micro-contracts-node-component"] ?? "",
           f: n["x-micro-contracts-node-property"] ?? "",
           isRef: Wire.typeOf(n["$ref"]) !== "null",
-          ref: Wire.asString(n["$ref"]) ?? "",
+          ref: Wire.typeOf(n["$ref"]) === "null" ? "" : (Wire.asString(n["$ref"]) ?? ("\n" + n["x-micro-contracts-node"] + "\n" + (n["x-micro-contracts-node-path"] ?? "") + "\n" + (n["x-micro-contracts-node-method"] ?? "") + "\n" + (n["x-micro-contracts-node-index"] ?? "") + "\n" + (n["x-micro-contracts-node-status"] ?? "") + "\n" + (n["x-micro-contracts-node-media"] ?? "") + "\n" + (n["x-micro-contracts-node-component"] ?? "") + "\n" + (n["x-micro-contracts-node-property"] ?? ""))),
           n: n,
         }));
         const pathNodes = ns.filter((x) => x.k === "path");
@@ -134,6 +136,8 @@ behaviors:
         // Every reference read, followed through the components of its section: the component it reaches, or why it
         // reaches none (a reference that is not #/components/<section>/<name>, one met twice, one to no component). A
         // chain meets each component once, so it ends within one step more than the section has components.
+        const oddRefs = ns.filter((x) => x.isRef && x.ref.startsWith("\n"));
+        const oddRows: { ref: string; text: string | null }[] = oddRefs.map((x) => Std.jsonText(x.n["$ref"]), { into: "text" });
         const refNodes = ns.filter((x) => x.isRef && (x.k === "parameter" || x.k === "listed-parameter" || x.k === "request" || x.k === "response" || x.k === "event" || (forms.length > 0 && (x.k === "form" || x.k === "form-property" || x.k === "form-items" || x.k === "schema" || x.k === "schema-property" || x.k === "schema-property-items" || x.k === "schema-items"))));
         const chains = refNodes.map((x) => {
           const section = x.k === "parameter" || x.k === "listed-parameter" ? "parameters" : x.k === "request" ? "requestBodies" : x.k === "response" ? "responses" : "schemas";
@@ -150,7 +154,8 @@ behaviors:
               : (next[0]?.isRef ?? false) ? { cur: next[0]?.ref ?? "", seen: [...acc.seen, acc.cur], done: false, ok: false, name: "", tail: "" }
               : { cur: acc.cur, seen: acc.seen, done: true, ok: true, name: rest, tail: "" };
           }, { cur: x.ref, seen: [] as string[], done: false, ok: false, name: "", tail: "" });
-          return { section: section, ref: x.ref, ok: end.ok, name: end.name, failRef: end.cur, tail: end.tail };
+          const shown = oddRows.filter((r) => r.ref === end.cur);
+          return { section: section, ref: x.ref, ok: end.ok, name: end.name, failRef: shown[0]?.text ?? end.cur, tail: end.tail };
         });
         const parameterChains = chains.filter((ch) => ch.section === "parameters");
         const requestChains = chains.filter((ch) => ch.section === "requestBodies");
