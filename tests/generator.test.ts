@@ -2136,3 +2136,38 @@ components:
     });
   });
 });
+
+// foo-log-inc/micro-contracts#217: examples/packages/contract/_shared/overlays/index.ts said it was auto-generated
+// (and the manifest of generated files listed it), but generate never wrote it and nothing used it.
+describe('the examples', () => {
+  it('every file that says it is auto-generated is written by generate', async () => {
+    const examples = path.resolve(__dirname, '..', 'examples');
+    const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'examples-generated-'));
+    const previous = process.cwd();
+    try {
+      fs.cpSync(examples, copy, { recursive: true, filter: (source) => path.basename(source) !== 'node_modules' });
+      // The files whose header says they are generated (the redocly output is HTML, written by another tool).
+      const generated: string[] = [];
+      const walk = (dir: string): void => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const file = path.join(dir, entry.name);
+          if (entry.isDirectory()) walk(file);
+          else if (/\.(ts|yaml)$/.test(entry.name) && /Auto-generated/i.test(fs.readFileSync(file, 'utf-8').split('\n').slice(0, 6).join('\n'))) {
+            generated.push(path.relative(copy, file));
+          }
+        }
+      };
+      walk(copy);
+      expect(generated.length).toBeGreaterThan(0);
+      for (const file of generated) fs.rmSync(path.join(copy, file));
+
+      process.chdir(copy);
+      await generate(loadConfig(path.join(copy, 'micro-contracts.config.yaml')));
+
+      expect(generated.filter((file) => !fs.existsSync(path.join(copy, file)))).toEqual([]);
+    } finally {
+      process.chdir(previous);
+      fs.rmSync(copy, { recursive: true, force: true });
+    }
+  }, 120_000);
+});

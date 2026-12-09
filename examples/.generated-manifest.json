@@ -71,9 +71,6 @@
     "packages/contract-published/core/services/index.ts": {
       "sha256": "4d797ecb41f67e51989d35c5db5d5d7cbb8e31ce36fb3c7e90d1958d3c72f8b8"
     },
-    "packages/contract/_shared/overlays/index.ts": {
-      "sha256": "d3d9aae22cb401e08c770350f3939fd877b33a6ba957460a2e660cab85a170fc"
-    },
     "packages/contract/billing/deps/core.ts": {
       "sha256": "b6ff5629ca18cee82c497927d78b04c538ae4ce30167cbf19527192a60eba42b"
     },
