@@ -14,6 +14,7 @@ export declare const validators: {
   readonly "micro.openapi@1.0.0": ContractValidate;
   readonly "micro.operation@1.0.0": ContractValidate;
   readonly "micro.overlay@1.0.0": ContractValidate;
+  readonly "micro.reach@1.0.0": ContractValidate;
   readonly "micro.screen-operation@1.0.0": ContractValidate;
   readonly "micro.service-lint@1.0.0": ContractValidate;
 };
@@ -28,6 +29,7 @@ export declare const valueCheckers: {
   readonly "micro.openapi@1.0.0": ContractCheckValue;
   readonly "micro.operation@1.0.0": ContractCheckValue;
   readonly "micro.overlay@1.0.0": ContractCheckValue;
+  readonly "micro.reach@1.0.0": ContractCheckValue;
   readonly "micro.screen-operation@1.0.0": ContractCheckValue;
   readonly "micro.service-lint@1.0.0": ContractCheckValue;
 };

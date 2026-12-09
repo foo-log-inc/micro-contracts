@@ -51,6 +51,7 @@ describe('Contracts', () => {
       'micro.openapi',
       'micro.operation',
       'micro.overlay',
+      'micro.reach',
       'micro.screen-operation',
       'micro.service-lint',
     ]);

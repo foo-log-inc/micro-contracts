@@ -11,9 +11,11 @@ import {
   ROOT,
   bindingsOf,
   sourcePath,
+  declarationBindings,
   dependencyBindings,
   generateBindings,
   operationBindings,
+  reachBindings,
   type BindingOptions,
   type DocumentKind,
 } from './config.js';
@@ -90,17 +92,42 @@ export function configValueSource(config: unknown): SpecSource {
  * contracts/ssot.config.yaml that runs it.
  */
 export function operationsSource(spec: unknown): SpecSource {
+  return openapiValueSource(spec, operationBindings(OPENAPI_VALUE_FILE), 'micro.openapi@1.0.0', 'resolvedOperations');
+}
+
+/**
+ * A source with the embedded Contracts and the OpenAPI document `spec` (a value in the JSON data model, already
+ * composed) placed at OPENAPI_VALUE_FILE, bound by `instances`, with the generate binding of
+ * contracts/ssot.config.yaml whose input is the operation `operation` of the Contract `contract`.
+ */
+function openapiValueSource(spec: unknown, instances: ReturnType<typeof operationBindings>, contract: string, operation: string): SpecSource {
   return directorySource(ROOT, {
     config: {
       contracts: [CONTRACTS_MOUNT],
-      instances: operationBindings(OPENAPI_VALUE_FILE),
-      generate: generateBindings('micro.openapi@1.0.0', 'resolvedOperations', CONTRACTS_MOUNT, EMBEDDED),
+      instances,
+      generate: generateBindings(contract, operation, CONTRACTS_MOUNT, EMBEDDED),
     },
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_FILES },
       [OPENAPI_VALUE_FILE]: { file: spec },
     },
   });
+}
+
+/**
+ * A source with the embedded Contracts and the OpenAPI document `spec` (a value, already composed): bound as the
+ * dependencies it declares are read, and by the generate binding that runs the operation declaredDependencies.
+ */
+export function declarationsSource(spec: unknown): SpecSource {
+  return openapiValueSource(jsonValue(spec), declarationBindings(OPENAPI_VALUE_FILE), 'micro.openapi@1.0.0', 'declaredDependencies');
+}
+
+/**
+ * A source with the embedded Contracts and the OpenAPI document `spec` (a value, already composed): bound as what its
+ * parts reach through $ref is read (micro.reach), and by the generate binding that runs the operation reached.
+ */
+export function reachSource(spec: unknown): SpecSource {
+  return openapiValueSource(jsonValue(spec), reachBindings(OPENAPI_VALUE_FILE), 'micro.reach@1.0.0', 'reached');
 }
 
 /**

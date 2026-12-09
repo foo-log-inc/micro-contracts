@@ -1,0 +1,24 @@
+id: micro.reach
+version: 1.0.0
+typeName: Reach
+authority: |
+  An OpenAPI document as the generator asks what its parts reach through $ref: the published contract keeps the
+  components its published operations reach, and the deps/ re-exports of a module the schemas a declared operation
+  reaches. Each part and component is an Instance of micro.component (bound where the generator asks: the
+  components, each operation, the parameters of each path item and operation, each request body and response), and
+  what it reaches is the closure of its Relation reaches, the one following of $ref of micro-contracts (the lint
+  reads the same Relation). The Schema accepts every object: the document is checked by micro.openapi.
+schema:
+  type: object
+relations:
+  parts: { target: micro.component, all: true, cardinality: many, severity: none, with: [reached] }
+behaviors:
+  reached:
+    kind: operation
+    description: >-
+      Each part and component of the document, by its position (its names joined by a line feed), with the
+      components it reaches through $ref (the operation reached of micro.component), in the order they are bound.
+    source: |
+      @behavior static reached(self: Self, parts: Component$reached[]): { at: string; reached: string[] }[] {
+        return parts.map((p) => ({ at: p["x-micro-contracts-node-at"] ?? "", reached: p.reached }));
+      }

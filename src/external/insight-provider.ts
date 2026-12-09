@@ -15,7 +15,7 @@ import type {
   SymbolAnchor,
 } from "agent-contracts-analyzer";
 import { loadConfig, loadOpenAPISpec } from "../generator/index.js";
-import { extractDependencies } from "../types.js";
+import { extractDependencies } from "../ssot/dependencies.js";
 import type {
   DependencyRef,
   OpenAPISpec,
@@ -256,7 +256,7 @@ export async function buildExternalInsight(
       path.resolve(resolvedRoot, ctx.openapiRel),
       "utf-8",
     );
-    const deps = extractDependencies(ctx.spec);
+    const deps = await extractDependencies(ctx.spec);
     const contractRel = contractOutputByModule.get(ctx.name)!;
     const opIndex = collectOperationIndex(ctx.spec);
 

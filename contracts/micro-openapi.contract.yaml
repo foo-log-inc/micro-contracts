@@ -44,29 +44,51 @@ behaviors:
     kind: operation
     description: >-
       The operations of other modules that the document declares it depends on (x-micro-contracts-depend-on, as
-      <module>.<service>.<method>): those of info, then those of each operation (each path in the order of the
-      document, and its methods get, post, put, patch and delete), each once, in the order first declared. A value
-      that does not have three parts separated by "." is not a dependency.
+      <module>.<service>.<method>), each as its module, service and method and the value as written: those of info
+      (info, in the order declared), those of each operation that declares one (operations: each path in the order
+      of the document and its methods get, post, put, patch and delete, with its operationId, "" for none), and all
+      of them, info first, each once in the order first declared (all). A value that does not have three parts
+      separated by "." is not a dependency. This is the one reading of the declared dependencies: micro-contracts
+      deps, the check of dependsOn, the deps/ re-exports of generate and extractDependencies read it.
     source: |
-      @behavior static declaredDependencies(self: Self, operations: OpenApiNode[]): string[] {
-        const info: string[] = self.info?.["x-micro-contracts-depend-on"] ?? ([] as string[]);
+      @behavior static declaredDependencies(self: Self, operations: OpenApiNode[]): { info: { module: string; service: string; method: string; raw: string }[]; operations: { operationId: string; dependencies: { module: string; service: string; method: string; raw: string }[] }[]; all: { module: string; service: string; method: string; raw: string }[] } {
+        const infoRefs: string[] = self.info?.["x-micro-contracts-depend-on"] ?? ([] as string[]);
         const nodes = operations.filter((n) => n["x-micro-contracts-node"] === "dependency-operation").map((n) => {
           const refs: string[] = (Wire.asArray(n["x-micro-contracts-depend-on"]) ?? ([] as WireValue[])).map((r) => Wire.asString(r) ?? "");
-          return { p: n["x-micro-contracts-node-path"] ?? "", m: n["x-micro-contracts-node-method"] ?? "", refs: refs };
+          return { p: n["x-micro-contracts-node-path"] ?? "", m: n["x-micro-contracts-node-method"] ?? "", id: Wire.asString(n["operationId"]) ?? "", refs: refs };
         });
         const paths: string[] = nodes.reduce((acc, o) => acc.includes(o.p) ? acc : [...acc, o.p], [] as string[]);
-        const declared: string[] = paths.reduce((acc, p) => {
+        // The operations in the order of the paths of the document, and at a path in the order get, post, put, patch, delete.
+        const ordered: { id: string; refs: string[] }[] = paths.reduce((acc: { id: string; refs: string[] }[], p: string): { id: string; refs: string[] }[] => {
           const here = nodes.filter((o) => o.p === p);
-          return [
-            ...acc,
-            ...(here.filter((o) => o.m === "get")[0]?.refs ?? ([] as string[])),
-            ...(here.filter((o) => o.m === "post")[0]?.refs ?? ([] as string[])),
-            ...(here.filter((o) => o.m === "put")[0]?.refs ?? ([] as string[])),
-            ...(here.filter((o) => o.m === "patch")[0]?.refs ?? ([] as string[])),
-            ...(here.filter((o) => o.m === "delete")[0]?.refs ?? ([] as string[])),
-          ];
-        }, info);
-        return declared.filter((r) => /^[^.]*\.[^.]*\.[^.]*$/.test(r)).reduce((acc, r) => acc.includes(r) ? acc : [...acc, r], [] as string[]);
+          const get: { id: string; refs: string[] }[] = here.filter((o) => o.m === "get").map((o) => ({ id: o.id, refs: o.refs }));
+          const post: { id: string; refs: string[] }[] = here.filter((o) => o.m === "post").map((o) => ({ id: o.id, refs: o.refs }));
+          const put: { id: string; refs: string[] }[] = here.filter((o) => o.m === "put").map((o) => ({ id: o.id, refs: o.refs }));
+          const patch: { id: string; refs: string[] }[] = here.filter((o) => o.m === "patch").map((o) => ({ id: o.id, refs: o.refs }));
+          const del: { id: string; refs: string[] }[] = here.filter((o) => o.m === "delete").map((o) => ({ id: o.id, refs: o.refs }));
+          return [...acc, ...get, ...post, ...put, ...patch, ...del];
+        }, [] as { id: string; refs: string[] }[]);
+        // Every value declared, with where it is declared: -1 for info, else the index of its operation in ordered.
+        const infoAt: { at: Int; raw: string }[] = infoRefs.map((r) => ({ at: -1 as Int, raw: r }));
+        const declared: { at: Int; raw: string }[] = ordered.reduce((acc: { i: Int; list: { at: Int; raw: string }[] }, o: { id: string; refs: string[] }): { i: Int; list: { at: Int; raw: string }[] } => {
+          const here: { at: Int; raw: string }[] = o.refs.map((r) => ({ at: acc.i, raw: r }));
+          return { i: acc.i + 1, list: [...acc.list, ...here] };
+        }, { i: 0 as Int, list: infoAt }).list;
+        // Each value of three parts, as its module, service and method.
+        const parsed: { at: Int; module: string; service: string; method: string; raw: string }[] = declared.filter((d) => /^[^.]*\.[^.]*\.[^.]*$/.test(d.raw)).map((d) => {
+          const parts: { dots: Int; module: string; service: string; method: string } = [...d.raw].reduce((acc: { dots: Int; module: string; service: string; method: string }, ch: string): { dots: Int; module: string; service: string; method: string } => ch === "."
+            ? { dots: acc.dots + 1, module: acc.module, service: acc.service, method: acc.method }
+            : { dots: acc.dots, module: acc.dots === 0 ? acc.module + ch : acc.module, service: acc.dots === 1 ? acc.service + ch : acc.service, method: acc.dots === 2 ? acc.method + ch : acc.method },
+            { dots: 0 as Int, module: "", service: "", method: "" });
+          return { at: d.at, module: parts.module, service: parts.service, method: parts.method, raw: d.raw };
+        });
+        const info: { module: string; service: string; method: string; raw: string }[] = parsed.filter((d) => d.at === -1).map((d) => ({ module: d.module, service: d.service, method: d.method, raw: d.raw }));
+        const listed: { operationId: string; dependencies: { module: string; service: string; method: string; raw: string }[] }[] = ordered.reduce((acc: { i: Int; out: { operationId: string; dependencies: { module: string; service: string; method: string; raw: string }[] }[] }, o: { id: string; refs: string[] }): { i: Int; out: { operationId: string; dependencies: { module: string; service: string; method: string; raw: string }[] }[] } => {
+          const dependencies: { module: string; service: string; method: string; raw: string }[] = parsed.filter((d) => d.at === acc.i).map((d) => ({ module: d.module, service: d.service, method: d.method, raw: d.raw }));
+          return { i: acc.i + 1, out: dependencies.length === 0 ? acc.out : [...acc.out, { operationId: o.id, dependencies: dependencies }] };
+        }, { i: 0 as Int, out: [] as { operationId: string; dependencies: { module: string; service: string; method: string; raw: string }[] }[] }).out;
+        const all: { module: string; service: string; method: string; raw: string }[] = parsed.reduce((acc: { module: string; service: string; method: string; raw: string }[], d: { at: Int; module: string; service: string; method: string; raw: string }): { module: string; service: string; method: string; raw: string }[] => acc.some((x) => x.raw === d.raw) ? acc : [...acc, { module: d.module, service: d.service, method: d.method, raw: d.raw }], [] as { module: string; service: string; method: string; raw: string }[]);
+        return { info: info, operations: listed, all: all };
       }
   resolvedOperations:
     kind: operation

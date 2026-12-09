@@ -62,7 +62,8 @@ export type {
 } from './types.js';
 
 // ── OpenAPI documents ─────────────────────────────────────
-export { isReference, getRefName, extractDependencies } from './types.js';
+export { isReference, getRefName } from './types.js';
+export { extractDependencies } from './ssot/dependencies.js';
 export type {
   OpenAPISpec,
   PathItem,

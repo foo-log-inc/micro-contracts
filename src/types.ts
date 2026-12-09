@@ -279,21 +279,7 @@ export interface DependencyRef {
 }
 
 /**
- * Parse dependency reference string
- */
-function parseDependencyRef(ref: string): DependencyRef | null {
-  const parts = ref.split('.');
-  if (parts.length !== 3) return null;
-  return {
-    module: parts[0],
-    service: parts[1],
-    method: parts[2],
-    raw: ref,
-  };
-}
-
-/**
- * Collected dependencies from OpenAPI spec
+ * Collected dependencies from OpenAPI spec (extractDependencies)
  */
 export interface ModuleDependencies {
   /** Module-level dependencies (from info.x-micro-contracts-depend-on) */
@@ -508,106 +494,6 @@ export function getRefName(ref: string): string {
     );
   }
   return parsed.name;
-}
-
-/**
- * Extract dependencies from OpenAPI spec
- */
-export function extractDependencies(spec: OpenAPISpec): ModuleDependencies {
-  const moduleLevelDeps: DependencyRef[] = [];
-  const operationLevelDeps = new Map<string, DependencyRef[]>();
-  const allDepsSet = new Set<string>();
-  
-  // Module-level dependencies
-  const moduleDepRefs = spec.info['x-micro-contracts-depend-on'] || [];
-  for (const ref of moduleDepRefs) {
-    const parsed = parseDependencyRef(ref);
-    if (parsed) {
-      moduleLevelDeps.push(parsed);
-      allDepsSet.add(ref);
-    }
-  }
-  
-  // Operation-level dependencies
-  for (const [, pathItem] of Object.entries(spec.paths)) {
-    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
-      const operation = pathItem[method];
-      if (!operation) continue;
-      
-      const opId = operation.operationId || '';
-      const opDepRefs = operation['x-micro-contracts-depend-on'] || [];
-      
-      if (opDepRefs.length > 0) {
-        const parsedDeps: DependencyRef[] = [];
-        for (const ref of opDepRefs) {
-          const parsed = parseDependencyRef(ref);
-          if (parsed) {
-            parsedDeps.push(parsed);
-            allDepsSet.add(ref);
-          }
-        }
-        if (parsedDeps.length > 0) {
-          operationLevelDeps.set(opId, parsedDeps);
-        }
-      }
-    }
-  }
-  
-  // All unique deps
-  const allDeps: DependencyRef[] = [];
-  for (const ref of allDepsSet) {
-    const parsed = parseDependencyRef(ref);
-    if (parsed) allDeps.push(parsed);
-  }
-  
-  return { moduleLevelDeps, operationLevelDeps, allDeps };
-}
-
-/**
- * Every component reachable from `root`, as "<section>/<name>".
- *
- * Walks arbitrary spec JSON, following $ref across component sections and
- * expanding each referenced component in turn: a response pulls in its schema,
- * a requestBody pulls in its schema, and so on.
- *
- * The single answer to "what does this reach". Filtering the published contract
- * and checking it for private data both consume it, so a component cannot be
- * copied into the public surface while being invisible to the checks — which is
- * how a private schema behind an error response and behind a $ref requestBody
- * reached contract-published.
- */
-export function collectReachableComponents(
-  root: unknown,
-  spec: OpenAPISpec,
-  reached = new Set<string>()
-): Set<string> {
-  const pending: unknown[] = [root];
-
-  while (pending.length > 0) {
-    const node = pending.pop();
-    if (!node || typeof node !== 'object') continue;
-
-    if (Array.isArray(node)) {
-      pending.push(...node);
-      continue;
-    }
-
-    const record = node as Record<string, unknown>;
-
-    if (typeof record.$ref === 'string') {
-      const parsed = parseComponentRef(record.$ref);
-      if (parsed?.name !== undefined && !reached.has(`${parsed.section}/${parsed.name}`)) {
-        reached.add(`${parsed.section}/${parsed.name}`);
-        const target = (spec.components as Record<string, Record<string, unknown>> | undefined)
-          ?.[parsed.section]?.[parsed.name];
-        if (target) pending.push(target);
-      }
-    }
-
-    pending.push(...Object.values(record));
-  }
-
-  return reached;
 }
 
 /** The sections of the Components Object (OpenAPI 3.0, and pathItems from 3.1) */

@@ -6,7 +6,8 @@
  */
 import { generate, validate } from 'ssot-contracts';
 import { compiledBehaviors } from '../generated/behaviors/index.js';
-import { dependenciesSource } from './source.js';
+import { declarationsSource, dependenciesSource } from './source.js';
+import type { DependencyRef, ModuleDependencies } from '../types.js';
 import { undeclaredDependencies as undeclaredOf } from './diagnostics.js';
 
 /** An OpenAPI document of a module, as loaded (loadOpenAPISpec), at its file. */
@@ -43,4 +44,23 @@ export async function undeclaredDependencies(
 ): Promise<{ module: string; dependency: string }[]> {
   const report = await validate(dependenciesSource(config, documents, module), { contract: ['micro.module-dependencies'] }, { behaviors: compiledBehaviors });
   return undeclaredOf(report.violations);
+}
+
+/**
+ * The dependencies the OpenAPI document `spec` declares (x-micro-contracts-depend-on), as the operation
+ * declaredDependencies of micro.openapi reads them: those of info, those of each operation that declares one by its
+ * operationId, and all of them once.
+ */
+export async function extractDependencies(spec: unknown): Promise<ModuleDependencies> {
+  const report = await generate(declarationsSource(spec), { content: true }, { behaviors: compiledBehaviors });
+  const [declared] = JSON.parse(report.files[0]!.content!) as {
+    info: DependencyRef[];
+    operations: { operationId: string; dependencies: DependencyRef[] }[];
+    all: DependencyRef[];
+  }[];
+  return {
+    moduleLevelDeps: declared!.info,
+    operationLevelDeps: new Map(declared!.operations.map((operation) => [operation.operationId, operation.dependencies])),
+    allDeps: declared!.all,
+  };
 }

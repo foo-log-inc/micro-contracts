@@ -98,17 +98,12 @@ behaviors:
     source: |
       @behavior static dependencies(self: Self, dependencyModules: ModuleDependencies$declared[]): { modules: { name: string; dependencies: string[]; targets: string[] }[]; references: { ref: string; dependents: string[] }[] } {
         const modules = dependencyModules.map((m) => {
-          // Each dependency as its module and its service (<module>.<service>).
-          const parsed: { module: string; service: string }[] = m.declared.map((d) => {
-            const parts: { dots: Int; module: string; service: string } = [...d].reduce((acc: { dots: Int; module: string; service: string }, ch: string): { dots: Int; module: string; service: string } => ch === "."
-              ? { dots: acc.dots + 1, module: acc.module, service: acc.dots === 0 ? acc.service + "." : acc.service }
-              : { dots: acc.dots, module: acc.dots === 0 ? acc.module + ch : acc.module, service: acc.dots < 2 ? acc.service + ch : acc.service },
-              { dots: 0 as Int, module: "", service: "" });
-            return { module: parts.module, service: parts.service };
-          });
+          // Each dependency as its module and its service (<module>.<service>), as declaredDependencies reads it.
+          const parsed: { module: string; service: string }[] = m.declared.map((d) => ({ module: d.module, service: d.module + "." + d.service }));
+          const dependencies: string[] = m.declared.map((d) => d.raw);
           const targets: string[] = parsed.reduce((acc, p) => acc.includes(p.module) ? acc : [...acc, p.module], [] as string[]);
           const named: string[] = parsed.reduce((acc, p) => [...acc, p.module, p.service], [m["x-micro-contracts-module"] ?? ""]);
-          return { name: m["x-micro-contracts-module"] ?? "", dependencies: m.declared, targets: targets, named: named };
+          return { name: m["x-micro-contracts-module"] ?? "", dependencies: dependencies, targets: targets, named: named };
         });
         const known: string[] = modules.reduce((acc, m) => [...m.named, ...m.dependencies].reduce((out, r) => out.includes(r) ? out : [...out, r], acc), [] as string[]);
         const references: { ref: string; dependents: string[] }[] = known.map((r) => {

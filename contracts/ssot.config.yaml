@@ -150,9 +150,24 @@ instances:
   - { files: [micro-contracts.dependencies.yaml], contract: micro.module-dependencies@1.0.0, select: /modules/*, id: "{1}", members: { x-micro-contracts-module: "{1}" }, scope: global }
   - { files: [openapi.dependencies.yaml], contract: micro.openapi@1.0.0, id: "{file}", scope: global }
   - { files: [openapi.dependencies.yaml], contract: micro.node@1.0.0, select: /paths/*/*, when: { type: object }, id: "dependency-operation\n{file}\n{1}\n{2}", members: { x-micro-contracts-node: dependency-operation, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-method: "{2}", x-micro-contracts-node-file: "{file}" }, scope: global }
+  # What the parts of an OpenAPI document reach through $ref (micro.reach), where the generator asks it
+  # (src/ssot/reach.ts): the document already composed, its components, each operation, the parameters of each path
+  # item and operation, each request body and response (micro.component, each with its position).
+  - { files: [openapi.reach.yaml], contract: micro.reach@1.0.0, id: reach, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /components/*/*, when: { type: object }, id: "#/components/{1}/{2}", members: { x-micro-contracts-node-at: "components\n{1}\n{2}" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/get, when: { type: object }, id: "paths\n{1}\nget", members: { x-micro-contracts-node-at: "paths\n{1}\nget" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/post, when: { type: object }, id: "paths\n{1}\npost", members: { x-micro-contracts-node-at: "paths\n{1}\npost" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/put, when: { type: object }, id: "paths\n{1}\nput", members: { x-micro-contracts-node-at: "paths\n{1}\nput" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/patch, when: { type: object }, id: "paths\n{1}\npatch", members: { x-micro-contracts-node-at: "paths\n{1}\npatch" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/delete, when: { type: object }, id: "paths\n{1}\ndelete", members: { x-micro-contracts-node-at: "paths\n{1}\ndelete" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/parameters/*, when: { type: object }, id: "paths\n{1}\nparameters\n{2}", members: { x-micro-contracts-node-at: "paths\n{1}\nparameters\n{2}" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/parameters/*, when: { type: object }, id: "paths\n{1}\n{2}\nparameters\n{3}", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nparameters\n{3}" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/requestBody, when: { type: object }, id: "paths\n{1}\n{2}\nrequestBody", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nrequestBody" }, scope: document }
+  - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/responses/*, when: { type: object }, id: "paths\n{1}\n{2}\nresponses\n{3}", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nresponses\n{3}" }, scope: document }
 # What the generator reads of a project: the output of the operation resolvedModules of the configuration (the
-# modules), of the operation resolvedOperations of an OpenAPI document (its operations), and of the operation
-# dependencies of the configuration (the dependencies of its modules).
+# modules), of the operation resolvedOperations of an OpenAPI document (its operations), of the operation
+# dependencies of the configuration (the dependencies of its modules), of the operation declaredDependencies of an
+# OpenAPI document (what it declares) and of the operation reached of micro.reach (what its parts reach).
 generate:
   - renderer: contracts/json.renderer.yaml
     input: { contract: micro.config@1.0.0, operation: resolvedModules }
@@ -163,3 +178,9 @@ generate:
   - renderer: contracts/json.renderer.yaml
     input: { contract: micro.config@1.0.0, operation: dependencies }
     output: dependencies.json
+  - renderer: contracts/json.renderer.yaml
+    input: { contract: micro.openapi@1.0.0, operation: declaredDependencies }
+    output: declared-dependencies.json
+  - renderer: contracts/json.renderer.yaml
+    input: { contract: micro.reach@1.0.0, operation: reached }
+    output: reached.json

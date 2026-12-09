@@ -13,6 +13,8 @@
 - operation の解釈（path item と operation の parameter の継承と置き換え、parameter・request body・応答の `$ref` の連鎖の解決、request body と成功の応答の本文の media type・form の field と file・stream の event と discriminator、204・205 の content の検査と、それぞれの誤りの文言）を、micro.openapi の operation `resolvedOperations`（contracts/micro-openapi.contract.yaml）に置き換えた。文書の順と null の operation は、位置ごとの binding（contracts/micro-node.contract.yaml の micro.node）で読む。生成と lint は文書ごとに 1 回この operation を実行し、結果の位置から文書の値を読む（src/ssot/operations.ts）。overlay が注入する parameter の `$ref` も同じ operation が解決する。結果と誤りの文言は従来と同じである。
 - lint の規則（code 21 種）を、ssot-contracts の Contract（contracts/ の micro.lint と、service の module の micro.service-lint）の不変条件に置き換えた。規則と Contract の不変条件の対応は docs/lint-rules-mapping.md に記載した。lint は operation を resolvedOperations の解釈で読む（従来と同じ）。報告する code・重大度・文言・位置は従来と同じである。
 - module の依存の読み取りと検査（OpenAPI の文書の `x-micro-contracts-depend-on` の宣言、設定の `dependsOn` が宣言されているかの検査、`deps` の一覧・`--graph`・`--impact`・`--who-depends-on` の計算）を、ssot-contracts の Contract（contracts/ の micro.module-dependencies、micro.openapi の operation `declaredDependencies`、micro.config の operation `dependencies`）に置き換えた。`generate` と `deps` は同じ宣言を読む。
+- `extractDependencies`（公開の API）、insight-provider の module と operation の依存の辺、`generate` の deps/ の再 export の依存の読み取りを、同じ micro.openapi の operation `declaredDependencies` に置き換えた。宣言の読み取りは Contract の 1 か所である。
+- `$ref` の到達（公開の契約〔contract-published〕に残す部品と、deps/ の再 export が公開する Schema）を、micro.component の Relation `reaches` の閉包（contracts/ の micro.reach）に置き換えた。lint の到達と同じ Relation である。
 
 ### 修正
 
@@ -46,6 +48,7 @@
   - `generateTypes(spec)`・`generateSchemas(spec)` は `Promise<string>` を、`generateServiceInterfaces(spec, options)` は `Promise<Map<string, string>>` を返す。
   - `buildTemplateContext(spec, moduleName, options)` は `Promise<TemplateContext>` を返す。
   - `processOverlays(spec, overlayConfig, basePath)` は `Promise<OverlayResult>` を返す。
+  - `extractDependencies(spec)` は `Promise<ModuleDependencies>` を返す。
 - `expandPlaceholders` の export を削除した。`{module}`・`{Module}`・`{MODULE}` の置換は `resolveModuleConfig` が行う（置換の規則は同じ）。
 - `resolveModuleConfig` の `outputs` は、無効にした output（`enabled: false`）を `defaults.outputs` で無効にした場合も含めずに返す（従来は module で無効にした場合だけ除き、`defaults` で無効にした output は `enabled: false` で返し、`output`・`template` の欠落を誤りにしていた）。生成するファイルは変わらない。
 - TypeScript の型の差: `ModuleDefaults` の `contract.output`・`contractPublic.output` と `OutputConfig` の `output`・`template` が省略可能になった（設定の形式では従来から省略できる）。削除したキー（`docs`・`spectral`・`sharedModuleName`・`templates` など）が `unknown` 型の省略可能な member として現れる（値を書くと検査で拒否する）。

@@ -38,7 +38,9 @@ import {
 } from './templateProcessor.js';
 import { undeclaredDependencies } from '../ssot/dependencies.js';
 import { matchGlob } from '../glob.js';
-import { extractDependencies, collectReachableComponents } from '../types.js';
+import { extractDependencies } from '../ssot/dependencies.js';
+import { reachedComponents } from '../ssot/reach.js';
+import { operationsOutput } from '../ssot/operations.js';
 
 export { generateTypes } from './typeGenerator.js';
 export { generateSchemas } from './schemaGenerator.js';
@@ -304,7 +306,7 @@ async function generateModule(
                       !options.frontendOnly;
 
   // Validate and generate dependencies
-  const dependencies = extractDependencies(spec);
+  const dependencies = await extractDependencies(spec);
   if (config.dependsOn?.length) {
     const undeclared = await undeclaredDependencies(project, [{ file: openapiPath, value: spec }], config.name);
     for (const { module, dependency } of undeclared) {
@@ -392,7 +394,7 @@ async function generateContractPackage(
   console.log(`\nGenerating ${label} package...`);
   
   // For public contract, use filtered spec
-  const targetSpec = publicOnly ? filterPublicSpec(spec) : spec;
+  const targetSpec = publicOnly ? await filterPublicSpec(spec) : spec;
 
   // Note: We no longer delete files before generating to enable change detection.
   // Orphaned files from removed services/schemas should be manually cleaned up.
@@ -562,7 +564,7 @@ async function generateFromOutputs(
 
     // An output under hasPublicEndpoints exists for the published contract, and
     // is rendered over what that contract carries: its operations and schemas.
-    const renderedSpec = output.condition === 'hasPublicEndpoints' ? filterPublicSpec(spec) : spec;
+    const renderedSpec = output.condition === 'hasPublicEndpoints' ? await filterPublicSpec(spec) : spec;
     const templateContext = await buildTemplateContext(renderedSpec, config.name, {
       servicesPath: expandPlaceholder(output.config?.servicesPath as string | undefined, `fastify.services.${config.name}`),
       contractPackage: expandPlaceholder(output.config?.contractPackage as string | undefined, `@project/contract/${config.name}`),
@@ -599,7 +601,7 @@ async function generateFromOutputs(
  */
 async function generateDepsReExports(
   config: ResolvedModuleConfig,
-  dependencies: ReturnType<typeof extractDependencies>,
+  dependencies: Awaited<ReturnType<typeof extractDependencies>>,
   resolvedModules: Map<string, ResolvedModuleConfig>
 ): Promise<void> {
   if (dependencies.allDeps.length === 0) {
@@ -672,6 +674,8 @@ async function declaredDependencyTypes(
 ): Promise<string[]> {
   const targetSpec = loadOpenAPISpec(path.resolve(target.openapi));
   const operations = resolveOperations(targetSpec);
+  const outputs = await operationsOutput(targetSpec);
+  const reached = await reachedComponents(targetSpec);
   const names = new Set<string>();
 
   for (const dep of deps) {
@@ -706,8 +710,11 @@ async function declaredDependencyTypes(
     for (const { type } of typeNames.otherResponses) names.add(type);
     if (typeNames.clientInput) names.add(typeNames.clientInput.name);
 
-    // Schemas the operation reaches, named in the published types.
-    for (const pointer of collectReachableComponents(resolved, targetSpec)) {
+    // Schemas the operation reaches from what it takes and returns (its parameters, request body and responses, as
+    // resolved), named in the published types.
+    const output = outputs.find((o) => o.path === apiPath && o.method === method)!;
+    const roots = [...output.parameters, ...(output.requestBody === null ? [] : [output.requestBody]), ...output.responses.map((r) => r.at)];
+    for (const pointer of reached.from(roots)) {
       if (pointer.startsWith('schemas/')) {
         names.add(pointer.slice('schemas/'.length));
       }
@@ -1110,7 +1117,7 @@ function generateEmptyErrors(): string {
 /**
  * Filter OpenAPI spec for public endpoints only
  */
-function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
+async function filterPublicSpec(spec: OpenAPISpec): Promise<OpenAPISpec> {
   const filtered: OpenAPISpec = {
     ...spec,
     paths: {},
@@ -1120,7 +1127,7 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
 
   // What the public operations reach from: themselves, and the parameters
   // their path items declare for every operation under them.
-  const publicRoots: unknown[] = [];
+  const publicRoots: string[][] = [];
   const usedTags = new Set<string>();
 
   // Filter paths to only include x-micro-contracts-published: true
@@ -1133,7 +1140,7 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
       if (operation?.['x-micro-contracts-published'] === true) {
         filteredPathItem[method] = operation;
         hasPublicOperation = true;
-        publicRoots.push(operation);
+        publicRoots.push(['paths', pathKey, method]);
 
         for (const tag of operation.tags ?? []) {
           usedTags.add(tag);
@@ -1144,7 +1151,7 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
     if (hasPublicOperation) {
       if (pathItem.parameters) {
         filteredPathItem.parameters = pathItem.parameters;
-        publicRoots.push(pathItem.parameters);
+        publicRoots.push(...pathItem.parameters.map((_, index) => ['paths', pathKey, 'parameters', String(index)]));
       }
       filtered.paths[pathKey] = filteredPathItem;
     }
@@ -1153,7 +1160,7 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
   // Keep exactly the components the public operations reach, in every section.
   // Copying a section wholesale left components that only private endpoints
   // used, referring to schemas this filter had dropped: a dangling $ref.
-  const reachable = collectReachableComponents(publicRoots, spec);
+  const reachable = (await reachedComponents(spec)).from(publicRoots);
   const sourceComponents = spec.components as Record<string, Record<string, unknown>> | undefined;
   const targetComponents = filtered.components as Record<string, Record<string, unknown>>;
 

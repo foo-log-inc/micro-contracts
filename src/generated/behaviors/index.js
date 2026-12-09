@@ -9,8 +9,9 @@ import * as module6 from "./micro.node@1.0.0.js";
 import * as module7 from "./micro.openapi@1.0.0.js";
 import * as module8 from "./micro.operation@1.0.0.js";
 import * as module9 from "./micro.overlay@1.0.0.js";
-import * as module10 from "./micro.screen-operation@1.0.0.js";
-import * as module11 from "./micro.service-lint@1.0.0.js";
+import * as module10 from "./micro.reach@1.0.0.js";
+import * as module11 from "./micro.screen-operation@1.0.0.js";
+import * as module12 from "./micro.service-lint@1.0.0.js";
 
 export const compiledBehaviors = {
   "micro.component@1.0.0": module0,
@@ -19,7 +20,8 @@ export const compiledBehaviors = {
   "micro.module@1.0.0": module4,
   "micro.module-dependencies@1.0.0": module5,
   "micro.openapi@1.0.0": module7,
-  "micro.service-lint@1.0.0": module11,
+  "micro.reach@1.0.0": module10,
+  "micro.service-lint@1.0.0": module12,
 };
 
 export const validators = {
@@ -33,8 +35,9 @@ export const validators = {
   "micro.openapi@1.0.0": module7.validate,
   "micro.operation@1.0.0": module8.validate,
   "micro.overlay@1.0.0": module9.validate,
-  "micro.screen-operation@1.0.0": module10.validate,
-  "micro.service-lint@1.0.0": module11.validate,
+  "micro.reach@1.0.0": module10.validate,
+  "micro.screen-operation@1.0.0": module11.validate,
+  "micro.service-lint@1.0.0": module12.validate,
 };
 
 export const valueCheckers = {
@@ -48,6 +51,7 @@ export const valueCheckers = {
   "micro.openapi@1.0.0": module7.checkValue,
   "micro.operation@1.0.0": module8.checkValue,
   "micro.overlay@1.0.0": module9.checkValue,
-  "micro.screen-operation@1.0.0": module10.checkValue,
-  "micro.service-lint@1.0.0": module11.checkValue,
+  "micro.reach@1.0.0": module10.checkValue,
+  "micro.screen-operation@1.0.0": module11.checkValue,
+  "micro.service-lint@1.0.0": module12.checkValue,
 };

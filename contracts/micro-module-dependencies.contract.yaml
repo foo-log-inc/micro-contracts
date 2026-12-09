@@ -21,10 +21,10 @@ relations:
 behaviors:
   declared:
     kind: operation
-    description: The dependencies the OpenAPI document of the module declares, in the order it declares them.
+    description: The dependencies the OpenAPI document of the module declares (all of declaredDependencies), in the order it declares them.
     source: |
-      @behavior static declared(self: Self, openapi: OpenApiDocument$declaredDependencies | null): string[] {
-        return openapi?.declaredDependencies ?? ([] as string[]);
+      @behavior static declared(self: Self, openapi: OpenApiDocument$declaredDependencies | null): { module: string; service: string; method: string; raw: string }[] {
+        return openapi === null ? ([] as { module: string; service: string; method: string; raw: string }[]) : openapi.declaredDependencies.all;
       }
   dependsOnDeclared:
     kind: invariant
@@ -34,7 +34,7 @@ behaviors:
       (of info or of an operation): each other one is reported at its position, with the dependency as the reason.
     source: |
       @behavior static dependsOnDeclared(self: Self, openapi: OpenApiDocument$declaredDependencies | null): VerdictWithItems {
-        const declared: string[] = openapi?.declaredDependencies ?? ([] as string[]);
+        const declared: string[] = (openapi === null ? ([] as { module: string; service: string; method: string; raw: string }[]) : openapi.declaredDependencies.all).map((d) => d.raw);
         const named: string[] = (Wire.asArray(self.dependsOn) ?? ([] as WireValue[])).map((d) => Wire.asString(d) ?? "");
         const found: { i: Int; items: VerdictItem[] } = named.reduce((acc: { i: Int; items: VerdictItem[] }, d: string): { i: Int; items: VerdictItem[] } => ({
           i: acc.i + 1,

@@ -263,6 +263,21 @@ const DEPENDENCIES_CONFIG = 'micro-contracts.dependencies.yaml';
 const DEPENDENCIES_DOCUMENT = 'openapi.dependencies.yaml';
 const MODULE_DEPENDENCIES = 'micro.module-dependencies@1.0.0';
 
+/** The bindings of contracts/ssot.config.yaml bound under the file `bound`, binding the document at `file` (a path of a source). */
+function boundUnder(bound: string, file: string): Binding[] {
+  return STATIC.instances.filter((binding) => binding.files?.[0] === bound).map(({ files: _files, ...binding }) => ({ ...binding, paths: [file] }));
+}
+
+/** The bindings that read the dependencies the OpenAPI document at `file` (a path of a source) declares. */
+export function declarationBindings(file: string): Binding[] {
+  return boundUnder(DEPENDENCIES_DOCUMENT, file);
+}
+
+/** The bindings that read what the parts of the OpenAPI document at `file` (a path of a source) reach through $ref. */
+export function reachBindings(file: string): Binding[] {
+  return boundUnder('openapi.reach.yaml', file);
+}
+
 /**
  * The bindings that read the dependencies of the modules of the configuration at `configFile` (a path of a source),
  * whose OpenAPI documents are at `documentFiles` (paths of a source): every module, or only `module` when given (a

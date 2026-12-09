@@ -17,7 +17,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+import { SPEC_VERSIONS, BehaviorFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlan, unproducedValue } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -35,11 +35,11 @@ function run_declared(input) {
     input = { "openapi": null, ...input };
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "openapi"))
-        input = { ...input, "openapi": materializeAbsentOpt(input["openapi"], { "opt": { "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "declaredDependencies": { "arr": "string" }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } } } } }) };
+        input = { ...input, "openapi": materializeAbsentOpt(input["openapi"], { "opt": { "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "declaredDependencies": { "obj": { "all": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "info": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "operations": { "arr": { "obj": { "dependencies": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "operationId": "string" } } } } }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } } } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "ModuleDependencies", "obj": { "dependsOn": { "opt": "value" }, "openapi": { "opt": "value" }, "x-micro-contracts-module": { "opt": "string" } } }) };
     const scope = input;
-    return cgp.coalesce(() => cgp.refOpt(["openapi", "declaredDependencies"], scope), () => cgp.arr([]));
+    return cgp.cond(() => cgp.eq(cgp.ref(["openapi"], scope), null), () => cgp.arr([]), () => cgp.ref(["openapi", "declaredDependencies", "all"], scope));
 }
 async function run_declared_async(input) {
     return run_declared(input);
@@ -49,26 +49,84 @@ function run_dependsOnDeclared(input) {
     input = { "openapi": null, ...input };
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
     if (Object.prototype.hasOwnProperty.call(input, "openapi"))
-        input = { ...input, "openapi": materializeAbsentOpt(input["openapi"], { "opt": { "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "declaredDependencies": { "arr": "string" }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } } } } }) };
+        input = { ...input, "openapi": materializeAbsentOpt(input["openapi"], { "opt": { "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "declaredDependencies": { "obj": { "all": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "info": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "operations": { "arr": { "obj": { "dependencies": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "operationId": "string" } } } } }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } } } } }) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], { "name": "ModuleDependencies", "obj": { "dependsOn": { "opt": "value" }, "openapi": { "opt": "value" }, "x-micro-contracts-module": { "opt": "string" } } }) };
-    const scope = input;
-    // ── op 'n0' (map undefined) ──
-    const over_n0 = cgp.coalesce(() => cgp.wireArr(cgp.ref(["self", "dependsOn"], scope)), () => cgp.arr([]));
-    if (!Array.isArray(over_n0))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n0': 'over' did not evaluate to an array");
-    const collected_n0 = [];
-    for (let mi_n0 = 0; mi_n0 < over_n0.length; mi_n0++) {
-        const el_n0 = over_n0[mi_n0];
-        const mscope_n0 = { ...scope, ["$e0"]: el_n0 };
-        collected_n0.push(cgp.coalesce(() => cgp.wireStr(cgp.ref(["$e0"], mscope_n0)), () => ""));
-    }
-    const r_n0 = conformResultToOutType("n0", collected_n0, "string", true);
-    scope["n0"] = r_n0;
-    // ── op 'n1' (expr) ──
-    const r_n1 = conformResultToOutType("n1", ((__lv0) => ((__ls0) => cgp.fold(cgp.obj([["i", () => cgp.numberLit(0)], ["items", () => cgp.arr([])]]), cgp.ref(["n0"], __ls0), (__fa0, __fe0) => cgp.obj([["i", () => cgp.add(cgp.ref(["$a0", "i"], { ...__ls0, "$a0": __fa0, "$e1": __fe0 }), cgp.numberLit(1))], ["items", () => cgp.cond(() => cgp.or(() => cgp.eq(cgp.ref(["openapi"], { ...__ls0, "$a0": __fa0, "$e1": __fe0 }), null), () => cgp.includes(cgp.ref(["$v0"], { ...__ls0, "$a0": __fa0, "$e1": __fe0 }), cgp.ref(["$e1"], { ...__ls0, "$a0": __fa0, "$e1": __fe0 }))), () => cgp.ref(["$a0", "items"], { ...__ls0, "$a0": __fa0, "$e1": __fe0 }), () => cgp.arrConcat([cgp.ref(["$a0", "items"], { ...__ls0, "$a0": __fa0, "$e1": __fe0 }), cgp.arr([cgp.obj([["path", () => cgp.concat(["/dependsOn/", cgp.intToStr(cgp.ref(["$a0", "i"], { ...__ls0, "$a0": __fa0, "$e1": __fe0 }))])], ["reason", () => cgp.ref(["$e1"], { ...__ls0, "$a0": __fa0, "$e1": __fe0 })]])])]))]])))({ ...scope, "$v0": __lv0 }))(cgp.coalesce(() => cgp.refOpt(["openapi", "declaredDependencies"], scope), () => cgp.arr([]))), { "obj": { "i": "int", "items": { "arr": { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } } } } }, false);
-    scope["n1"] = r_n1;
-    return cgp.obj([["items", () => cgp.ref(["n1", "items"], scope)], ["reason", () => ""], ["valid", () => cgp.eq(cgp.len(cgp.ref(["n1", "items"], scope)), cgp.numberLit(0))]]);
+    const ops = [
+        { id: "n0", parent: null },
+        { id: "n1", parent: null },
+        { id: "n2", parent: 1 },
+    ];
+    const results = {};
+    const scope = () => ({ ...input, ...results });
+    const outTypes = {
+        "n0": { t: "string", m: true },
+        "n1": { t: "string", m: true },
+        "n2": { t: { "obj": { "i": "int", "items": { "arr": { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } } } } }, m: false },
+    };
+    // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
+    const execs = {
+        "n0": () => {
+            {
+                const over = cgp.cond(() => cgp.eq(cgp.ref(["openapi"], scope()), null), () => cgp.arr([]), () => cgp.ref(["openapi", "declaredDependencies", "all"], scope()));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n0': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e0"]: el });
+                    void mscope;
+                    collected.push(cgp.ref(["$e0", "raw"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n1": () => {
+            {
+                const over = cgp.coalesce(() => cgp.wireArr(cgp.ref(["self", "dependsOn"], scope())), () => cgp.arr([]));
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n1': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e1"]: el });
+                    void mscope;
+                    collected.push(cgp.coalesce(() => cgp.wireStr(cgp.ref(["$e1"], mscope())), () => ""));
+                }
+                return { ok: collected };
+            }
+        },
+        "n2": () => {
+            return { ok: cgp.fold(cgp.obj([["i", () => cgp.numberLit(0)], ["items", () => cgp.arr([])]]), cgp.ref(["n1"], scope()), (__fa0, __fe0) => cgp.obj([["i", () => cgp.add(cgp.ref(["$a0", "i"], { ...scope(), "$a0": __fa0, "$e2": __fe0 }), cgp.numberLit(1))], ["items", () => cgp.cond(() => cgp.or(() => cgp.eq(cgp.ref(["openapi"], { ...scope(), "$a0": __fa0, "$e2": __fe0 }), null), () => cgp.includes(cgp.ref(["n0"], { ...scope(), "$a0": __fa0, "$e2": __fe0 }), cgp.ref(["$e2"], { ...scope(), "$a0": __fa0, "$e2": __fe0 }))), () => cgp.ref(["$a0", "items"], { ...scope(), "$a0": __fa0, "$e2": __fe0 }), () => cgp.arrConcat([cgp.ref(["$a0", "items"], { ...scope(), "$a0": __fa0, "$e2": __fe0 }), cgp.arr([cgp.obj([["path", () => cgp.concat(["/dependsOn/", cgp.intToStr(cgp.ref(["$a0", "i"], { ...scope(), "$a0": __fa0, "$e2": __fe0 }))])], ["reason", () => cgp.ref(["$e2"], { ...scope(), "$a0": __fa0, "$e2": __fe0 })]])])]))]])) };
+        },
+    };
+    const exec = (op) => {
+        const f = execs[op.id];
+        if (!f)
+            throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
+        const outcome = f();
+        if ("ok" in outcome) {
+            const ot = outTypes[op.id];
+            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m);
+        }
+        return outcome;
+    };
+    // skip の時点で未生成値を束縛する（run_behavior の bindUnproduced と同一 — 親以外の依存も output も読む）。
+    runPlan({
+        "concurrency": 16,
+        "groups": [
+            [
+                0,
+                1
+            ],
+            [
+                2
+            ]
+        ]
+    }, ops, exec, (op) => {
+        results[op.id] = unproducedValue(op.relationKind);
+    });
+    return cgp.obj([["items", () => cgp.ref(["n2", "items"], scope())], ["reason", () => ""], ["valid", () => cgp.eq(cgp.len(cgp.ref(["n2", "items"], scope())), cgp.numberLit(0))]]);
 }
 async function run_dependsOnDeclared_async(input) {
     return run_dependsOnDeclared(input);
@@ -133,14 +191,14 @@ export function typedView_declared(_scope) {
     return __out;
 }
 export function typedView_dependsOnDeclared(scope) {
-    const __out = { "items": scope["n1"]["items"], "reason": "", "valid": typedOracle() };
+    const __out = { "items": scope["n2"]["items"], "reason": "", "valid": typedOracle() };
     return __out;
 }
 
-export const digest = "sha256:730de1b9d66f199cd38ce22fce504955c248cb5dd4a9dc0c182312bc4ecdb568";
+export const digest = "sha256:1630bd56436a7fa7d6ef1e431c3eda1bd78b2466ce7784013a9b088861a4960b";
 export const className = "ModuleDependencies";
-export const methods = [{"method":"declared","behavior":"declared","kind":"operation","effective":true,"definedIn":{"id":"micro.module-dependencies","version":"1.0.0","digest":"sha256:608098456c101243e9cbdd5d0a300b6d30b36a9faef918224cecf4c914f7fd86"},"relations":["openapi"],"path":"contracts/micro-module-dependencies.contract.yaml#/behaviors/declared"},{"method":"dependsOnDeclared","behavior":"dependsOnDeclared","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.module-dependencies","version":"1.0.0","digest":"sha256:608098456c101243e9cbdd5d0a300b6d30b36a9faef918224cecf4c914f7fd86"},"relations":["openapi"],"path":"contracts/micro-module-dependencies.contract.yaml#/behaviors/dependsOnDeclared"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ModuleDependencies",{"kind":"object","members":[["x-micro-contracts-module",{"shape":{"kind":"value"},"optional":true}],["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["dependsOn",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["OpenApiDocument",{"kind":"object","members":[["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["info",{"shape":{"kind":"object","members":[["title",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["version",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["paths",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["responses",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["parameters",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["requestBodies",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}],["OpenApiDocument$declaredDependencies",{"kind":"object","members":[["declaredDependencies",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":["OpenApiDocument"]}],["Self",{"kind":"ref","name":"ModuleDependencies"}]],"methods":[["ModuleDependencies.declared",{"params":[["self",{"kind":"ref","name":"Self"}],["openapi",{"kind":"ref","name":"OpenApiDocument$declaredDependencies"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["ModuleDependencies.dependsOnDeclared",{"params":[["self",{"kind":"ref","name":"Self"}],["openapi",{"kind":"ref","name":"OpenApiDocument$declaredDependencies"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
+export const methods = [{"method":"declared","behavior":"declared","kind":"operation","effective":true,"definedIn":{"id":"micro.module-dependencies","version":"1.0.0","digest":"sha256:6488fad05dfd3423cac6e03c04b894b2e6e1ac80ed1b5336f6a9505c21d8000d"},"relations":["openapi"],"path":"contracts/micro-module-dependencies.contract.yaml#/behaviors/declared"},{"method":"dependsOnDeclared","behavior":"dependsOnDeclared","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.module-dependencies","version":"1.0.0","digest":"sha256:6488fad05dfd3423cac6e03c04b894b2e6e1ac80ed1b5336f6a9505c21d8000d"},"relations":["openapi"],"path":"contracts/micro-module-dependencies.contract.yaml#/behaviors/dependsOnDeclared"}];
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ModuleDependencies",{"kind":"object","members":[["x-micro-contracts-module",{"shape":{"kind":"value"},"optional":true}],["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["dependsOn",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["OpenApiDocument",{"kind":"object","members":[["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["info",{"shape":{"kind":"object","members":[["title",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["version",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["paths",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["responses",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["parameters",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["requestBodies",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}],["OpenApiDocument$declaredDependencies",{"kind":"object","members":[["declaredDependencies",{"shape":{"kind":"object","members":[["info",{"shape":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["operations",{"shape":{"kind":"array","element":{"kind":"object","members":[["operationId",{"shape":{"kind":"value"},"optional":false}],["dependencies",{"shape":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}],["all",{"shape":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["OpenApiDocument"]}],["Self",{"kind":"ref","name":"ModuleDependencies"}]],"methods":[["ModuleDependencies.declared",{"params":[["self",{"kind":"ref","name":"Self"}],["openapi",{"kind":"ref","name":"OpenApiDocument$declaredDependencies"}]],"result":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}}],["ModuleDependencies.dependsOnDeclared",{"params":[["self",{"kind":"ref","name":"Self"}],["openapi",{"kind":"ref","name":"OpenApiDocument$declaredDependencies"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
 export const leafMethods = [];
 export const leafClasses = (() => {
   const classes = {};
