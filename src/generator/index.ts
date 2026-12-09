@@ -36,7 +36,7 @@ import {
   buildTemplateContext,
   renderTemplate,
 } from './templateProcessor.js';
-import { validateDependsOn } from './dependencyGenerator.js';
+import { undeclaredDependencies } from '../ssot/dependencies.js';
 import { matchGlob } from '../glob.js';
 import { extractDependencies, collectReachableComponents } from '../types.js';
 
@@ -245,7 +245,7 @@ async function generateMultiModule(
     console.log(`Module: ${moduleName}`);
     console.log(`${'='.repeat(60)}`);
 
-    await generateModule(resolvedModules.get(moduleName)!, options, resolvedModules);
+    await generateModule(resolvedModules.get(moduleName)!, options, resolvedModules, config);
   }
   
   console.log('\nGeneration complete!');
@@ -257,7 +257,8 @@ async function generateMultiModule(
 async function generateModule(
   config: ResolvedModuleConfig,
   options: GenerateOptions,
-  resolvedModules: Map<string, ResolvedModuleConfig>
+  resolvedModules: Map<string, ResolvedModuleConfig>,
+  project: MultiModuleConfig
 ): Promise<void> {
   // Load OpenAPI spec
   const openapiPath = path.resolve(config.openapi);
@@ -304,16 +305,12 @@ async function generateModule(
 
   // Validate and generate dependencies
   const dependencies = extractDependencies(spec);
-  if (config.dependsOn) {
-    const validation = validateDependsOn(
-      dependencies.allDeps.map(d => d.raw),
-      config.dependsOn,
-      config.name
-    );
-    if (!validation.valid) {
-      for (const err of validation.errors) {
-        console.error(`ERROR: ${err}`);
-      }
+  if (config.dependsOn?.length) {
+    const undeclared = await undeclaredDependencies(project, [{ file: openapiPath, value: spec }], config.name);
+    for (const { module, dependency } of undeclared) {
+      console.error(`ERROR: ${module}.dependsOn includes '${dependency}' but it's not declared in OpenAPI x-micro-contracts-depend-on`);
+    }
+    if (undeclared.length > 0) {
       throw new Error('Dependency validation failed');
     }
   }

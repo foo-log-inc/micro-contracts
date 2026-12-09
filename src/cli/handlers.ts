@@ -34,6 +34,7 @@ import { commandAuditGuardrails } from '../commands/audit-guardrails.js';
 import { commandInsights } from '../commands/insights.js';
 import { EXIT_INPUT_INVALID, EXIT_RUNTIME_MISSING, EXIT_ADAPTER_ERROR } from '../agents/index.js';
 import { VERSION } from '../version.js';
+import { dependencyGraph, undeclaredDependencies, type DependencyGraph, type ModuleDocument } from '../ssot/dependencies.js';
 
 export const handlers: CommandHandlers = {
 
@@ -599,12 +600,8 @@ export const handlers: CommandHandlers = {
         process.exit(1);
       }
 
-      const moduleDeps = new Map<string, {
-        deps: string[];
-        openApiDeps: string[];
-        configDeps: string[];
-      }>();
-
+      // The OpenAPI document of each module (of the selected one), as loaded: the Contracts read the dependencies.
+      const documents: ModuleDocument[] = [];
       for (const [moduleName, moduleConfig] of Object.entries(config.modules)) {
         if (opts.module && moduleName !== opts.module) continue;
 
@@ -612,28 +609,25 @@ export const handlers: CommandHandlers = {
         if (!fs.existsSync(openapiPath)) {
           // Skipping the module would present a dependency graph, impact
           // analysis or validation result that silently omits it.
-          // Skipping the module would present a dependency graph, impact
-          // analysis or validation result that silently omits it.
           throw new Error(`OpenAPI spec not found for module '${moduleName}': ${openapiPath}`);
         }
 
-        const spec = loadOpenAPISpec(openapiPath);
-        const openApiDeps = spec.info['x-micro-contracts-depend-on'] || [];
-        const configDeps = moduleConfig.dependsOn || [];
-
-        moduleDeps.set(moduleName, { deps: openApiDeps, openApiDeps, configDeps });
+        documents.push({ file: openapiPath, value: loadOpenAPISpec(openapiPath) });
       }
 
-      if (opts.graph) {
-        outputDependencyGraph(moduleDeps);
-      } else if (opts.impact) {
-        outputImpactAnalysis(moduleDeps, opts.impact);
-      } else if (opts.whoDependsOn) {
-        outputWhoDependsOn(moduleDeps, opts.whoDependsOn);
-      } else if (opts.validate) {
-        validateDependencies(moduleDeps);
+      if (opts.validate) {
+        outputUndeclaredDependencies(await undeclaredDependencies(config, documents, opts.module));
       } else {
-        outputAllDependencies(moduleDeps);
+        const graph = await dependencyGraph(config, documents, opts.module);
+        if (opts.graph) {
+          outputDependencyGraph(graph);
+        } else if (opts.impact) {
+          outputImpactAnalysis(graph, opts.impact);
+        } else if (opts.whoDependsOn) {
+          outputWhoDependsOn(graph, opts.whoDependsOn);
+        } else {
+          outputAllDependencies(graph);
+        }
       }
 
     } catch (error) {
@@ -1190,71 +1184,35 @@ components:
 `;
 }
 
-function outputDependencyGraph(moduleDeps: Map<string, { deps: string[] }>): void {
+function outputDependencyGraph(graph: DependencyGraph): void {
   console.log('```mermaid');
   console.log('graph LR');
-  for (const [moduleName, { deps }] of moduleDeps) {
-    const moduleTargets = new Set<string>();
-    for (const dep of deps) {
-      const parts = dep.split('.');
-      if (parts.length >= 1) moduleTargets.add(parts[0]);
-    }
-    for (const target of moduleTargets) {
-      console.log(`  ${moduleName} --> ${target}`);
+  for (const { name, targets } of graph.modules) {
+    for (const target of targets) {
+      console.log(`  ${name} --> ${target}`);
     }
   }
   console.log('```');
 }
 
 /**
- * Does `ref` name this dependency, or something containing it?
- *
- * Matching at dot boundaries only: `core` and `core.User` name parts of
- * `core.User.getUsers`, while `cor` names nothing. Exact-matching turned a
- * module name into "no impact", and prefix-matching turned a typo into a hit —
- * both answers a reader would act on.
+ * The modules whose declared dependencies are `ref` or below it (the operation dependencies of micro.config decides
+ * it). Fails when `ref` names nothing declared: "nothing depends on this" must not be the answer to a reference that
+ * does not exist.
  */
-function dependencyMatches(dep: string, ref: string): boolean {
-  return dep === ref || dep.startsWith(`${ref}.`);
-}
-
-/**
- * Modules whose declared dependencies match `ref`.
- *
- * Fails when `ref` names nothing declared: "nothing depends on this" must not be
- * the answer to a reference that does not exist.
- */
-function modulesDependingOn(
-  moduleDeps: Map<string, { deps: string[] }>,
-  ref: string
-): string[] {
-  const known = new Set<string>();
-  for (const [moduleName, { deps }] of moduleDeps) {
-    known.add(moduleName);
-    for (const dep of deps) {
-      const [module, service, method] = dep.split('.');
-      known.add(module);
-      if (service) known.add(`${module}.${service}`);
-      if (method) known.add(dep);
-    }
-  }
-
-  if (!known.has(ref)) {
+function modulesDependingOn(graph: DependencyGraph, ref: string): string[] {
+  const reference = graph.references.find((r) => r.ref === ref);
+  if (!reference) {
     throw new Error(
       `Unknown module or API reference: '${ref}'. ` +
-      `Known: ${[...known].sort().join(', ')}`
+      `Known: ${graph.references.map((r) => r.ref).sort().join(', ')}`
     );
   }
-
-  const dependent: string[] = [];
-  for (const [moduleName, { deps }] of moduleDeps) {
-    if (deps.some(dep => dependencyMatches(dep, ref))) dependent.push(moduleName);
-  }
-  return dependent;
+  return reference.dependents;
 }
 
-function outputImpactAnalysis(moduleDeps: Map<string, { deps: string[] }>, ref: string): void {
-  const impacted = modulesDependingOn(moduleDeps, ref);
+function outputImpactAnalysis(graph: DependencyGraph, ref: string): void {
+  const impacted = modulesDependingOn(graph, ref);
   console.log(`Impacted by changes to ${ref}:\n`);
   if (impacted.length === 0) {
     console.log('  No modules depend on this API.');
@@ -1263,8 +1221,8 @@ function outputImpactAnalysis(moduleDeps: Map<string, { deps: string[] }>, ref: 
   }
 }
 
-function outputWhoDependsOn(moduleDeps: Map<string, { deps: string[] }>, ref: string): void {
-  const dependent = modulesDependingOn(moduleDeps, ref);
+function outputWhoDependsOn(graph: DependencyGraph, ref: string): void {
+  const dependent = modulesDependingOn(graph, ref);
   console.log(`Modules that depend on ${ref}:\n`);
   if (dependent.length === 0) {
     console.log('  None found.');
@@ -1273,32 +1231,26 @@ function outputWhoDependsOn(moduleDeps: Map<string, { deps: string[] }>, ref: st
   }
 }
 
-function validateDependencies(moduleDeps: Map<string, { openApiDeps: string[]; configDeps: string[] }>): void {
-  let hasErrors = false;
-  for (const [moduleName, { openApiDeps, configDeps }] of moduleDeps) {
-    for (const dep of configDeps) {
-      if (!openApiDeps.includes(dep)) {
-        console.error(`ERROR: ${moduleName}.dependsOn includes '${dep}'`);
-        console.error(`       but it's not declared in OpenAPI x-micro-contracts-depend-on`);
-        hasErrors = true;
-      }
-    }
+function outputUndeclaredDependencies(undeclared: { module: string; dependency: string }[]): void {
+  for (const { module, dependency } of undeclared) {
+    console.error(`ERROR: ${module}.dependsOn includes '${dependency}'`);
+    console.error(`       but it's not declared in OpenAPI x-micro-contracts-depend-on`);
   }
-  if (!hasErrors) {
+  if (undeclared.length === 0) {
     console.log('✓ All dependencies are valid');
   } else {
     process.exit(1);
   }
 }
 
-function outputAllDependencies(moduleDeps: Map<string, { deps: string[] }>): void {
+function outputAllDependencies(graph: DependencyGraph): void {
   console.log('Module Dependencies:\n');
-  for (const [moduleName, { deps }] of moduleDeps) {
-    console.log(`${moduleName}:`);
-    if (deps.length === 0) {
+  for (const { name, dependencies } of graph.modules) {
+    console.log(`${name}:`);
+    if (dependencies.length === 0) {
       console.log('  (no dependencies)');
     } else {
-      for (const dep of deps) console.log(`  - ${dep}`);
+      for (const dep of dependencies) console.log(`  - ${dep}`);
     }
     console.log();
   }

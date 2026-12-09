@@ -12,14 +12,17 @@
 - overlay の適用（action の target が選ぶ operation への parameters・responses・その他の member の重ね合わせ、衝突の方針、overlay の値の外部の `$ref` の取り込み）を、ssot-contracts の合成（`compose.overlay` の `value` の規則）に置き換えた。利用者の overlay の文書は、実行ごとに合成の規則に変換する（src/ssot/config.ts）。どの action がどの operation に重なったかは、合成の記録（`overlay-applied`）から読む。`loadOpenAPISpec` は従来どおり同期の関数である。
 - operation の解釈（path item と operation の parameter の継承と置き換え、parameter・request body・応答の `$ref` の連鎖の解決、request body と成功の応答の本文の media type・form の field と file・stream の event と discriminator、204・205 の content の検査と、それぞれの誤りの文言）を、micro.openapi の operation `resolvedOperations`（contracts/micro-openapi.contract.yaml）に置き換えた。文書の順と null の operation は、位置ごとの binding（contracts/micro-node.contract.yaml の micro.node）で読む。生成と lint は文書ごとに 1 回この operation を実行し、結果の位置から文書の値を読む（src/ssot/operations.ts）。overlay が注入する parameter の `$ref` も同じ operation が解決する。結果と誤りの文言は従来と同じである。
 - lint の規則（code 21 種）を、ssot-contracts の Contract（contracts/ の micro.lint と、service の module の micro.service-lint）の不変条件に置き換えた。規則と Contract の不変条件の対応は docs/lint-rules-mapping.md に記載した。lint は operation を resolvedOperations の解釈で読む（従来と同じ）。報告する code・重大度・文言・位置は従来と同じである。
+- module の依存の読み取りと検査（OpenAPI の文書の `x-micro-contracts-depend-on` の宣言、設定の `dependsOn` が宣言されているかの検査、`deps` の一覧・`--graph`・`--impact`・`--who-depends-on` の計算）を、ssot-contracts の Contract（contracts/ の micro.module-dependencies、micro.openapi の operation `declaredDependencies`、micro.config の operation `dependencies`）に置き換えた。`generate` と `deps` は同じ宣言を読む。
 
 ### 修正
 
+- `deps --validate` が、operation の `x-micro-contracts-depend-on` を読まず、`generate` が受理する依存の宣言（operation だけに宣言した依存）を拒否していた（foo-log-inc/micro-contracts#225「deps --validate が operation の x-micro-contracts-depend-on を読まず、generate が受理する依存の宣言を拒否する」）。`deps` は info と各 operation の宣言を読む。
 - 別のディレクトリの設定を `-c`（`--config`）で渡すと、`deps`・`lint` などは module の OpenAPI の文書を設定のファイルのディレクトリから読み、`generate` は作業ディレクトリから読んで失敗していた欠陥を修正した（foo-log-inc/micro-contracts#220「別のディレクトリの設定を -c で渡すと、deps と generate で openapi のパスの基準が異なり generate が失敗する」）。module の OpenAPI の文書と overlay（`defaults.overlays.shared`・`modules.<名前>.overlays`）の相対のパスは、全ての command で設定のファイルのディレクトリから読む。決めるのは設定の読み込み（`loadConfig`）の 1 か所である。
 
 ### 利用者への影響
 
 - lint の誤りと警告の並びは、Contract の規則の順になる（従来は operation の順）。各誤り・警告の内容と件数は変わらない。
+- `deps`（一覧・`--graph`・`--impact`・`--who-depends-on`・`--validate`）は、`generate` と同じく、info と各 operation の `x-micro-contracts-depend-on` のうち `<module>.<service>.<method>` の形（`.` で区切った 3 つの部分）の宣言を、重複を除いて読む。従来は info の宣言だけを、形によらず読んでいた。operation だけに宣言した依存は一覧と影響範囲に現れ、3 つの部分でない宣言（例: `core.User`）は現れない。`dependsOn` に 3 つの部分でない依存を書いた設定は、`deps --validate` でも拒否する（`generate` は従来から拒否していた）。
 - 公開の operation（`x-micro-contracts-published: true`）から到達する Schema の `$ref` が、この文書の部品（`#/components/<section>/<name>`）を指さない場合、従来の lint は `$ref '<値>' does not point at a component of this spec` の誤りで異常終了していた。lint はその `$ref` を辿らずに検査を続ける（`generate` は従来どおり、型の生成でその `$ref` を誤りにする）。
 - `x-event` の `$ref` が `#/components/x-event-defs/constructor` のように JavaScript の object の継承した member の名前を指す場合、従来は存在する entry とみなしていた。lint は `components.x-event-defs` 自身の member だけを entry とみなし、`SCREEN_UNKNOWN_EVENT_REF` を報告する。
 - `x-events`・`x-interactions` の要素が null の場合、従来の lint は TypeError で異常終了していた。lint は、その要素を名前（と type）の無い要素として `SCREEN_INVALID_EVENT`・`SCREEN_INVALID_INTERACTION` を報告する。

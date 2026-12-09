@@ -3,6 +3,7 @@
  * reads no file of the package) and the documents of the project, bound by src/ssot/config.ts. This is the one place
  * that builds a source; everything that asks ssot-contracts about a document goes through src/ssot/index.ts.
  */
+import path from 'path';
 import { directorySource, type Mount, type SpecSource } from 'ssot-contracts';
 import { CONTRACTS } from '../generated/contracts/index.js';
 import {
@@ -10,6 +11,7 @@ import {
   ROOT,
   bindingsOf,
   sourcePath,
+  dependencyBindings,
   generateBindings,
   operationBindings,
   type BindingOptions,
@@ -73,7 +75,7 @@ export function configValueSource(config: unknown): SpecSource {
     config: {
       contracts: [CONTRACTS_MOUNT],
       instances: bindingsOf('config', CONFIG_VALUE_FILE),
-      generate: generateBindings('micro.config@1.0.0', CONTRACTS_MOUNT, EMBEDDED),
+      generate: generateBindings('micro.config@1.0.0', 'resolvedModules', CONTRACTS_MOUNT, EMBEDDED),
     },
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_FILES },
@@ -92,7 +94,7 @@ export function operationsSource(spec: unknown): SpecSource {
     config: {
       contracts: [CONTRACTS_MOUNT],
       instances: operationBindings(OPENAPI_VALUE_FILE),
-      generate: generateBindings('micro.openapi@1.0.0', CONTRACTS_MOUNT, EMBEDDED),
+      generate: generateBindings('micro.openapi@1.0.0', 'resolvedOperations', CONTRACTS_MOUNT, EMBEDDED),
     },
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_FILES },
@@ -107,4 +109,24 @@ export function operationsSource(spec: unknown): SpecSource {
  */
 export function jsonValue(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value ?? null)) as unknown;
+}
+
+/**
+ * A source with the embedded Contracts, the project configuration `config` (a value, whose module files are named
+ * from the working directory: it is placed there) and the OpenAPI documents `documents` of its modules (values, each
+ * placed at its file): bound as the dependencies of the modules are read (every module, or only `module`), and by the
+ * generate binding of contracts/ssot.config.yaml that reads them.
+ */
+export function dependenciesSource(config: unknown, documents: { file: string; value: unknown }[], module?: string): SpecSource {
+  const configFile = sourcePath(path.join(process.cwd(), '.micro-contracts-dependencies.yaml'));
+  const mounts: Record<string, Mount> = { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES }, [configFile]: { file: jsonValue(config) } };
+  for (const document of documents) mounts[sourcePath(document.file)] = { file: jsonValue(document.value) };
+  return directorySource(ROOT, {
+    config: {
+      contracts: [CONTRACTS_MOUNT],
+      instances: dependencyBindings(configFile, documents.map((d) => sourcePath(d.file)), module),
+      generate: generateBindings('micro.config@1.0.0', 'dependencies', CONTRACTS_MOUNT, EMBEDDED),
+    },
+    mounts,
+  });
 }

@@ -1,0 +1,44 @@
+id: micro.module-dependencies
+version: 1.0.0
+typeName: ModuleDependencies
+authority: |
+  A module of a micro-contracts project configuration (an element of modules of micro.config) as its dependencies
+  are read and checked (micro-contracts deps, and generate before it generates the module): the operations of other
+  modules that its OpenAPI document declares in x-micro-contracts-depend-on (the operation declaredDependencies of
+  micro.openapi, the document read through the Relation openapi), and the dependencies it names (dependsOn). The
+  binding adds x-micro-contracts-module, the name of the module. The Schema accepts every module: the configuration
+  is checked by micro.config and micro.module.
+schema:
+  type: object
+  properties:
+    x-micro-contracts-module: { type: string, description: The name of the module. }
+    openapi: { description: The OpenAPI document of the module. }
+    dependsOn: { description: "The operations of other modules the module depends on, as <module>.<service>.<method>." }
+relations:
+  # The OpenAPI document of the module (a document of the run, read through its file), with what it declares. A
+  # document the run does not read (generate reads the document of the module it generates) gives no dependencies.
+  openapi: { target: micro.openapi, via: /openapi, match: file, cardinality: one, severity: none, with: [declaredDependencies] }
+behaviors:
+  declared:
+    kind: operation
+    description: The dependencies the OpenAPI document of the module declares, in the order it declares them.
+    source: |
+      @behavior static declared(self: Self, openapi: OpenApiDocument$declaredDependencies | null): string[] {
+        return openapi?.declaredDependencies ?? ([] as string[]);
+      }
+  dependsOnDeclared:
+    kind: invariant
+    code: DEPENDS_ON_UNDECLARED
+    description: >-
+      Every dependency the module names (dependsOn) is one its OpenAPI document declares in x-micro-contracts-depend-on
+      (of info or of an operation): each other one is reported at its position, with the dependency as the reason.
+    source: |
+      @behavior static dependsOnDeclared(self: Self, openapi: OpenApiDocument$declaredDependencies | null): VerdictWithItems {
+        const declared: string[] = openapi?.declaredDependencies ?? ([] as string[]);
+        const named: string[] = (Wire.asArray(self.dependsOn) ?? ([] as WireValue[])).map((d) => Wire.asString(d) ?? "");
+        const found: { i: Int; items: VerdictItem[] } = named.reduce((acc: { i: Int; items: VerdictItem[] }, d: string): { i: Int; items: VerdictItem[] } => ({
+          i: acc.i + 1,
+          items: openapi === null || declared.includes(d) ? acc.items : [...acc.items, { path: `/dependsOn/${acc.i as Int}`, reason: d }],
+        }), { i: 0 as Int, items: [] as VerdictItem[] });
+        return { valid: found.items.length === 0, reason: "", items: found.items };
+      }

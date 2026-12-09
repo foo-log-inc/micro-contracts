@@ -187,3 +187,16 @@ export function lintResult(violations: ValidateReport['violations'], valid: bool
   }));
   return { errors: found.filter((e) => e.type === 'error'), warnings: found.filter((e) => e.type === 'warning'), valid };
 }
+
+/**
+ * The dependencies the modules name but their OpenAPI documents do not declare, for the violations of
+ * micro.module-dependencies (its invariant dependsOnDeclared: each at /modules/<name>/dependsOn/<index>, the
+ * dependency as the reason). Any other violation means the dependencies could not be read, and is an error.
+ */
+export function undeclaredDependencies(violations: ValidateReport['violations']): { module: string; dependency: string }[] {
+  const other = violations.filter((v) => v.code !== 'DEPENDS_ON_UNDECLARED');
+  if (other.length > 0) {
+    throw new Error(`The dependencies of the modules could not be read:\n${list(other.map((v) => `${v.path || '(the configuration)'}: ${v.reason}`))}`);
+  }
+  return violations.map((v) => ({ module: pointerTokens(v.path ?? '')[1]!, dependency: v.reason }));
+}

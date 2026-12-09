@@ -245,14 +245,37 @@ export function overlayRules(
 type GenerateBinding = NonNullable<Config['generate']>[number];
 
 /**
- * The generate bindings of contracts/ssot.config.yaml whose input is the Contract `contract`, with their Renderer
+ * The generate bindings of contracts/ssot.config.yaml whose input is the operation `operation` of the Contract
+ * `contract`, with their Renderer
  * Contract read from `contractsDir` (where the Contracts are mounted, in place of contracts/) and their output placed
  * below `outputDir`. They run with `content` only: src/ssot/ reads the output, and nothing is written.
  */
-export function generateBindings(contract: string, contractsDir: string, outputDir: string): GenerateBinding[] {
-  return (STATIC.generate ?? []).filter((binding) => binding.input.contract === contract).map((binding) => ({
+export function generateBindings(contract: string, operation: string, contractsDir: string, outputDir: string): GenerateBinding[] {
+  return (STATIC.generate ?? []).filter((binding) => binding.input.contract === contract && binding.input.operation === operation).map((binding) => ({
     ...binding,
     renderer: `${contractsDir}/${binding.renderer.slice('contracts/'.length)}`,
     output: `${outputDir}/${binding.output}`,
   }));
+}
+
+/** The files the bindings of the dependencies of a project are bound under in contracts/ssot.config.yaml. */
+const DEPENDENCIES_CONFIG = 'micro-contracts.dependencies.yaml';
+const DEPENDENCIES_DOCUMENT = 'openapi.dependencies.yaml';
+const MODULE_DEPENDENCIES = 'micro.module-dependencies@1.0.0';
+
+/**
+ * The bindings that read the dependencies of the modules of the configuration at `configFile` (a path of a source),
+ * whose OpenAPI documents are at `documentFiles` (paths of a source): every module, or only `module` when given (a
+ * run that reads one module selects only it).
+ */
+export function dependencyBindings(configFile: string, documentFiles: string[], module?: string): Binding[] {
+  return STATIC.instances
+    .filter((binding) => binding.files?.[0] === DEPENDENCIES_CONFIG || binding.files?.[0] === DEPENDENCIES_DOCUMENT)
+    .map(({ files, ...binding }) => {
+      const selected =
+        module !== undefined && binding.contract === MODULE_DEPENDENCIES
+          ? { select: `/modules/${module.replace(/~/g, '~0').replace(/\//g, '~1')}`, id: module, members: { 'x-micro-contracts-module': module } }
+          : {};
+      return { ...binding, ...selected, paths: files?.[0] === DEPENDENCIES_CONFIG ? [configFile] : documentFiles };
+    });
 }

@@ -13,7 +13,9 @@ authority: |
   -index, -status, -media, -component and -property; for an object below a schema, -root, the position of the
   schema, and -rest, the position below it, their names joined by a line feed). Every member it reads is of
   any value, so that it accepts every object: what a value means is decided by the Behavior that reads it, as
-  the generator has always read it.
+  the generator has always read it. Where the dependencies of a module are read (micro.module-dependencies), each
+  operation is bound with the file of its document, and the document reads its operations through the Relation
+  document (the inverse Relation operations of micro.openapi).
 schema:
   type: object
   required: [x-micro-contracts-node]
@@ -28,6 +30,7 @@ schema:
     x-micro-contracts-node-property: { type: string, description: The name of the property or link it is. }
     x-micro-contracts-node-root: { type: string, description: The position of the schema it is below. }
     x-micro-contracts-node-rest: { type: string, description: Its position below that schema. }
+    x-micro-contracts-node-file: { type: string, description: The file of the document it is in. }
     get: {}
     post: {}
     put: {}
@@ -69,3 +72,7 @@ schema:
     x-events: {}
     x-event: {}
     x-interactions: {}
+    x-micro-contracts-depend-on: {}
+relations:
+  # The document it is in, by its file: where the dependencies of a module are read, the document is named by its file.
+  document: { target: micro.openapi, via: /x-micro-contracts-node-file, cardinality: one, optional: true }

@@ -35,7 +35,39 @@ schema:
         x-event-defs: { type: object }
 relations:
   nodes: { target: micro.node, all: true, cardinality: many }
+# The operations of the document, each read where the dependencies of a module are read (micro.node: its Relation
+# document names the document by its file).
+inverseRelations:
+  operations: { source: micro.node, relation: document }
 behaviors:
+  declaredDependencies:
+    kind: operation
+    description: >-
+      The operations of other modules that the document declares it depends on (x-micro-contracts-depend-on, as
+      <module>.<service>.<method>): those of info, then those of each operation (each path in the order of the
+      document, and its methods get, post, put, patch and delete), each once, in the order first declared. A value
+      that does not have three parts separated by "." is not a dependency.
+    source: |
+      @behavior static declaredDependencies(self: Self, operations: OpenApiNode[]): string[] {
+        const info: string[] = self.info?.["x-micro-contracts-depend-on"] ?? ([] as string[]);
+        const nodes = operations.filter((n) => n["x-micro-contracts-node"] === "dependency-operation").map((n) => {
+          const refs: string[] = (Wire.asArray(n["x-micro-contracts-depend-on"]) ?? ([] as WireValue[])).map((r) => Wire.asString(r) ?? "");
+          return { p: n["x-micro-contracts-node-path"] ?? "", m: n["x-micro-contracts-node-method"] ?? "", refs: refs };
+        });
+        const paths: string[] = nodes.reduce((acc, o) => acc.includes(o.p) ? acc : [...acc, o.p], [] as string[]);
+        const declared: string[] = paths.reduce((acc, p) => {
+          const here = nodes.filter((o) => o.p === p);
+          return [
+            ...acc,
+            ...(here.filter((o) => o.m === "get")[0]?.refs ?? ([] as string[])),
+            ...(here.filter((o) => o.m === "post")[0]?.refs ?? ([] as string[])),
+            ...(here.filter((o) => o.m === "put")[0]?.refs ?? ([] as string[])),
+            ...(here.filter((o) => o.m === "patch")[0]?.refs ?? ([] as string[])),
+            ...(here.filter((o) => o.m === "delete")[0]?.refs ?? ([] as string[])),
+          ];
+        }, info);
+        return declared.filter((r) => /^[^.]*\.[^.]*\.[^.]*$/.test(r)).reduce((acc, r) => acc.includes(r) ? acc : [...acc, r], [] as string[]);
+      }
   resolvedOperations:
     kind: operation
     description: >-

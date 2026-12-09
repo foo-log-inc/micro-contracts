@@ -494,6 +494,53 @@ generated:
       expect(typo.stdout).toMatch(/Unknown module or API reference/);
     });
 
+    it('accepts a dependency declared on an operation, in deps --validate as in generate', () => {
+      // foo-log-inc/micro-contracts#225: the dependencies of a module are those its OpenAPI document declares in
+      // x-micro-contracts-depend-on of info and of its operations; deps --validate read info only and rejected
+      // what generate accepts.
+      fs.mkdirSync(path.join(tempDir, 'spec'), { recursive: true });
+      const operation = (service: string, method: string, extra: string[]) => [
+        '    get:',
+        `      x-micro-contracts-service: ${service}`,
+        `      x-micro-contracts-method: ${method}`,
+        ...extra,
+        '      responses:',
+        "        '200':",
+        '          description: ok',
+        '          content: { application/json: { schema: { type: object } } }',
+      ];
+      fs.writeFileSync(
+        path.join(tempDir, 'spec/core.yaml'),
+        ['openapi: 3.0.3', 'info: { title: core, version: 1.0.0 }', 'paths:', '  /users:',
+          ...operation('User', 'getUsers', ['      x-micro-contracts-published: true']), ''].join('\n'),
+      );
+      fs.writeFileSync(
+        path.join(tempDir, 'spec/app.yaml'),
+        ['openapi: 3.0.3', 'info: { title: app, version: 1.0.0 }', 'paths:', '  /items:',
+          ...operation('Item', 'listItems', ['      x-micro-contracts-depend-on: [core.User.getUsers]']), ''].join('\n'),
+      );
+      fs.writeFileSync(
+        path.join(tempDir, 'micro-contracts.config.yaml'),
+        ['modules:', '  core:', '    openapi: spec/core.yaml', '  app:', '    openapi: spec/app.yaml',
+          '    dependsOn: [core.User.getUsers]', ''].join('\n'),
+      );
+
+      const validate = runCli('deps --validate');
+      expect(validate.stdout).toContain('All dependencies are valid');
+      expect(validate.exitCode).toBe(0);
+      expect(runCli('deps --who-depends-on core.User.getUsers').stdout).toContain('- app');
+      expect(runCli('generate --contracts-only').exitCode).toBe(0);
+
+      // A dependency declared nowhere is still rejected, by both.
+      fs.writeFileSync(
+        path.join(tempDir, 'micro-contracts.config.yaml'),
+        ['modules:', '  core:', '    openapi: spec/core.yaml', '  app:', '    openapi: spec/app.yaml',
+          '    dependsOn: [core.User.getUsers, core.User.getUserById]', ''].join('\n'),
+      );
+      expect(runCli('deps --validate').exitCode).toBe(1);
+      expect(runCli('generate --contracts-only').exitCode).toBe(1);
+    });
+
     it('runs the documented setup through a passing check', () => {
       // Two scaffolders and three gates, none of which had ever been run
       // against each other's output.

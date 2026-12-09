@@ -46,6 +46,7 @@ describe('Contracts', () => {
       'micro.guardrails',
       'micro.lint',
       'micro.module',
+      'micro.module-dependencies',
       'micro.node',
       'micro.openapi',
       'micro.operation',

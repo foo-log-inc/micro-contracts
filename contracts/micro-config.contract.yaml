@@ -39,6 +39,10 @@ schema:
         templates: { $ref: "config-defs.yaml#/$defs/RemovedTemplates" }
       additionalProperties: false
       x-ssot-violation: { keyword: "false", code: unknown-key }
+relations:
+  # The modules as their dependencies are read (micro.module-dependencies), each with what its OpenAPI document
+  # declares: bound where the dependencies of a project are read.
+  dependencyModules: { target: micro.module-dependencies, all: true, cardinality: many, with: [declared] }
 behaviors:
   resolvedModules:
     kind: operation
@@ -82,4 +86,35 @@ behaviors:
             dependsOn: m.dependsOn,
           };
         });
+      }
+  dependencies:
+    kind: operation
+    description: >-
+      The dependencies of the modules (micro-contracts deps), in the order of the configuration: each module with the
+      dependencies its OpenAPI document declares and the modules they are on; and every reference to a module, to a
+      service of a module (<module>.<service>) and to an operation (<module>.<service>.<method>) that the modules or
+      their dependencies name, each with the modules that depend on it (a dependency that is the reference, or is
+      below it at a "." boundary).
+    source: |
+      @behavior static dependencies(self: Self, dependencyModules: ModuleDependencies$declared[]): { modules: { name: string; dependencies: string[]; targets: string[] }[]; references: { ref: string; dependents: string[] }[] } {
+        const modules = dependencyModules.map((m) => {
+          // Each dependency as its module and its service (<module>.<service>).
+          const parsed: { module: string; service: string }[] = m.declared.map((d) => {
+            const parts: { dots: Int; module: string; service: string } = [...d].reduce((acc: { dots: Int; module: string; service: string }, ch: string): { dots: Int; module: string; service: string } => ch === "."
+              ? { dots: acc.dots + 1, module: acc.module, service: acc.dots === 0 ? acc.service + "." : acc.service }
+              : { dots: acc.dots, module: acc.dots === 0 ? acc.module + ch : acc.module, service: acc.dots < 2 ? acc.service + ch : acc.service },
+              { dots: 0 as Int, module: "", service: "" });
+            return { module: parts.module, service: parts.service };
+          });
+          const targets: string[] = parsed.reduce((acc, p) => acc.includes(p.module) ? acc : [...acc, p.module], [] as string[]);
+          const named: string[] = parsed.reduce((acc, p) => [...acc, p.module, p.service], [m["x-micro-contracts-module"] ?? ""]);
+          return { name: m["x-micro-contracts-module"] ?? "", dependencies: m.declared, targets: targets, named: named };
+        });
+        const known: string[] = modules.reduce((acc, m) => [...m.named, ...m.dependencies].reduce((out, r) => out.includes(r) ? out : [...out, r], acc), [] as string[]);
+        const references: { ref: string; dependents: string[] }[] = known.map((r) => {
+          const dependents: string[] = modules.filter((m) => m.dependencies.some((d) => d === r || d.startsWith(r + "."))).map((m) => m.name);
+          return { ref: r, dependents: dependents };
+        });
+        const listed: { name: string; dependencies: string[]; targets: string[] }[] = modules.map((m) => ({ name: m.name, dependencies: m.dependencies, targets: m.targets }));
+        return { modules: listed, references: references };
       }
