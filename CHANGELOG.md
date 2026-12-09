@@ -17,14 +17,18 @@
 - `$ref` の到達（公開の契約〔contract-published〕に残す部品と、deps/ の再 export が公開する Schema）を、micro.component の Relation `reaches` の閉包（contracts/ の micro.reach）に置き換えた。lint の到達と同じ Relation である。
 - `generate` と `init` が書く全てのファイルを、ssot-contracts の `generate` の binding で書くようにした（src/ssot/write.ts）。契約のパッケージの固定のファイル（errors・http・streams・forms・schemas/index・index）、deps/ の再 export、frontend の service の再 export、docs/openapi.generated.yaml の見出し、`init` の雛形（starter templates・設定・container など）は、renderers/ の Renderer Contract と templates/ のファイルにした（src/cli/templates.ts を削除）。型・validator・service の interface・利用者のテンプレートの出力は、生成器が作った内容を raw の Renderer Contract で書く。内容が同じファイルは書かない（`Unchanged`）。`init` と outputs の `overwrite: false` は、既にあるファイルを残す指定（`ifExists: keep`）で書く。
 - docs/openapi.generated.yaml と `init --openapi` が書く OpenAPI の文書の YAML を、js-yaml から ssot-contracts の yaml の Engine（renderers/yaml.renderer.yaml）で書くようにした。`init --openapi` と guardrails の OpenAPI の文書の探索は、文書を ssot-contracts の YAML の解析で読む。js-yaml を dependencies から除いた（試験だけが使うため devDependencies に置く）。
+- 開発の依存の cli-contracts を 0.37.7（完全固定）に上げ、生成した program の runtime の import を `ssot-contracts/bc-runtime` にした（devDependencies の behavior-contracts を除いた）。
 
 ### 修正
 
+- LLM の 4 command（`audit-openapi`・`review-published`・`propose-overlays`・`audit-guardrails`）の既定の adapter（mock）が、入力によらず構造化した結果を取り出せない誤りを標準出力に書いて終了コード 1 で失敗していた（foo-log-inc/micro-contracts#215「LLM の 4 command の既定の adapter mock が、入力によらず終了コード 1 で失敗する」）。また、契約の `--adapter` の選択肢にある `gemini` が常に `Unknown adapter` と終了コード 12 になっていた（foo-log-inc/micro-contracts#216「--adapter gemini が契約の選択肢にあるのに常に終了コード 12 になる」）。契約の `--adapter` の選択肢を `claude`・`openai` にし、既定の adapter を除いた。`--adapter` と `--show-prompt` のどちらも無い実行は、handler の前に `error: option '-a, --adapter <name>' or option '--show-prompt' is required`（終了コード 1）で拒否する。`--adapter mock`・`--adapter gemini` は選択肢の外の値として終了コード 1 で拒否する。
 - `init` が書く Fastify のルートのテンプレート（spec/default/templates/fastify-routes.hbs）が、overlay を route の handler の中で、Fastify が本文を解析し要求を検証した後に動かし、認証の無い要求に 401・403 でなく本文の検証の 400 を返していた（foo-log-inc/micro-contracts#200「init の Fastify のルートが overlay を検証・本文の解析の後に動かし、認証の無い要求に 401 でなく検証の 400 を返す」）。overlay を各ルートの `onRequest` の hook で、本文の解析と検証の前に動かす。overlay が受け取る要求の params と query は送られたままの値で、body は無い。既存のプロジェクトは、テンプレートを新しい版に置き換えて `generate` を実行する（`init` は既にあるテンプレートを上書きしない）。
 - `deps --validate` が、operation の `x-micro-contracts-depend-on` を読まず、`generate` が受理する依存の宣言（operation だけに宣言した依存）を拒否していた（foo-log-inc/micro-contracts#225「deps --validate が operation の x-micro-contracts-depend-on を読まず、generate が受理する依存の宣言を拒否する」）。`deps` は info と各 operation の宣言を読む。
 - 別のディレクトリの設定を `-c`（`--config`）で渡すと、`deps`・`lint` などは module の OpenAPI の文書を設定のファイルのディレクトリから読み、`generate` は作業ディレクトリから読んで失敗していた欠陥を修正した（foo-log-inc/micro-contracts#220「別のディレクトリの設定を -c で渡すと、deps と generate で openapi のパスの基準が異なり generate が失敗する」）。module の OpenAPI の文書と overlay（`defaults.overlays.shared`・`modules.<名前>.overlays`）の相対のパスは、全ての command で設定のファイルのディレクトリから読む。決めるのは設定の読み込み（`loadConfig`）の 1 か所である。
 
 ### 利用者への影響
+
+- LLM の 4 command は `--adapter claude`・`--adapter openai` か `--show-prompt` を必須にする。`--adapter` を省いた実行（従来の既定の mock）と `--adapter mock`・`--adapter gemini` は、引数の誤り（終了コード 1）になる。
 
 - docs/openapi.generated.yaml（と `init --openapi` が書く文書）の YAML の書式が変わる。引用符の要る文字列（`'200'` のような数の形の key、`$ref` の値など）を二重引用符で書く（従来は単一引用符）。文書の値は変わらない。commit 済みの生成したファイルは、次の `generate` で書き換わる。
 - 生成の途中で失敗した module は、ファイルを 1 つも書かない（従来は失敗の前に作ったファイルを書いた）。`Written:`・`Unchanged:` の行は、書いたファイルと同じ内容のファイルだけを示す。

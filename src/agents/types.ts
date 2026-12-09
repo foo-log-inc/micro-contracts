@@ -11,7 +11,8 @@ export const TASK_IDS = {
 } as const satisfies Record<string, TaskId>;
 
 export interface AuditConfig {
-  adapter?: string;
+  /** The LLM adapter (claude or openai): the contract requires --adapter unless --show-prompt is given */
+  adapter: string;
   model?: string;
   temperature?: number;
 }

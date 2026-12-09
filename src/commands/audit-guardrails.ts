@@ -26,7 +26,8 @@ export async function commandAuditGuardrails(opts: CommandAuditGuardrailsOptions
   if (opts.showPrompt) return context;
 
   const auditConfig: AuditConfig = {
-    adapter: opts.adapter,
+    // The contract requires --adapter unless --show-prompt is given (constraints.requiredOneOf).
+    adapter: opts.adapter!,
     model: opts.model,
   };
 

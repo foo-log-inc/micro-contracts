@@ -7,6 +7,8 @@ import { commandReviewPublished } from "../../src/commands/review-published.js";
 import { commandProposeOverlays } from "../../src/commands/propose-overlays.js";
 import { commandAuditGuardrails } from "../../src/commands/audit-guardrails.js";
 import { handlers } from "../../src/cli/handlers.js";
+import { createProgram } from "../../src/generated/program.js";
+import { VERSION } from "../../src/version.js";
 
 const examplesDir = resolve(import.meta.dirname, "../../examples");
 const configPath = resolve(examplesDir, "micro-contracts.config.yaml");
@@ -180,4 +182,65 @@ describe("the LLM command handlers end an invalid input with exit code 3", () =>
       }
     },
   );
+});
+
+// foo-log-inc/micro-contracts#215 (the default adapter mock failed with exit code 1 whatever the input) and #216
+// (--adapter gemini, which the contract offered, always ended with exit code 12): an LLM command names its adapter,
+// claude or openai, or asks for its prompt (--show-prompt); the contract refuses any other invocation.
+describe("the LLM commands take --adapter claude or openai, or --show-prompt", () => {
+  class Exit extends Error {
+    constructor(readonly code: number | string | null | undefined) {
+      super(`process.exit(${code})`);
+    }
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** Runs the CLI as bin/micro-contracts does: the exit code it ends with, and what it writes to stderr. */
+  async function cli(args: string[]): Promise<{ exitCode: unknown; stderr: string }> {
+    vi.spyOn(process, "exit").mockImplementation((code) => {
+      throw new Exit(code);
+    });
+    const stderr: string[] = [];
+    vi.spyOn(process.stderr, "write").mockImplementation((chunk: string | Uint8Array) => {
+      stderr.push(String(chunk));
+      return true;
+    });
+    vi.spyOn(console, "error").mockImplementation((...messages: unknown[]) => {
+      stderr.push(messages.join(" "));
+    });
+    vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    try {
+      await createProgram(handlers, VERSION).parse(["node", "micro-contracts", ...args]);
+      return { exitCode: undefined, stderr: stderr.join("") };
+    } catch (err) {
+      if (err instanceof Exit) return { exitCode: err.code, stderr: stderr.join("") };
+      throw err;
+    }
+  }
+
+  const commands = ["audit-openapi", "review-published", "propose-overlays", "audit-guardrails"];
+
+  it.each(commands)("%s without --adapter or --show-prompt is refused before the handler", async (command) => {
+    const { exitCode, stderr } = await cli([command, "-c", configPath]);
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain("--adapter");
+  });
+
+  it.each(commands.flatMap((command) => [[command, "mock"], [command, "gemini"]]))(
+    "%s --adapter %s is refused before the handler",
+    async (command, adapter) => {
+      const { exitCode, stderr } = await cli([command, "-c", configPath, "--adapter", adapter]);
+      expect(exitCode).toBe(1);
+      expect(stderr).toContain("--adapter");
+      expect(stderr).not.toContain("Unknown adapter");
+    },
+  );
+
+  it.each(commands)("%s --show-prompt writes the prompt without an adapter", async (command) => {
+    const { exitCode } = await cli([command, "-c", configPath, "--show-prompt"]);
+    expect(exitCode).toBeUndefined();
+  });
 });

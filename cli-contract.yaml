@@ -813,8 +813,8 @@ command_sets:
           schema bloat, CRUD vs use-case orientation, and cross-cutting
           concern coverage. Requires agent-contracts-runtime.
         usage:
-          - micro-contracts audit-openapi
-          - micro-contracts audit-openapi -m core
+          - micro-contracts audit-openapi --adapter claude
+          - micro-contracts audit-openapi --adapter claude -m core
           - micro-contracts audit-openapi --adapter claude --report-format text
           - micro-contracts audit-openapi --show-prompt
 
@@ -840,11 +840,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter to use for LLM execution (required unless --show-prompt is given).
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -884,6 +884,14 @@ command_sets:
             description: Write agent progress log to this file path.
             schema:
               type: string
+
+          - name: show-prompt
+            description: Output the constructed prompt without calling the LLM API.
+            schema:
+              type: boolean
+
+        constraints:
+          requiredOneOf: [adapter, show-prompt]
 
         exits:
           '0':
@@ -924,7 +932,7 @@ command_sets:
           reads: [openapi-specs, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls to the provider of the adapter
             requires_secrets: []
             idempotent: true
 
@@ -943,8 +951,8 @@ command_sets:
           x-micro-contracts-non-exportable violations.
           Requires agent-contracts-runtime.
         usage:
-          - micro-contracts review-published
-          - micro-contracts review-published -m billing
+          - micro-contracts review-published --adapter claude
+          - micro-contracts review-published --adapter claude -m billing
           - micro-contracts review-published --adapter claude --report-format json
 
         options:
@@ -969,11 +977,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter to use for LLM execution (required unless --show-prompt is given).
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1014,6 +1022,14 @@ command_sets:
             schema:
               type: string
 
+          - name: show-prompt
+            description: Output the constructed prompt without calling the LLM API.
+            schema:
+              type: boolean
+
+        constraints:
+          requiredOneOf: [adapter, show-prompt]
+
         exits:
           '0':
             description: Review completed, no blocking findings.
@@ -1053,7 +1069,7 @@ command_sets:
           reads: [openapi-specs, config, generated-packages]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls to the provider of the adapter
             requires_secrets: []
             idempotent: true
 
@@ -1073,8 +1089,8 @@ command_sets:
           conflict with existing overlay definitions.
           Requires agent-contracts-runtime.
         usage:
-          - micro-contracts propose-overlays
-          - micro-contracts propose-overlays -m core
+          - micro-contracts propose-overlays --adapter openai
+          - micro-contracts propose-overlays --adapter openai -m core
           - micro-contracts propose-overlays --adapter openai --report-format json
 
         options:
@@ -1099,11 +1115,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter to use for LLM execution (required unless --show-prompt is given).
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1144,6 +1160,14 @@ command_sets:
             schema:
               type: string
 
+          - name: show-prompt
+            description: Output the constructed prompt without calling the LLM API.
+            schema:
+              type: boolean
+
+        constraints:
+          requiredOneOf: [adapter, show-prompt]
+
         exits:
           '0':
             description: Proposal generated successfully.
@@ -1183,7 +1207,7 @@ command_sets:
           reads: [openapi-specs, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls to the provider of the adapter
             requires_secrets: []
             idempotent: true
 
@@ -1203,8 +1227,8 @@ command_sets:
           editing checks have been moved to artifact-contracts.
           Requires agent-contracts-runtime.
         usage:
-          - micro-contracts audit-guardrails
-          - micro-contracts audit-guardrails --adapter mock --report-format json
+          - micro-contracts audit-guardrails --adapter claude
+          - micro-contracts audit-guardrails --adapter claude --report-format json
 
         options:
           - name: config
@@ -1233,11 +1257,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter to use for LLM execution (required unless --show-prompt is given).
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1278,6 +1302,14 @@ command_sets:
             schema:
               type: string
 
+          - name: show-prompt
+            description: Output the constructed prompt without calling the LLM API.
+            schema:
+              type: boolean
+
+        constraints:
+          requiredOneOf: [adapter, show-prompt]
+
         exits:
           '0':
             description: Audit completed, no blocking findings.
@@ -1317,7 +1349,7 @@ command_sets:
           reads: [guardrails-config, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls to the provider of the adapter
             requires_secrets: []
             idempotent: true
 

@@ -571,10 +571,10 @@ Performs a semantic review of OpenAPI specification design quality using an LLM 
 **Usage:**
 
 ```
-micro-contracts audit-openapi
+micro-contracts audit-openapi --adapter claude
 ```
 ```
-micro-contracts audit-openapi -m core
+micro-contracts audit-openapi --adapter claude -m core
 ```
 ```
 micro-contracts audit-openapi --adapter claude --report-format text
@@ -589,12 +589,19 @@ micro-contracts audit-openapi --show-prompt
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
 | `--module` | -m | No |  | Module name to audit (default is all modules). |
-| `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
+| `--adapter` | -a | No |  | SDK adapter to use for LLM execution (required unless --show-prompt is given). |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
 | `--report-format` |  | No | `"text"` | Output format for the audit report. |
 | `--log-file` | -l | No |  | Write agent progress log to this file path. |
+| `--show-prompt` |  | No |  | Output the constructed prompt without calling the LLM API. |
+
+#### Constraints
+
+| Rule | Members |
+|---|---|
+| Required one of | `adapter`, `show-prompt` |
 
 #### Exit Codes
 
@@ -643,10 +650,10 @@ Analyzes the published (public-facing) API specification for internal type leaka
 **Usage:**
 
 ```
-micro-contracts review-published
+micro-contracts review-published --adapter claude
 ```
 ```
-micro-contracts review-published -m billing
+micro-contracts review-published --adapter claude -m billing
 ```
 ```
 micro-contracts review-published --adapter claude --report-format json
@@ -658,12 +665,19 @@ micro-contracts review-published --adapter claude --report-format json
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
 | `--module` | -m | No |  | Module name to review (default is all modules). |
-| `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
+| `--adapter` | -a | No |  | SDK adapter to use for LLM execution (required unless --show-prompt is given). |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
 | `--report-format` |  | No | `"text"` | Output format for the review report. |
 | `--log-file` | -l | No |  | Write agent progress log to this file path. |
+| `--show-prompt` |  | No |  | Output the constructed prompt without calling the LLM API. |
+
+#### Constraints
+
+| Rule | Members |
+|---|---|
+| Required one of | `adapter`, `show-prompt` |
 
 #### Exit Codes
 
@@ -712,10 +726,10 @@ Analyzes the OpenAPI specification and proposes cross-cutting overlay candidates
 **Usage:**
 
 ```
-micro-contracts propose-overlays
+micro-contracts propose-overlays --adapter openai
 ```
 ```
-micro-contracts propose-overlays -m core
+micro-contracts propose-overlays --adapter openai -m core
 ```
 ```
 micro-contracts propose-overlays --adapter openai --report-format json
@@ -727,12 +741,19 @@ micro-contracts propose-overlays --adapter openai --report-format json
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
 | `--module` | -m | No |  | Module name to analyze (default is all modules). |
-| `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
+| `--adapter` | -a | No |  | SDK adapter to use for LLM execution (required unless --show-prompt is given). |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
 | `--report-format` |  | No | `"json"` | Output format for the proposal report. |
 | `--log-file` | -l | No |  | Write agent progress log to this file path. |
+| `--show-prompt` |  | No |  | Output the constructed prompt without calling the LLM API. |
+
+#### Constraints
+
+| Rule | Members |
+|---|---|
+| Required one of | `adapter`, `show-prompt` |
 
 #### Exit Codes
 
@@ -781,10 +802,10 @@ Checks that micro-contracts.guardrails.yaml configuration covers all generated o
 **Usage:**
 
 ```
-micro-contracts audit-guardrails
+micro-contracts audit-guardrails --adapter claude
 ```
 ```
-micro-contracts audit-guardrails --adapter mock --report-format json
+micro-contracts audit-guardrails --adapter claude --report-format json
 ```
 
 #### Options
@@ -793,12 +814,19 @@ micro-contracts audit-guardrails --adapter mock --report-format json
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
 | `--guardrails` | -g | No |  | Path to micro-contracts.guardrails.yaml. |
-| `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
+| `--adapter` | -a | No |  | SDK adapter to use for LLM execution (required unless --show-prompt is given). |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
 | `--report-format` |  | No | `"text"` | Output format for the audit report. |
 | `--log-file` | -l | No |  | Write agent progress log to this file path. |
+| `--show-prompt` |  | No |  | Output the constructed prompt without calling the LLM API. |
+
+#### Constraints
+
+| Rule | Members |
+|---|---|
+| Required one of | `adapter`, `show-prompt` |
 
 #### Exit Codes
 

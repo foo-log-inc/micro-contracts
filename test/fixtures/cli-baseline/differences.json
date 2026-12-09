@@ -103,15 +103,9 @@
   },
   {
     "id": "examples [\"audit-openapi\",\"-c\",\"nosuch.config.yaml\"]",
-    "field": "exitCode",
-    "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
-  },
-  {
-    "id": "examples [\"audit-openapi\",\"-c\",\"nosuch.config.yaml\"]",
     "field": "stderr",
     "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. A config that does not exist is no longer reached without --adapter or --show-prompt: the invocation is refused first (#215). With either, the config that does not exist ends with exit code 3 (the fix of foo-log-inc/micro-contracts#214, tests/agents/commands.test.ts)."
   },
   {
     "id": "examples [\"review-published\",\"--adapter\",\"nosuch\"]",
@@ -163,15 +157,9 @@
   },
   {
     "id": "examples [\"review-published\",\"-c\",\"nosuch.config.yaml\"]",
-    "field": "exitCode",
-    "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
-  },
-  {
-    "id": "examples [\"review-published\",\"-c\",\"nosuch.config.yaml\"]",
     "field": "stderr",
     "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. A config that does not exist is no longer reached without --adapter or --show-prompt: the invocation is refused first (#215). With either, the config that does not exist ends with exit code 3 (the fix of foo-log-inc/micro-contracts#214, tests/agents/commands.test.ts)."
   },
   {
     "id": "examples [\"propose-overlays\",\"--adapter\",\"nosuch\"]",
@@ -223,15 +211,9 @@
   },
   {
     "id": "examples [\"propose-overlays\",\"-c\",\"nosuch.config.yaml\"]",
-    "field": "exitCode",
-    "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
-  },
-  {
-    "id": "examples [\"propose-overlays\",\"-c\",\"nosuch.config.yaml\"]",
     "field": "stderr",
     "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. A config that does not exist is no longer reached without --adapter or --show-prompt: the invocation is refused first (#215). With either, the config that does not exist ends with exit code 3 (the fix of foo-log-inc/micro-contracts#214, tests/agents/commands.test.ts)."
   },
   {
     "id": "examples [\"audit-guardrails\",\"--adapter\",\"nosuch\"]",
@@ -283,15 +265,9 @@
   },
   {
     "id": "examples [\"audit-guardrails\",\"-c\",\"nosuch.config.yaml\"]",
-    "field": "exitCode",
-    "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
-  },
-  {
-    "id": "examples [\"audit-guardrails\",\"-c\",\"nosuch.config.yaml\"]",
     "field": "stderr",
     "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#214 (an LLM command ends a missing or invalid config with an uncaught exception and exit code 1, not exit code 3): a config that does not exist ends with the exit code 3 the contract declares and \"Config file not found: <path>\" on stderr; the error ended in an uncaught exception and exit code 1"
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. A config that does not exist is no longer reached without --adapter or --show-prompt: the invocation is refused first (#215). With either, the config that does not exist ends with exit code 3 (the fix of foo-log-inc/micro-contracts#214, tests/agents/commands.test.ts)."
   },
   {
     "id": "examples [\"generate\",\"--nope\"]",
@@ -2350,5 +2326,197 @@
     "field": "files",
     "category": "MC-D7",
     "reason": "Defect fix, foo-log-inc/micro-contracts#200 (the Fastify routes init writes ran the overlays in the route handler, after Fastify had read and validated the body, so a request the overlay refuses was answered 400 for its body rather than 401 or 403 by the overlay): the starter template spec/default/templates/fastify-routes.hbs runs the overlays in an onRequest hook of each route, before the body is read and the request validated."
+  },
+  {
+    "id": "examples [\"extract\",\"--all\",\"--format\",\"json\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. The contract the program carries changed accordingly (the --adapter description and choices, the declared --show-prompt, the constraint, the usage examples and the network effect), so the extracted contract, the introspection and the help of the commands show it."
+  },
+  {
+    "id": "examples [\"extract\",\"--all\",\"--format\",\"yaml\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. The contract the program carries changed accordingly (the --adapter description and choices, the declared --show-prompt, the constraint, the usage examples and the network effect), so the extracted contract, the introspection and the help of the commands show it."
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. The contract the program carries changed accordingly (the --adapter description and choices, the declared --show-prompt, the constraint, the usage examples and the network effect), so the extracted contract, the introspection and the help of the commands show it."
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--help\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. The contract the program carries changed accordingly (the --adapter description and choices, the declared --show-prompt, the constraint, the usage examples and the network effect), so the extracted contract, the introspection and the help of the commands show it."
+  },
+  {
+    "id": "examples [\"audit-openapi\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. An LLM command given neither --adapter nor --show-prompt is refused before the handler with \"error: option '-a, --adapter <name>' or option '--show-prompt' is required\" and exit code 1 (#215); it ran the mock adapter, which wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"audit-openapi\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. An LLM command given neither --adapter nor --show-prompt is refused before the handler with \"error: option '-a, --adapter <name>' or option '--show-prompt' is required\" and exit code 1 (#215); it ran the mock adapter, which wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--introspect\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. The contract the program carries changed accordingly (the --adapter description and choices, the declared --show-prompt, the constraint, the usage examples and the network effect), so the extracted contract, the introspection and the help of the commands show it."
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--adapter\",\"mock\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter mock is a value outside the choices, refused before the handler with exit code 1 (#215); the mock adapter wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--adapter\",\"mock\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter mock is a value outside the choices, refused before the handler with exit code 1 (#215); the mock adapter wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--adapter\",\"gemini\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter gemini is a value outside the choices, refused before the handler with exit code 1 (#216); the handler ended with Unknown adapter and exit code 12."
+  },
+  {
+    "id": "examples [\"audit-openapi\",\"--adapter\",\"gemini\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter gemini is a value outside the choices, refused before the handler with exit code 1 (#216); the handler ended with Unknown adapter and exit code 12."
+  },
+  {
+    "id": "examples [\"review-published\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. An LLM command given neither --adapter nor --show-prompt is refused before the handler with \"error: option '-a, --adapter <name>' or option '--show-prompt' is required\" and exit code 1 (#215); it ran the mock adapter, which wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"review-published\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. An LLM command given neither --adapter nor --show-prompt is refused before the handler with \"error: option '-a, --adapter <name>' or option '--show-prompt' is required\" and exit code 1 (#215); it ran the mock adapter, which wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"review-published\",\"--introspect\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. The contract the program carries changed accordingly (the --adapter description and choices, the declared --show-prompt, the constraint, the usage examples and the network effect), so the extracted contract, the introspection and the help of the commands show it."
+  },
+  {
+    "id": "examples [\"review-published\",\"--adapter\",\"mock\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter mock is a value outside the choices, refused before the handler with exit code 1 (#215); the mock adapter wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"review-published\",\"--adapter\",\"mock\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter mock is a value outside the choices, refused before the handler with exit code 1 (#215); the mock adapter wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"review-published\",\"--adapter\",\"gemini\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter gemini is a value outside the choices, refused before the handler with exit code 1 (#216); the handler ended with Unknown adapter and exit code 12."
+  },
+  {
+    "id": "examples [\"review-published\",\"--adapter\",\"gemini\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter gemini is a value outside the choices, refused before the handler with exit code 1 (#216); the handler ended with Unknown adapter and exit code 12."
+  },
+  {
+    "id": "examples [\"propose-overlays\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. An LLM command given neither --adapter nor --show-prompt is refused before the handler with \"error: option '-a, --adapter <name>' or option '--show-prompt' is required\" and exit code 1 (#215); it ran the mock adapter, which wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"propose-overlays\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. An LLM command given neither --adapter nor --show-prompt is refused before the handler with \"error: option '-a, --adapter <name>' or option '--show-prompt' is required\" and exit code 1 (#215); it ran the mock adapter, which wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--introspect\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. The contract the program carries changed accordingly (the --adapter description and choices, the declared --show-prompt, the constraint, the usage examples and the network effect), so the extracted contract, the introspection and the help of the commands show it."
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--adapter\",\"mock\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter mock is a value outside the choices, refused before the handler with exit code 1 (#215); the mock adapter wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--adapter\",\"mock\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter mock is a value outside the choices, refused before the handler with exit code 1 (#215); the mock adapter wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--adapter\",\"gemini\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter gemini is a value outside the choices, refused before the handler with exit code 1 (#216); the handler ended with Unknown adapter and exit code 12."
+  },
+  {
+    "id": "examples [\"propose-overlays\",\"--adapter\",\"gemini\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter gemini is a value outside the choices, refused before the handler with exit code 1 (#216); the handler ended with Unknown adapter and exit code 12."
+  },
+  {
+    "id": "examples [\"audit-guardrails\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. An LLM command given neither --adapter nor --show-prompt is refused before the handler with \"error: option '-a, --adapter <name>' or option '--show-prompt' is required\" and exit code 1 (#215); it ran the mock adapter, which wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"audit-guardrails\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. An LLM command given neither --adapter nor --show-prompt is refused before the handler with \"error: option '-a, --adapter <name>' or option '--show-prompt' is required\" and exit code 1 (#215); it ran the mock adapter, which wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--introspect\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. The contract the program carries changed accordingly (the --adapter description and choices, the declared --show-prompt, the constraint, the usage examples and the network effect), so the extracted contract, the introspection and the help of the commands show it."
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--adapter\",\"mock\"]",
+    "field": "stdout",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter mock is a value outside the choices, refused before the handler with exit code 1 (#215); the mock adapter wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--adapter\",\"mock\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter mock is a value outside the choices, refused before the handler with exit code 1 (#215); the mock adapter wrote the validation error of its empty answer on stdout with exit code 1."
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--adapter\",\"gemini\"]",
+    "field": "exitCode",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter gemini is a value outside the choices, refused before the handler with exit code 1 (#216); the handler ended with Unknown adapter and exit code 12."
+  },
+  {
+    "id": "examples [\"audit-guardrails\",\"--adapter\",\"gemini\"]",
+    "field": "stderr",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#215 (the default adapter mock of the four LLM commands failed with exit code 1 whatever the input) and #216 (--adapter gemini, which the contract offered, always ended with exit code 12, Unknown adapter): as artifact-contracts 0.34.15, the contract declares the adapters claude and openai only, and --adapter or --show-prompt as required (constraints.requiredOneOf, enforced by the program cli-contracts 0.37.7 generates before the handler; --introspect is answered before it), and the runtime has no default adapter. --adapter gemini is a value outside the choices, refused before the handler with exit code 1 (#216); the handler ended with Unknown adapter and exit code 12."
   }
 ]
