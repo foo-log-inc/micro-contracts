@@ -1,0 +1,15 @@
+# The index of deps/ of a contract package.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.deps-index
+description: The index of the re-exports of the modules a module depends on.
+input:
+  type: object
+  required: [modules]
+  properties:
+    modules: { type: array, items: { type: string }, description: The modules depended on, in the order first declared. }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/contract/deps-index.ts.hbs }
+output:
+  mediaType: application/typescript

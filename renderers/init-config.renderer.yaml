@@ -1,0 +1,17 @@
+# The configuration init writes (micro-contracts.config.yaml): the server is the Fastify routes, or with --lambda the
+# Lambda handler.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.init-config
+description: The starter configuration of a project of one module.
+input:
+  type: object
+  required: [name, lambda]
+  properties:
+    name: { type: string, description: The name of the module. }
+    lambda: { type: boolean, description: The server is the AWS Lambda handler (init --lambda). }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/init/config.yaml.hbs }
+output:
+  mediaType: application/yaml

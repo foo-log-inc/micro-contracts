@@ -1,0 +1,19 @@
+# The index of a contract package (contract and contract-published): what it exports.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.contract-index
+description: The index.ts of a contract package.
+input:
+  type: object
+  required: [publicOnly, hasEndpoints, hasOverlays, hasStreams, hasForms]
+  properties:
+    publicOnly: { type: boolean, description: The published contract (contract-published). }
+    hasEndpoints: { type: boolean, description: The document has a path, so the package has http/. }
+    hasOverlays: { type: boolean, description: Overlays were laid over the document, so the package has overlays/. }
+    hasStreams: { type: boolean, description: An operation streams its response, so the package has streams/. }
+    hasForms: { type: boolean, description: An operation takes a form, so the package has forms/. }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/contract/index.ts.hbs }
+output:
+  mediaType: application/typescript

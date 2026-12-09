@@ -1,0 +1,17 @@
+# docs/openapi.generated.yaml of a contract package: the OpenAPI document the package is generated from.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.openapi-generated
+description: The OpenAPI document of a contract package, under a header that names its source.
+input:
+  type: object
+  required: [source, publicOnly, yaml]
+  properties:
+    source: { type: string, description: The OpenAPI document of the module, as configured. }
+    publicOnly: { type: boolean, description: The published contract (contract-published). }
+    yaml: { type: string, description: The document as YAML (renderers/yaml.renderer.yaml). }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/contract/openapi.generated.yaml.hbs }
+output:
+  mediaType: application/yaml

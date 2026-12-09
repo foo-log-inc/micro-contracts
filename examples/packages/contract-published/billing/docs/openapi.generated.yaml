@@ -76,20 +76,20 @@ paths:
             Correlation ID for distributed tracing.
             If not provided, server will generate one.
       responses:
-        '200':
+        "200":
           description: List of invoices
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvoiceListResponse'
-        '400':
+                $ref: "#/components/schemas/InvoiceListResponse"
+        "400":
           description: Missing or invalid X-Tenant-Id header
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
     post:
       tags:
         - Billing
@@ -109,22 +109,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateInvoiceRequest'
+              $ref: "#/components/schemas/CreateInvoiceRequest"
       responses:
-        '201':
+        "201":
           description: Invoice created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Invoice'
-        '400':
+                $ref: "#/components/schemas/Invoice"
+        "400":
           description: Missing or invalid X-Tenant-Id header
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
       parameters:
         - name: Authorization
           in: header
@@ -190,22 +190,22 @@ paths:
             Correlation ID for distributed tracing.
             If not provided, server will generate one.
       responses:
-        '200':
+        "200":
           description: Invoice details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Invoice'
-        '400':
+                $ref: "#/components/schemas/Invoice"
+        "400":
           description: Missing or invalid X-Tenant-Id header
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/billing/invoices/{id}/pay:
     post:
       tags:
@@ -260,28 +260,28 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/PayInvoiceRequest'
+              $ref: "#/components/schemas/PayInvoiceRequest"
       responses:
-        '200':
+        "200":
           description: Payment successful
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaymentResult'
-        '400':
+                $ref: "#/components/schemas/PaymentResult"
+        "400":
           description: Missing or invalid X-Tenant-Id header
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '402':
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
           description: Payment required or payment method invalid
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: "#/components/schemas/ProblemDetails"
 components:
   schemas:
     Invoice:
@@ -328,7 +328,7 @@ components:
         invoices:
           type: array
           items:
-            $ref: '#/components/schemas/Invoice'
+            $ref: "#/components/schemas/Invoice"
         total:
           type: integer
     CreateInvoiceRequest:
@@ -425,17 +425,17 @@ components:
           type: array
           description: Detailed validation errors
           items:
-            $ref: '#/components/schemas/ValidationError'
+            $ref: "#/components/schemas/ValidationError"
   responses:
     NotFound:
       description: Not Found
       content:
         application/problem+json:
           schema:
-            $ref: '#/components/schemas/ProblemDetails'
+            $ref: "#/components/schemas/ProblemDetails"
     Unauthorized:
       description: Unauthorized
       content:
         application/problem+json:
           schema:
-            $ref: '#/components/schemas/ProblemDetails'
+            $ref: "#/components/schemas/ProblemDetails"

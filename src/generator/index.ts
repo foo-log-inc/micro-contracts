@@ -4,7 +4,6 @@
 
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
 import type {
   OpenAPISpec,
   OperationObject,
@@ -41,6 +40,7 @@ import { matchGlob } from '../glob.js';
 import { extractDependencies } from '../ssot/dependencies.js';
 import { reachedComponents } from '../ssot/reach.js';
 import { operationsOutput } from '../ssot/operations.js';
+import { WritePlan, renderOutputs, templateText } from '../ssot/write.js';
 
 export { generateTypes } from './typeGenerator.js';
 export { generateSchemas } from './schemaGenerator.js';
@@ -51,39 +51,6 @@ export { processOverlays, generateExtensionInterfaces } from './overlayProcessor
 export { buildTemplateContext, renderTemplate } from './templateProcessor.js';
 export type { ScreenContext, ScreenLink, ScreenAction, ScreenInteraction, TemplateContext } from './templateProcessor.js';
 export { loadOpenAPISpec } from '../ssot/index.js';
-
-/**
- * Write file only if content has changed (ignoring timestamp in header).
- * This prevents unnecessary git diffs when only the timestamp changes.
- * Returns true if file was written, false if content was unchanged.
- */
-function writeFileIfChanged(filePath: string, newContent: string): boolean {
-  // Resolve to absolute path for consistency
-  const absolutePath = path.resolve(filePath);
-  if (fs.existsSync(absolutePath)) {
-    const existingContent = fs.readFileSync(absolutePath, 'utf-8');
-    if (existingContent === newContent) {
-      return false; // No change, skip writing
-    }
-  }
-  // Creating the parent directory belongs to the write itself: no caller may
-  // mkdir an output path, or a file path ends up existing as a directory.
-  fs.mkdirSync(path.dirname(absolutePath), { recursive: true });
-  fs.writeFileSync(absolutePath, newContent);
-  return true;
-}
-
-/**
- * Write file and log result. Uses writeFileIfChanged to avoid unnecessary updates.
- */
-function writeAndLog(filePath: string, content: string, indent = '    '): void {
-  const written = writeFileIfChanged(filePath, content);
-  if (written) {
-    console.log(`${indent}Written: ${filePath}`);
-  } else {
-    console.log(`${indent}Unchanged: ${filePath}`);
-  }
-}
 
 export interface GenerateOptions {
   /** Generate contract package only */
@@ -254,7 +221,9 @@ async function generateMultiModule(
 }
 
 /**
- * Generate for a single resolved module
+ * Generate for a single resolved module: the lines it prints and the files it writes are planned in order, and the
+ * files are written together when every one is made (src/ssot/write.ts). A module that fails prints its lines and
+ * writes no file.
  */
 async function generateModule(
   config: ResolvedModuleConfig,
@@ -262,24 +231,42 @@ async function generateModule(
   resolvedModules: Map<string, ResolvedModuleConfig>,
   project: MultiModuleConfig
 ): Promise<void> {
+  const plan = new WritePlan();
+  try {
+    await planModule(plan, config, options, resolvedModules, project);
+  } catch (error) {
+    plan.printLines();
+    throw error;
+  }
+  await plan.write();
+}
+
+/** Plan the generation of the module `config`: what it prints, and the files it writes, in order. */
+async function planModule(
+  plan: WritePlan,
+  config: ResolvedModuleConfig,
+  options: GenerateOptions,
+  resolvedModules: Map<string, ResolvedModuleConfig>,
+  project: MultiModuleConfig
+): Promise<void> {
   // Load OpenAPI spec
   const openapiPath = path.resolve(config.openapi);
-  console.log(`Loading OpenAPI spec from: ${openapiPath}`);
-  
+  plan.line(`Loading OpenAPI spec from: ${openapiPath}`);
+
   if (!fs.existsSync(openapiPath)) {
     throw new Error(`OpenAPI spec not found: ${openapiPath}`);
   }
-  
+
   let spec = loadOpenAPISpec(openapiPath);
-  console.log(`  Title: ${spec.info.title}`);
-  console.log(`  Version: ${spec.info.version}`);
+  plan.line(`  Title: ${spec.info.title}`);
+  plan.line(`  Version: ${spec.info.version}`);
 
   // Run linting first (unless skipped)
   if (!options.skipLint) {
-    console.log('\nLinting OpenAPI spec...');
+    plan.line('\nLinting OpenAPI spec...');
     const lintResult = await lintSpec(spec, { screen: config.screen });
-    console.log(formatLintResults(lintResult));
-    
+    plan.line(formatLintResults(lintResult));
+
     if (!lintResult.valid) {
       throw new Error('Lint failed. Fix errors before generating.');
     }
@@ -288,7 +275,7 @@ async function generateModule(
   // Apply overlays if configured
   let overlayResult: OverlayResult | null = null;
   if (config.overlays.length > 0) {
-    console.log('\nApplying overlays...');
+    plan.line('\nApplying overlays...');
     overlayResult = await processOverlays(
       spec,
       {
@@ -298,7 +285,7 @@ async function generateModule(
       process.cwd()
     );
     spec = overlayResult.spec;
-    console.log(formatOverlayLog(overlayResult));
+    plan.line(formatOverlayLog(overlayResult));
     // Note: Transformed spec is written to packages/contract/*/docs/openapi.generated.yaml
   }
 
@@ -319,32 +306,32 @@ async function generateModule(
 
   // Generate contract package
   if (generateAll || options.contractsOnly) {
-    await generateContractPackage(spec, config, false, overlayResult);
-    
+    await generateContractPackage(plan, spec, config, false, overlayResult);
+
     // Generate public contract if there are public endpoints
     if (hasPublicEndpoints(spec)) {
-      await generateContractPackage(spec, config, true, overlayResult);
+      await generateContractPackage(plan, spec, config, true, overlayResult);
     }
-    
+
     // Generate deps/ re-exports if module has dependencies
     if (dependencies.allDeps.length > 0) {
-      await generateDepsReExports(config, dependencies, resolvedModules);
+      await generateDepsReExports(plan, config, dependencies, resolvedModules);
     }
   }
 
   // Generate using new outputs system if configured
   if (config.outputs.length > 0) {
-    await generateFromOutputs(spec, config, overlayResult, options);
+    await generateFromOutputs(plan, spec, config, overlayResult, options);
   } else {
     // Fallback to legacy server/frontend generation
     // Generate server routes
     if ((generateAll || options.serverOnly) && config.server) {
-      await generateServerRoutes(spec, config, overlayResult);
+      await generateServerRoutes(plan, spec, config, overlayResult);
     }
 
     // Generate frontend clients
     if ((generateAll || options.frontendOnly) && config.frontend) {
-      await generateFrontendClient(spec, config, overlayResult);
+      await generateFrontendClient(plan, spec, config, overlayResult);
     }
   }
 
@@ -379,10 +366,22 @@ async function someOperation(spec: OpenAPISpec, test: (resolved: ResolvedOperati
   return false;
 }
 
+/** The Renderer Contract of a file whose text the generator makes itself (written as it is). */
+const RAW = 'renderers/raw.renderer.yaml';
+
+/**
+ * Write `file` by the Renderer Contract `renderer` from `input`, at this step of `plan`: printed as
+ * `<indent>Written: <file>`, or `<indent>Unchanged: <file>` when its content is the same.
+ */
+function planFile(plan: WritePlan, file: string, renderer: string, input: unknown, indent = '    '): void {
+  plan.file({ file, renderer, input }, (state) => [`${indent}${state === 'written' ? 'Written' : 'Unchanged'}: ${file}`]);
+}
+
 /**
  * Generate contract package
  */
 async function generateContractPackage(
+  plan: WritePlan,
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
   publicOnly: boolean,
@@ -390,117 +389,93 @@ async function generateContractPackage(
 ): Promise<void> {
   const outputDir = publicOnly ? config.contractPublicOutput : config.contractOutput;
   const label = publicOnly ? 'public contract' : 'contract';
-  
-  console.log(`\nGenerating ${label} package...`);
-  
+
+  plan.line(`\nGenerating ${label} package...`);
+
   // For public contract, use filtered spec
   const targetSpec = publicOnly ? await filterPublicSpec(spec) : spec;
 
   // Note: We no longer delete files before generating to enable change detection.
   // Orphaned files from removed services/schemas should be manually cleaned up.
-  
+
   // Generate service interfaces
-  console.log(`  Generating service interfaces...`);
+  plan.line(`  Generating service interfaces...`);
   const serviceInterfaces = await generateServiceInterfaces(targetSpec, {
     publicOnly,
     serviceTemplate: config.serviceTemplate,
   });
   for (const [name, content] of serviceInterfaces) {
     const fileName = name === 'index' ? 'index.ts' : `${name}ServiceApi.ts`;
-    const filePath = path.join(outputDir, 'services', fileName);
-    writeAndLog(filePath, content);
+    planFile(plan, path.join(outputDir, 'services', fileName), RAW, content);
   }
-  
-  // Generate types (use filtered spec for public)
-  console.log(`  Generating schema types...`);
-  const typesContent = await generateTypes(targetSpec);
-  const typesPath = path.join(outputDir, 'schemas', 'types.ts');
-  writeAndLog(typesPath, typesContent);
-  
-  // Generate validators (JSON Schemas) - use filtered spec for public
-  console.log(`  Generating validators...`);
-  const validatorsContent = await generateSchemas(targetSpec);
-  const validatorsPath = path.join(outputDir, 'schemas', 'validators.ts');
-  writeAndLog(validatorsPath, validatorsContent);
-  
-  // Generate schemas index
-  const schemasIndex = `/**
- * Schema exports
- * Auto-generated - DO NOT EDIT
- */
 
-export * from './types.js';
-export { allSchemas } from './validators.js';
-`;
-  writeAndLog(path.join(outputDir, 'schemas', 'index.ts'), schemasIndex);
-  
+  // Generate types (use filtered spec for public)
+  plan.line(`  Generating schema types...`);
+  planFile(plan, path.join(outputDir, 'schemas', 'types.ts'), RAW, await generateTypes(targetSpec));
+
+  // Generate validators (JSON Schemas) - use filtered spec for public
+  plan.line(`  Generating validators...`);
+  planFile(plan, path.join(outputDir, 'schemas', 'validators.ts'), RAW, await generateSchemas(targetSpec));
+
+  // Generate schemas index
+  planFile(plan, path.join(outputDir, 'schemas', 'index.ts'), RAW, templateText('templates/contract/schemas-index.ts'));
+
   // Generate errors
   const hasEndpoints = Object.keys(targetSpec.paths).length > 0;
-  console.log(`  Generating error types...`);
-  const errorsContent = hasEndpoints ? generateErrors() : generateEmptyErrors();
-  writeAndLog(path.join(outputDir, 'errors', 'index.ts'), errorsContent);
+  plan.line(`  Generating error types...`);
+  const errors = hasEndpoints ? 'templates/contract/errors.ts' : 'templates/contract/errors-empty.ts';
+  planFile(plan, path.join(outputDir, 'errors', 'index.ts'), RAW, templateText(errors));
 
   // Generate the reading of HTTP requests the routes share
   if (hasEndpoints) {
-    writeAndLog(path.join(outputDir, 'http', 'index.ts'), generateHttp());
+    planFile(plan, path.join(outputDir, 'http', 'index.ts'), RAW, templateText('templates/contract/http.ts'));
   }
 
   // Generate the stream framing, for a module whose operations stream
   const hasStreams = await someOperation(targetSpec, resolved => resolved.success.body?.kind === 'stream');
   if (hasStreams) {
-    console.log(`  Generating stream framing...`);
-    writeAndLog(path.join(outputDir, 'streams', 'index.ts'), generateStreams());
+    plan.line(`  Generating stream framing...`);
+    planFile(plan, path.join(outputDir, 'streams', 'index.ts'), RAW, templateText('templates/contract/streams.ts'));
   }
 
   // Generate the reading of forms, for a module whose operations take one
   const hasForms = await someOperation(targetSpec, resolved => resolved.body?.kind === 'form');
   if (hasForms) {
-    console.log(`  Generating form reading...`);
-    writeAndLog(path.join(outputDir, 'forms', 'index.ts'), generateForms());
+    plan.line(`  Generating form reading...`);
+    planFile(plan, path.join(outputDir, 'forms', 'index.ts'), RAW, templateText('templates/contract/forms.ts'));
   }
-  
-  // Generate overlay interfaces if overlays were applied
-  if (overlayResult && overlayResult.extensionInfo.size > 0 && !publicOnly) {
-    console.log(`  Generating overlay interfaces...`);
-    const overlaysDir = path.join(outputDir, 'overlays');
-    const overlayContent = generateExtensionInterfaces(overlayResult.extensionInfo);
-    const overlayPath = path.join(overlaysDir, 'index.ts');
-    writeAndLog(overlayPath, overlayContent);
-  }
-  
-  // Generate package index
-  const hasOverlays = overlayResult && overlayResult.extensionInfo.size > 0 && !publicOnly;
-  const indexContent = `/**
- * ${publicOnly ? 'Public ' : ''}Contract Package
- * Auto-generated - DO NOT EDIT
- */
 
-export * from './services/index.js';
-export * from './schemas/index.js';
-export * from './errors/index.js';
-${hasEndpoints ? "export * from './http/index.js';\n" : ''}${hasOverlays ? "export * from './overlays/index.js';" : ''}${hasStreams ? "\nexport * from './streams/index.js';" : ''}${hasForms ? "\nexport * from './forms/index.js';" : ''}
-`;
-  writeAndLog(path.join(outputDir, 'index.ts'), indexContent);
-  
+  // Generate overlay interfaces if overlays were applied
+  const hasOverlays = overlayResult !== null && overlayResult.extensionInfo.size > 0 && !publicOnly;
+  if (hasOverlays) {
+    plan.line(`  Generating overlay interfaces...`);
+    planFile(plan, path.join(outputDir, 'overlays', 'index.ts'), RAW, generateExtensionInterfaces(overlayResult.extensionInfo));
+  }
+
+  // Generate package index
+  planFile(plan, path.join(outputDir, 'index.ts'), 'renderers/contract-index.renderer.yaml', {
+    publicOnly,
+    hasEndpoints,
+    hasOverlays,
+    hasStreams,
+    hasForms,
+  });
+
   // Copy OpenAPI spec to docs with source info header. The loaded spec holds
   // every component it references, so the copy stands on its own.
-  const docsDir = path.join(outputDir, 'docs');
-
-  const specHeader = `# Auto-generated OpenAPI specification
-# DO NOT EDIT MANUALLY
-# 
-# Source: ${config.openapi}
-# Regenerate: micro-contracts generate
-${publicOnly ? '# Filtered for public endpoints only\n' : ''}
-`;
-  const yamlContent = specHeader + yaml.dump(targetSpec, { lineWidth: -1 });
-  writeAndLog(path.join(docsDir, 'openapi.generated.yaml'), yamlContent);
+  const [yaml] = await renderOutputs('renderers/yaml.renderer.yaml', [targetSpec]);
+  planFile(plan, path.join(outputDir, 'docs', 'openapi.generated.yaml'), 'renderers/openapi-generated.renderer.yaml', {
+    source: config.openapi,
+    publicOnly,
+    yaml,
+  });
 }
 
 /**
  * Generate using flexible outputs configuration
  */
 async function generateFromOutputs(
+  plan: WritePlan,
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
   overlayResult: OverlayResult | null,
@@ -520,7 +495,7 @@ async function generateFromOutputs(
 
   if (options.contractsOnly) return;
 
-  console.log(`\nGenerating from outputs configuration...`);
+  plan.line(`\nGenerating from outputs configuration...`);
 
   const patterns = parseListOption(options.outputs);
   const hasPublic = hasPublicEndpoints(spec);
@@ -529,33 +504,29 @@ async function generateFromOutputs(
   for (const output of config.outputs) {
     // Skip disabled outputs
     if (!output.enabled) continue;
-    
+
     // Check conditions
     if (output.condition === 'hasPublicEndpoints' && !hasPublic) {
-      console.log(`  Skipping ${output.id} (no public endpoints)`);
+      plan.line(`  Skipping ${output.id} (no public endpoints)`);
       continue;
     }
-    
+
     const hasOverlays = overlayResult && overlayResult.extensionInfo.size > 0;
     if (output.condition === 'hasOverlays' && !hasOverlays) {
-      console.log(`  Skipping ${output.id} (no overlays)`);
+      plan.line(`  Skipping ${output.id} (no overlays)`);
       continue;
     }
-    
+
     if (patterns && !patterns.some(pattern => matchGlob(output.id, pattern))) {
-      console.log(`  Skipping ${output.id} (not selected by --output)`);
+      plan.line(`  Skipping ${output.id} (not selected by --output)`);
       continue;
     }
 
     selected++;
 
-    // Check if file exists and overwrite is disabled
-    if (!output.overwrite && fs.existsSync(output.output)) {
-      console.log(`  Skipping ${output.id} (file exists, overwrite=false)`);
-      continue;
-    }
-    
-    console.log(`  Generating ${output.id}...`);
+    // An output with overwrite: false keeps a file that exists (a file the user edits, such as stubs): whether it is
+    // generated is told once the file is written.
+    if (output.overwrite) plan.line(`  Generating ${output.id}...`);
 
     // Build template context with output-specific config
     // Expand {module} placeholders in config values
@@ -583,8 +554,15 @@ async function generateFromOutputs(
     // leaves the previous generated file in place, so the run must not succeed.
     const content = renderTemplate(output.template, extendedContext, `output '${output.id}'`);
 
-    // Write output file (only if content changed)
-    writeAndLog(output.output, content);
+    if (output.overwrite) {
+      planFile(plan, output.output, RAW, content);
+    } else {
+      plan.file({ file: output.output, renderer: RAW, input: content, keep: true }, (state) =>
+        state === 'unchanged'
+          ? [`  Skipping ${output.id} (file exists, overwrite=false)`]
+          : [`  Generating ${output.id}...`, `    Written: ${output.output}`]
+      );
+    }
   }
 
   if (selected === 0) {
@@ -600,16 +578,17 @@ async function generateFromOutputs(
  * Generate deps/ re-exports for cross-module dependencies
  */
 async function generateDepsReExports(
+  plan: WritePlan,
   config: ResolvedModuleConfig,
   dependencies: Awaited<ReturnType<typeof extractDependencies>>,
   resolvedModules: Map<string, ResolvedModuleConfig>
 ): Promise<void> {
   if (dependencies.allDeps.length === 0) {
-    console.log(`\n  No dependencies declared, skipping deps/ generation`);
+    plan.line(`\n  No dependencies declared, skipping deps/ generation`);
     return;
   }
 
-  console.log(`\nGenerating deps/ re-exports...`);
+  plan.line(`\nGenerating deps/ re-exports...`);
 
   const depsDir = path.join(config.contractOutput, 'deps');
 
@@ -631,32 +610,16 @@ async function generateDepsReExports(
       );
     }
 
-    const importPrefix = relativeImportPath(depsDir, target.contractPublicOutput);
-    const exported = await declaredDependencyTypes(config.name, targetModule, deps, target);
-
-    const content = `/**
- * Auto-generated from x-micro-contracts-depend-on - DO NOT EDIT
- * Source module: ${config.name}
- * Target module: ${targetModule}
- * Dependencies: ${deps.map(d => d.raw).join(', ')}
- */
-
-// Types reached by the declared dependencies of ${targetModule} (contract-published)
-export type {
-${exported.map(name => `  ${name},`).join('\n')}
-} from '${importPrefix}/schemas/types.js';
-`;
-
-    writeAndLog(path.join(depsDir, `${targetModule}.ts`), content, '  ');
+    planFile(plan, path.join(depsDir, `${targetModule}.ts`), 'renderers/deps-module.renderer.yaml', {
+      source: config.name,
+      target: targetModule,
+      dependencies: deps.map(d => d.raw),
+      importPrefix: relativeImportPath(depsDir, target.contractPublicOutput),
+      exported: await declaredDependencyTypes(config.name, targetModule, deps, target),
+    }, '  ');
   }
 
-  const indexContent = `/**
- * Auto-generated deps index - DO NOT EDIT
- */
-
-${Array.from(depsByModule.keys()).map(m => `export * from './${m}.js';`).join('\n')}
-`;
-  writeAndLog(path.join(depsDir, 'index.ts'), indexContent, '  ');
+  planFile(plan, path.join(depsDir, 'index.ts'), 'renderers/deps-index.renderer.yaml', { modules: [...depsByModule.keys()] }, '  ');
 }
 
 /**
@@ -758,13 +721,14 @@ function relativeImportPath(fromDir: string, to: string): string {
  * Generate server routes
  */
 async function generateServerRoutes(
+  plan: WritePlan,
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
   overlayResult: OverlayResult | null = null
 ): Promise<void> {
   if (!config.server) return;
 
-  console.log(`\nGenerating server routes...`);
+  plan.line(`\nGenerating server routes...`);
 
   // Template is required for server routes generation
   if (!config.server.template) {
@@ -784,13 +748,14 @@ async function generateServerRoutes(
     `server routes of module '${config.name}'`
   );
 
-  writeAndLog(config.server.output, routesContent, '  ');
+  planFile(plan, config.server.output, RAW, routesContent, '  ');
 }
 
 /**
  * Generate frontend client
  */
 async function generateFrontendClient(
+  plan: WritePlan,
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
   overlayResult: OverlayResult | null = null
@@ -800,13 +765,13 @@ async function generateFrontendClient(
   const outputDir = path.resolve(config.frontend.output);
   const clientFile = config.frontend.client;
 
-  console.log(`\nGenerating frontend client...`);
+  plan.line(`\nGenerating frontend client...`);
 
   // Template is required for frontend client generation
   if (!config.frontend.template) {
     throw new Error('Frontend template is required. Please specify frontend.template in your config.');
   }
-  
+
   const templateContext = await buildTemplateContext(spec, config.name, {
     contractPackage: `@project/contract/${config.name}`,
     extensionInfo: overlayResult?.extensionInfo,
@@ -818,300 +783,11 @@ async function generateFrontendClient(
     templateContext,
     `frontend client of module '${config.name}'`
   );
-  
-  const clientPath = path.join(outputDir, clientFile);
-  writeAndLog(clientPath, clientContent, '  ');
-  
+
+  planFile(plan, path.join(outputDir, clientFile), RAW, clientContent, '  ');
+
   // Generate service re-exports
-  const serviceContent = generateServiceReExports(config.name);
-  const servicePath = path.join(outputDir, config.frontend.service);
-  writeAndLog(servicePath, serviceContent, '  ');
-}
-
-/**
- * Generate service re-exports file
- */
-function generateServiceReExports(moduleName: string): string {
-  const lines: string[] = [];
-  
-  lines.push('/**');
-  lines.push(' * Service re-exports');
-  lines.push(' * Auto-generated - DO NOT EDIT');
-  lines.push('');
-  
-  // Re-export API clients from api.generated
-  lines.push('// API clients');
-  lines.push("export * from './api.generated';");
-  lines.push('');
-  
-  // Re-export types from contract package
-  lines.push('// Contract types');
-  lines.push(`export * from '@project/contract/${moduleName}/schemas';`);
-  lines.push(`export * from '@project/contract/${moduleName}/services';`);
-  lines.push(`export * from '@project/contract/${moduleName}/errors';`);
-  lines.push('');
-  
-  return lines.join('\n');
-}
-
-
-/**
- * Generate error types
- */
-function generateErrors(): string {
-  return `/**
- * Error types
- * Auto-generated - DO NOT EDIT
- */
-
-// Re-export ProblemDetails from schemas (RFC 9457)
-export type { ProblemDetails, ValidationError } from '../schemas/types.js';
-import type { ProblemDetails } from '../schemas/types.js';
-
-/**
- * An error as a server answers it: its status, its message as the title, and
- * its code, in lower case, naming its type (\`/errors/<code>\`, or
- * \`/errors/error\` without one).
- */
-export function toProblemDetails(error: { status: number; message: string; code?: string }): ProblemDetails {
-  return {
-    type: \`/errors/\${error.code?.toLowerCase() ?? 'error'}\`,
-    title: error.message,
-    status: error.status,
-  };
-}
-
-/**
- * API Error wrapper
- */
-export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly problem: ProblemDetails,
-    public readonly requestId?: string,
-  ) {
-    super(problem.title);
-    this.name = 'ApiError';
-  }
-
-  get isValidationError(): boolean {
-    return this.status === 400;
-  }
-
-  get isNotFound(): boolean {
-    return this.status === 404;
-  }
-
-  get isServerError(): boolean {
-    return this.status >= 500;
-  }
-}
-`;
-}
-
-/**
- * Generate the reading of HTTP requests that every route template shares, so
- * each reads a request the same way whichever server it runs on.
- */
-function generateHttp(): string {
-  return `/**
- * Reading HTTP requests
- * Auto-generated - DO NOT EDIT
- */
-
-/**
- * The cookies of a request, by name: from a Cookie header (\`name=value; name=value\`),
- * or a list of \`name=value\` entries. Of two cookies with one name, the first is kept:
- * it is the more specific.
- */
-export function parseCookies(cookie: string | string[] | undefined): Map<string, string> {
-  const cookies = new Map<string, string>();
-  for (const pair of [cookie ?? []].flat().join('; ').split(';')) {
-    const separator = pair.indexOf('=');
-    const name = pair.slice(0, separator).trim();
-    if (separator < 0 || !name || cookies.has(name)) continue;
-
-    let value = pair.slice(separator + 1).trim();
-    if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
-    try {
-      cookies.set(name, decodeURIComponent(value));
-    } catch {
-      cookies.set(name, value);
-    }
-  }
-  return cookies;
-}
-`;
-}
-
-/**
- * Generate the stream framing: how a stream response's events travel, encoded
- * by routes and decoded by clients from this one module.
- */
-function generateStreams(): string {
-  return `/**
- * Stream framing
- * Auto-generated - DO NOT EDIT
- *
- * A stream response sends each event as one frame: a server-sent event
- * (\`event: <name>\`, \`data: <json>\`, a blank line), or one JSON value per
- * line. Routes encode with encodeStream and clients decode with decodeStream.
- */
-
-/** How a stream response frames its events */
-export type StreamFormat = 'sse' | 'ndjson';
-
-/** One event's frame: \`json\` is the event serialized, \`name\` the value naming its type. */
-function encodeFrame(format: StreamFormat, json: string, name: string): string {
-  if (format === 'ndjson') return \`\${json}\\n\`;
-  if (/[\\r\\n]/.test(name)) {
-    throw new Error(\`An event name cannot hold a line break: \${JSON.stringify(name)}\`);
-  }
-  return \`event: \${name}\\ndata: \${json}\\n\\n\`;
-}
-
-/**
- * The frames of a stream response, one per event. \`first\` is what \`events\`
- * yielded first: a route awaits it before sending anything, so a service that
- * fails at once fails as an ordinary error response. \`serialize\` writes an
- * event as the contract declares it and throws for one the contract does not;
- * \`discriminator\` is the property naming each event's type. \`events\` is
- * closed when every event is sent or one is refused. When the client goes
- * away, it is closed at its next yield: a service waiting between events keeps
- * running until it yields again.
- */
-export async function* encodeStream<E extends object>(
-  format: StreamFormat,
-  first: IteratorResult<E>,
-  events: AsyncIterator<E>,
-  serialize: (event: Record<string, unknown>) => string,
-  discriminator: string,
-): AsyncGenerator<string> {
-  try {
-    for (let next = first; !next.done; next = await events.next()) {
-      // An event is a JSON object: the serializer, and the frame's name, read its properties
-      const event = next.value as Record<string, unknown>;
-      yield encodeFrame(format, serialize(event), String(event[discriminator]));
-    }
-  } finally {
-    await events.return?.();
-  }
-}
-
-/**
- * The events of a stream response, from its text in order — chunks may split
- * anywhere. The \`data\` lines of a server-sent event join into one JSON
- * value; its other fields carry nothing the event does not.
- */
-export async function* decodeStream<E>(format: StreamFormat, text: AsyncIterable<string>): AsyncGenerator<E> {
-  let buffer = '';
-  let data: string[] = [];
-  for await (const chunk of text) {
-    buffer += chunk;
-    for (let end = buffer.indexOf('\\n'); end >= 0; end = buffer.indexOf('\\n')) {
-      const line = buffer.slice(0, end).replace(/\\r$/, '');
-      buffer = buffer.slice(end + 1);
-      if (format === 'ndjson') {
-        if (line.trim() !== '') yield JSON.parse(line) as E;
-      } else if (line === '') {
-        if (data.length > 0) yield JSON.parse(data.join('\\n')) as E;
-        data = [];
-      } else if (line.startsWith('data:')) {
-        data.push(line.slice(line.startsWith('data: ') ? 6 : 5));
-      }
-    }
-  }
-  if (format === 'ndjson' && buffer.trim() !== '') yield JSON.parse(buffer) as E;
-}
-`;
-}
-
-/**
- * Generate the reading of a form body (multipart/form-data) that every route
- * template shares, so each reads a form the same way whichever server it runs on.
- */
-function generateForms(): string {
-  return `/**
- * Reading form bodies (multipart/form-data)
- * Auto-generated - DO NOT EDIT
- *
- * A route reads a form's parts with readForm: each field's value, and each
- * file's bytes.
- */
-
-/** A part of a form: a field's value, or a file's bytes */
-export type FormPart = { name: string; value: unknown } | { name: string; file: Uint8Array };
-
-/** An error answered with 400 */
-function badRequest(message: string): Error {
-  return Object.assign(new Error(message), { statusCode: 400 });
-}
-
-/** Bytes as a binary string, as a schema reads one: one character per byte */
-function binaryString(bytes: Uint8Array): string {
-  let text = '';
-  for (let start = 0; start < bytes.length; start += 0x8000) {
-    text += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
-  }
-  return text;
-}
-
-/**
- * The form a request's parts make, by name: a name given more than once is a
- * list. \`files\` are the properties sent as files, \`many\` for a list of
- * files; a file under any other name, a field under one of theirs, or a second
- * file for a property that takes one, is answered with 400.
- *
- * \`validate\` checks the form against its schema, throwing when it fails, and
- * may coerce its values in place. It sees each file as a binary string (one
- * character per byte), so the schema's maxLength bounds a file's size. The form
- * it admitted is then returned, each file as its bytes.
- */
-export async function readForm(
-  parts: AsyncIterable<FormPart> | Iterable<FormPart>,
-  files: ReadonlyArray<{ name: string; many: boolean }>,
-  validate: (form: Record<string, unknown>) => void,
-): Promise<unknown> {
-  const values = new Map<string, unknown[]>();
-  const bytes = new Map<string, Uint8Array[]>();
-  for await (const part of parts) {
-    const declared = files.find(file => file.name === part.name);
-    if ('file' in part) {
-      if (declared === undefined) throw badRequest(\`body/\${part.name} must be a field, not a file\`);
-      const given = bytes.get(part.name) ?? [];
-      if (given.length > 0 && !declared.many) throw badRequest(\`body/\${part.name} must be one file\`);
-      bytes.set(part.name, [...given, part.file]);
-    } else if (declared !== undefined) {
-      throw badRequest(\`body/\${part.name} must be a file\`);
-    }
-    values.set(part.name, [...(values.get(part.name) ?? []), 'file' in part ? binaryString(part.file) : part.value]);
-  }
-
-  // Entries define their names as properties: a part's name never reaches a prototype
-  const form: Record<string, unknown> = Object.fromEntries(
-    [...values].map(([name, given]) => [name, given.length === 1 ? given[0] : given]),
-  );
-  validate(form);
-  return Object.fromEntries(Object.entries(form).map(([name, value]) => {
-    const given = bytes.get(name);
-    if (given === undefined) return [name, value];
-    return [name, files.find(file => file.name === name)?.many ? given : given[0]];
-  }));
-}
-`;
-}
-
-/**
- * Generate empty error types (when no endpoints exist)
- */
-function generateEmptyErrors(): string {
-  return `/**
- * Error types
- * Auto-generated - DO NOT EDIT
- * 
- * No endpoints defined - error types not needed.
- */
-`;
+  planFile(plan, path.join(outputDir, config.frontend.service), 'renderers/frontend-services.renderer.yaml', { module: config.name }, '  ');
 }
 
 /**

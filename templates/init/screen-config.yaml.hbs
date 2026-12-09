@@ -1,0 +1,17 @@
+# micro-contracts Configuration (Screen Spec)
+
+defaults:
+  contract:
+    output: packages/contract/{module}
+
+modules:
+  {{name}}:
+    openapi: spec/{{name}}/openapi/{{name}}.yaml
+    screen: true
+    outputs:
+      screen-navigation:
+        output: frontend/src/screens/navigation.generated.ts
+        template: spec/default/templates/screen-navigation.hbs
+      screen-events:
+        output: frontend/src/screens/events.generated.ts
+        template: spec/default/templates/screen-events.hbs

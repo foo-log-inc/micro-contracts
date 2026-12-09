@@ -69,14 +69,14 @@ paths:
             Correlation ID for distributed tracing.
             If not provided, server will generate one.
       responses:
-        '200':
+        "200":
           description: User list
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserListResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                $ref: "#/components/schemas/UserListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
     post:
       tags:
         - Users
@@ -93,22 +93,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateUserRequest'
+              $ref: "#/components/schemas/CreateUserRequest"
       responses:
-        '201':
+        "201":
           description: User created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
-        '400':
+                $ref: "#/components/schemas/User"
+        "400":
           description: Validation error
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
       parameters:
         - name: Authorization
           in: header
@@ -160,20 +160,20 @@ paths:
             Correlation ID for distributed tracing.
             If not provided, server will generate one.
       responses:
-        '200':
+        "200":
           description: User details
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
           description: User not found
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: "#/components/schemas/ProblemDetails"
     put:
       tags:
         - Users
@@ -211,28 +211,28 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateUserRequest'
+              $ref: "#/components/schemas/UpdateUserRequest"
       responses:
-        '200':
+        "200":
           description: User updated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
-        '400':
+                $ref: "#/components/schemas/User"
+        "400":
           description: Validation error
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
           description: User not found
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: "#/components/schemas/ProblemDetails"
     delete:
       tags:
         - Users
@@ -267,12 +267,12 @@ paths:
             Correlation ID for distributed tracing.
             If not provided, server will generate one.
       responses:
-        '204':
+        "204":
           description: User deleted
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /api/tenant/data:
     get:
       tags:
@@ -287,22 +287,22 @@ paths:
         - tenantIsolation
         - rateLimit
       responses:
-        '200':
+        "200":
           description: Tenant data
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TenantData'
-        '400':
+                $ref: "#/components/schemas/TenantData"
+        "400":
           description: Missing or invalid X-Tenant-Id header
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
       parameters:
         - name: Authorization
           in: header
@@ -353,24 +353,24 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateTenantDataRequest'
+              $ref: "#/components/schemas/CreateTenantDataRequest"
       responses:
-        '201':
+        "201":
           description: Data created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TenantData'
-        '400':
+                $ref: "#/components/schemas/TenantData"
+        "400":
           description: Missing or invalid X-Tenant-Id header
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
+                $ref: "#/components/schemas/ProblemDetails"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
       parameters:
         - name: Authorization
           in: header
@@ -417,16 +417,16 @@ paths:
         - requireAuth
         - requireAdmin
       responses:
-        '200':
+        "200":
           description: System statistics
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SystemStats'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+                $ref: "#/components/schemas/SystemStats"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       parameters:
         - name: Authorization
           in: header
@@ -482,18 +482,18 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SuspendUserRequest'
+              $ref: "#/components/schemas/SuspendUserRequest"
       responses:
-        '200':
+        "200":
           description: User suspended
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /api/session:
     get:
       tags:
@@ -523,18 +523,18 @@ paths:
             Correlation ID for distributed tracing.
             If not provided, server will generate one.
       responses:
-        '200':
+        "200":
           description: The current session
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Session'
-        '404':
+                $ref: "#/components/schemas/Session"
+        "404":
           description: No session with that identifier
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: "#/components/schemas/ProblemDetails"
   /api/health:
     get:
       tags:
@@ -546,12 +546,12 @@ paths:
       x-micro-contracts-method: check
       x-micro-contracts-published: true
       responses:
-        '200':
+        "200":
           description: Service healthy
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HealthStatus'
+                $ref: "#/components/schemas/HealthStatus"
       parameters:
         - name: X-Correlation-Id
           in: header
@@ -620,7 +620,7 @@ components:
         users:
           type: array
           items:
-            $ref: '#/components/schemas/User'
+            $ref: "#/components/schemas/User"
         total:
           type: integer
         hasMore:
@@ -778,20 +778,20 @@ components:
           type: array
           description: Detailed validation errors
           items:
-            $ref: '#/components/schemas/ValidationError'
+            $ref: "#/components/schemas/ValidationError"
   responses:
     Unauthorized:
       description: Unauthorized
       content:
         application/problem+json:
           schema:
-            $ref: '#/components/schemas/ProblemDetails'
+            $ref: "#/components/schemas/ProblemDetails"
     Forbidden:
       description: Forbidden
       content:
         application/problem+json:
           schema:
-            $ref: '#/components/schemas/ProblemDetails'
+            $ref: "#/components/schemas/ProblemDetails"
     TooManyRequests:
       description: Too Many Requests
       headers:
@@ -802,4 +802,4 @@ components:
       content:
         application/problem+json:
           schema:
-            $ref: '#/components/schemas/ProblemDetails'
+            $ref: "#/components/schemas/ProblemDetails"

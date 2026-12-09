@@ -4,12 +4,12 @@
  */
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
 import { styleText } from 'node:util';
 import type { CommandHandlers } from '../generated/program.js';
 import { generate, loadConfig, findConfigFile, findSpecModule, loadOpenAPISpec, lintSpec, formatLintResults } from '../generator/index.js';
 import type { GeneratorConfig, MultiModuleConfig } from '../types.js';
-import { getStarterTemplates, getScreenStarterTemplates, getLambdaStarterTemplates } from './templates.js';
+import { WritePlan, templateText } from '../ssot/write.js';
+import { readYamlFile } from '../ssot/index.js';
 import {
   runAllChecks,
   formatCheckResults,
@@ -35,6 +35,17 @@ import { commandInsights } from '../commands/insights.js';
 import { EXIT_INPUT_INVALID, EXIT_RUNTIME_MISSING, EXIT_ADAPTER_ERROR } from '../agents/index.js';
 import { VERSION } from '../version.js';
 import { dependencyGraph, undeclaredDependencies, type DependencyGraph, type ModuleDocument } from '../ssot/dependencies.js';
+
+/** The Renderer Contract of a file of templates/ written as it is. */
+const RAW_RENDERER = 'renderers/raw.renderer.yaml';
+
+/**
+ * The starter templates init writes to spec/default/templates/ (files of templates/init/ of the same name): those of
+ * every project, of a screen module (--screens) and of the AWS Lambda handler (--lambda).
+ */
+const STARTER_TEMPLATES = ['fastify-routes.hbs', 'fetch-client.hbs', 'service-stubs.hbs', 'overlay-adapter.hbs', 'overlay-stubs.hbs'];
+const SCREEN_STARTER_TEMPLATES = ['screen-navigation.hbs', 'screen-events.hbs'];
+const LAMBDA_STARTER_TEMPLATES = ['lambda-routes.hbs'];
 
 export const handlers: CommandHandlers = {
 
@@ -126,94 +137,68 @@ export const handlers: CommandHandlers = {
   init: async (name, opts) => {
     console.log(`Initializing module "${name}"${opts.screens ? ' (screen spec)' : ''}...\n`);
 
-    const specDirs = [
+    // What init prints and writes, in order: a file it makes prints "Created: <path>", a file that exists is kept.
+    const plan = new WritePlan();
+    const createDirectories = (dirs: string[]): void => {
+      for (const dir of dirs) {
+        if (!fs.existsSync(dir)) {
+          fs.mkdirSync(dir, { recursive: true });
+          plan.line(`Created: ${dir}/`);
+        }
+      }
+    };
+    const create = (file: string, renderer: string, input: unknown): void => {
+      plan.file({ file, renderer, input, keep: true }, (state) => (state === 'written' ? [`Created: ${file}`] : []));
+    };
+    // A file of templates/init/ written as it is.
+    const copy = (file: string, template: string): void => create(file, RAW_RENDERER, templateText(`templates/init/${template}`));
+
+    createDirectories([
       'spec',
       'spec/default/templates',
       'spec/_shared/openapi',
       'spec/_shared/overlays',
       `spec/${name}/openapi`,
-    ];
-
-    for (const dir of specDirs) {
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-        console.log(`Created: ${dir}/`);
-      }
-    }
+    ]);
 
     if (!opts.skipTemplates) {
-      const starterTemplates = {
-        ...getStarterTemplates(),
-        ...(opts.screens ? getScreenStarterTemplates() : {}),
-        ...(opts.lambda ? getLambdaStarterTemplates() : {}),
-      };
-      for (const [filename, content] of Object.entries(starterTemplates)) {
-        const templatePath = path.join('spec/default/templates', filename);
-        if (!fs.existsSync(templatePath)) {
-          fs.writeFileSync(templatePath, content);
-          console.log(`Created: ${templatePath}`);
-        }
+      const starterTemplates = [
+        ...STARTER_TEMPLATES,
+        ...(opts.screens ? SCREEN_STARTER_TEMPLATES : []),
+        ...(opts.lambda ? LAMBDA_STARTER_TEMPLATES : []),
+      ];
+      for (const filename of starterTemplates) {
+        copy(path.join('spec/default/templates', filename), filename);
       }
     }
 
-    const problemDetailsPath = 'spec/_shared/openapi/problem-details.yaml';
-    if (!fs.existsSync(problemDetailsPath)) {
-      fs.writeFileSync(problemDetailsPath, generateProblemDetailsSchema());
-      console.log(`Created: ${problemDetailsPath}`);
-    }
-
-    const lintRulesPath = 'spec/redocly.yaml';
-    if (!fs.existsSync(lintRulesPath)) {
-      fs.writeFileSync(lintRulesPath, generateLintRules());
-      console.log(`Created: ${lintRulesPath}`);
-    }
+    copy('spec/_shared/openapi/problem-details.yaml', 'problem-details.yaml');
+    copy('spec/redocly.yaml', 'redocly.yaml');
 
     if (opts.screens) {
-      const screenSpecDir = `spec/${name}/openapi`;
-      fs.mkdirSync(screenSpecDir, { recursive: true });
-      const screenSpecPath = path.join(screenSpecDir, `${name}.yaml`);
-      if (!fs.existsSync(screenSpecPath)) {
-        fs.writeFileSync(screenSpecPath, generateScreenSpecTemplate(name!));
-        console.log(`Created: ${screenSpecPath}`);
-      }
+      create(path.join(`spec/${name}/openapi`, `${name}.yaml`), 'renderers/init-screen-spec.renderer.yaml', { name });
     }
 
     const baseDir = path.resolve(opts.dir ?? 'src', name!);
-    const dirs = [
+    createDirectories([
       baseDir,
       path.join(baseDir, 'services'),
       path.join(baseDir, 'models'),
-    ];
+    ]);
 
-    for (const dir of dirs) {
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-        console.log(`Created: ${dir}/`);
-      }
-    }
-
-    const files: [string, string][] = [
-      [path.join(baseDir, 'db.ts'), generateDbTemplate()],
-      [path.join(baseDir, 'container.ts'), generateContainerTemplate(name!)],
-      [path.join(baseDir, 'services', 'index.ts'), '// Export service classes\n'],
-      [path.join(baseDir, 'models', 'index.ts'), '// Export models\n'],
-    ];
-
-    for (const [filePath, content] of files) {
-      if (!fs.existsSync(filePath)) {
-        fs.writeFileSync(filePath, content);
-        console.log(`Created: ${filePath}`);
-      }
-    }
+    copy(path.join(baseDir, 'db.ts'), 'db.ts');
+    create(path.join(baseDir, 'container.ts'), 'renderers/init-container.renderer.yaml', { name });
+    copy(path.join(baseDir, 'services', 'index.ts'), 'services-index.ts');
+    copy(path.join(baseDir, 'models', 'index.ts'), 'models-index.ts');
 
     const configPath = path.resolve('micro-contracts.config.yaml');
-    if (!fs.existsSync(configPath)) {
-      const configContent = opts.screens
-        ? generateScreenConfigTemplate(name!)
-        : generateConfigTemplate(name!, opts.lambda);
-      fs.writeFileSync(configPath, configContent);
-      console.log(`Created: ${configPath}`);
+    if (opts.screens) {
+      create(configPath, 'renderers/init-screen-config.renderer.yaml', { name });
+    } else {
+      create(configPath, 'renderers/init-config.renderer.yaml', { name, lambda: opts.lambda === true });
     }
+
+    await plan.write();
 
     if (opts.openapi) {
       const openapiPath = path.resolve(opts.openapi);
@@ -226,17 +211,16 @@ export const handlers: CommandHandlers = {
         ? path.resolve(opts.output)
         : path.resolve(`spec/${name}/openapi/${name}.yaml`);
 
-      fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-
-      console.log(`\nProcessing OpenAPI: ${openapiPath}`);
+      const openapi = new WritePlan();
+      openapi.line(`\nProcessing OpenAPI: ${openapiPath}`);
       const processed = processOpenAPIWithExtensions(openapiPath);
-      fs.writeFileSync(outputPath, processed.yaml);
-      console.log(`Created: ${outputPath}`);
-      console.log(`  - Added x-micro-contracts-service to ${processed.stats.servicesAdded} operations`);
-      console.log(`  - Added x-micro-contracts-method to ${processed.stats.methodsAdded} operations`);
+      openapi.file({ file: outputPath, renderer: 'renderers/yaml.renderer.yaml', input: processed.spec }, () => [`Created: ${outputPath}`]);
+      openapi.line(`  - Added x-micro-contracts-service to ${processed.stats.servicesAdded} operations`);
+      openapi.line(`  - Added x-micro-contracts-method to ${processed.stats.methodsAdded} operations`);
       if (processed.stats.services.length > 0) {
-        console.log(`  - Detected services: ${processed.stats.services.join(', ')}`);
+        openapi.line(`  - Detected services: ${processed.stats.services.join(', ')}`);
       }
+      await openapi.write();
     }
 
     console.log(`\nModule "${name}" initialized!`);
@@ -800,13 +784,12 @@ async function runLlmCommand(run: () => Promise<void | string>): Promise<void | 
 // =============================================================================
 
 function processOpenAPIWithExtensions(openapiPath: string): {
-  yaml: string;
+  spec: unknown;
   stats: { servicesAdded: number; methodsAdded: number; services: string[] };
 } {
-  const content = fs.readFileSync(openapiPath, 'utf-8');
-  // Read and written the way `generate` reads a spec (js-yaml's default schema),
-  // so what it reads from the written document is what it reads from this one.
-  const spec = yaml.load(content) as { paths?: Record<string, unknown> };
+  // Read the way `generate` reads a spec (the YAML of ssot-contracts), so what it reads from the written document is
+  // what it reads from this one.
+  const spec = readYamlFile(openapiPath) as { paths?: Record<string, unknown> };
 
   const stats = { servicesAdded: 0, methodsAdded: 0, services: new Set<string>() };
   const httpMethods = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
@@ -838,8 +821,7 @@ function processOpenAPIWithExtensions(openapiPath: string): {
     }
   }
 
-  const output = yaml.dump(spec, { lineWidth: -1 });
-  return { yaml: output, stats: { ...stats, services: Array.from(stats.services) } };
+  return { spec, stats: { ...stats, services: Array.from(stats.services) } };
 }
 
 function inferServiceFromPath(pathKey: string): string | null {
@@ -891,297 +873,6 @@ function inferMethodName(httpMethod: string, pathKey: string): string {
     case 'delete': return `delete${singularName}`;
     default: return `${httpMethod.toLowerCase()}${resourceName}`;
   }
-}
-
-function generateDbTemplate(): string {
-  return `import pg from 'pg';
-import { DBModel, PostgresDriver } from 'litedbmodel';
-
-const { Pool } = pg;
-
-let pool: pg.Pool | null = null;
-
-export function getPool(): pg.Pool {
-  if (!pool) {
-    pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      max: 20,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 2000,
-    });
-  }
-  return pool;
-}
-
-export async function initializeDb(): Promise<void> {
-  const p = getPool();
-  DBModel.setDriver(new PostgresDriver(p));
-  const client = await p.connect();
-  try {
-    await client.query('SELECT 1');
-  } finally {
-    client.release();
-  }
-}
-
-export async function closeDb(): Promise<void> {
-  if (pool) {
-    await pool.end();
-    pool = null;
-  }
-}
-
-export async function testConnection(): Promise<boolean> {
-  try {
-    const p = getPool();
-    const client = await p.connect();
-    try {
-      await client.query('SELECT 1');
-      return true;
-    } finally {
-      client.release();
-    }
-  } catch {
-    return false;
-  }
-}
-`;
-}
-
-function generateContainerTemplate(moduleName: string): string {
-  const pascalName = moduleName.charAt(0).toUpperCase() + moduleName.slice(1);
-  return `import { testConnection, closeDb } from './db.js';
-
-export interface ${pascalName}Services {
-  // example: ExampleServiceApi;
-}
-
-export interface ${pascalName}ModuleContainer {
-  services: ${pascalName}Services;
-  testConnection: () => Promise<boolean>;
-  close: () => Promise<void>;
-}
-
-export async function initialize${pascalName}Module(): Promise<${pascalName}ModuleContainer> {
-  const services: ${pascalName}Services = {};
-
-  return {
-    services,
-    testConnection,
-    close: closeDb,
-  };
-}
-`;
-}
-
-/** The config init writes: the server is the Fastify routes, or with --lambda the Lambda handler. */
-function generateConfigTemplate(moduleName: string, lambda: boolean | undefined): string {
-  const server = lambda
-    ? ['    lambda-routes:', '      output: server/src/{module}/lambda.generated.ts',
-      '      template: spec/default/templates/lambda-routes.hbs', '']
-    : ['    server-routes:', '      output: server/src/{module}/routes.generated.ts',
-      '      template: spec/default/templates/fastify-routes.hbs', '      config:',
-      '        servicesPath: fastify.services.{module}', ''];
-  return [
-    '# micro-contracts Configuration', '',
-    'defaults:', '  contract:', '    output: packages/contract/{module}', '',
-    '  contractPublic:', '    output: packages/contract-published/{module}', '',
-    '  outputs:', ...server,
-    '    frontend-api:', '      output: frontend/src/{module}/api.generated.ts',
-    '      template: spec/default/templates/fetch-client.hbs', '',
-    '    shared-client:', '      output: frontend/src/shared/{module}.api.generated.ts',
-    '      template: spec/default/templates/fetch-client.hbs', '      condition: hasPublicEndpoints', '      config:',
-    '        contractPackage: "@project/contract-published/{module}"', '',
-    'modules:', `  ${moduleName}:`, `    openapi: spec/${moduleName}/openapi/${moduleName}.yaml`, '',
-  ].join('\n');
-}
-
-function generateScreenConfigTemplate(moduleName: string): string {
-  return [
-    '# micro-contracts Configuration (Screen Spec)', '',
-    'defaults:', '  contract:', '    output: packages/contract/{module}', '',
-    'modules:', `  ${moduleName}:`, `    openapi: spec/${moduleName}/openapi/${moduleName}.yaml`,
-    '    screen: true', '    outputs:', '      screen-navigation:',
-    `        output: frontend/src/screens/navigation.generated.ts`,
-    '        template: spec/default/templates/screen-navigation.hbs', '      screen-events:',
-    `        output: frontend/src/screens/events.generated.ts`,
-    '        template: spec/default/templates/screen-events.hbs', '',
-  ].join('\n');
-}
-
-function generateProblemDetailsSchema(): string {
-  return `# RFC 9457 Problem Details
-components:
-  schemas:
-    ProblemDetails:
-      type: object
-      required: [type, title, status]
-      properties:
-        type:
-          type: string
-          format: uri
-        title:
-          type: string
-        status:
-          type: integer
-        detail:
-          type: string
-        instance:
-          type: string
-          format: uri
-        code:
-          type: string
-        traceId:
-          type: string
-        errors:
-          type: array
-          items:
-            type: object
-            properties:
-              field:
-                type: string
-              message:
-                type: string
-`;
-}
-
-/** The Redocly lint rules `init` writes to spec/redocly.yaml. */
-function generateLintRules(): string {
-  return `# Redocly lint rules for micro-contracts specs
-#
-# Run with: npx @redocly/cli lint <spec files> --config spec/redocly.yaml
-# A rule at \`error\` fails the lint; a rule at \`warn\` is reported only.
-# The rules apply to OpenAPI 3.0 and 3.1 documents alike.
-
-extends: []
-
-oas3_0Rules: &openapi
-  # OpenAPI structure
-  struct: error
-  no-unresolved-refs: error
-  operation-operationId-unique: error
-  path-parameters-defined: error
-  operation-parameters-unique: error
-  no-invalid-media-type-examples: error
-  no-invalid-schema-examples: error
-
-  # Every operation names the service and method it is generated into
-  rule/operation-service:
-    message: Operations must have x-micro-contracts-service
-    severity: error
-    subject:
-      type: Operation
-      property: x-micro-contracts-service
-      filterInParentKeys: [get, post, put, patch, delete]
-    assertions:
-      defined: true
-      nonEmpty: true
-
-  rule/operation-method:
-    message: Operations must have x-micro-contracts-method
-    severity: error
-    subject:
-      type: Operation
-      property: x-micro-contracts-method
-      filterInParentKeys: [get, post, put, patch, delete]
-    assertions:
-      defined: true
-      nonEmpty: true
-
-  # Operations should answer a server error
-  rule/operation-error-responses:
-    message: Operations should have a 5XX or default error response
-    severity: warn
-    subject:
-      type: Responses
-    assertions:
-      requireAny: ['500', '5XX', default]
-
-  # The x-micro-contracts-* names, not their short forms
-  rule/canonical-extension-prefix:
-    message: Use x-micro-contracts-* extensions (not x-service, x-method, x-public)
-    severity: warn
-    subject:
-      type: Operation
-      filterInParentKeys: [get, post, put, patch, delete]
-    assertions:
-      disallowed: [x-service, x-method, x-public]
-
-oas3_1Rules: *openapi
-`;
-}
-
-function generateScreenSpecTemplate(moduleName: string): string {
-  const pascalName = moduleName.charAt(0).toUpperCase() + moduleName.slice(1);
-  return `openapi: '3.1.0'
-info:
-  title: ${pascalName} Screen Specification
-  version: '0.1.0'
-  description: |
-    Screen contract for ${moduleName} domain.
-servers:
-  - url: /
-    description: Screen routes (client-side)
-paths:
-  /home:
-    get:
-      operationId: renderHomePage
-      security: [{session: []}]
-      x-screen-const: HOME
-      x-screen-id: SCR-001
-      x-screen-name: HomePage
-      x-back-navigation: false
-      summary: Render home page
-      responses:
-        '200':
-          description: Home page ViewModel
-          content:
-            application/json:
-              schema:
-                \$ref: '#/components/schemas/HomePageViewModel'
-          links:
-            goToSettings:
-              operationId: renderSettingsPage
-  /settings:
-    get:
-      operationId: renderSettingsPage
-      security: [{session: []}]
-      x-screen-const: SETTINGS
-      x-screen-id: SCR-002
-      x-screen-name: SettingsPage
-      x-back-navigation: true
-      summary: Render settings page
-      responses:
-        '200':
-          description: Settings page ViewModel
-          content:
-            application/json:
-              schema:
-                \$ref: '#/components/schemas/SettingsPageViewModel'
-          links:
-            goToHome:
-              operationId: renderHomePage
-components:
-  securitySchemes:
-    session:
-      type: apiKey
-      in: cookie
-      name: session
-  schemas:
-    HomePageViewModel:
-      type: object
-      required: [greeting]
-      properties:
-        greeting:
-          type: string
-    SettingsPageViewModel:
-      type: object
-      required: [theme]
-      properties:
-        theme:
-          type: string
-          enum: [light, dark]
-`;
 }
 
 function outputDependencyGraph(graph: DependencyGraph): void {

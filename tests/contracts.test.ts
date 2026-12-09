@@ -50,6 +50,7 @@ describe('Contracts', () => {
       'micro.node',
       'micro.openapi',
       'micro.operation',
+      'micro.output',
       'micro.overlay',
       'micro.reach',
       'micro.screen-operation',

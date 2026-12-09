@@ -164,23 +164,27 @@ instances:
   - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/parameters/*, when: { type: object }, id: "paths\n{1}\n{2}\nparameters\n{3}", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nparameters\n{3}" }, scope: document }
   - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/requestBody, when: { type: object }, id: "paths\n{1}\n{2}\nrequestBody", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nrequestBody" }, scope: document }
   - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/responses/*, when: { type: object }, id: "paths\n{1}\n{2}\nresponses\n{3}", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nresponses\n{3}" }, scope: document }
+  # The inputs of the files a run writes (generate, init), one member each (src/ssot/write.ts). Each file is written
+  # by a generate binding of its own, made by the run (src/ssot/config.ts: outputBindings): its Renderer Contract
+  # (renderers/), the member that is its input, its path and whether a file that exists is kept.
+  - { files: [micro-contracts.outputs.yaml], contract: micro.output@1.0.0, select: /*, id: "{1}", scope: document }
 # What the generator reads of a project: the output of the operation resolvedModules of the configuration (the
 # modules), of the operation resolvedOperations of an OpenAPI document (its operations), of the operation
 # dependencies of the configuration (the dependencies of its modules), of the operation declaredDependencies of an
 # OpenAPI document (what it declares) and of the operation reached of micro.reach (what its parts reach).
 generate:
-  - renderer: contracts/json.renderer.yaml
+  - renderer: renderers/json.renderer.yaml
     input: { contract: micro.config@1.0.0, operation: resolvedModules }
     output: resolved-modules.json
-  - renderer: contracts/json.renderer.yaml
+  - renderer: renderers/json.renderer.yaml
     input: { contract: micro.openapi@1.0.0, operation: resolvedOperations }
     output: resolved-operations.json
-  - renderer: contracts/json.renderer.yaml
+  - renderer: renderers/json.renderer.yaml
     input: { contract: micro.config@1.0.0, operation: dependencies }
     output: dependencies.json
-  - renderer: contracts/json.renderer.yaml
+  - renderer: renderers/json.renderer.yaml
     input: { contract: micro.openapi@1.0.0, operation: declaredDependencies }
     output: declared-dependencies.json
-  - renderer: contracts/json.renderer.yaml
+  - renderer: renderers/json.renderer.yaml
     input: { contract: micro.reach@1.0.0, operation: reached }
     output: reached.json

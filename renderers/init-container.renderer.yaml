@@ -1,0 +1,15 @@
+# The container of the services of a module that init writes (src/<module>/container.ts).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.init-container
+description: The starter container of a module.
+input:
+  type: object
+  required: [name]
+  properties:
+    name: { type: string, description: The name of the module. }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/init/container.ts.hbs }
+output:
+  mediaType: application/typescript

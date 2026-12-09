@@ -1,0 +1,21 @@
+import { testConnection, closeDb } from './db.js';
+
+export interface {{capitalize name}}Services {
+  // example: ExampleServiceApi;
+}
+
+export interface {{capitalize name}}ModuleContainer {
+  services: {{capitalize name}}Services;
+  testConnection: () => Promise<boolean>;
+  close: () => Promise<void>;
+}
+
+export async function initialize{{capitalize name}}Module(): Promise<{{capitalize name}}ModuleContainer> {
+  const services: {{capitalize name}}Services = {};
+
+  return {
+    services,
+    testConnection,
+    close: closeDb,
+  };
+}

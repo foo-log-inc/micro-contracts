@@ -1,0 +1,15 @@
+# The configuration init --screens writes (micro-contracts.config.yaml) for a screen module.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.init-screen-config
+description: The starter configuration of a project of one screen module.
+input:
+  type: object
+  required: [name]
+  properties:
+    name: { type: string, description: The name of the module. }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/init/screen-config.yaml.hbs }
+output:
+  mediaType: application/yaml

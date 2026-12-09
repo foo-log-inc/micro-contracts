@@ -15,6 +15,8 @@
 - module の依存の読み取りと検査（OpenAPI の文書の `x-micro-contracts-depend-on` の宣言、設定の `dependsOn` が宣言されているかの検査、`deps` の一覧・`--graph`・`--impact`・`--who-depends-on` の計算）を、ssot-contracts の Contract（contracts/ の micro.module-dependencies、micro.openapi の operation `declaredDependencies`、micro.config の operation `dependencies`）に置き換えた。`generate` と `deps` は同じ宣言を読む。
 - `extractDependencies`（公開の API）、insight-provider の module と operation の依存の辺、`generate` の deps/ の再 export の依存の読み取りを、同じ micro.openapi の operation `declaredDependencies` に置き換えた。宣言の読み取りは Contract の 1 か所である。
 - `$ref` の到達（公開の契約〔contract-published〕に残す部品と、deps/ の再 export が公開する Schema）を、micro.component の Relation `reaches` の閉包（contracts/ の micro.reach）に置き換えた。lint の到達と同じ Relation である。
+- `generate` と `init` が書く全てのファイルを、ssot-contracts の `generate` の binding で書くようにした（src/ssot/write.ts）。契約のパッケージの固定のファイル（errors・http・streams・forms・schemas/index・index）、deps/ の再 export、frontend の service の再 export、docs/openapi.generated.yaml の見出し、`init` の雛形（starter templates・設定・container など）は、renderers/ の Renderer Contract と templates/ のファイルにした（src/cli/templates.ts を削除）。型・validator・service の interface・利用者のテンプレートの出力は、生成器が作った内容を raw の Renderer Contract で書く。内容が同じファイルは書かない（`Unchanged`）。`init` と outputs の `overwrite: false` は、既にあるファイルを残す指定（`ifExists: keep`）で書く。
+- docs/openapi.generated.yaml と `init --openapi` が書く OpenAPI の文書の YAML を、js-yaml から ssot-contracts の yaml の Engine（renderers/yaml.renderer.yaml）で書くようにした。`init --openapi` と guardrails の OpenAPI の文書の探索は、文書を ssot-contracts の YAML の解析で読む。js-yaml を dependencies から除いた（試験だけが使うため devDependencies に置く）。
 
 ### 修正
 
@@ -23,6 +25,9 @@
 
 ### 利用者への影響
 
+- docs/openapi.generated.yaml（と `init --openapi` が書く文書）の YAML の書式が変わる。引用符の要る文字列（`'200'` のような数の形の key、`$ref` の値など）を二重引用符で書く（従来は単一引用符）。文書の値は変わらない。commit 済みの生成したファイルは、次の `generate` で書き換わる。
+- 生成の途中で失敗した module は、ファイルを 1 つも書かない（従来は失敗の前に作ったファイルを書いた）。`Written:`・`Unchanged:` の行は、書いたファイルと同じ内容のファイルだけを示す。
+- outputs の `overwrite: false` の出力は、ファイルが既にある場合もテンプレートを描画する（描画の誤りは生成の失敗になる）。既にあるファイルは従来どおり変えない。
 - lint の誤りと警告の並びは、Contract の規則の順になる（従来は operation の順）。各誤り・警告の内容と件数は変わらない。
 - `deps`（一覧・`--graph`・`--impact`・`--who-depends-on`・`--validate`）は、`generate` と同じく、info と各 operation の `x-micro-contracts-depend-on` のうち `<module>.<service>.<method>` の形（`.` で区切った 3 つの部分）の宣言を、重複を除いて読む。従来は info の宣言だけを、形によらず読んでいた。operation だけに宣言した依存は一覧と影響範囲に現れ、3 つの部分でない宣言（例: `core.User`）は現れない。`dependsOn` に 3 つの部分でない依存を書いた設定は、`deps --validate` でも拒否する（`generate` は従来から拒否していた）。
 - 公開の operation（`x-micro-contracts-published: true`）から到達する Schema の `$ref` が、この文書の部品（`#/components/<section>/<name>`）を指さない場合、従来の lint は `$ref '<値>' does not point at a component of this spec` の誤りで異常終了していた。lint はその `$ref` を辿らずに検査を続ける（`generate` は従来どおり、型の生成でその `$ref` を誤りにする）。

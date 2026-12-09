@@ -6,7 +6,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
+import { readYamlFile } from '../ssot/index.js';
 import { spawn } from 'child_process';
 import type { CheckResult, CheckOptions } from './types.js';
 import { findConfigFile, loadConfig } from '../generator/index.js';
@@ -65,8 +65,7 @@ export async function findOpenAPISpecs(_options: CheckOptions): Promise<string[]
     // Filter to only OpenAPI specs (have openapi and paths fields)
     for (const match of matches) {
       try {
-        const content = fs.readFileSync(match, 'utf-8');
-        const doc = yaml.load(content) as Record<string, unknown>;
+        const doc = readYamlFile(match) as Record<string, unknown>;
         // Must have both 'openapi' version and 'paths' to be a full spec
         if (doc && typeof doc === 'object' && 'openapi' in doc && 'paths' in doc) {
           specFiles.push(match);

@@ -1,0 +1,10 @@
+# A value as YAML: an OpenAPI document micro-contracts writes (openapi.generated.yaml, init --openapi).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.yaml
+description: Serializes a value as YAML, no line folded.
+input: true
+renderer:
+  engine: yaml
+output:
+  mediaType: application/yaml

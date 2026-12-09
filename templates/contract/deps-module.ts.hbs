@@ -1,0 +1,13 @@
+/**
+ * Auto-generated from x-micro-contracts-depend-on - DO NOT EDIT
+ * Source module: {{source}}
+ * Target module: {{target}}
+ * Dependencies: {{join dependencies ", "}}
+ */
+
+// Types reached by the declared dependencies of {{target}} (contract-published)
+export type {
+{{#each exported}}
+  {{this}},
+{{/each}}
+} from '{{importPrefix}}/schemas/types.js';

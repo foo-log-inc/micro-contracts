@@ -15,7 +15,6 @@ import {
   buildTemplateContext,
   lintSpec,
 } from '../src/generator/index.js';
-import { getStarterTemplates } from '../src/cli/templates.js';
 import type { MultiModuleConfig, OpenAPISpec } from '../src/types.js';
 import { resolveOperations } from '../src/ssot/index.js';
 
@@ -1535,7 +1534,7 @@ paths: {}
       config: MultiModuleConfig,
       services: Record<string, Record<string, unknown>>,
     ) {
-      fs.writeFileSync(path.join(tmpDir, 'fastify-routes.hbs'), getStarterTemplates()['fastify-routes.hbs']);
+      fs.copyFileSync(path.resolve(__dirname, '..', 'templates/init/fastify-routes.hbs'), path.join(tmpDir, 'fastify-routes.hbs'));
       config.defaults!.outputs = {
         'server-routes': {
           output: path.join(tmpDir, 'server/routes.generated.ts'),

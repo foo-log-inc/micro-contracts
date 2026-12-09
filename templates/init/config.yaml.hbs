@@ -1,0 +1,36 @@
+# micro-contracts Configuration
+
+defaults:
+  contract:
+    output: packages/contract/{module}
+
+  contractPublic:
+    output: packages/contract-published/{module}
+
+  outputs:
+{{#if lambda}}
+    lambda-routes:
+      output: server/src/{module}/lambda.generated.ts
+      template: spec/default/templates/lambda-routes.hbs
+{{else}}
+    server-routes:
+      output: server/src/{module}/routes.generated.ts
+      template: spec/default/templates/fastify-routes.hbs
+      config:
+        servicesPath: fastify.services.{module}
+{{/if}}
+
+    frontend-api:
+      output: frontend/src/{module}/api.generated.ts
+      template: spec/default/templates/fetch-client.hbs
+
+    shared-client:
+      output: frontend/src/shared/{module}.api.generated.ts
+      template: spec/default/templates/fetch-client.hbs
+      condition: hasPublicEndpoints
+      config:
+        contractPackage: "@project/contract-published/{module}"
+
+modules:
+  {{name}}:
+    openapi: spec/{{name}}/openapi/{{name}}.yaml

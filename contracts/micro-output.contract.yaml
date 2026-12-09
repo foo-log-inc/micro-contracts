@@ -1,0 +1,10 @@
+id: micro.output
+version: 1.0.0
+typeName: Output
+authority: |
+  The input of the Renderer Contract of a file micro-contracts writes (generate, and init): a text written as it is
+  (renderers/raw.renderer.yaml), a value serialized (renderers/yaml.renderer.yaml), or the values a template of
+  templates/ reads. The writing of a run (src/ssot/write.ts) places the inputs of its files in one document, one
+  member each, and writes each file by a generate binding that names its Renderer Contract and its member. The
+  Schema accepts every value: the input is checked by the Renderer Contract.
+schema: {}

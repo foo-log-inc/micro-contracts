@@ -246,16 +246,43 @@ type GenerateBinding = NonNullable<Config['generate']>[number];
 
 /**
  * The generate bindings of contracts/ssot.config.yaml whose input is the operation `operation` of the Contract
- * `contract`, with their Renderer
- * Contract read from `contractsDir` (where the Contracts are mounted, in place of contracts/) and their output placed
- * below `outputDir`. They run with `content` only: src/ssot/ reads the output, and nothing is written.
+ * `contract`, with their Renderer Contract read below `embeddedDir` (where the embedded files are mounted, each at its
+ * path in the repository) and their output placed below it. They run with `content` only: src/ssot/ reads the output,
+ * and nothing is written.
  */
-export function generateBindings(contract: string, operation: string, contractsDir: string, outputDir: string): GenerateBinding[] {
+export function generateBindings(contract: string, operation: string, embeddedDir: string): GenerateBinding[] {
   return (STATIC.generate ?? []).filter((binding) => binding.input.contract === contract && binding.input.operation === operation).map((binding) => ({
     ...binding,
-    renderer: `${contractsDir}/${binding.renderer.slice('contracts/'.length)}`,
-    output: `${outputDir}/${binding.output}`,
+    renderer: `${embeddedDir}/${binding.renderer}`,
+    output: `${embeddedDir}/${binding.output}`,
   }));
+}
+
+/** The bindings of the inputs of the files a run writes, the document of them at `file` (a path of a source). */
+export function outputBindings(file: string): Binding[] {
+  return boundUnder('micro-contracts.outputs.yaml', file);
+}
+
+/** A file a run writes: where, its Renderer Contract (a file of renderers/) and whether a file that exists is kept. */
+export interface OutputPlan {
+  /** The file: absolute, or relative to the working directory */
+  file: string;
+  renderer: string;
+  keep?: boolean;
+}
+
+/**
+ * The generate binding that writes the file `plan`, whose input is the member `member` of the document of the inputs
+ * (outputBindings), with its Renderer Contract read below `embeddedDir`: the file at its path below the root of every
+ * source, and with `keep` a file that exists is left as it is (ifExists: keep).
+ */
+export function outputBinding(plan: OutputPlan, member: string, embeddedDir: string): GenerateBinding {
+  return {
+    renderer: `${embeddedDir}/${plan.renderer}`,
+    input: { contract: 'micro.output@1.0.0', forEach: 'instance', include: [member] },
+    output: sourcePath(plan.file).slice(1),
+    ...(plan.keep ? { ifExists: 'keep' as const } : {}),
+  };
 }
 
 /** The files the bindings of the dependencies of a project are bound under in contracts/ssot.config.yaml. */

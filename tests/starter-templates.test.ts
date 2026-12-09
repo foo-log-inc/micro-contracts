@@ -3,7 +3,7 @@
  *
  * The starter templates are what `micro-contracts init` writes to
  * spec/default/templates/ (the Lambda handler's with --lambda). These tests
- * render them from getStarterTemplates() and getLambdaStarterTemplates() — the
+ * render them from the files of templates/init/ — the
  * content init writes — and run the code they generate.
  */
 
@@ -16,10 +16,15 @@ import { Writable } from 'stream';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import multipart from '@fastify/multipart';
 import { generate } from '../src/generator/index.js';
-import { getStarterTemplates, getLambdaStarterTemplates } from '../src/cli/templates.js';
 import type { MultiModuleConfig, OutputConfig } from '../src/types.js';
 
 const REPO_ROOT = path.resolve(__dirname, '..');
+
+/** The starter templates `init --lambda` writes, by file name: the files of templates/init/ of those names. */
+function starterTemplates(): Record<string, string> {
+  const files = ['fastify-routes.hbs', 'fetch-client.hbs', 'service-stubs.hbs', 'overlay-adapter.hbs', 'overlay-stubs.hbs', 'lambda-routes.hbs'];
+  return Object.fromEntries(files.map((file) => [file, fs.readFileSync(path.join(REPO_ROOT, 'templates/init', file), 'utf-8')]));
+}
 
 describe('starter templates', () => {
   let tmpDir: string;
@@ -44,7 +49,7 @@ describe('starter templates', () => {
   async function generateProject(spec: string, overlays: Record<string, string> = {}): Promise<void> {
     const templatesDir = path.join(tmpDir, 'templates');
     fs.mkdirSync(templatesDir, { recursive: true });
-    for (const [file, content] of Object.entries({ ...getStarterTemplates(), ...getLambdaStarterTemplates() })) {
+    for (const [file, content] of Object.entries(starterTemplates())) {
       fs.writeFileSync(path.join(templatesDir, file), content);
     }
     fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(tmpDir, 'node_modules'), 'dir');
@@ -148,7 +153,7 @@ describe('starter templates', () => {
     // The example project is generated with what init --lambda writes, so the
     // code it type-checks is the code every new project starts from.
     const examplesDir = path.join(REPO_ROOT, 'examples/spec/default/templates');
-    const starter = { ...getStarterTemplates(), ...getLambdaStarterTemplates() };
+    const starter = starterTemplates();
 
     expect(fs.readdirSync(examplesDir).sort()).toEqual(Object.keys(starter).sort());
     for (const [file, content] of Object.entries(starter)) {

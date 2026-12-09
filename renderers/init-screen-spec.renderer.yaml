@@ -1,0 +1,15 @@
+# The screen specification init --screens writes (spec/<module>/openapi/<module>.yaml).
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.init-screen-spec
+description: The starter screen specification of a module.
+input:
+  type: object
+  required: [name]
+  properties:
+    name: { type: string, description: The name of the module. }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/init/screen-spec.yaml.hbs }
+output:
+  mediaType: application/yaml
