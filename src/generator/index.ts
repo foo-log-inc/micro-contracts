@@ -24,7 +24,8 @@ import { loadOpenAPISpec, readYamlFile, resolveModules, resolveOperations, withM
 import { generateTypes, operationTypeNames } from './typeGenerator.js';
 import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
-import { lintSpec, formatLintResults } from './linter.js';
+import { lintSpec } from '../ssot/lint.js';
+import { formatLintResults } from '../cli/format.js';
 import { 
   processOverlays, 
   generateExtensionInterfaces,
@@ -42,7 +43,8 @@ import { extractDependencies, collectReachableComponents } from '../types.js';
 export { generateTypes } from './typeGenerator.js';
 export { generateSchemas } from './schemaGenerator.js';
 export { generateServiceInterfaces } from './serviceGenerator.js';
-export { lintSpec, formatLintResults } from './linter.js';
+export { lintSpec } from '../ssot/lint.js';
+export { formatLintResults } from '../cli/format.js';
 export { processOverlays, generateExtensionInterfaces } from './overlayProcessor.js';
 export { buildTemplateContext, renderTemplate } from './templateProcessor.js';
 export type { ScreenContext, ScreenLink, ScreenAction, ScreenInteraction, TemplateContext } from './templateProcessor.js';

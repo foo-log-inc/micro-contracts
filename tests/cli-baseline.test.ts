@@ -168,6 +168,16 @@ describe('CLI baseline: the CLI does what the CLI before the replacement did', (
     expect(coverage.errorSites).toHaveLength(45);
   });
 
+  it('every lint code occurs in the runs of the CLI, reported by the Contracts of the lint', () => {
+    // The lint reports what the invariants of micro.lint and micro.service-lint find (docs/lint-rules-mapping.md):
+    // every place a code was reported is reported by the CLI that runs them.
+    const texts = first.entries.map((e) => `${e.stdout}\n${e.stderr}`);
+    const missing = coverage.lintSites
+      .filter((site) => !texts.some((t) => new RegExp(site.pattern, 'm').test(t)))
+      .map((site) => `${site.code} ${site.source}`);
+    expect(missing).toEqual([]);
+  });
+
   it('every exit code the contract declares occurs in the baseline', () => {
     const contract = yaml.load(fs.readFileSync(path.join(repoRoot, 'cli-contract.yaml'), 'utf8')) as {
       command_sets: Record<string, { commands: Record<string, { exits?: Record<string, unknown> }> }>;

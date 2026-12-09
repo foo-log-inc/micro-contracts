@@ -1,0 +1,46 @@
+id: micro.service-lint
+version: 1.0.0
+typeName: ServiceLint
+extends: micro.lint@1.0.0
+authority: |
+  The lint of the OpenAPI document of a module of services (a module that is not modules.<name>.screen: true):
+  the rules of micro.lint, and the rules that name the service and the method of each operation, which the
+  routes, the service interfaces and the template contexts are keyed by (a screen module reads its operations
+  through the screen context instead).
+behaviors:
+  missingService:
+    kind: invariant
+    code: MISSING_X_SERVICE
+    description: "An operation has x-micro-contracts-service: without it, the operation is dropped from routes and services."
+    source: |
+      @behavior static missingService(self: Self, scan: Lint$findings[]): VerdictWithItems {
+        const items: VerdictItem[] = (scan[0]?.findings ?? ([] as { code: string; path: string; reason: string }[])).filter((f) => f.code === "MISSING_X_SERVICE").map((f) => ({ path: f.path, reason: f.reason }));
+        return { valid: items.length === 0, reason: "", items: items };
+      }
+  invalidService:
+    kind: invariant
+    code: INVALID_X_SERVICE
+    description: "The x-micro-contracts-service of an operation is a TypeScript identifier: it is used verbatim in generated type and interface names."
+    source: |
+      @behavior static invalidService(self: Self, scan: Lint$findings[]): VerdictWithItems {
+        const items: VerdictItem[] = (scan[0]?.findings ?? ([] as { code: string; path: string; reason: string }[])).filter((f) => f.code === "INVALID_X_SERVICE").map((f) => ({ path: f.path, reason: f.reason }));
+        return { valid: items.length === 0, reason: "", items: items };
+      }
+  missingMethod:
+    kind: invariant
+    code: MISSING_X_METHOD
+    description: "An operation has x-micro-contracts-method: without it, the operation is dropped from routes and services."
+    source: |
+      @behavior static missingMethod(self: Self, scan: Lint$findings[]): VerdictWithItems {
+        const items: VerdictItem[] = (scan[0]?.findings ?? ([] as { code: string; path: string; reason: string }[])).filter((f) => f.code === "MISSING_X_METHOD").map((f) => ({ path: f.path, reason: f.reason }));
+        return { valid: items.length === 0, reason: "", items: items };
+      }
+  invalidMethod:
+    kind: invariant
+    code: INVALID_X_METHOD
+    description: "The x-micro-contracts-method of an operation is a TypeScript identifier: it is used verbatim in generated method and type names."
+    source: |
+      @behavior static invalidMethod(self: Self, scan: Lint$findings[]): VerdictWithItems {
+        const items: VerdictItem[] = (scan[0]?.findings ?? ([] as { code: string; path: string; reason: string }[])).filter((f) => f.code === "INVALID_X_METHOD").map((f) => ({ path: f.path, reason: f.reason }));
+        return { valid: items.length === 0, reason: "", items: items };
+      }

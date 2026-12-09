@@ -46,7 +46,9 @@ behaviors:
       turn) resolved; the request body generated code carries (one JSON value, or a form of fields and files);
       the response a successful call returns (the lowest 2xx status code, or else 2XX, or else default) and its
       body (one JSON value, or a stream of events with their discriminator); the JSON body of every other
-      response. Each value is given by its position in the document (the JSON Pointer tokens). An operation that
+      response; whether the operation has a value (one that is not false, 0, "" or null: the operations the lint
+      checks). Each value is
+      given by its position in the document (the JSON Pointer tokens). An operation that
       cannot be read so has the error that says why, the first in the order the operation is read: no
       operation, a parameter (its reference, or declared twice), the reference of the request body, of each
       response, no success response, the body of the success response (a media type generated code cannot
@@ -56,7 +58,7 @@ behaviors:
       are, the parameters an overlay injects) are each given with its $ref resolved, or the error of the
       reference.
     source: |
-      @behavior static resolvedOperations(self: Self, nodes: OpenApiNode[]): { operations: { path: string; method: string; error: string; parameters: string[][]; requestBody: string[] | null; responses: { statusCode: string; at: string[] }[]; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string }; success: { statusCode: string; status: Int; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string } }; otherResponses: { statusCode: string; json: boolean; schema: string[] | null }[] }[]; parameters: { at: string[]; pre: string; post: string }[] } {
+      @behavior static resolvedOperations(self: Self, nodes: OpenApiNode[]): { operations: { path: string; method: string; present: boolean; error: string; parameters: string[][]; requestBody: string[] | null; responses: { statusCode: string; at: string[] }[]; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string }; success: { statusCode: string; status: Int; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string } }; otherResponses: { statusCode: string; json: boolean; schema: string[] | null }[] }[]; parameters: { at: string[]; pre: string; post: string }[] } {
         // Each object at its position (what it is, and the names of its position), and its reference: a $ref that is not
         // a string is named by its position (a name no reference has, starting with a line feed), so that each is told
         // apart, and is shown as its JSON text.
@@ -294,7 +296,7 @@ behaviors:
           ...((row.names ?? ([] as string[])).includes("patch") ? [{ p: row.p, m: "patch" }] : ([] as { p: string; m: string }[])),
           ...((row.names ?? ([] as string[])).includes("delete") ? [{ p: row.p, m: "delete" }] : ([] as { p: string; m: string }[])),
         ], [] as { p: string; m: string }[]);
-        const operations: { path: string; method: string; error: string; parameters: string[][]; requestBody: string[] | null; responses: { statusCode: string; at: string[] }[]; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string }; success: { statusCode: string; status: Int; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string } }; otherResponses: { statusCode: string; json: boolean; schema: string[] | null }[] }[] = ops.map((o) => {
+        const operations: { path: string; method: string; present: boolean; error: string; parameters: string[][]; requestBody: string[] | null; responses: { statusCode: string; at: string[] }[]; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string }; success: { statusCode: string; status: Int; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string } }; otherResponses: { statusCode: string; json: boolean; schema: string[] | null }[] }[] = ops.map((o) => {
           const methodName = o.m === "get" ? "GET" : o.m === "post" ? "POST" : o.m === "put" ? "PUT" : o.m === "patch" ? "PATCH" : "DELETE";
           const location = methodName + " " + o.p;
           const item = pathNodes.filter((x) => x.p === o.p);
@@ -396,6 +398,7 @@ behaviors:
           return {
             path: o.p,
             method: o.m,
+            present: present,
             error: errors[0] ?? "",
             parameters: parameterList,
             requestBody: !requested ? null : requestChain.length > 0 ? ["components", "requestBodies", (requestChain[0]?.name ?? "")] : ["paths", o.p, o.m, "requestBody"],

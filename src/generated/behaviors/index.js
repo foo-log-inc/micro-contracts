@@ -2,39 +2,48 @@
 import * as module0 from "./micro.component@1.0.0.js";
 import * as module1 from "./micro.config@1.0.0.js";
 import * as module2 from "./micro.guardrails@1.0.0.js";
-import * as module3 from "./micro.module@1.0.0.js";
-import * as module4 from "./micro.node@1.0.0.js";
-import * as module5 from "./micro.openapi@1.0.0.js";
-import * as module6 from "./micro.operation@1.0.0.js";
-import * as module7 from "./micro.overlay@1.0.0.js";
-import * as module8 from "./micro.screen-operation@1.0.0.js";
+import * as module3 from "./micro.lint@1.0.0.js";
+import * as module4 from "./micro.module@1.0.0.js";
+import * as module5 from "./micro.node@1.0.0.js";
+import * as module6 from "./micro.openapi@1.0.0.js";
+import * as module7 from "./micro.operation@1.0.0.js";
+import * as module8 from "./micro.overlay@1.0.0.js";
+import * as module9 from "./micro.screen-operation@1.0.0.js";
+import * as module10 from "./micro.service-lint@1.0.0.js";
 
 export const compiledBehaviors = {
+  "micro.component@1.0.0": module0,
   "micro.config@1.0.0": module1,
-  "micro.module@1.0.0": module3,
-  "micro.openapi@1.0.0": module5,
+  "micro.lint@1.0.0": module3,
+  "micro.module@1.0.0": module4,
+  "micro.openapi@1.0.0": module6,
+  "micro.service-lint@1.0.0": module10,
 };
 
 export const validators = {
   "micro.component@1.0.0": module0.validate,
   "micro.config@1.0.0": module1.validate,
   "micro.guardrails@1.0.0": module2.validate,
-  "micro.module@1.0.0": module3.validate,
-  "micro.node@1.0.0": module4.validate,
-  "micro.openapi@1.0.0": module5.validate,
-  "micro.operation@1.0.0": module6.validate,
-  "micro.overlay@1.0.0": module7.validate,
-  "micro.screen-operation@1.0.0": module8.validate,
+  "micro.lint@1.0.0": module3.validate,
+  "micro.module@1.0.0": module4.validate,
+  "micro.node@1.0.0": module5.validate,
+  "micro.openapi@1.0.0": module6.validate,
+  "micro.operation@1.0.0": module7.validate,
+  "micro.overlay@1.0.0": module8.validate,
+  "micro.screen-operation@1.0.0": module9.validate,
+  "micro.service-lint@1.0.0": module10.validate,
 };
 
 export const valueCheckers = {
   "micro.component@1.0.0": module0.checkValue,
   "micro.config@1.0.0": module1.checkValue,
   "micro.guardrails@1.0.0": module2.checkValue,
-  "micro.module@1.0.0": module3.checkValue,
-  "micro.node@1.0.0": module4.checkValue,
-  "micro.openapi@1.0.0": module5.checkValue,
-  "micro.operation@1.0.0": module6.checkValue,
-  "micro.overlay@1.0.0": module7.checkValue,
-  "micro.screen-operation@1.0.0": module8.checkValue,
+  "micro.lint@1.0.0": module3.checkValue,
+  "micro.module@1.0.0": module4.checkValue,
+  "micro.node@1.0.0": module5.checkValue,
+  "micro.openapi@1.0.0": module6.checkValue,
+  "micro.operation@1.0.0": module7.checkValue,
+  "micro.overlay@1.0.0": module8.checkValue,
+  "micro.screen-operation@1.0.0": module9.checkValue,
+  "micro.service-lint@1.0.0": module10.checkValue,
 };

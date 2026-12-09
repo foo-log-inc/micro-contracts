@@ -11,7 +11,7 @@ import { CONTRACTS } from '../generated/contracts/index.js';
 type Binding = Config['instances'][number];
 
 /** The documents of a micro-contracts project that Contracts describe. */
-export type DocumentKind = 'config' | 'guardrails' | 'overlay' | 'openapi';
+export type DocumentKind = 'config' | 'guardrails' | 'overlay' | 'openapi' | 'lint';
 
 const CONFIG_FILE = 'contracts/ssot.config.yaml';
 const [STATIC] = parseYaml(CONTRACTS[CONFIG_FILE]!, CONFIG_FILE) as [Config];
@@ -25,11 +25,18 @@ const BOUND_FILE: Readonly<Record<DocumentKind, string>> = {
   guardrails: 'micro-contracts.guardrails.yaml',
   overlay: 'overlay.yaml',
   openapi: 'openapi.yaml',
+  lint: 'openapi-lint.yaml',
 };
 
-/** The operations of a screen module are bound to the Contract of a screen instead. */
+/**
+ * The Contracts a screen module binds instead (modules.<name>.screen): its operations, and its lint (a screen module
+ * does not name a service and a method of its operations).
+ */
 const OPERATION = 'micro.operation@1.0.0';
-const SCREEN_OPERATION = 'micro.screen-operation@1.0.0';
+const SCREEN_CONTRACTS: Readonly<Record<string, string>> = {
+  [OPERATION]: 'micro.screen-operation@1.0.0',
+  'micro.service-lint@1.0.0': 'micro.lint@1.0.0',
+};
 
 /** The OpenAPI document, and the objects of it that its operation resolvedOperations reads at their positions. */
 const OPENAPI = 'micro.openapi@1.0.0';
@@ -97,7 +104,7 @@ export function withModuleInputsFromConfigDir<T extends ModuleInputs>(config: T,
 type OverlayRule = NonNullable<NonNullable<Binding['compose']>['overlay']>[number];
 
 export interface BindingOptions {
-  /** For an OpenAPI document: whether it is the document of a screen module (modules.<name>.screen). */
+  /** For an OpenAPI document and its lint: whether it is the document of a screen module (modules.<name>.screen). */
   screen?: boolean;
   /** For an OpenAPI document: the rules that lay the overlays of its module over its operations (overlayRules). */
   overlays?: OverlayRule[];
@@ -105,14 +112,15 @@ export interface BindingOptions {
 
 /**
  * The bindings of the document of `kind` at `file` (a path of a source, sourcePath). The objects of an OpenAPI
- * document that resolvedOperations reads (micro.node) are bound only where it runs (operationBindings).
+ * document that resolvedOperations reads (micro.node) are bound only where it runs (operationBindings); the bindings
+ * of the kind lint bind the document the lint checks (src/ssot/lint.ts).
  */
 export function bindingsOf(kind: DocumentKind, file: string, options: BindingOptions = {}): Binding[] {
   return STATIC.instances
-    .filter((binding) => binding.files?.[0] === BOUND_FILE[kind] && binding.contract !== NODE)
+    .filter((binding) => binding.files?.[0] === BOUND_FILE[kind] && (kind !== 'openapi' || binding.contract !== NODE))
     .map(({ files: _files, ...binding }) => ({
       ...binding,
-      contract: options.screen && binding.contract === OPERATION ? SCREEN_OPERATION : binding.contract,
+      contract: (options.screen ? SCREEN_CONTRACTS[binding.contract] : undefined) ?? binding.contract,
       ...(options.overlays?.length ? { compose: { ...binding.compose, overlay: options.overlays } } : {}),
       paths: [file],
     }));

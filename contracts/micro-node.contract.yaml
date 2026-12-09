@@ -2,17 +2,32 @@ id: micro.node
 version: 1.0.0
 typeName: OpenApiNode
 authority: |
-  An object of an OpenAPI document that the operation resolvedOperations of micro.openapi reads: a path item,
-  an operation, a parameter, a request body, a response, a media type, the schema of a form and its
-  properties, the event of a stream and their discriminators, the components they reference, and a parameter
-  listed under x-micro-contracts-parameters. The bindings of contracts/ssot.config.yaml select each one at
-  its position and add the members x-micro-contracts-node (what it is) and the names of its position
-  (x-micro-contracts-node-path, -method, -index, -status, -media, -component and -property). Every member it
-  reads is of any value, so that it accepts every object: what a value means is decided by
-  resolvedOperations, as the generator has always read it.
+  An object of an OpenAPI document that a Behavior reads at its position. The operation resolvedOperations of
+  micro.openapi reads a path item, an operation, a parameter, a request body, a response, a media type, the
+  schema of a form and its properties, the event of a stream and their discriminators, the components they
+  reference, and a parameter listed under x-micro-contracts-parameters (the bindings of openapi.yaml). The lint
+  (micro.lint) reads an operation, an element of its x-events and x-interactions, an x-event object, a link of
+  a response, and every object below the position of a schema (the bindings of openapi-lint.yaml). The
+  bindings of contracts/ssot.config.yaml select each one at its position and add the members
+  x-micro-contracts-node (what it is) and the names of its position (x-micro-contracts-node-path, -method,
+  -index, -status, -media, -component and -property; for an object below a schema, -root, the position of the
+  schema, and -rest, the position below it, their names joined by a line feed). Every member it reads is of
+  any value, so that it accepts every object: what a value means is decided by the Behavior that reads it, as
+  the generator has always read it.
 schema:
   type: object
+  required: [x-micro-contracts-node]
   properties:
+    x-micro-contracts-node: { type: string, description: What the object is. }
+    x-micro-contracts-node-path: { type: string, description: The path of the path item it is in. }
+    x-micro-contracts-node-method: { type: string, description: The method of the operation it is in. }
+    x-micro-contracts-node-index: { type: string, description: Its index in the list it is an element of. }
+    x-micro-contracts-node-status: { type: string, description: The status of the response it is in. }
+    x-micro-contracts-node-media: { type: string, description: The media type it is in. }
+    x-micro-contracts-node-component: { type: string, description: The name of the component it is in. }
+    x-micro-contracts-node-property: { type: string, description: The name of the property or link it is. }
+    x-micro-contracts-node-root: { type: string, description: The position of the schema it is below. }
+    x-micro-contracts-node-rest: { type: string, description: Its position below that schema. }
     get: {}
     post: {}
     put: {}
@@ -35,9 +50,22 @@ schema:
     contentMediaType: {}
     nullable: {}
     properties: {}
+    required: {}
     allOf: {}
     oneOf: {}
     anyOf: {}
     const: {}
     enum: {}
     items: {}
+    operationId: {}
+    x-micro-contracts-service: {}
+    x-micro-contracts-method: {}
+    x-micro-contracts-published: {}
+    x-micro-contracts-non-exportable: {}
+    x-private: {}
+    x-screen-id: {}
+    x-screen-const: {}
+    x-screen-name: {}
+    x-events: {}
+    x-event: {}
+    x-interactions: {}

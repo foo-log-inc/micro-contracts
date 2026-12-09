@@ -13,7 +13,7 @@
 import { describe, it, expect } from 'vitest';
 import Handlebars from 'handlebars';
 import { buildTemplateContext } from '../src/generator/templateProcessor.js';
-import { lintSpec } from '../src/generator/linter.js';
+import { lintSpec } from '../src/ssot/lint.js';
 import { resolveModuleConfig } from '../src/types.js';
 import type { OpenAPISpec } from '../src/types.js';
 

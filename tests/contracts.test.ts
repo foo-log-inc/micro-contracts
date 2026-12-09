@@ -44,12 +44,14 @@ describe('Contracts', () => {
       'micro.component',
       'micro.config',
       'micro.guardrails',
+      'micro.lint',
       'micro.module',
       'micro.node',
       'micro.openapi',
       'micro.operation',
       'micro.overlay',
       'micro.screen-operation',
+      'micro.service-lint',
     ]);
     for (const id of CONTRACT_IDS) {
       expect(resolveContract(id).id).toBe(id);
@@ -60,8 +62,10 @@ describe('Contracts', () => {
       { instances: { contract: string }[] },
     ];
     const bound = new Set(config.instances.map((b) => b.contract.split('@')[0]));
-    // A screen module binds its operations to micro.screen-operation instead of micro.operation (src/ssot/config.ts).
+    // A screen module binds its operations to micro.screen-operation instead of micro.operation, and its lint to
+    // micro.lint instead of micro.service-lint (src/ssot/config.ts).
     bound.add('micro.screen-operation');
+    bound.add('micro.lint');
     expect([...bound].sort()).toEqual([...CONTRACT_IDS].sort());
   });
 
@@ -109,5 +113,53 @@ describe('Contracts', () => {
       'openapi:accepted': expect.any(Number),
     });
     console.log(`documents compared: ${JSON.stringify(counts)}`);
+  });
+});
+
+/**
+ * docs/lint-rules-mapping.md names, for every place the lint reports a code (test/fixtures/cli-baseline/coverage.json:
+ * the 23 places of the 21 codes of the lint before the Contracts), the invariant of the Contract that reports it.
+ */
+describe('Lint rules', () => {
+  it('every lint rule has its Contract rule', () => {
+    const decode = (text: string) => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    const rows = fs
+      .readFileSync(path.join(REPO_ROOT, 'docs', 'lint-rules-mapping.md'), 'utf-8')
+      .split('\n')
+      .filter((line) => /^\| [A-Z_]+ \|/.test(line))
+      .map((line) => {
+        const [code, message, contract, invariant, severity] = line.split(' | ').map((cell) => decode(cell.replace(/^\| | \|$/g, '')));
+        return { code: code!, message: message!, contract: contract!, invariant: invariant!, severity: severity! };
+      });
+    const coverage = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, 'test', 'fixtures', 'cli-baseline', 'coverage.json'), 'utf-8'),
+    ) as { lintSites: { code: string; pattern: string }[] };
+
+    // One row for each place, in the order of the places.
+    expect(rows).toHaveLength(23);
+    expect(new Set(rows.map((r) => r.code)).size).toBe(21);
+    const unmatched = coverage.lintSites.filter(
+      // A placeholder of the message (<name>, <index>) stands for any value: an index is a number.
+      (site) => !rows.some((r) => r.code === site.code && new RegExp(site.pattern).test(`[${r.code}] ${r.message.replace(/<[^>]+>/g, '0')}`)),
+    );
+    expect(unmatched.map((site) => `${site.code} ${site.pattern}`)).toEqual([]);
+
+    // The invariant exists in the Contract, with the code and the severity of the row.
+    const declared = new Map(
+      Object.entries(CONTRACTS)
+        .filter(([file]) => file.endsWith('.contract.yaml'))
+        .map(([file, text]) => parseYaml(text, file)[0] as { id: string; behaviors?: Record<string, { code?: string }> })
+        .map((contract) => [contract.id, contract.behaviors ?? {}] as const),
+    );
+    const missing: string[] = [];
+    for (const row of rows) {
+      const behavior = resolveContract(row.contract).behaviors.find((b) => b.name === row.invariant);
+      const definedIn = behavior?.definedIn.id.split('@')[0] ?? '';
+      const code = declared.get(definedIn)?.[row.invariant]?.code;
+      if (behavior?.kind !== 'invariant' || code !== row.code || (behavior.severity ?? 'error') !== row.severity) {
+        missing.push(`${row.code}: ${row.contract} ${row.invariant} (${behavior?.kind ?? 'absent'}, code ${code}, severity ${behavior?.severity})`);
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });

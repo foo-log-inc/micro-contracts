@@ -564,82 +564,6 @@ export function extractDependencies(spec: OpenAPISpec): ModuleDependencies {
 }
 
 /**
- * Walk a schema graph, visiting the schema and every subschema reachable from
- * it: properties, array items, additionalProperties, allOf/oneOf/anyOf members,
- * and the targets of $ref.
- *
- * The single traversal of the schema graph. Everything that asks a question
- * about "this schema and everything it pulls in" goes through here, so a branch
- * can never be reachable for one question and invisible to another — which is
- * how an x-private schema behind additionalProperties reached the published
- * contract while passing the x-private check.
- *
- * `visit` receives each resolved (non-reference) schema and, when the schema
- * was reached through a $ref, its component name. Returning false from `visit`
- * stops the walk.
- */
-function walkSchemaGraph(
-  schema: SchemaObject | ReferenceObject,
-  spec: OpenAPISpec,
-  visit: (schema: SchemaObject, refName?: string) => boolean | void,
-  visited = new Set<string>()
-): boolean {
-  let refName: string | undefined;
-  let resolved: SchemaObject | undefined;
-
-  if (isReference(schema)) {
-    refName = getRefName(schema.$ref);
-    if (visited.has(refName)) return true;
-    visited.add(refName);
-    resolved = spec.components?.schemas?.[refName];
-    if (!resolved) return true;
-  } else {
-    resolved = schema;
-  }
-
-  if (visit(resolved, refName) === false) return false;
-
-  if (resolved.properties) {
-    for (const propSchema of Object.values(resolved.properties)) {
-      if (!walkSchemaGraph(propSchema, spec, visit, visited)) return false;
-    }
-  }
-
-  if (resolved.items) {
-    if (!walkSchemaGraph(resolved.items, spec, visit, visited)) return false;
-  }
-
-  if (resolved.additionalProperties && typeof resolved.additionalProperties !== 'boolean') {
-    if (!walkSchemaGraph(resolved.additionalProperties, spec, visit, visited)) return false;
-  }
-
-  for (const composite of [resolved.allOf, resolved.oneOf, resolved.anyOf]) {
-    if (composite) {
-      for (const member of composite) {
-        if (!walkSchemaGraph(member, spec, visit, visited)) return false;
-      }
-    }
-  }
-
-  return true;
-}
-
-// Check if a schema contains x-private properties
-export function hasPrivateProperties(
-  schema: SchemaObject | ReferenceObject,
-  spec: OpenAPISpec
-): boolean {
-  let found = false;
-  walkSchemaGraph(schema, spec, (node) => {
-    if (node['x-private']) {
-      found = true;
-      return false;
-    }
-  });
-  return found;
-}
-
-/**
  * Every component reachable from `root`, as "<section>/<name>".
  *
  * Walks arbitrary spec JSON, following $ref across component sections and
@@ -807,16 +731,4 @@ export interface ResolvedOperation {
    * media type besides.
    */
   otherResponses: DeclaredResponse[];
-}
-
-// Collect all schemas referenced by a schema
-export function collectReferencedSchemas(
-  schema: SchemaObject | ReferenceObject,
-  spec: OpenAPISpec,
-  result = new Set<string>()
-): Set<string> {
-  walkSchemaGraph(schema, spec, (_node, refName) => {
-    if (refName) result.add(refName);
-  });
-  return result;
 }

@@ -25,6 +25,8 @@ interface BodyOutput {
 interface OperationOutput {
   path: string;
   method: HttpMethod;
+  /** Whether the operation has a value (one that is not false, 0, "" or null) */
+  present: boolean;
   /** Why the operation cannot be read; `''` when it can */
   error: string;
   parameters: string[][];
@@ -162,6 +164,15 @@ export function resolveOperations(spec: OpenAPISpec): ResolvedOperations {
       return resolvedOf(spec, output);
     },
   };
+}
+
+/**
+ * Every operation of the OpenAPI document `spec` (each path, in the order of the document, and its methods), as the
+ * operation resolvedOperations gives it: what it takes and returns by the positions of the document, whether it has a
+ * value, and why it cannot be read (`''` when it can).
+ */
+export async function operationsOutput(spec: OpenAPISpec): Promise<OperationOutput[]> {
+  return (await outputOf(JSON.stringify(spec ?? null))).operations;
 }
 
 /**

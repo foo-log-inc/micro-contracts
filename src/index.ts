@@ -21,7 +21,7 @@ export type { GenerateOptions } from './generator/index.js';
 
 // ── Linting ───────────────────────────────────────────────
 export { lintSpec, formatLintResults } from './generator/index.js';
-export type { LintOptions, LintResult } from './generator/linter.js';
+export type { LintOptions, LintResult } from './ssot/lint.js';
 
 // ── Artifact generators, for consumers driving generation themselves ──
 export {

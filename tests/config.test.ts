@@ -11,7 +11,7 @@ import path from 'path';
 import os from 'os';
 import { loadConfig } from '../src/generator/index.js';
 import { resolveModuleConfig, validateConfigKeys } from '../src/types.js';
-import { lintSpec } from '../src/generator/linter.js';
+import { lintSpec } from '../src/ssot/lint.js';
 import type { OpenAPISpec } from '../src/types.js';
 
 describe('validateConfigKeys', () => {

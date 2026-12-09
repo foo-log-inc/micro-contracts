@@ -3,8 +3,9 @@
  * The messages are those of the loaders the Contracts replaced: the Contracts carry the migration hints and the
  * explanations (`x-ssot-violation` messages), and this module adds the subject the message is about.
  */
-import { ResolveError } from 'ssot-contracts';
+import { ResolveError, type ValidateReport } from 'ssot-contracts';
 import type { CheckViolation } from 'ssot-contracts/check';
+import type { LintError } from '../types.js';
 
 /** The member names of a JSON Pointer (RFC 6901), unescaped (`/paths/~1users/get` → `/users`, `get`). */
 export function pointerTokens(pointer: string): string[] {
@@ -144,4 +145,45 @@ export function overlayLayError(error: unknown): unknown {
     return new Error(error.errors.map((e) => overlayCollision(e.message)).join('\n'));
   }
   return error;
+}
+
+/** The Contracts of the lint: the codes of their invariants are the codes a lint reports. */
+const LINT_CONTRACTS = new Set(['micro.lint@1.0.0', 'micro.service-lint@1.0.0']);
+
+/** Where the lint places the object its Contract describes, in the document it checks (src/ssot/lint.ts). */
+const LINT_AT = '/x-micro-contracts-lint';
+
+/**
+ * Where a finding of the lint is, by its position (the position of the operation, of the element of its
+ * x-interactions or of the link whose x-event it is about, or of the entry of required of a component schema): the
+ * location shown to the reader (`GET /users`, `components/schemas/User`) and the path of the lint error
+ * (`/users`, `/users.x-interactions[0]`, `/users.responses.200.links.next`).
+ */
+function lintPlace(pointer: string): { location: string; path?: string } {
+  const [section, name, method, ...rest] = pointerTokens(pointer.slice(LINT_AT.length));
+  if (section === 'components') return { location: `components/${name}/${method}` };
+  const location = `${method!.toUpperCase()} ${name}`;
+  if (rest.length === 0) return { location, path: name };
+  if (rest[0] === 'x-interactions') return { location, path: `${name}.x-interactions[${rest[1]}]` };
+  return { location, path: [name, ...rest].join('.') };
+}
+
+/**
+ * The result of the lint for the violations `violations` of its Contracts (micro.lint, micro.service-lint) and
+ * whether they make it valid (`valid`: no error, and no warning under --strict). Each violation of an invariant is a
+ * lint error or warning with the code of the invariant; any other violation means the lint did not run as its
+ * Contracts declare, and is an error.
+ */
+export function lintResult(violations: ValidateReport['violations'], valid: boolean): { errors: LintError[]; warnings: LintError[]; valid: boolean } {
+  const other = violations.filter((v) => !(v.kind === 'invariant' && v.code !== undefined && LINT_CONTRACTS.has(v.contract ?? '')));
+  if (other.length > 0) {
+    throw new Error(`The lint could not check the OpenAPI document:\n${list(other.map((v) => `${v.path || '(the document)'}: ${v.reason}`))}`);
+  }
+  const found = violations.map((v) => ({
+    type: v.severity === 'warning' ? ('warning' as const) : ('error' as const),
+    code: v.code!,
+    message: v.reason,
+    ...lintPlace(v.path ?? ''),
+  }));
+  return { errors: found.filter((e) => e.type === 'error'), warnings: found.filter((e) => e.type === 'warning'), valid };
 }
