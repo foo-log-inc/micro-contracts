@@ -185,8 +185,11 @@ export async function requireAuth(input: RequireAuthOverlayInput): Promise<Overl
 
 A parameter the overlay declares `required: true` is always in the input: the generated
 adapter refuses a request without it — header, query or cookie — with 400 (a ProblemDetails
-naming the missing parameter) before the handler runs. The generated route also validates an
-injected header, query or cookie parameter against its schema, before any overlay runs.
+naming the missing parameter) before the handler runs. The generated Fastify routes run the
+overlays in an `onRequest` hook, before Fastify reads the body and validates the request: a
+request an overlay refuses is answered with that refusal (401, 403), whatever its body; the
+overlays see the params and the query as sent, and no body. A request the overlays admit is then
+validated against its schema, the injected header, query and cookie parameters included.
 
 ### Layer Responsibilities
 

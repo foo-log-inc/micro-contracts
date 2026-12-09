@@ -351,7 +351,7 @@
     "id": "init/openapi [\"init\",\"core\",\"--openapi\",\"nosuch.yaml\"]",
     "field": "files",
     "category": "MC-D2",
-    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the option --openapi whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: option '-i, --openapi <path>' argument is invalid. It must name a file that exists.\"), and writes nothing; the exit code 1 is the same (the handler wrote the starter files, then failed with \"OpenAPI file not found: <path>\" and left them)"
+    "reason": "cli-contracts 0.37.1: the generated program rejects a path that does not exist, given to the option --openapi whose schema declares file.exists, before the handler, with a message that does not write the path (\"error: option '-i, --openapi <path>' argument is invalid. It must name a file that exists.\"), and writes nothing; the exit code 1 is the same (the handler wrote the starter files, then failed with \"OpenAPI file not found: <path>\" and left them) The starter template spec/default/templates/fastify-routes.hbs it writes is also the one of the fix of foo-log-inc/micro-contracts#200 (MC-D7)."
   },
   {
     "id": "captured/generator/034 [\"generate\",\"--contracts-only\",\"-m\",\"screens\"]",
@@ -1881,7 +1881,7 @@
     "id": "captured/pipeline/016 [\"init\",\"core\",\"--openapi\",\"my-spec.json\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z)."
+    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z). The starter template spec/default/templates/fastify-routes.hbs it writes is also the one of the fix of foo-log-inc/micro-contracts#200 (MC-D7)."
   },
   {
     "id": "captured/pipeline/017 [\"generate\"]",
@@ -1899,13 +1899,13 @@
     "id": "captured/pipeline/018 [\"init\",\"core\",\"--openapi\",\"my-spec.yaml\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z)."
+    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z). The starter template spec/default/templates/fastify-routes.hbs it writes is also the one of the fix of foo-log-inc/micro-contracts#200 (MC-D7)."
   },
   {
     "id": "captured/pipeline/019 [\"init\",\"core\",\"--openapi\",\"my-spec.json\",\"--lambda\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z)."
+    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z). The starter template spec/default/templates/fastify-routes.hbs it writes is also the one of the fix of foo-log-inc/micro-contracts#200 (MC-D7)."
   },
   {
     "id": "captured/pipeline/020 [\"generate\"]",
@@ -2313,12 +2313,42 @@
     "id": "init/openapi [\"init\",\"core\",\"--openapi\",\"api.yaml\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z)."
+    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z). The starter template spec/default/templates/fastify-routes.hbs it writes is also the one of the fix of foo-log-inc/micro-contracts#200 (MC-D7)."
   },
   {
     "id": "init/openapi [\"init\",\"core\",\"--openapi\",\"api.yaml\",\"--output\",\"spec/out.yaml\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z)."
+    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z). The starter template spec/default/templates/fastify-routes.hbs it writes is also the one of the fix of foo-log-inc/micro-contracts#200 (MC-D7)."
+  },
+  {
+    "id": "captured/pipeline/031 [\"init\",\"home\",\"--screens\"]",
+    "field": "files",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#200 (the Fastify routes init writes ran the overlays in the route handler, after Fastify had read and validated the body, so a request the overlay refuses was answered 400 for its body rather than 401 or 403 by the overlay): the starter template spec/default/templates/fastify-routes.hbs runs the overlays in an onRequest hook of each route, before the body is read and the request validated."
+  },
+  {
+    "id": "init/core [\"init\",\"core\"]",
+    "field": "files",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#200 (the Fastify routes init writes ran the overlays in the route handler, after Fastify had read and validated the body, so a request the overlay refuses was answered 400 for its body rather than 401 or 403 by the overlay): the starter template spec/default/templates/fastify-routes.hbs runs the overlays in an onRequest hook of each route, before the body is read and the request validated."
+  },
+  {
+    "id": "init/screens [\"init\",\"home\",\"--screens\"]",
+    "field": "files",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#200 (the Fastify routes init writes ran the overlays in the route handler, after Fastify had read and validated the body, so a request the overlay refuses was answered 400 for its body rather than 401 or 403 by the overlay): the starter template spec/default/templates/fastify-routes.hbs runs the overlays in an onRequest hook of each route, before the body is read and the request validated."
+  },
+  {
+    "id": "init/lambda [\"init\",\"billing\",\"--lambda\"]",
+    "field": "files",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#200 (the Fastify routes init writes ran the overlays in the route handler, after Fastify had read and validated the body, so a request the overlay refuses was answered 400 for its body rather than 401 or 403 by the overlay): the starter template spec/default/templates/fastify-routes.hbs runs the overlays in an onRequest hook of each route, before the body is read and the request validated."
+  },
+  {
+    "id": "init/dir [\"init\",\"core\",\"--dir\",\"server/src\"]",
+    "field": "files",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#200 (the Fastify routes init writes ran the overlays in the route handler, after Fastify had read and validated the body, so a request the overlay refuses was answered 400 for its body rather than 401 or 403 by the overlay): the starter template spec/default/templates/fastify-routes.hbs runs the overlays in an onRequest hook of each route, before the body is read and the request validated."
   }
 ]

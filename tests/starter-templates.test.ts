@@ -271,6 +271,56 @@ actions:
       }
     });
 
+    it('answer a request its overlay refuses with the refusal, before Fastify reads and validates the body', async () => {
+      // foo-log-inc/micro-contracts#200: the overlays ran in the handler, after Fastify had parsed and validated the
+      // body, so a request without credentials was answered 400 for its body rather than 401 by the overlay.
+      await generateProject(`
+openapi: 3.0.3
+info: { title: Items, version: 1.0.0 }
+paths:
+  /items:
+    post:
+      operationId: createItem
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: createItem
+      x-middleware: [requireAuth]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } }
+      responses:
+        '201':
+          description: created
+          content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } }
+components:
+  schemas:
+    Item: { type: object, required: [week], properties: { week: { type: integer } } }
+`, { 'auth.overlay.yaml': authOverlay });
+      const served: unknown[] = [];
+      const requireAuth = async (input: Record<string, unknown>) =>
+        input.Authorization === 'Bearer x'
+          ? { success: true }
+          : { success: false, error: { status: 401, message: 'Unauthorized' } };
+      const app = await serve({ item: { createItem: async (input: { data: unknown }) => { served.push(input); return input.data; } } }, { requireAuth });
+
+      try {
+        const headers = { 'content-type': 'application/json' };
+        // Credentials the overlay refuses, with a body the contract refuses or a body that is not JSON: the overlay
+        // answers first.
+        for (const payload of ['{}', '{"week":']) {
+          const refused = await app.inject({ method: 'POST', url: '/items', headers: { ...headers, authorization: 'Bearer y' }, payload });
+          expect(refused.statusCode, payload).toBe(401);
+        }
+        // Once the overlay admits it, the body is validated as before.
+        const invalid = await app.inject({ method: 'POST', url: '/items', headers: { ...headers, authorization: 'Bearer x' }, payload: '{}' });
+        expect(invalid.statusCode).toBe(400);
+        const admitted = await app.inject({ method: 'POST', url: '/items', headers: { ...headers, authorization: 'Bearer x' }, payload: '{"week":3}' });
+        expect(admitted.statusCode).toBe(201);
+        expect(served).toEqual([{ data: { week: 3 } }]);
+      } finally {
+        await app.close();
+      }
+    });
+
     it('build the service input from where each parameter is declared, never from a query key of its name', async () => {
       await generateProject(
         userSpec.replace(
@@ -407,10 +457,10 @@ actions:
       const app = await serve({ user: { getUser: async (input: unknown) => { served.push(input); return { id: 'ab', name: 'n' }; } } }, { requireAuth });
 
       try {
-        // The route validates the parameter the overlay injected into the operation
+        // The adapter refuses a request without the parameter the overlay requires, before Fastify validates it
         const refused = await app.inject({ method: 'GET', url: '/users/ab' });
         expect(refused.statusCode).toBe(400);
-        expect(refused.json().message).toContain('session');
+        expect(refused.json().title).toContain('session');
         expect([received, served]).toEqual([[], []]);
 
         const admitted = await app.inject({ method: 'GET', url: '/users/ab', headers: { cookie: 'session=s1' } });

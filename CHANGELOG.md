@@ -20,6 +20,7 @@
 
 ### 修正
 
+- `init` が書く Fastify のルートのテンプレート（spec/default/templates/fastify-routes.hbs）が、overlay を route の handler の中で、Fastify が本文を解析し要求を検証した後に動かし、認証の無い要求に 401・403 でなく本文の検証の 400 を返していた（foo-log-inc/micro-contracts#200「init の Fastify のルートが overlay を検証・本文の解析の後に動かし、認証の無い要求に 401 でなく検証の 400 を返す」）。overlay を各ルートの `onRequest` の hook で、本文の解析と検証の前に動かす。overlay が受け取る要求の params と query は送られたままの値で、body は無い。既存のプロジェクトは、テンプレートを新しい版に置き換えて `generate` を実行する（`init` は既にあるテンプレートを上書きしない）。
 - `deps --validate` が、operation の `x-micro-contracts-depend-on` を読まず、`generate` が受理する依存の宣言（operation だけに宣言した依存）を拒否していた（foo-log-inc/micro-contracts#225「deps --validate が operation の x-micro-contracts-depend-on を読まず、generate が受理する依存の宣言を拒否する」）。`deps` は info と各 operation の宣言を読む。
 - 別のディレクトリの設定を `-c`（`--config`）で渡すと、`deps`・`lint` などは module の OpenAPI の文書を設定のファイルのディレクトリから読み、`generate` は作業ディレクトリから読んで失敗していた欠陥を修正した（foo-log-inc/micro-contracts#220「別のディレクトリの設定を -c で渡すと、deps と generate で openapi のパスの基準が異なり generate が失敗する」）。module の OpenAPI の文書と overlay（`defaults.overlays.shared`・`modules.<名前>.overlays`）の相対のパスは、全ての command で設定のファイルのディレクトリから読む。決めるのは設定の読み込み（`loadConfig`）の 1 か所である。
 

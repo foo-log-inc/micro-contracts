@@ -47,14 +47,17 @@ async function* formParts(parts: AsyncIterable<Multipart>): AsyncGenerator<FormP
 {{/if}}
 {{#if extensionInfo.length}}
 
-/** The request as the overlays read it */
+/**
+ * The request as the overlays read it: before Fastify reads its body and validates it (an onRequest hook), so the
+ * params and the query are as sent, and there is no body.
+ */
 function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>): HttpRequest {
   return {
     headers: req.headers as Record<string, string | string[] | undefined>,
     params: req.params as Record<string, string>,
     query: req.query as Record<string, unknown>,
     cookies,
-    body: req.body,
+    body: undefined,
   };
 }
 
@@ -103,6 +106,13 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   const {{typeNameBase}}FormSchema = { $ref: '{{form.schemaName}}#' };
 {{/if}}
   fastify.{{method}}('{{fastifyPath}}', {
+{{#if extensions.length}}
+    {{!-- The overlays run before Fastify reads the body and validates the request: a request they refuse is answered with their refusal --}}
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const result = await runOverlays('{{operationId}}', handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
+      if (!result.success) return sendError(reply, result.error);
+    },
+{{/if}}
     schema: {
 {{#if parameterSchemas.path}}
       params: { $ref: '{{parameterSchemas.path}}#' },
@@ -121,7 +131,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 {{/if}}
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-{{#if (or cookieParams.length extensions.length)}}
+{{#if cookieParams.length}}
     const cookies = parseCookies(req.headers.cookie);
 {{/if}}
 {{#if parameterSchemas.cookie}}
@@ -138,10 +148,6 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
         { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: validateCookies.errors, validationContext: 'cookies' },
       );
     }
-{{/if}}
-{{#if extensions.length}}
-    const result = await runOverlays('{{operationId}}', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
 {{/if}}
 {{#if form}}
     const validateForm = req.compileValidationSchema({{typeNameBase}}FormSchema);
