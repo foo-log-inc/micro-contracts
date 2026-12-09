@@ -35,6 +35,8 @@ import {
 export type { DocumentKind } from './config.js';
 export { withModuleInputsFromConfigDir } from './config.js';
 export type { DocumentInput } from './source.js';
+export { resolveOperations, resolveParameterLists } from './operations.js';
+export type { ResolvedOperations } from './operations.js';
 
 /** A violation of a Contract, as ssot-contracts reports it. */
 export type Violation = ValidateReport['violations'][number];

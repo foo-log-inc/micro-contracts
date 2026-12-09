@@ -19,9 +19,8 @@ import {
   isMultiModuleConfig,
   resolveModuleConfig,
   validateConfigKeys,
-  resolveOperation,
 } from '../types.js';
-import { loadOpenAPISpec, readYamlFile, resolveModules, withModuleInputsFromConfigDir } from '../ssot/index.js';
+import { loadOpenAPISpec, readYamlFile, resolveModules, resolveOperations, withModuleInputsFromConfigDir } from '../ssot/index.js';
 import { generateTypes, operationTypeNames } from './typeGenerator.js';
 import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
@@ -273,7 +272,7 @@ async function generateModule(
   // Run linting first (unless skipped)
   if (!options.skipLint) {
     console.log('\nLinting OpenAPI spec...');
-    const lintResult = lintSpec(spec, { screen: config.screen });
+    const lintResult = await lintSpec(spec, { screen: config.screen });
     console.log(formatLintResults(lintResult));
     
     if (!lintResult.valid) {
@@ -285,7 +284,7 @@ async function generateModule(
   let overlayResult: OverlayResult | null = null;
   if (config.overlays.length > 0) {
     console.log('\nApplying overlays...');
-    overlayResult = processOverlays(
+    overlayResult = await processOverlays(
       spec,
       {
         collision: config.overlayCollision,
@@ -369,12 +368,14 @@ function hasPublicEndpoints(spec: OpenAPISpec): boolean {
 }
 
 /** True when some operation of the spec, as resolved, passes `test`. */
-function someOperation(spec: OpenAPISpec, test: (resolved: ResolvedOperation) => boolean): boolean {
-  return Object.entries(spec.paths).some(([apiPath, pathItem]) =>
-    (['get', 'post', 'put', 'patch', 'delete'] as const).some(method =>
-      pathItem[method] !== undefined && test(resolveOperation(spec, apiPath, method))
-    )
-  );
+async function someOperation(spec: OpenAPISpec, test: (resolved: ResolvedOperation) => boolean): Promise<boolean> {
+  const operations = resolveOperations(spec);
+  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
+    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+      if (pathItem[method] !== undefined && test(await operations.get(apiPath, method))) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -399,7 +400,7 @@ async function generateContractPackage(
   
   // Generate service interfaces
   console.log(`  Generating service interfaces...`);
-  const serviceInterfaces = generateServiceInterfaces(targetSpec, {
+  const serviceInterfaces = await generateServiceInterfaces(targetSpec, {
     publicOnly,
     serviceTemplate: config.serviceTemplate,
   });
@@ -411,13 +412,13 @@ async function generateContractPackage(
   
   // Generate types (use filtered spec for public)
   console.log(`  Generating schema types...`);
-  const typesContent = generateTypes(targetSpec);
+  const typesContent = await generateTypes(targetSpec);
   const typesPath = path.join(outputDir, 'schemas', 'types.ts');
   writeAndLog(typesPath, typesContent);
   
   // Generate validators (JSON Schemas) - use filtered spec for public
   console.log(`  Generating validators...`);
-  const validatorsContent = generateSchemas(targetSpec);
+  const validatorsContent = await generateSchemas(targetSpec);
   const validatorsPath = path.join(outputDir, 'schemas', 'validators.ts');
   writeAndLog(validatorsPath, validatorsContent);
   
@@ -444,14 +445,14 @@ export { allSchemas } from './validators.js';
   }
 
   // Generate the stream framing, for a module whose operations stream
-  const hasStreams = someOperation(targetSpec, resolved => resolved.success.body?.kind === 'stream');
+  const hasStreams = await someOperation(targetSpec, resolved => resolved.success.body?.kind === 'stream');
   if (hasStreams) {
     console.log(`  Generating stream framing...`);
     writeAndLog(path.join(outputDir, 'streams', 'index.ts'), generateStreams());
   }
 
   // Generate the reading of forms, for a module whose operations take one
-  const hasForms = someOperation(targetSpec, resolved => resolved.body?.kind === 'form');
+  const hasForms = await someOperation(targetSpec, resolved => resolved.body?.kind === 'form');
   if (hasForms) {
     console.log(`  Generating form reading...`);
     writeAndLog(path.join(outputDir, 'forms', 'index.ts'), generateForms());
@@ -563,7 +564,7 @@ async function generateFromOutputs(
     // An output under hasPublicEndpoints exists for the published contract, and
     // is rendered over what that contract carries: its operations and schemas.
     const renderedSpec = output.condition === 'hasPublicEndpoints' ? filterPublicSpec(spec) : spec;
-    const templateContext = buildTemplateContext(renderedSpec, config.name, {
+    const templateContext = await buildTemplateContext(renderedSpec, config.name, {
       servicesPath: expandPlaceholder(output.config?.servicesPath as string | undefined, `fastify.services.${config.name}`),
       contractPackage: expandPlaceholder(output.config?.contractPackage as string | undefined, `@project/contract/${config.name}`),
       extensionInfo: overlayResult?.extensionInfo,
@@ -630,7 +631,7 @@ async function generateDepsReExports(
     }
 
     const importPrefix = relativeImportPath(depsDir, target.contractPublicOutput);
-    const exported = declaredDependencyTypes(config.name, targetModule, deps, target);
+    const exported = await declaredDependencyTypes(config.name, targetModule, deps, target);
 
     const content = `/**
  * Auto-generated from x-micro-contracts-depend-on - DO NOT EDIT
@@ -664,13 +665,14 @@ ${Array.from(depsByModule.keys()).map(m => `export * from './${m}.js';`).join('\
  * published contract would hand over every type it has, which is not what
  * declaring `{module}.{service}.{method}` asks for.
  */
-function declaredDependencyTypes(
+async function declaredDependencyTypes(
   sourceModule: string,
   targetModule: string,
   deps: DependencyRef[],
   target: ResolvedModuleConfig
-): string[] {
+): Promise<string[]> {
   const targetSpec = loadOpenAPISpec(path.resolve(target.openapi));
+  const operations = resolveOperations(targetSpec);
   const names = new Set<string>();
 
   for (const dep of deps) {
@@ -694,7 +696,7 @@ function declaredDependencyTypes(
       );
     }
 
-    const resolved = resolveOperation(targetSpec, apiPath, method);
+    const resolved = await operations.get(apiPath, method);
     const typeNames = operationTypeNames(operation, resolved);
     names.add(typeNames.input);
     if (typeNames.params) names.add(typeNames.params);
@@ -763,7 +765,7 @@ async function generateServerRoutes(
     throw new Error('Server template is required. Please specify server.template in your config.');
   }
 
-  const templateContext = buildTemplateContext(spec, config.name, {
+  const templateContext = await buildTemplateContext(spec, config.name, {
     servicesPath: config.server.servicesPath,
     contractPackage: `@project/contract/${config.name}`,
     extensionInfo: overlayResult?.extensionInfo,
@@ -799,7 +801,7 @@ async function generateFrontendClient(
     throw new Error('Frontend template is required. Please specify frontend.template in your config.');
   }
   
-  const templateContext = buildTemplateContext(spec, config.name, {
+  const templateContext = await buildTemplateContext(spec, config.name, {
     contractPackage: `@project/contract/${config.name}`,
     extensionInfo: overlayResult?.extensionInfo,
     appliedOverlays: overlayResult?.appliedOverlays,

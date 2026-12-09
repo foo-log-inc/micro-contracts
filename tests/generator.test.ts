@@ -1587,7 +1587,7 @@ components:
       expect(types).toContain('export type Order_getOrderInput = Order_getOrderParams;');
       expect(read('contracts/core/schemas/validators.ts')).toMatch(/"\$id": "Order_getOrderPathParams"[\s\S]*"userId"[\s\S]*"orderId"/);
 
-      const [route] = buildTemplateContext(loadOpenAPISpec(specPath), 'core').routes;
+      const [route] = (await buildTemplateContext(loadOpenAPISpec(specPath), 'core')).routes;
       expect(route.pathParams.map(p => p.name)).toEqual(['userId', 'orderId']);
       expect(route.paramsType).toBe('Order_getOrderParams');
     });
@@ -1657,7 +1657,7 @@ components:
       expect(read('contracts/core/schemas/types.ts'))
         .toContain('export type Order_createOrderInput = { data: CreateOrderRequest };');
 
-      const { routes } = buildTemplateContext(loadOpenAPISpec(specPath), 'core');
+      const { routes } = await buildTemplateContext(loadOpenAPISpec(specPath), 'core');
       const getOrder = routes.find(r => r.operationId === 'getOrder')!;
       expect(getOrder.responseType).toBe('Order');
       expect(getOrder.responses).toEqual([
@@ -1836,7 +1836,7 @@ components:
       expect(service).toContain('startJob(input: Job_startJobInput): Promise<Job>;');
       expect(service).toContain('listThings(input: Job_listThingsInput): Promise<Things>;');
 
-      const { routes } = buildTemplateContext(loadOpenAPISpec(specPath), 'core');
+      const { routes } = await buildTemplateContext(loadOpenAPISpec(specPath), 'core');
       const route = (id: string) => routes.find(r => r.operationId === id)!;
       expect(route('startJob')).toMatchObject({ responseType: 'Job', successStatus: 202 });
       expect(route('listThings')).toMatchObject({ responseType: 'Things', successStatus: 200 });
@@ -1871,7 +1871,7 @@ paths:
       expect(read('contracts/core/services/StatsServiceApi.ts'))
         .toContain('getStats(input: Stats_getStatsInput): Promise<Stats_getStatsResponse>;');
 
-      const [route] = buildTemplateContext(loadOpenAPISpec(specPath), 'core').routes;
+      const [route] = (await buildTemplateContext(loadOpenAPISpec(specPath), 'core')).routes;
       expect(route).toMatchObject({ responseType: 'Stats_getStatsResponse', successStatus: 200 });
     });
 
@@ -1903,7 +1903,7 @@ paths:
       x-micro-contracts-method: upload${operation}
 `);
 
-      expect(() => lintSpec(loadOpenAPISpec(specPath))).toThrow(message);
+      await expect((async () => lintSpec(loadOpenAPISpec(specPath)))()).rejects.toThrow(message);
       await expect(generate(config, { skipLint: true, contractsOnly: true })).rejects.toThrow(message);
     });
 
@@ -1950,7 +1950,7 @@ components:
       it('types a form\'s files as bytes, and validates and routes it by its schema', async () => {
         const { specPath, config } = setupSpec(formSpec(`{ $ref: '#/components/schemas/PhotoUpload' }`));
 
-        expect(lintSpec(loadOpenAPISpec(specPath)).valid).toBe(true);
+        expect((await lintSpec(loadOpenAPISpec(specPath))).valid).toBe(true);
         await generate(config, { contractsOnly: true });
         const types = read('contracts/core/schemas/types.ts');
         // The schema's own type is unchanged: validators.ts validates the form by it
@@ -1963,7 +1963,7 @@ components:
         expect(read('contracts/core/forms/index.ts')).toContain('export async function readForm');
         expect(read('contracts/core/index.ts')).toContain("export * from './forms/index.js';");
 
-        const [route] = buildTemplateContext(loadOpenAPISpec(specPath), 'core').routes;
+        const [route] = (await buildTemplateContext(loadOpenAPISpec(specPath), 'core')).routes;
         expect(route.requestBody).toBeUndefined();
         expect(route.requestType).toBeUndefined();
         expect(route.form).toEqual({
@@ -1983,7 +1983,7 @@ components:
         expect(types).not.toContain('Photo_uploadForm');
         expect(read('contracts/core/schemas/validators.ts')).toContain('"$id": "Photo_uploadBody"');
 
-        const [route] = buildTemplateContext(loadOpenAPISpec(specPath), 'core').routes;
+        const [route] = (await buildTemplateContext(loadOpenAPISpec(specPath), 'core')).routes;
         expect(route.form).toEqual({ schemaName: 'Photo_uploadBody', type: 'Photo_uploadBody', required: true, files: [] });
       });
 
@@ -2014,10 +2014,10 @@ components:
         ['with a nullable field', `
             schema: { type: object, properties: { note: { type: [string, 'null'] } } }`,
         /POST \/photos requestBody 'multipart\/form-data' property 'note' is neither a field/],
-      ])('fails on a form %s', (_label, media, message) => {
+      ])('fails on a form %s', async (_label, media, message) => {
         const { specPath } = setupSpec(formSpec(`{ $ref: '#/components/schemas/PhotoUpload' }`)
           .replace(/\n {12}schema: \{ \$ref: '#\/components\/schemas\/PhotoUpload' \}\n {12}encoding:\n {14}photo: \{ contentType: image\/jpeg \}/, media));
-        expect(() => lintSpec(loadOpenAPISpec(specPath))).toThrow(message);
+        await expect((async () => lintSpec(loadOpenAPISpec(specPath)))()).rejects.toThrow(message);
       });
     });
 
@@ -2071,7 +2071,7 @@ components:
           .toContain(`chat(input: Chat_chatInput): AsyncIterable<${eventType}>;`);
         expect(read('contracts/core/streams/index.ts')).toContain('export async function* encodeStream');
 
-        const [route] = buildTemplateContext(loadOpenAPISpec(specPath), 'core').routes;
+        const [route] = (await buildTemplateContext(loadOpenAPISpec(specPath), 'core')).routes;
         expect(route).toMatchObject({
           successStatus: 200,
           responseType: 'void',
@@ -2079,14 +2079,14 @@ components:
         });
       });
 
-      it.each(['text/event-stream', 'application/x-ndjson'])('fails on a %s response without x-stream-event', (mediaType) => {
+      it.each(['text/event-stream', 'application/x-ndjson'])('fails on a %s response without x-stream-event', async (mediaType) => {
         const { specPath } = setupSpec(streamSpec(mediaType, `              schema: { type: string }`));
-        expect(() => lintSpec(loadOpenAPISpec(specPath))).toThrow(new RegExp(`POST /chat response 200 declares '${mediaType}' without x-stream-event`));
+        await expect((async () => lintSpec(loadOpenAPISpec(specPath)))()).rejects.toThrow(new RegExp(`POST /chat response 200 declares '${mediaType}' without x-stream-event`));
       });
 
-      it.each(['text/event-stream', 'application/x-ndjson'])('fails on %s events without a discriminator', (mediaType) => {
+      it.each(['text/event-stream', 'application/x-ndjson'])('fails on %s events without a discriminator', async (mediaType) => {
         const { specPath } = setupSpec(streamSpec(mediaType, `              x-stream-event: { $ref: '#/components/schemas/TextDelta' }`));
-        expect(() => lintSpec(loadOpenAPISpec(specPath))).toThrow(/POST \/chat response 200 declares stream events without a discriminator/);
+        await expect((async () => lintSpec(loadOpenAPISpec(specPath)))()).rejects.toThrow(/POST \/chat response 200 declares stream events without a discriminator/);
       });
     });
   });

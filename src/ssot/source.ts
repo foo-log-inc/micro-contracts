@@ -11,6 +11,7 @@ import {
   bindingsOf,
   sourcePath,
   generateBindings,
+  operationBindings,
   type BindingOptions,
   type DocumentKind,
 } from './config.js';
@@ -72,11 +73,30 @@ export function configValueSource(config: unknown): SpecSource {
     config: {
       contracts: [CONTRACTS_MOUNT],
       instances: bindingsOf('config', CONFIG_VALUE_FILE),
-      generate: generateBindings(CONTRACTS_MOUNT, EMBEDDED),
+      generate: generateBindings('micro.config@1.0.0', CONTRACTS_MOUNT, EMBEDDED),
     },
     mounts: {
       [CONTRACTS_MOUNT]: { files: CONTRACT_FILES },
       [CONFIG_VALUE_FILE]: { file: jsonValue(config) },
+    },
+  });
+}
+
+/**
+ * A source with the embedded Contracts and the OpenAPI document `spec` (a value in the JSON data model) placed at
+ * OPENAPI_VALUE_FILE: bound as the operation resolvedOperations reads it, and by the generate binding of
+ * contracts/ssot.config.yaml that runs it.
+ */
+export function operationsSource(spec: unknown): SpecSource {
+  return directorySource(ROOT, {
+    config: {
+      contracts: [CONTRACTS_MOUNT],
+      instances: operationBindings(OPENAPI_VALUE_FILE),
+      generate: generateBindings('micro.openapi@1.0.0', CONTRACTS_MOUNT, EMBEDDED),
+    },
+    mounts: {
+      [CONTRACTS_MOUNT]: { files: CONTRACT_FILES },
+      [OPENAPI_VALUE_FILE]: { file: spec },
     },
   });
 }

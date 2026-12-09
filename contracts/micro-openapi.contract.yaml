@@ -6,16 +6,18 @@ authority: |
   that one references with $ref. The Schema declares the type of the members micro-contracts reads and
   keeps every other member: it does not check the OpenAPI format. Each operation is an Instance of
   micro.operation (micro.screen-operation for a screen module), and each component an Instance of
-  micro.component.
+  micro.component. The operation resolvedOperations is what every generator and check reads of an
+  operation: its parameters, request body and responses with their $ref resolved, and the bodies generated
+  code carries.
 schema:
   type: object
   properties:
-    openapi: { type: string }
+    openapi: { description: The version of the OpenAPI format (read as written). }
     info:
       type: object
       properties:
-        title: { type: string }
-        version: { type: string }
+        title: { description: The title of the API (read as written). }
+        version: { description: The version of the API (read as written). }
         x-micro-contracts-depend-on:
           type: array
           items: { type: string }
@@ -26,8 +28,390 @@ schema:
     components:
       type: object
       properties:
-        schemas: { type: object }
-        responses: { type: object }
-        parameters: { type: object }
-        requestBodies: { type: object }
+        schemas: { type: object, additionalProperties: {} }
+        responses: { type: object, additionalProperties: {} }
+        parameters: { type: object, additionalProperties: {} }
+        requestBodies: { type: object, additionalProperties: {} }
         x-event-defs: { type: object }
+relations:
+  nodes: { target: micro.node, all: true, cardinality: many }
+behaviors:
+  resolvedOperations:
+    kind: operation
+    description: >-
+      Every operation of the document (each path, in the order of the document, and its methods get, post, put,
+      patch and delete that it declares, null included), as the generators read it: the parameters of the path
+      item and of the operation (an operation parameter replacing the path item's parameter of the same name and
+      location), the request body and the responses, each with its $ref (and any $ref the component holds in
+      turn) resolved; the request body generated code carries (one JSON value, or a form of fields and files);
+      the response a successful call returns (the lowest 2xx status code, or else 2XX, or else default) and its
+      body (one JSON value, or a stream of events with their discriminator); the JSON body of every other
+      response. Each value is given by its position in the document (the JSON Pointer tokens). An operation that
+      cannot be read so has the error that says why, the first in the order the operation is read: no
+      operation, a parameter (its reference, or declared twice), the reference of the request body, of each
+      response, no success response, the body of the success response (a media type generated code cannot
+      carry, two bodies, a form that is not an object of fields and files, a stream without its event or
+      discriminator), content in a 204 or 205 response, and the body of the request. The parameters listed under
+      x-micro-contracts-parameters (each { parameter }: what a caller has resolved as an operation's parameters
+      are, the parameters an overlay injects) are each given with its $ref resolved, or the error of the
+      reference.
+    source: |
+      @behavior static resolvedOperations(self: Self, nodes: OpenApiNode[]): { operations: { path: string; method: string; error: string; parameters: string[][]; requestBody: string[] | null; responses: { statusCode: string; at: string[] }[]; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string }; success: { statusCode: string; status: Int; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string } }; otherResponses: { statusCode: string; json: boolean; schema: string[] | null }[] }[]; parameters: { at: string[]; pre: string; post: string }[] } {
+        // Each object at its position (what it is, and the names of its position), and its reference.
+        const ns = nodes.map((n) => ({
+          k: n["x-micro-contracts-node"],
+          p: n["x-micro-contracts-node-path"] ?? "",
+          m: n["x-micro-contracts-node-method"] ?? "",
+          i: n["x-micro-contracts-node-index"] ?? "",
+          s: n["x-micro-contracts-node-status"] ?? "",
+          t: n["x-micro-contracts-node-media"] ?? "",
+          c: n["x-micro-contracts-node-component"] ?? "",
+          f: n["x-micro-contracts-node-property"] ?? "",
+          isRef: Wire.typeOf(n["$ref"]) !== "null",
+          ref: Wire.asString(n["$ref"]) ?? "",
+          n: n,
+        }));
+        const pathNodes = ns.filter((x) => x.k === "path");
+        const operationNodes = ns.filter((x) => x.k === "operation");
+        const parameterNodes = ns.filter((x) => x.k === "parameter");
+        const requestNodes = ns.filter((x) => x.k === "request");
+        const responseNodes = ns.filter((x) => x.k === "response");
+        const requestMedia = ns.filter((x) => x.k === "request-media");
+        const responseMedia = ns.filter((x) => x.k === "response-media");
+        const eventNodes = ns.filter((x) => x.k === "event");
+        const discriminatorNodes = ns.filter((x) => x.k === "event-discriminator" || x.k === "schema-discriminator");
+        const schemaNodes = ns.filter((x) => x.k === "schema");
+        const entryNodes = ns.filter((x) => x.k === "parameter-entry");
+        const listedNodes = ns.filter((x) => x.k === "listed-parameter");
+
+        // The schemas a form reads (only when the document has a form): as JavaScript reads their members, whether a
+        // value is truthy (not false, 0, "", null or absent), and the types of a schema ([type].flat(): a string, the
+        // strings of an array, a value that is not a string being no type name).
+        const forms = requestMedia.filter((x) => x.t === "multipart/form-data");
+        const formSchemaNodes = forms.length === 0 ? forms : ns.filter((x) => x.k === "form" || x.k === "form-property" || x.k === "form-items" || x.k === "schema" || x.k === "schema-property" || x.k === "schema-property-items" || x.k === "schema-items");
+        const schemas = formSchemaNodes.map((x) => {
+          const n = x.n;
+          const typeOf = Wire.typeOf(n.type);
+          const typeList = Wire.asArray(n.type) ?? ([] as WireValue[]);
+          const typeName = Wire.asString(n.type) ?? "";
+          const typeCount = typeOf === "array" ? typeList.length : typeOf === "null" ? 0 : 1;
+          const firstType = typeOf === "string" ? typeName : typeOf === "array" && typeList.length > 0 ? (Wire.asString(typeList[0]) ?? "") : "";
+          const firstIsName = typeOf === "string" || (typeOf === "array" && typeList.length > 0 && Wire.typeOf(typeList[0]) === "string");
+          const notAllObject = typeOf === "string" ? typeName !== "object" : typeOf === "array" ? typeList.some((t) => Wire.asString(t) !== "object") : typeOf !== "null";
+          const notAllFields = typeOf === "string" ? typeName !== "string" && typeName !== "number" && typeName !== "integer" && typeName !== "boolean"
+            : typeOf === "array" ? typeList.some((t) => Wire.asString(t) !== "string" && Wire.asString(t) !== "number" && Wire.asString(t) !== "integer" && Wire.asString(t) !== "boolean")
+            : typeOf !== "null";
+          const nullable = Wire.typeOf(n.nullable) === "object" || Wire.typeOf(n.nullable) === "array" || Wire.asBool(n.nullable) === true || (Wire.asFloat(n.nullable) ?? 0.0) !== 0.0 || (Wire.asString(n.nullable) ?? "") !== "";
+          const composed = Wire.typeOf(n.allOf) === "object" || Wire.typeOf(n.allOf) === "array" || Wire.asBool(n.allOf) === true || (Wire.asFloat(n.allOf) ?? 0.0) !== 0.0 || (Wire.asString(n.allOf) ?? "") !== ""
+            || Wire.typeOf(n.oneOf) === "object" || Wire.typeOf(n.oneOf) === "array" || Wire.asBool(n.oneOf) === true || (Wire.asFloat(n.oneOf) ?? 0.0) !== 0.0 || (Wire.asString(n.oneOf) ?? "") !== ""
+            || Wire.typeOf(n.anyOf) === "object" || Wire.typeOf(n.anyOf) === "array" || Wire.asBool(n.anyOf) === true || (Wire.asFloat(n.anyOf) ?? 0.0) !== 0.0 || (Wire.asString(n.anyOf) ?? "") !== "";
+          const hasProperties = Wire.typeOf(n.properties) === "object" || Wire.typeOf(n.properties) === "array" || Wire.asBool(n.properties) === true || (Wire.asFloat(n.properties) ?? 0.0) !== 0.0 || (Wire.asString(n.properties) ?? "") !== "";
+          const hasItems = Wire.typeOf(n.items) === "object" || Wire.typeOf(n.items) === "array" || Wire.asBool(n.items) === true || (Wire.asFloat(n.items) ?? 0.0) !== 0.0 || (Wire.asString(n.items) ?? "") !== "";
+          // The values of the schema: its const, or else the values of its enum; each a string, number or boolean or not.
+          const enumList = Wire.asArray(n["enum"]) ?? ([] as WireValue[]);
+          const constOf = Wire.typeOf(n["const"]);
+          const valueCount = constOf !== "null" ? 1 : enumList.length;
+          const notAllScalars = constOf !== "null" ? constOf !== "string" && constOf !== "number" && constOf !== "boolean"
+            : enumList.some((v) => Wire.typeOf(v) !== "string" && Wire.typeOf(v) !== "number" && Wire.typeOf(v) !== "boolean");
+          return {
+            k: x.k, p: x.p, m: x.m, c: x.c, f: x.f, isRef: x.isRef, ref: x.ref, n: n,
+            binary: typeCount === 1 && firstIsName && firstType === "string" && !nullable && (Wire.asString(n.format) === "binary" || Wire.asString(n.contentEncoding) === "binary" || (Wire.typeOf(n.contentMediaType) !== "null" && Wire.typeOf(n.contentEncoding) === "null")),
+            field: !(hasProperties || composed || nullable) && (typeCount > 0 ? !notAllFields : valueCount > 0 && !notAllScalars),
+            arrayItems: typeCount === 1 && firstIsName && firstType === "array" && hasItems && !nullable,
+            formObject: Wire.typeOf(n.properties) !== "null" && !composed && !nullable && !notAllObject,
+          };
+        });
+
+        // The names of the components of each section (a component of any value), and the components that are objects.
+        const kp = Object.keys(self.components?.parameters ?? ({} as Record<string, WireValue>));
+        const kr = Object.keys(self.components?.requestBodies ?? ({} as Record<string, WireValue>));
+        const ks = Object.keys(self.components?.responses ?? ({} as Record<string, WireValue>));
+        const kc = Object.keys(self.components?.schemas ?? ({} as Record<string, WireValue>));
+        const parameterComponents = parameterNodes.filter((x) => x.c !== "");
+        const requestComponents = requestNodes.filter((x) => x.c !== "");
+        const responseComponents = responseNodes.filter((x) => x.c !== "");
+
+        // Every reference read, followed through the components of its section: the component it reaches, or why it
+        // reaches none (a reference that is not #/components/<section>/<name>, one met twice, one to no component). A
+        // chain meets each component once, so it ends within one step more than the section has components.
+        const refNodes = ns.filter((x) => x.isRef && (x.k === "parameter" || x.k === "listed-parameter" || x.k === "request" || x.k === "response" || x.k === "event" || (forms.length > 0 && (x.k === "form" || x.k === "form-property" || x.k === "form-items" || x.k === "schema" || x.k === "schema-property" || x.k === "schema-property-items" || x.k === "schema-items"))));
+        const chains = refNodes.map((x) => {
+          const section = x.k === "parameter" || x.k === "listed-parameter" ? "parameters" : x.k === "request" ? "requestBodies" : x.k === "response" ? "responses" : "schemas";
+          const keys = section === "parameters" ? kp : section === "requestBodies" ? kr : section === "responses" ? ks : kc;
+          const components = section === "parameters" ? parameterComponents : section === "requestBodies" ? requestComponents : section === "responses" ? responseComponents : schemaNodes;
+          const prefix = "#/components/" + section + "/";
+          const end = ["", ...keys].reduce((acc, _key) => {
+            const rest = acc.cur.startsWith(prefix) ? acc.cur.slice(prefix.length) : "";
+            const next = components.filter((c) => c.c === rest);
+            return acc.done ? acc
+              : !(rest.length > 0 && /^[^\/\n\r]+$/.test(rest)) ? { cur: acc.cur, seen: acc.seen, done: true, ok: false, name: "", tail: "must point at #/components/" + section + "/<name>." }
+              : acc.seen.includes(acc.cur) ? { cur: acc.cur, seen: acc.seen, done: true, ok: false, name: "", tail: "refers back to itself." }
+              : !keys.includes(rest) ? { cur: acc.cur, seen: acc.seen, done: true, ok: false, name: "", tail: "does not resolve: components." + section + " has no '" + rest + "'." }
+              : (next[0]?.isRef ?? false) ? { cur: next[0]?.ref ?? "", seen: [...acc.seen, acc.cur], done: false, ok: false, name: "", tail: "" }
+              : { cur: acc.cur, seen: acc.seen, done: true, ok: true, name: rest, tail: "" };
+          }, { cur: x.ref, seen: [] as string[], done: false, ok: false, name: "", tail: "" });
+          return { section: section, ref: x.ref, ok: end.ok, name: end.name, failRef: end.cur, tail: end.tail };
+        });
+        const parameterChains = chains.filter((ch) => ch.section === "parameters");
+        const requestChains = chains.filter((ch) => ch.section === "requestBodies");
+        const responseChains = chains.filter((ch) => ch.section === "responses");
+        const schemaChains = chains.filter((ch) => ch.section === "schemas");
+
+        // The members of the objects that are maps, in the order of the document: the methods of each path item, the
+        // responses of each operation, the media types of each request body and response, the properties of each form;
+        // and the name and location of each parameter as JavaScript writes them.
+        const paths = self.paths ?? ({} as Record<string, WireValue>);
+        const pathRows: { p: string; names: string[] | null }[] = pathNodes.map((x) => Std.memberNames(paths[x.p]), { into: "names" });
+        const opRows: { p: string; m: string; names: string[] | null }[] = operationNodes.map((x) => Std.memberNames(x.n.responses), { into: "names" });
+        const containers = ns.filter((x) => x.k === "request" || x.k === "response");
+        const contentRows: { k: string; p: string; m: string; s: string; c: string; names: string[] | null }[] = containers.map((x) => Std.memberNames(x.n.content), { into: "names" });
+        const formViews = schemas.filter((x) => x.k === "form" || x.k === "schema");
+        const propertyRows: { k: string; p: string; m: string; c: string; names: string[] | null }[] = formViews.map((x) => Std.memberNames(x.n.properties), { into: "names" });
+        const nameRows: { p: string; m: string; i: string; c: string; text: string | null }[] = parameterNodes.map((x) => Std.jsonText(x.n.name), { into: "text" });
+        const inRows: { p: string; m: string; i: string; c: string; text: string | null }[] = parameterNodes.map((x) => Std.jsonText(x.n["in"]), { into: "text" });
+        const params = parameterNodes.map((x) => {
+          const name = nameRows.filter((r) => r.p === x.p && r.m === x.m && r.i === x.i && r.c === x.c);
+          const where = inRows.filter((r) => r.p === x.p && r.m === x.m && r.i === x.i && r.c === x.c);
+          return {
+            p: x.p, m: x.m, i: x.i, c: x.c, isRef: x.isRef, ref: x.ref,
+            name: Wire.typeOf(x.n.name) === "string" ? (Wire.asString(x.n.name) ?? "") : Wire.typeOf(x.n.name) === "null" ? "undefined" : (name[0]?.text ?? "undefined"),
+            location: Wire.typeOf(x.n["in"]) === "string" ? (Wire.asString(x.n["in"]) ?? "") : Wire.typeOf(x.n["in"]) === "null" ? "undefined" : (where[0]?.text ?? "undefined"),
+          };
+        });
+
+        // The body of each request body and response that is an object, as generated code carries it; an error is the
+        // text before and after the location it is read at.
+        const bodies = contentRows.map((row) => {
+          const request = row.k === "request";
+          const mediaTypes = row.names ?? ([] as string[]);
+          const kinds = request ? ["application/json", "multipart/form-data"] : ["application/json", "text/event-stream", "application/x-ndjson", "application/jsonl"];
+          const carried = mediaTypes.filter((t) => kinds.includes(t));
+          const uncarried = mediaTypes.filter((t) => !kinds.includes(t));
+          const mediaType = carried[0] ?? "";
+          const base = row.c !== "" ? ["components", request ? "requestBodies" : "responses", row.c] : request ? ["paths", row.p, row.m, "requestBody"] : ["paths", row.p, row.m, "responses", row.s];
+          const own = (request ? requestMedia : responseMedia).filter((x) => x.p === row.p && x.m === row.m && x.s === row.s && x.c === row.c);
+          const media = own.filter((x) => x.t === mediaType);
+          const json = own.filter((x) => x.t === "application/json");
+          const quotedUncarried: string[] = uncarried.map((t) => "'" + t + "'");
+          const quotedCarried: string[] = carried.map((t) => "'" + t + "'");
+          const declared = uncarried.length > 0
+            ? " declares " + quotedUncarried.join(", ") + ", which generated code cannot carry. Remove " + (uncarried.length === 1 ? "it" : "them")
+              + (carried.length > 0 ? "" : ", and declare the body as one of " + kinds.join(", ")) + "."
+            : carried.length > 1 ? " declares " + quotedCarried.join(", ") + ": generated code carries one body. Keep one of them." : "";
+          const kind = mediaType === "" ? "" : mediaType === "application/json" ? "json" : mediaType === "multipart/form-data" ? "form" : "stream";
+
+          // A form: its schema an object of properties, each a field or a file (or a list of either).
+          const form = schemas.filter((x) => kind === "form" && x.k === "form" && x.p === row.p && x.m === row.m && x.c === row.c);
+          const formChain = schemaChains.filter((ch) => (form[0]?.isRef ?? false) && ch.ref === (form[0]?.ref ?? ""));
+          const formView = formChain.length > 0 ? schemas.filter((x) => x.k === "schema" && x.c === (formChain[0]?.name ?? "")) : form;
+          const formSchemaPresent = Wire.typeOf(media[0]?.n.schema) !== "null";
+          const propertyNames = propertyRows.filter((r) => r.k === (formView[0]?.k ?? "") && r.p === (formView[0]?.p ?? "") && r.m === (formView[0]?.m ?? "") && r.c === (formView[0]?.c ?? ""));
+          const propertyList: string[] = formView.length > 0 ? (propertyNames[0]?.names ?? ([] as string[])) : ([] as string[]);
+          const inline = (formView[0]?.k ?? "") === "form";
+          const parts: { name: string; pre: string; post: string; file: boolean; many: boolean }[] = propertyList.map((f) => {
+            const property = schemas.filter((x) => x.f === f && (inline ? x.k === "form-property" && x.p === row.p && x.m === row.m && x.c === row.c : x.k === "schema-property" && x.c === (formView[0]?.c ?? "")));
+            const propertyChain = schemaChains.filter((ch) => (property[0]?.isRef ?? false) && ch.ref === (property[0]?.ref ?? ""));
+            const view = propertyChain.length > 0 ? schemas.filter((x) => x.k === "schema" && x.c === (propertyChain[0]?.name ?? "")) : property;
+            const viewKind = view[0]?.k ?? "";
+            const items = schemas.filter((x) => (view[0]?.arrayItems ?? false) && (viewKind === "form-property" ? x.k === "form-items" && x.p === row.p && x.m === row.m && x.c === row.c && x.f === f
+              : viewKind === "schema-property" ? x.k === "schema-property-items" && x.c === (view[0]?.c ?? "") && x.f === f
+              : x.k === "schema-items" && x.c === (view[0]?.c ?? "")));
+            const itemsChain = schemaChains.filter((ch) => (items[0]?.isRef ?? false) && ch.ref === (items[0]?.ref ?? ""));
+            const item = itemsChain.length > 0 ? schemas.filter((x) => x.k === "schema" && x.c === (itemsChain[0]?.name ?? "")) : items;
+            const binary = view[0]?.binary ?? false;
+            const field = view[0]?.field ?? false;
+            const many = !binary && !field && (view[0]?.arrayItems ?? false);
+            const propertyFailed = propertyChain.length > 0 && !(propertyChain[0]?.ok ?? false);
+            const itemsFailed = itemsChain.length > 0 && !(itemsChain[0]?.ok ?? false);
+            return {
+              name: f,
+              pre: propertyFailed ? "$ref '" + (propertyChain[0]?.failRef ?? "") + "' at " : itemsFailed ? "$ref '" + (itemsChain[0]?.failRef ?? "") + "' at " : "",
+              post: propertyFailed ? " property '" + f + "' " + (propertyChain[0]?.tail ?? "")
+                : itemsFailed ? " property '" + f + "' items " + (itemsChain[0]?.tail ?? "")
+                : binary || field || (many && ((item[0]?.binary ?? false) || (item[0]?.field ?? false))) ? ""
+                : " '" + mediaType + "' property '" + f + "' is neither a field (a string, number, integer or boolean, or a list of them) nor a file (a binary string, or a list of them), which generated code cannot carry. Declare it as one of them.",
+              file: binary || (many && (item[0]?.binary ?? false)),
+              many: many,
+            };
+          });
+          const partErrors = parts.filter((part) => part.post !== "");
+          const formError = formChain.length > 0 && !(formChain[0]?.ok ?? false)
+            ? { pre: "$ref '" + (formChain[0]?.failRef ?? "") + "' at ", post: " schema " + (formChain[0]?.tail ?? "") }
+            : !(formSchemaPresent && (formView[0]?.formObject ?? false))
+              ? { pre: "", post: " declares '" + mediaType + "' without an object schema of properties. Declare each part of the form as a property of an object schema." }
+              : { pre: partErrors[0]?.pre ?? "", post: partErrors[0]?.post ?? "" };
+
+          // A stream: the schema of its events and their discriminator.
+          const eventPresent = Wire.typeOf(media[0]?.n["x-stream-event"]) !== "null";
+          const event = eventNodes.filter((x) => kind === "stream" && x.p === row.p && x.m === row.m && x.s === row.s && x.c === row.c && x.t === mediaType);
+          const eventChain = schemaChains.filter((ch) => (event[0]?.isRef ?? false) && ch.ref === (event[0]?.ref ?? ""));
+          const discriminator = eventChain.length > 0
+            ? discriminatorNodes.filter((x) => x.k === "schema-discriminator" && x.c === (eventChain[0]?.name ?? ""))
+            : discriminatorNodes.filter((x) => event.length > 0 && !(event[0]?.isRef ?? false) && x.k === "event-discriminator" && x.p === row.p && x.m === row.m && x.s === row.s && x.c === row.c && x.t === mediaType);
+          const propertyName = Wire.asString(discriminator[0]?.n.propertyName) ?? "";
+          const streamError = !eventPresent
+            ? { pre: "", post: " declares '" + mediaType + "' without x-stream-event. Declare the schema of one event under x-stream-event." }
+            : eventChain.length > 0 && !(eventChain[0]?.ok ?? false) ? { pre: "$ref '" + (eventChain[0]?.failRef ?? "") + "' at ", post: " x-stream-event " + (eventChain[0]?.tail ?? "") }
+            : propertyName === "" ? { pre: "", post: " declares stream events without a discriminator. Declare the events as a oneOf with discriminator.propertyName, the property whose value names each event's type." }
+            : { pre: "", post: "" };
+
+          const fileParts = parts.filter((part) => part.file);
+          const files: { name: string; many: boolean }[] = fileParts.map((part) => ({ name: part.name, many: part.many }));
+          const error = declared !== "" ? { pre: "", post: declared } : kind === "form" ? formError : kind === "stream" ? streamError : { pre: "", post: "" };
+          return {
+            k: row.k, p: row.p, m: row.m, s: row.s, c: row.c,
+            pre: error.pre,
+            post: error.post,
+            body: {
+              kind: kind,
+              mediaType: mediaType,
+              schema: kind !== "" && Wire.typeOf(media[0]?.n.schema) !== "null" ? [...base, "content", mediaType, "schema"] : null,
+              object: kind === "form" ? (formChain.length > 0 ? ["components", "schemas", (formChain[0]?.name ?? "")] : [...base, "content", mediaType, "schema"]) : null,
+              files: files,
+              format: mediaType === "text/event-stream" ? "sse" : kind === "stream" ? "ndjson" : "",
+              event: kind === "stream" ? [...base, "content", mediaType, "x-stream-event"] : null,
+              discriminator: kind === "stream" ? propertyName : "",
+            },
+            json: mediaTypes.includes("application/json"),
+            jsonSchema: Wire.typeOf(json[0]?.n.schema) !== "null" ? [...base, "content", "application/json", "schema"] : null,
+          };
+        });
+        const requestBodies = bodies.filter((b) => b.k === "request");
+        const responseBodies = bodies.filter((b) => b.k === "response");
+
+        // The operations: each path in the order of the document, and the methods it declares, in the order get,
+        // post, put, patch, delete.
+        const ops: { p: string; m: string }[] = pathRows.reduce((acc, row) => [
+          ...acc,
+          ...((row.names ?? ([] as string[])).includes("get") ? [{ p: row.p, m: "get" }] : ([] as { p: string; m: string }[])),
+          ...((row.names ?? ([] as string[])).includes("post") ? [{ p: row.p, m: "post" }] : ([] as { p: string; m: string }[])),
+          ...((row.names ?? ([] as string[])).includes("put") ? [{ p: row.p, m: "put" }] : ([] as { p: string; m: string }[])),
+          ...((row.names ?? ([] as string[])).includes("patch") ? [{ p: row.p, m: "patch" }] : ([] as { p: string; m: string }[])),
+          ...((row.names ?? ([] as string[])).includes("delete") ? [{ p: row.p, m: "delete" }] : ([] as { p: string; m: string }[])),
+        ], [] as { p: string; m: string }[]);
+        const operations: { path: string; method: string; error: string; parameters: string[][]; requestBody: string[] | null; responses: { statusCode: string; at: string[] }[]; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string }; success: { statusCode: string; status: Int; body: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string } }; otherResponses: { statusCode: string; json: boolean; schema: string[] | null }[] }[] = ops.map((o) => {
+          const methodName = o.m === "get" ? "GET" : o.m === "post" ? "POST" : o.m === "put" ? "PUT" : o.m === "patch" ? "PATCH" : "DELETE";
+          const location = methodName + " " + o.p;
+          const item = pathNodes.filter((x) => x.p === o.p);
+          const value: WireValue[] = item.map((x) => o.m === "get" ? x.n.get : o.m === "post" ? x.n.post : o.m === "put" ? x.n.put : o.m === "patch" ? x.n.patch : x.n["delete"]);
+          const present = Wire.typeOf(value[0]) === "object" || Wire.typeOf(value[0]) === "array" || Wire.asBool(value[0]) === true || (Wire.asFloat(value[0]) ?? 0.0) !== 0.0 || (Wire.asString(value[0]) ?? "") !== "";
+          const operation = operationNodes.filter((x) => x.p === o.p && x.m === o.m);
+
+          // The parameters: the path item's, then the operation's, each list without a name and location twice, an
+          // operation parameter replacing the path item's of the same name and location.
+          const pathObjects: boolean[] = (Wire.asArray(item[0]?.n.parameters) ?? ([] as WireValue[])).map((e) => Wire.typeOf(e) === "object");
+          const ownObjects: boolean[] = (Wire.asArray(operation[0]?.n.parameters) ?? ([] as WireValue[])).map((e) => Wire.typeOf(e) === "object");
+          const declared = [
+            ...pathObjects.reduce((acc, object) => [...acc, { own: false, i: `${acc.length as Int}`, object: object }], [] as { own: boolean; i: string; object: boolean }[]),
+            ...ownObjects.reduce((acc, object) => [...acc, { own: true, i: `${acc.length as Int}`, object: object }], [] as { own: boolean; i: string; object: boolean }[]),
+          ];
+          const operationParams = params.filter((q) => q.c === "" && q.p === o.p && (q.m === "" || q.m === o.m));
+          const entries: { own: boolean; error: string; name: string; location: string; key: string; at: string[] }[] = declared.map((e) => {
+            const own = operationParams.filter((q) => e.object && q.m === (e.own ? o.m : "") && q.i === e.i);
+            const chain = parameterChains.filter((ch) => (own[0]?.isRef ?? false) && ch.ref === (own[0]?.ref ?? ""));
+            const ok = chain[0]?.ok ?? false;
+            const target = chain.length === 0 ? own : params.filter((q) => ok && q.c === (chain[0]?.name ?? ""));
+            const name = target[0]?.name ?? "undefined";
+            const where = target[0]?.location ?? "undefined";
+            return {
+              own: e.own,
+              error: chain.length > 0 && !ok ? "$ref '" + (chain[0]?.failRef ?? "") + "' at " + location + " " + (chain[0]?.tail ?? "") : "",
+              name: name,
+              location: where,
+              key: where + " " + name,
+              at: ok ? ["components", "parameters", (chain[0]?.name ?? "")] : e.own ? ["paths", o.p, o.m, "parameters", e.i] : ["paths", o.p, "parameters", e.i],
+            };
+          });
+          const parameters = entries.reduce((acc, e) => {
+            const replaced: { key: string; at: string[] }[] = acc.list.map((q) => q.key === e.key ? { key: e.key, at: e.at } : q);
+            return acc.error !== "" ? acc
+              : e.error !== "" ? { error: e.error, list: acc.list, seen: acc.seen }
+              : acc.seen.some((s) => s.own === e.own && s.key === e.key) ? { error: "Parameter '" + e.name + "' (in: " + e.location + ") is declared twice at " + location + ".", list: acc.list, seen: acc.seen }
+              : acc.list.some((q) => q.key === e.key) ? { error: "", list: replaced, seen: [...acc.seen, { own: e.own, key: e.key }] }
+              : { error: "", list: [...acc.list, { key: e.key, at: e.at }], seen: [...acc.seen, { own: e.own, key: e.key }] };
+          }, { error: "", list: [] as { key: string; at: string[] }[], seen: [] as { own: boolean; key: string }[] });
+
+          // The request body, its reference resolved.
+          const requestValue: WireValue[] = operation.map((x) => x.n.requestBody);
+          const requested = Wire.typeOf(requestValue[0]) === "object" || Wire.typeOf(requestValue[0]) === "array" || Wire.asBool(requestValue[0]) === true || (Wire.asFloat(requestValue[0]) ?? 0.0) !== 0.0 || (Wire.asString(requestValue[0]) ?? "") !== "";
+          const request = requestNodes.filter((x) => requested && x.c === "" && x.p === o.p && x.m === o.m);
+          const requestChain = requestChains.filter((ch) => (request[0]?.isRef ?? false) && ch.ref === (request[0]?.ref ?? ""));
+          const requestOk = requestChain[0]?.ok ?? false;
+          const requestBody = requestChain.length > 0
+            ? requestBodies.filter((b) => requestOk && b.c === (requestChain[0]?.name ?? ""))
+            : requestBodies.filter((b) => request.length > 0 && b.c === "" && b.p === o.p && b.m === o.m);
+
+          // The responses, in the order of the document (as JavaScript orders the members of an object), each
+          // reference resolved.
+          const rows = opRows.filter((r) => r.p === o.p && r.m === o.m);
+          const statuses = rows[0]?.names ?? ([] as string[]);
+          const ownResponses = responseNodes.filter((x) => x.c === "" && x.p === o.p && x.m === o.m);
+          const responses: { statusCode: string; error: string; at: string[]; own: boolean; chained: boolean; ok: boolean; name: string }[] = statuses.map((s) => {
+            const own = ownResponses.filter((x) => x.s === s);
+            const chain = responseChains.filter((ch) => (own[0]?.isRef ?? false) && ch.ref === (own[0]?.ref ?? ""));
+            const ok = chain[0]?.ok ?? false;
+            return {
+              statusCode: s,
+              error: chain.length > 0 && !ok ? "$ref '" + (chain[0]?.failRef ?? "") + "' at " + location + " response " + s + " " + (chain[0]?.tail ?? "") : "",
+              at: ok ? ["components", "responses", (chain[0]?.name ?? "")] : ["paths", o.p, o.m, "responses", s],
+              own: own.length > 0,
+              chained: chain.length > 0,
+              ok: ok,
+              name: chain[0]?.name ?? "",
+            };
+          });
+          const operationBodies = responseBodies.filter((b) => b.c !== "" || (b.p === o.p && b.m === o.m));
+
+          // The response a successful call returns.
+          const lowest = statuses.filter((s) => /^2[0-9][0-9]$/.test(s)).reduce((min, s) => (min === "" || s < min ? s : min), "");
+          const statusCode = lowest !== "" ? lowest : statuses.includes("2XX") ? "2XX" : statuses.includes("default") ? "default" : "";
+          const status: Int = lowest === "" ? 200 : [...lowest].reduce((n: Int, ch: string): Int => n * 10 + (ch === "1" ? 1 : ch === "2" ? 2 : ch === "3" ? 3 : ch === "4" ? 4 : ch === "5" ? 5 : ch === "6" ? 6 : ch === "7" ? 7 : ch === "8" ? 8 : ch === "9" ? 9 : 0), 0 as Int);
+          const success = responses.filter((r) => r.statusCode === statusCode);
+          const successBody = operationBodies.filter((b) => success.length > 0 && ((success[0]?.chained ?? false) ? (success[0]?.ok ?? false) && b.c === (success[0]?.name ?? "") : (success[0]?.own ?? false) && b.c === "" && b.s === statusCode));
+          const noBody: { kind: string; mediaType: string; schema: string[] | null; object: string[] | null; files: { name: string; many: boolean }[]; format: string; event: string[] | null; discriminator: string } = { kind: "", mediaType: "", schema: null, object: null, files: [] as { name: string; many: boolean }[], format: "", event: null, discriminator: "" };
+          const successLocation = location + " response " + statusCode;
+          const responseErrors: string[] = responses.map((r) => r.error);
+          const parameterList: string[][] = parameters.list.map((q) => q.at);
+          const responseList: { statusCode: string; at: string[] }[] = responses.map((r) => ({ statusCode: r.statusCode, at: r.at }));
+          const otherList = responses.filter((r) => r.statusCode !== statusCode);
+          const others: { statusCode: string; json: boolean; schema: string[] | null }[] = otherList.map((r) => {
+            const other = operationBodies.filter((b) => r.chained ? r.ok && b.c === r.name : r.own && b.c === "" && b.s === r.statusCode);
+            return { statusCode: r.statusCode, json: other[0]?.json ?? false, schema: other[0]?.jsonSchema ?? null };
+          });
+          const errors = [
+            present ? "" : "No " + methodName + " operation at " + o.p + ".",
+            parameters.error,
+            requestChain.length > 0 && !requestOk ? "$ref '" + (requestChain[0]?.failRef ?? "") + "' at " + location + " requestBody " + (requestChain[0]?.tail ?? "") : "",
+            ...responseErrors,
+            statusCode === "" ? location + " declares no success response. Declare the response a successful call returns under a 2xx status code (or the 2XX range, or default)." : "",
+            (successBody[0]?.post ?? "") !== "" ? (successBody[0]?.pre ?? "") + successLocation + (successBody[0]?.post ?? "") : "",
+            (successBody[0]?.body.kind ?? "") !== "" && (lowest === "204" || lowest === "205") ? successLocation + " declares content, which a " + lowest + " response cannot carry. Remove the content, or declare the response under a status that carries one (such as 200)." : "",
+            (requestBody[0]?.post ?? "") !== "" ? (requestBody[0]?.pre ?? "") + location + " requestBody" + (requestBody[0]?.post ?? "") : "",
+          ].filter((e) => e !== "");
+          return {
+            path: o.p,
+            method: o.m,
+            error: errors[0] ?? "",
+            parameters: parameterList,
+            requestBody: !requested ? null : requestChain.length > 0 ? ["components", "requestBodies", (requestChain[0]?.name ?? "")] : ["paths", o.p, o.m, "requestBody"],
+            responses: responseList,
+            body: requestBody[0]?.body ?? noBody,
+            success: { statusCode: statusCode, status: status, body: successBody[0]?.body ?? noBody },
+            otherResponses: others,
+          };
+        });
+
+        // The parameters a caller lists to have them read as an operation's are (x-micro-contracts-parameters: each
+        // { parameter }), each its reference resolved.
+        const listed: { at: string[]; pre: string; post: string }[] = entryNodes.map((x) => {
+          const own = listedNodes.filter((y) => y.i === x.i);
+          const chain = parameterChains.filter((ch) => (own[0]?.isRef ?? false) && ch.ref === (own[0]?.ref ?? ""));
+          const failed = chain.length > 0 && !(chain[0]?.ok ?? false);
+          return {
+            at: chain.length > 0 && !failed ? ["components", "parameters", (chain[0]?.name ?? "")] : ["x-micro-contracts-parameters", x.i, "parameter"],
+            pre: failed ? "$ref '" + (chain[0]?.failRef ?? "") + "' at " : "",
+            post: failed ? " " + (chain[0]?.tail ?? "") : "",
+          };
+        });
+        return { operations: operations, parameters: listed };
+      }

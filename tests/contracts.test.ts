@@ -45,6 +45,7 @@ describe('Contracts', () => {
       'micro.config',
       'micro.guardrails',
       'micro.module',
+      'micro.node',
       'micro.openapi',
       'micro.operation',
       'micro.overlay',

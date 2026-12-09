@@ -108,7 +108,7 @@ export const handlers: CommandHandlers = {
 
       console.log(`Linting: ${specPath}\n`);
       const spec = loadOpenAPISpec(specPath);
-      const result = lintSpec(spec, { strict: opts.strict, screen: (await findSpecModule(specPath))?.screen });
+      const result = await lintSpec(spec, { strict: opts.strict, screen: (await findSpecModule(specPath))?.screen });
 
       console.log(formatLintResults(result));
 

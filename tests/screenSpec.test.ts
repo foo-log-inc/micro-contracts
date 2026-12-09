@@ -335,23 +335,23 @@ function createInlineEventSpec(): OpenAPISpec {
 // =====================================================================
 
 describe('Screen Spec - Legacy ScreenContext extraction', () => {
-  it('extracts screens from spec when screen mode is enabled', () => {
+  it('extracts screens from spec when screen mode is enabled', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     expect(ctx.screens).toHaveLength(4);
   });
 
-  it('returns empty screens when screen mode is disabled', () => {
+  it('returns empty screens when screen mode is disabled', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: false });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: false });
 
     expect(ctx.screens).toHaveLength(0);
   });
 
-  it('extracts correct screen properties', () => {
+  it('extracts correct screen properties', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const home = ctx.screens.find(s => s.screenConst === 'HOME')!;
     expect(home).toBeDefined();
@@ -364,9 +364,9 @@ describe('Screen Spec - Legacy ScreenContext extraction', () => {
     expect(home.requiresAuth).toBe(true);
   });
 
-  it('extracts navigation links from response', () => {
+  it('extracts navigation links from response', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const home = ctx.screens.find(s => s.screenConst === 'HOME')!;
     expect(home.links).toHaveLength(2);
@@ -382,9 +382,9 @@ describe('Screen Spec - Legacy ScreenContext extraction', () => {
     });
   });
 
-  it('extracts events with params', () => {
+  it('extracts events with params', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const home = ctx.screens.find(s => s.screenConst === 'HOME')!;
     expect(home.events).toHaveLength(3);
@@ -401,9 +401,9 @@ describe('Screen Spec - Legacy ScreenContext extraction', () => {
     });
   });
 
-  it('handles back navigation correctly', () => {
+  it('handles back navigation correctly', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const home = ctx.screens.find(s => s.screenConst === 'HOME')!;
     const settings = ctx.screens.find(s => s.screenConst === 'SETTINGS')!;
@@ -411,9 +411,9 @@ describe('Screen Spec - Legacy ScreenContext extraction', () => {
     expect(settings.supportsBack).toBe(true);
   });
 
-  it('detects auth requirement from security field', () => {
+  it('detects auth requirement from security field', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const home = ctx.screens.find(s => s.screenConst === 'HOME')!;
     const start = ctx.screens.find(s => s.screenConst === 'START')!;
@@ -421,25 +421,25 @@ describe('Screen Spec - Legacy ScreenContext extraction', () => {
     expect(start.requiresAuth).toBe(false);
   });
 
-  it('handles screens with no links', () => {
+  it('handles screens with no links', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const chat = ctx.screens.find(s => s.screenConst === 'CHAT')!;
     expect(chat.links).toHaveLength(0);
   });
 
-  it('handles screens with no events', () => {
+  it('handles screens with no events', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const chat = ctx.screens.find(s => s.screenConst === 'CHAT')!;
     expect(chat.events).toHaveLength(0);
   });
 
-  it('populates new fields with defaults for legacy specs', () => {
+  it('populates new fields with defaults for legacy specs', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const home = ctx.screens.find(s => s.screenConst === 'HOME')!;
     expect(home.screenEvent).toBeUndefined();
@@ -454,9 +454,9 @@ describe('Screen Spec - Legacy ScreenContext extraction', () => {
 // =====================================================================
 
 describe('Screen Spec - Inline x-event parser', () => {
-  it('resolves string form x-event on GET to screenEvent', () => {
+  it('resolves string form x-event on GET to screenEvent', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     expect(cal.screenEvent).toEqual({
@@ -466,9 +466,9 @@ describe('Screen Spec - Inline x-event parser', () => {
     });
   });
 
-  it('resolves object form x-event on GET', () => {
+  it('resolves object form x-event on GET', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const detail = ctx.screens.find(s => s.screenConst === 'DETAIL')!;
     expect(detail.screenEvent).toEqual({
@@ -478,9 +478,9 @@ describe('Screen Spec - Inline x-event parser', () => {
     });
   });
 
-  it('resolves $ref form x-event on links', () => {
+  it('resolves $ref form x-event on links', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     const linkToDetail = cal.links.find(l => l.name === 'goToDetail')!;
@@ -491,9 +491,9 @@ describe('Screen Spec - Inline x-event parser', () => {
     });
   });
 
-  it('resolves x-event on post action', () => {
+  it('resolves x-event on post action', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     const postAction = cal.actions.find(a => a.method === 'post')!;
@@ -504,9 +504,9 @@ describe('Screen Spec - Inline x-event parser', () => {
     expect(postAction.operationId).toBe('actionCalendarPage');
   });
 
-  it('resolves x-event on delete action with params', () => {
+  it('resolves x-event on delete action with params', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     const deleteAction = cal.actions.find(a => a.method === 'delete')!;
@@ -517,9 +517,9 @@ describe('Screen Spec - Inline x-event parser', () => {
     });
   });
 
-  it('collects put/patch/delete as ScreenActions', () => {
+  it('collects put/patch/delete as ScreenActions', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     const methods = cal.actions.map(a => a.method);
@@ -527,9 +527,9 @@ describe('Screen Spec - Inline x-event parser', () => {
     expect(methods).toContain('delete');
   });
 
-  it('allows type override to system', () => {
+  it('allows type override to system', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const oauth = ctx.screens.find(s => s.screenConst === 'OAUTH_CALLBACK')!;
     expect(oauth.screenEvent).toEqual({
@@ -539,9 +539,9 @@ describe('Screen Spec - Inline x-event parser', () => {
     });
   });
 
-  it('handles screen with no x-event', () => {
+  it('handles screen with no x-event', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const simple = ctx.screens.find(s => s.screenConst === 'SIMPLE')!;
     expect(simple.screenEvent).toBeUndefined();
@@ -549,28 +549,26 @@ describe('Screen Spec - Inline x-event parser', () => {
     expect(simple.interactions).toEqual([]);
   });
 
-  it('rejects an x-event $ref with no matching x-event-defs entry', () => {
+  it('rejects an x-event $ref with no matching x-event-defs entry', async () => {
     const spec = createInlineEventSpec();
     delete (spec.components as any)['x-event-defs'];
 
     // Inventing the event from the ref name would turn a typo into an event.
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
     expect(result.valid).toBe(false);
     expect(result.errors.map(e => e.code)).toContain('SCREEN_UNKNOWN_EVENT_REF');
 
-    expect(() => buildTemplateContext(spec, 'test', { screen: true })).toThrow(
-      /x-event references '#\/components\/x-event-defs\/itemTap'/
-    );
+    await expect((async () => buildTemplateContext(spec, 'test', { screen: true }))()).rejects.toThrow(/x-event references '#\/components\/x-event-defs\/itemTap'/);
   });
 
-  it('rejects an x-event $ref into x-event-defs that names no single entry', () => {
+  it('rejects an x-event $ref into x-event-defs that names no single entry', async () => {
     for (const ref of ['#/components/x-event-defs/itemTap/', '#/components/x-event-defs/itemTap/extra']) {
       const spec = createInlineEventSpec();
       spec.paths['/calendar/{yearMonth}'].get!['x-event'] = { $ref: ref };
 
-      const result = lintSpec(spec, { screen: true });
+      const result = await lintSpec(spec, { screen: true });
       expect(result.errors.map(e => e.code), ref).toContain('SCREEN_UNKNOWN_EVENT_REF');
-      expect(() => buildTemplateContext(spec, 'test', { screen: true }), ref).toThrow(/x-event references/);
+      await expect((async () => buildTemplateContext(spec, 'test', { screen: true }))(), ref).rejects.toThrow(/x-event references/);
     }
   });
 });
@@ -580,52 +578,52 @@ describe('Screen Spec - Inline x-event parser', () => {
 // =====================================================================
 
 describe('Screen Spec - Params auto-derivation', () => {
-  it('derives params from GET path for screenEvent', () => {
+  it('derives params from GET path for screenEvent', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     expect(cal.screenEvent!.params).toEqual({ yearMonth: 'string' });
   });
 
-  it('derives params from link target route', () => {
+  it('derives params from link target route', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     const link = cal.links.find(l => l.name === 'goToDetail')!;
     expect(link.event!.params).toEqual({ itemId: 'string' });
   });
 
-  it('does NOT auto-derive params for action x-events', () => {
+  it('does NOT auto-derive params for action x-events', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     const postAction = cal.actions.find(a => a.method === 'post')!;
     expect(postAction.event!.params).toBeUndefined();
   });
 
-  it('does NOT auto-derive params for interaction x-events', () => {
+  it('does NOT auto-derive params for interaction x-events', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     const swipe = cal.interactions.find(i => i.name === 'daySwipe')!;
     expect(swipe.event!.params).toEqual({ direction: 'string' });
   });
 
-  it('explicit params are not overwritten by auto-derivation', () => {
+  it('explicit params are not overwritten by auto-derivation', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const oauth = ctx.screens.find(s => s.screenConst === 'OAUTH_CALLBACK')!;
     expect(oauth.screenEvent!.params).toEqual({ success: 'boolean' });
   });
 
-  it('extracts pathParams for the screen route', () => {
+  it('extracts pathParams for the screen route', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     expect(cal.pathParams).toEqual(['yearMonth']);
@@ -640,9 +638,9 @@ describe('Screen Spec - Params auto-derivation', () => {
 // =====================================================================
 
 describe('Screen Spec - x-interactions parser', () => {
-  it('maps x-interactions array to ScreenContext.interactions', () => {
+  it('maps x-interactions array to ScreenContext.interactions', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     expect(cal.interactions).toHaveLength(2);
@@ -650,9 +648,9 @@ describe('Screen Spec - x-interactions parser', () => {
     expect(cal.interactions[0].description).toBe('Horizontal day-by-day swipe navigation');
   });
 
-  it('resolves x-interactions[].x-event as ScreenInteraction.event', () => {
+  it('resolves x-interactions[].x-event as ScreenInteraction.event', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     expect(cal.interactions[0].event).toEqual({
@@ -662,17 +660,17 @@ describe('Screen Spec - x-interactions parser', () => {
     });
   });
 
-  it('returns empty interactions when x-interactions is absent', () => {
+  it('returns empty interactions when x-interactions is absent', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const simple = ctx.screens.find(s => s.screenConst === 'SIMPLE')!;
     expect(simple.interactions).toEqual([]);
   });
 
-  it('passes through extra fields into extras', () => {
+  it('passes through extra fields into extras', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const cal = ctx.screens.find(s => s.screenConst === 'CALENDAR')!;
     const itemSelect = cal.interactions.find(i => i.name === 'itemSelect')!;
@@ -685,9 +683,9 @@ describe('Screen Spec - x-interactions parser', () => {
 // =====================================================================
 
 describe('Screen Spec - Lint rules (legacy)', () => {
-  it('passes lint for valid legacy screen spec in screen mode (with deprecation warning)', () => {
+  it('passes lint for valid legacy screen spec in screen mode (with deprecation warning)', async () => {
     const spec = createLegacyScreenSpec();
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     expect(result.valid).toBe(true);
     expect(result.errors).toHaveLength(0);
@@ -695,9 +693,9 @@ describe('Screen Spec - Lint rules (legacy)', () => {
     expect(deprecations.length).toBeGreaterThan(0);
   });
 
-  it('suppresses x-micro-contracts-service/method warnings in screen mode', () => {
+  it('suppresses x-micro-contracts-service/method warnings in screen mode', async () => {
     const spec = createLegacyScreenSpec();
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const serviceWarnings = result.warnings.filter(
       w => w.code === 'MISSING_X_SERVICE' || w.code === 'MISSING_X_METHOD'
@@ -705,9 +703,9 @@ describe('Screen Spec - Lint rules (legacy)', () => {
     expect(serviceWarnings).toHaveLength(0);
   });
 
-  it('errors on missing x-micro-contracts-service/method without screen mode', () => {
+  it('errors on missing x-micro-contracts-service/method without screen mode', async () => {
     const spec = createLegacyScreenSpec();
-    const result = lintSpec(spec, { screen: false });
+    const result = await lintSpec(spec, { screen: false });
 
     const codes = result.errors.map(e => e.code);
     expect(codes).toContain('MISSING_X_SERVICE');
@@ -716,57 +714,57 @@ describe('Screen Spec - Lint rules (legacy)', () => {
     expect(result.valid).toBe(false);
   });
 
-  it('errors when x-screen-id present but x-screen-const missing', () => {
+  it('errors when x-screen-id present but x-screen-const missing', async () => {
     const spec = createLegacyScreenSpec();
     delete raw(spec.paths['/home'].get)['x-screen-const'];
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     expect(result.valid).toBe(false);
     const constErrors = result.errors.filter(e => e.code === 'SCREEN_MISSING_CONST');
     expect(constErrors).toHaveLength(1);
   });
 
-  it('errors when x-screen-id present but x-screen-name missing', () => {
+  it('errors when x-screen-id present but x-screen-name missing', async () => {
     const spec = createLegacyScreenSpec();
     delete raw(spec.paths['/home'].get)['x-screen-name'];
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     expect(result.valid).toBe(false);
     const nameErrors = result.errors.filter(e => e.code === 'SCREEN_MISSING_NAME');
     expect(nameErrors).toHaveLength(1);
   });
 
-  it('errors when x-screen-id present but operationId missing', () => {
+  it('errors when x-screen-id present but operationId missing', async () => {
     const spec = createLegacyScreenSpec();
     delete spec.paths['/home'].get!.operationId;
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     expect(result.valid).toBe(false);
     const opIdErrors = result.errors.filter(e => e.code === 'SCREEN_MISSING_OPERATION_ID');
     expect(opIdErrors).toHaveLength(1);
   });
 
-  it('errors on invalid x-events (not an array)', () => {
+  it('errors on invalid x-events (not an array)', async () => {
     const spec = createLegacyScreenSpec();
     raw(spec.paths['/home'].get)['x-events'] = 'not-an-array';
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     expect(result.valid).toBe(false);
     const eventErrors = result.errors.filter(e => e.code === 'SCREEN_INVALID_EVENTS');
     expect(eventErrors).toHaveLength(1);
   });
 
-  it('errors on x-events item missing required fields', () => {
+  it('errors on x-events item missing required fields', async () => {
     const spec = createLegacyScreenSpec();
     raw(spec.paths['/home'].get)['x-events'] = [
       { name: 'test_event' }, // missing type
     ];
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     expect(result.valid).toBe(false);
     const eventErrors = result.errors.filter(e => e.code === 'SCREEN_INVALID_EVENT');
@@ -775,93 +773,93 @@ describe('Screen Spec - Lint rules (legacy)', () => {
 });
 
 describe('Screen Spec - Lint rules (inline x-event)', () => {
-  it('passes lint for valid inline x-event spec', () => {
+  it('passes lint for valid inline x-event spec', async () => {
     const spec = createInlineEventSpec();
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     expect(result.errors).toHaveLength(0);
     expect(result.valid).toBe(true);
   });
 
-  it('emits deprecation warning for x-events', () => {
+  it('emits deprecation warning for x-events', async () => {
     const spec = createLegacyScreenSpec();
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const deprecations = result.warnings.filter(w => w.code === 'SCREEN_DEPRECATED_X_EVENTS');
     expect(deprecations.length).toBeGreaterThan(0);
   });
 
-  it('errors on x-event with invalid type (number)', () => {
+  it('errors on x-event with invalid type (number)', async () => {
     const spec = createInlineEventSpec();
     raw(spec.paths['/simple'].get)['x-event'] = 42;
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const errs = result.errors.filter(e => e.code === 'SCREEN_INVALID_X_EVENT');
     expect(errs).toHaveLength(1);
   });
 
-  it('errors on x-event object without name or $ref', () => {
+  it('errors on x-event object without name or $ref', async () => {
     const spec = createInlineEventSpec();
     raw(spec.paths['/simple'].get)['x-event'] = { type: 'user_action' };
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const errs = result.errors.filter(e => e.code === 'SCREEN_INVALID_X_EVENT');
     expect(errs).toHaveLength(1);
   });
 
-  it('errors when x-events and x-event coexist', () => {
+  it('errors when x-events and x-event coexist', async () => {
     const spec = createInlineEventSpec();
     const calGet = raw(spec.paths['/calendar/{yearMonth}'].get);
     calGet['x-events'] = [{ name: 'old', type: 'screen_view', method: 'track' }];
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const conflicts = result.errors.filter(e => e.code === 'SCREEN_CONFLICTING_EVENT_DEFS');
     expect(conflicts.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('validates x-event on links', () => {
+  it('validates x-event on links', async () => {
     const spec = createInlineEventSpec();
     const calGet = spec.paths['/calendar/{yearMonth}'].get as any;
     calGet.responses['200'].links.goToDetail['x-event'] = 42;
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const errs = result.errors.filter(e => e.code === 'SCREEN_INVALID_X_EVENT');
     expect(errs.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('errors when x-interactions is not an array', () => {
+  it('errors when x-interactions is not an array', async () => {
     const spec = createInlineEventSpec();
     raw(spec.paths['/calendar/{yearMonth}'].get)['x-interactions'] = 'bad';
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const errs = result.errors.filter(e => e.code === 'SCREEN_INVALID_INTERACTIONS');
     expect(errs).toHaveLength(1);
   });
 
-  it('errors when x-interactions entry lacks name', () => {
+  it('errors when x-interactions entry lacks name', async () => {
     const spec = createInlineEventSpec();
     raw(spec.paths['/calendar/{yearMonth}'].get)['x-interactions'] = [
       { description: 'missing name' },
     ];
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const errs = result.errors.filter(e => e.code === 'SCREEN_INVALID_INTERACTION');
     expect(errs).toHaveLength(1);
   });
 
-  it('validates x-event inside x-interactions entries', () => {
+  it('validates x-event inside x-interactions entries', async () => {
     const spec = createInlineEventSpec();
     raw(spec.paths['/calendar/{yearMonth}'].get)['x-interactions'] = [
       { name: 'swipe', 'x-event': 42 },
     ];
 
-    const result = lintSpec(spec, { screen: true });
+    const result = await lintSpec(spec, { screen: true });
 
     const errs = result.errors.filter(e => e.code === 'SCREEN_INVALID_X_EVENT');
     expect(errs.length).toBeGreaterThanOrEqual(1);
@@ -873,9 +871,9 @@ describe('Screen Spec - Lint rules (inline x-event)', () => {
 // =====================================================================
 
 describe('Screen Spec - Template rendering (legacy)', () => {
-  it('renders navigation template with screens context', () => {
+  it('renders navigation template with screens context', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const templateSource = `{{#each screens}}
 SCREEN: {{screenConst}} -> {{route}} ({{screenId}})
@@ -893,9 +891,9 @@ SCREEN: {{screenConst}} -> {{route}} ({{screenId}})
     expect(output).toContain('SCREEN: SETTINGS -> /settings (SCR-002)');
   });
 
-  it('renders events template with screens context', () => {
+  it('renders events template with screens context', async () => {
     const spec = createLegacyScreenSpec();
-    const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'testScreens', { screen: true });
 
     const templateSource = `{{#each screens}}
 {{#if events.length}}
@@ -917,9 +915,9 @@ SCREEN: {{screenConst}} -> {{route}} ({{screenId}})
 });
 
 describe('Screen Spec - Template rendering (inline x-event)', () => {
-  it('renders screenEvent in template', () => {
+  it('renders screenEvent in template', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const tmpl = Handlebars.compile(`{{#each screens}}{{#if screenEvent}}
 SCREEN_EVENT: {{screenName}} -> {{screenEvent.name}} ({{screenEvent.type}})
@@ -930,9 +928,9 @@ SCREEN_EVENT: {{screenName}} -> {{screenEvent.name}} ({{screenEvent.type}})
     expect(output).toContain('SCREEN_EVENT: OAuthCallbackPage -> oauth_callback_result (system)');
   });
 
-  it('renders link events in template', () => {
+  it('renders link events in template', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const tmpl = Handlebars.compile(`{{#each screens}}{{#each links}}{{#if this.event}}
 LINK_EVENT: {{this.name}} -> {{this.event.name}}
@@ -942,9 +940,9 @@ LINK_EVENT: {{this.name}} -> {{this.event.name}}
     expect(output).toContain('LINK_EVENT: goToDetail -> item_tap');
   });
 
-  it('renders action events in template', () => {
+  it('renders action events in template', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const tmpl = Handlebars.compile(`{{#each screens}}{{#each actions}}{{#if this.event}}
 ACTION_EVENT: {{this.method}} {{this.operationId}} -> {{this.event.name}}
@@ -955,9 +953,9 @@ ACTION_EVENT: {{this.method}} {{this.operationId}} -> {{this.event.name}}
     expect(output).toContain('ACTION_EVENT: delete deleteCalendarItem -> item_delete');
   });
 
-  it('renders interaction events in template', () => {
+  it('renders interaction events in template', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const tmpl = Handlebars.compile(`{{#each screens}}{{#each interactions}}{{#if this.event}}
 INTERACTION: {{this.name}} -> {{this.event.name}}
@@ -968,9 +966,9 @@ INTERACTION: {{this.name}} -> {{this.event.name}}
     expect(output).toContain('INTERACTION: itemSelect -> item_select');
   });
 
-  it('hasEvent helper works', () => {
+  it('hasEvent helper works', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const tmpl = Handlebars.compile(`{{#each screens}}{{#if (hasEvent this)}}HAS:{{screenConst}} {{/if}}{{/each}}`);
     const output = tmpl(ctx);
@@ -980,9 +978,9 @@ INTERACTION: {{this.name}} -> {{this.event.name}}
     expect(output).not.toContain('HAS:SIMPLE');
   });
 
-  it('eventParamsSignature helper works', () => {
+  it('eventParamsSignature helper works', async () => {
     const spec = createInlineEventSpec();
-    const ctx = buildTemplateContext(spec, 'test', { screen: true });
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
     const tmpl = Handlebars.compile(`{{#each screens}}{{#if screenEvent}}{{eventParamsSignature screenEvent.params}}|{{/if}}{{/each}}`);
     const output = tmpl(ctx);

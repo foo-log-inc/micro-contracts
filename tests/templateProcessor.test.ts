@@ -106,8 +106,8 @@ describe('templateProcessor', () => {
   });
 
   describe('buildTemplateContext', () => {
-    it('should extract routes from spec', () => {
-      const context = buildTemplateContext(testSpec, 'core');
+    it('should extract routes from spec', async () => {
+      const context = await buildTemplateContext(testSpec, 'core');
 
       expect(context.routes).toHaveLength(3);
       expect(context.routes[0].path).toBe('/api/users');
@@ -116,8 +116,8 @@ describe('templateProcessor', () => {
       expect(context.routes[0].serviceMethod).toBe('getUsers');
     });
 
-    it('should extract services from routes', () => {
-      const context = buildTemplateContext(testSpec, 'core');
+    it('should extract services from routes', async () => {
+      const context = await buildTemplateContext(testSpec, 'core');
 
       expect(context.services).toHaveLength(1);
       expect(context.services[0].name).toBe('User');
@@ -127,14 +127,14 @@ describe('templateProcessor', () => {
       expect(context.services[0].methods).toContain('getUserById');
     });
 
-    it('should convert path params to Fastify format', () => {
-      const context = buildTemplateContext(testSpec, 'core');
+    it('should convert path params to Fastify format', async () => {
+      const context = await buildTemplateContext(testSpec, 'core');
 
       const getUserByIdRoute = context.routes.find(r => r.operationId === 'getUserById');
       expect(getUserByIdRoute?.fastifyPath).toBe('/api/users/:id');
     });
 
-    it('should include extension info when provided', () => {
+    it('should include extension info when provided', async () => {
       const extensionInfo = new Map<string, ExtensionInfo>([
         ['x-middleware:requireAuth', {
           name: 'requireAuth',
@@ -145,13 +145,13 @@ describe('templateProcessor', () => {
         }],
       ]);
 
-      const context = buildTemplateContext(testSpec, 'core', { extensionInfo });
+      const context = await buildTemplateContext(testSpec, 'core', { extensionInfo });
 
       expect(context.extensionInfo).toHaveLength(1);
       expect(context.extensionInfo[0].name).toBe('requireAuth');
     });
 
-    it('wires an overlay onto the operations its target selected, and no others', () => {
+    it('wires an overlay onto the operations its target selected, and no others', async () => {
       // The overlay name here is not the value of any marker on the operation:
       // an overlay named through x-micro-contracts-overlay-name, or selected by
       // `$.paths[*][*]`, can only be matched through what the target selected.
@@ -166,7 +166,7 @@ describe('templateProcessor', () => {
         }],
       ]);
 
-      const context = buildTemplateContext(testSpec, 'core', { extensionInfo });
+      const context = await buildTemplateContext(testSpec, 'core', { extensionInfo });
 
       const getUsers = context.routes.find(r => r.operationId === 'getUsers');
       expect(getUsers?.extensions.map(e => e.value)).toEqual(['auth']);
@@ -177,8 +177,8 @@ describe('templateProcessor', () => {
       expect(createUser?.extensions).toEqual([]);
     });
 
-    it('should set correct module name and paths', () => {
-      const context = buildTemplateContext(testSpec, 'users', {
+    it('should set correct module name and paths', async () => {
+      const context = await buildTemplateContext(testSpec, 'users', {
         servicesPath: 'fastify.services.users',
         contractPackage: '@myapp/contract/users',
       });
@@ -188,8 +188,8 @@ describe('templateProcessor', () => {
       expect(context.contractPackage).toBe('@myapp/contract/users');
     });
 
-    it('should identify public routes', () => {
-      const context = buildTemplateContext(testSpec, 'core');
+    it('should identify public routes', async () => {
+      const context = await buildTemplateContext(testSpec, 'core');
 
       const getUsersRoute = context.routes.find(r => r.operationId === 'getUsers');
       const createUserRoute = context.routes.find(r => r.operationId === 'createUser');
@@ -200,20 +200,20 @@ describe('templateProcessor', () => {
   });
 
   describe('processTemplate', () => {
-    it('should render template with context', () => {
+    it('should render template with context', async () => {
       const template = Handlebars.compile('Hello {{moduleName}}!');
-      const context = buildTemplateContext(testSpec, 'core');
+      const context = await buildTemplateContext(testSpec, 'core');
 
       const result = processTemplate(template, context);
 
       expect(result).toBe('Hello core!');
     });
 
-    it('should iterate over routes', () => {
+    it('should iterate over routes', async () => {
       const template = Handlebars.compile(
         '{{#each routes}}{{operationId}}\\n{{/each}}'
       );
-      const context = buildTemplateContext(testSpec, 'core');
+      const context = await buildTemplateContext(testSpec, 'core');
 
       const result = processTemplate(template, context);
 
@@ -230,29 +230,29 @@ describe('templateProcessor', () => {
       tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'render-template-test-'));
     });
 
-    it('renders the configured template', () => {
+    it('renders the configured template', async () => {
       const templatePath = path.join(tmpDir, 'routes.hbs');
       fs.writeFileSync(templatePath, 'routes: {{routes.length}}');
-      const context = buildTemplateContext(testSpec, 'core', {});
+      const context = await buildTemplateContext(testSpec, 'core', {});
 
       const result = renderTemplate(templatePath, context, "output 'routes'");
 
       expect(result).toBe(`routes: ${context.routes.length}`);
     });
 
-    it('throws when the configured template does not exist', () => {
+    it('throws when the configured template does not exist', async () => {
       const missing = path.join(tmpDir, 'typo.hbs');
-      const context = buildTemplateContext(testSpec, 'core', {});
+      const context = await buildTemplateContext(testSpec, 'core', {});
 
       expect(() => renderTemplate(missing, context, "output 'routes'")).toThrow(
         /Cannot load template .*typo\.hbs.* for output 'routes'/
       );
     });
 
-    it('throws when the template cannot be rendered', () => {
+    it('throws when the template cannot be rendered', async () => {
       const templatePath = path.join(tmpDir, 'broken.hbs');
       fs.writeFileSync(templatePath, '{{#each routes}}{{/wrongclose}}');
-      const context = buildTemplateContext(testSpec, 'core', {});
+      const context = await buildTemplateContext(testSpec, 'core', {});
 
       expect(() => renderTemplate(templatePath, context, "output 'routes'")).toThrow(
         /Cannot (load|render) template .*broken\.hbs.* for output 'routes'/

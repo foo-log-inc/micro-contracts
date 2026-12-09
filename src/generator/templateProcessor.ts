@@ -11,7 +11,8 @@ import Handlebars from 'handlebars';
 import type { OpenAPISpec, ParameterObject, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
 import { operationKey, overlayTypeName } from './overlayProcessor.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
-import { isReference, getRefName, parseComponentRef, resolveOperation } from '../types.js';
+import { isReference, getRefName, parseComponentRef } from '../types.js';
+import { resolveOperations, type ResolvedOperations } from '../ssot/index.js';
 import { commentText, operationTypeNames } from './typeGenerator.js';
 import { serviceKey as serviceKeyOf } from './serviceGenerator.js';
 
@@ -277,7 +278,7 @@ export function loadTemplate(templatePath: string): Handlebars.TemplateDelegate 
 /**
  * Build template context from spec and overlay result
  */
-export function buildTemplateContext(
+export async function buildTemplateContext(
   spec: OpenAPISpec,
   moduleName: string,
   options: {
@@ -287,7 +288,7 @@ export function buildTemplateContext(
     appliedOverlays?: string[];
     screen?: boolean;
   } = {}
-): TemplateContext {
+): Promise<TemplateContext> {
   const servicesPath = options.servicesPath || `fastify.services.${moduleName}`;
   const contractPackage = options.contractPackage || `@project/contract/${moduleName}`;
   const extensionInfo = options.extensionInfo 
@@ -295,7 +296,8 @@ export function buildTemplateContext(
     : [];
   const appliedOverlays = options.appliedOverlays || [];
   
-  const routes = extractRoutes(spec, extensionInfo);
+  const operations = resolveOperations(spec);
+  const routes = await extractRoutes(spec, extensionInfo, operations);
   const services = extractServices(routes);
   const schemaNames = Object.keys(spec.components?.schemas || {});
   
@@ -312,7 +314,7 @@ export function buildTemplateContext(
   const uniqueOverlays = extractUniqueOverlays(routes);
 
   // Extract screen contexts when screen mode is enabled
-  const screens = options.screen ? extractScreens(spec) : [];
+  const screens = options.screen ? await extractScreens(spec, operations) : [];
 
   return {
     moduleName,
@@ -453,10 +455,11 @@ export function renderTemplate(
 // Route Extraction
 // =============================================================================
 
-function extractRoutes(
+async function extractRoutes(
   spec: OpenAPISpec,
-  extensionInfo: ExtensionInfo[]
-): RouteContext[] {
+  extensionInfo: ExtensionInfo[],
+  operations: ResolvedOperations
+): Promise<RouteContext[]> {
   const routes: RouteContext[] = [];
   const methods = ['get', 'post', 'put', 'patch', 'delete'] as const;
 
@@ -472,7 +475,7 @@ function extractRoutes(
       if (!service || !serviceMethod) continue;
 
       const operationId = operation.operationId || `${method}${apiPath.replace(/[^a-zA-Z0-9]/g, '')}`;
-      const resolved = resolveOperation(spec, apiPath, method);
+      const resolved = await operations.get(apiPath, method);
       const typeNames = operationTypeNames(operation, resolved);
       const typeNameBase = typeNames.base;
       const fastifyPath = apiPath.replace(/\{([^}]+)\}/g, ':$1');
@@ -767,7 +770,7 @@ function extractSchemaRef(resolved: ResolvedOperation): string {
  * Extract screen contexts from OpenAPI spec.
  * Parses GET operations that have x-screen-id into ScreenContext objects.
  */
-function extractScreens(spec: OpenAPISpec): ScreenContext[] {
+async function extractScreens(spec: OpenAPISpec, operations: ResolvedOperations): Promise<ScreenContext[]> {
   const screens: ScreenContext[] = [];
   const operationRouteMap = buildOperationRouteMap(spec);
   const components = (spec.components ?? {}) as Record<string, unknown>;
@@ -802,7 +805,7 @@ function extractScreens(spec: OpenAPISpec): ScreenContext[] {
       ? operation.security.length > 0 && operation.security.some(s => Object.keys(s).length > 0)
       : false;
 
-    const resolvedGet = resolveOperation(spec, apiPath, 'get');
+    const resolvedGet = await operations.get(apiPath, 'get');
     const response200 = resolvedGet.responses['200'];
 
     // A declared 200 is always the success response (the lowest 2xx code)
@@ -857,7 +860,7 @@ function extractScreens(spec: OpenAPISpec): ScreenContext[] {
         method,
         operationId: mutationOp.operationId ?? '',
         summary: mutationOp.summary ?? '',
-        schemaRef: extractSchemaRef(resolveOperation(spec, apiPath, method)),
+        schemaRef: extractSchemaRef(await operations.get(apiPath, method)),
         event: actionEvent,
       });
     }

@@ -1,0 +1,43 @@
+id: micro.node
+version: 1.0.0
+typeName: OpenApiNode
+authority: |
+  An object of an OpenAPI document that the operation resolvedOperations of micro.openapi reads: a path item,
+  an operation, a parameter, a request body, a response, a media type, the schema of a form and its
+  properties, the event of a stream and their discriminators, the components they reference, and a parameter
+  listed under x-micro-contracts-parameters. The bindings of contracts/ssot.config.yaml select each one at
+  its position and add the members x-micro-contracts-node (what it is) and the names of its position
+  (x-micro-contracts-node-path, -method, -index, -status, -media, -component and -property). Every member it
+  reads is of any value, so that it accepts every object: what a value means is decided by
+  resolvedOperations, as the generator has always read it.
+schema:
+  type: object
+  properties:
+    get: {}
+    post: {}
+    put: {}
+    patch: {}
+    delete: {}
+    parameters: {}
+    parameter: {}
+    requestBody: {}
+    responses: {}
+    $ref: {}
+    name: {}
+    in: {}
+    content: {}
+    schema: {}
+    x-stream-event: {}
+    propertyName: {}
+    type: {}
+    format: {}
+    contentEncoding: {}
+    contentMediaType: {}
+    nullable: {}
+    properties: {}
+    allOf: {}
+    oneOf: {}
+    anyOf: {}
+    const: {}
+    enum: {}
+    items: {}

@@ -244,8 +244,8 @@ describe('x-private guardrail', () => {
   ];
 
   for (const [label, link] of links) {
-    it(`detects a private schema reached through ${label}`, () => {
-      const result = lintSpec(specLinkedBy(link));
+    it(`detects a private schema reached through ${label}`, async () => {
+      const result = await lintSpec(specLinkedBy(link));
 
       expect(result.errors.map(e => e.code)).toContain('PUBLIC_ENDPOINT_PRIVATE_RESPONSE');
       expect(result.valid).toBe(false);
@@ -284,14 +284,14 @@ describe('public surface reachability', () => {
     } as unknown as OpenAPISpec;
   }
 
-  it('detects a private schema behind a $ref request body', () => {
-    const result = lintSpec(spec({ requestBody: { $ref: '#/components/requestBodies/SecretBody' } }));
+  it('detects a private schema behind a $ref request body', async () => {
+    const result = await lintSpec(spec({ requestBody: { $ref: '#/components/requestBodies/SecretBody' } }));
 
     expect(result.errors.map(e => e.code)).toContain('PUBLIC_ENDPOINT_PRIVATE_REQUEST');
   });
 
-  it('detects a private schema behind a non-2xx response', () => {
-    const result = lintSpec(spec({
+  it('detects a private schema behind a non-2xx response', async () => {
+    const result = await lintSpec(spec({
       responses: {
         '200': { description: 'ok' },
         '500': { description: 'err', content: { 'application/json': { schema: { $ref: '#/components/schemas/Secret' } } } },
@@ -302,13 +302,13 @@ describe('public surface reachability', () => {
     expect(result.errors.map(e => e.code)).toContain('PUBLIC_ENDPOINT_PRIVATE_RESPONSE');
   });
 
-  it('detects a private schema behind a $ref parameter', () => {
-    const result = lintSpec(spec({ parameters: [{ $ref: '#/components/parameters/SecretParam' }] }));
+  it('detects a private schema behind a $ref parameter', async () => {
+    const result = await lintSpec(spec({ parameters: [{ $ref: '#/components/parameters/SecretParam' }] }));
 
     expect(result.errors.map(e => e.code)).toContain('PUBLIC_ENDPOINT_PRIVATE_PARAMETER');
   });
 
-  it('accepts a public endpoint that reaches nothing private', () => {
+  it('accepts a public endpoint that reaches nothing private', async () => {
     const clean = spec({});
     (clean.components as Record<string, unknown>).schemas = {
       Fine: { type: 'object', properties: { id: { type: 'string' } } },
@@ -316,7 +316,7 @@ describe('public surface reachability', () => {
     delete (clean.components as Record<string, unknown>).requestBodies;
     delete (clean.components as Record<string, unknown>).parameters;
 
-    expect(lintSpec(clean).errors).toHaveLength(0);
+    expect((await lintSpec(clean)).errors).toHaveLength(0);
   });
 });
 
@@ -348,20 +348,20 @@ describe('non-exportable guardrail', () => {
     } as unknown as OpenAPISpec;
   }
 
-  it('rejects a non-exportable schema reachable from a published endpoint', () => {
-    const result = lintSpec(specWith({ 'x-micro-contracts-non-exportable': true }));
+  it('rejects a non-exportable schema reachable from a published endpoint', async () => {
+    const result = await lintSpec(specWith({ 'x-micro-contracts-non-exportable': true }));
 
     expect(result.errors.map(e => e.code)).toContain('PUBLIC_ENDPOINT_NON_EXPORTABLE');
     expect(result.valid).toBe(false);
   });
 
-  it('rejects an operation that is both published and non-exportable', () => {
-    const result = lintSpec(specWith({}, { 'x-micro-contracts-non-exportable': true }));
+  it('rejects an operation that is both published and non-exportable', async () => {
+    const result = await lintSpec(specWith({}, { 'x-micro-contracts-non-exportable': true }));
 
     expect(result.errors.map(e => e.code)).toContain('PUBLIC_ENDPOINT_NON_EXPORTABLE');
   });
 
-  it('accepts a non-exportable schema that no published endpoint reaches', () => {
+  it('accepts a non-exportable schema that no published endpoint reaches', async () => {
     const spec = specWith({});
     (spec.components!.schemas as Record<string, unknown>).InternalOnly = {
       type: 'object',
@@ -369,7 +369,7 @@ describe('non-exportable guardrail', () => {
       properties: { internalId: { type: 'string' } },
     };
 
-    expect(lintSpec(spec).errors).toHaveLength(0);
+    expect((await lintSpec(spec)).errors).toHaveLength(0);
   });
 });
 
@@ -390,8 +390,8 @@ describe('lintSpec identifier rules', () => {
     } as unknown as OpenAPISpec;
   }
 
-  it('rejects extension values that are not valid TypeScript identifiers', () => {
-    const result = lintSpec(specWith({
+  it('rejects extension values that are not valid TypeScript identifiers', async () => {
+    const result = await lintSpec(specWith({
       'x-micro-contracts-service': 'Item-Service',
       'x-micro-contracts-method': 'get items',
     }));
@@ -402,8 +402,8 @@ describe('lintSpec identifier rules', () => {
     );
   });
 
-  it('accepts identifier-shaped extension values', () => {
-    const result = lintSpec(specWith({
+  it('accepts identifier-shaped extension values', async () => {
+    const result = await lintSpec(specWith({
       'x-micro-contracts-service': 'Item',
       'x-micro-contracts-method': 'getItems',
     }));

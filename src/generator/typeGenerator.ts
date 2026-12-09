@@ -11,7 +11,8 @@ import type {
   OpenAPIType,
   ResolvedOperation,
 } from '../types.js';
-import { isReference, getRefName, isTsIdentifier, resolveOperation } from '../types.js';
+import { isReference, getRefName, isTsIdentifier } from '../types.js';
+import { resolveOperations } from '../ssot/index.js';
 
 /**
  * Normalize OpenAPI 3.1 type arrays into a non-null type and a nullable flag.
@@ -33,7 +34,7 @@ function normalizeType(schema: SchemaObject | ReferenceObject): { types: OpenAPI
 /**
  * Generate TypeScript type definitions from OpenAPI spec
  */
-export function generateTypes(spec: OpenAPISpec): string {
+export async function generateTypes(spec: OpenAPISpec): Promise<string> {
   const lines: string[] = [];
   
   lines.push('/**');
@@ -58,7 +59,7 @@ export function generateTypes(spec: OpenAPISpec): string {
   }
 
   // Generate request/response types from paths
-  const operationTypes = generateOperationTypes(spec);
+  const operationTypes = await generateOperationTypes(spec);
   if (operationTypes) {
     lines.push('// Operation-specific types');
     lines.push(operationTypes);
@@ -436,16 +437,17 @@ export function operationTypeNames(operation: OperationObject, resolved: Resolve
 /**
  * Generate parameter types for operations
  */
-function generateOperationTypes(spec: OpenAPISpec): string {
+async function generateOperationTypes(spec: OpenAPISpec): Promise<string> {
   const lines: string[] = [];
   const generatedTypes = new Set<string>();
+  const operations = resolveOperations(spec);
 
   for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
     for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
       const operation = pathItem[method];
       if (!operation) continue;
 
-      const resolved = resolveOperation(spec, apiPath, method);
+      const resolved = await operations.get(apiPath, method);
       const { input: inputTypeName, params: paramsTypeName, body: bodyTypeName, form: formTypeName, clientInput, inline } =
         operationTypeNames(operation, resolved);
 

@@ -31,6 +31,10 @@ const BOUND_FILE: Readonly<Record<DocumentKind, string>> = {
 const OPERATION = 'micro.operation@1.0.0';
 const SCREEN_OPERATION = 'micro.screen-operation@1.0.0';
 
+/** The OpenAPI document, and the objects of it that its operation resolvedOperations reads at their positions. */
+const OPENAPI = 'micro.openapi@1.0.0';
+const NODE = 'micro.node@1.0.0';
+
 /** The root of every source: the root of the file system, so that a file is read wherever it is. */
 export const ROOT = path.resolve('/');
 
@@ -99,16 +103,31 @@ export interface BindingOptions {
   overlays?: OverlayRule[];
 }
 
-/** The bindings of the document of `kind` at `file` (a path of a source, sourcePath). */
+/**
+ * The bindings of the document of `kind` at `file` (a path of a source, sourcePath). The objects of an OpenAPI
+ * document that resolvedOperations reads (micro.node) are bound only where it runs (operationBindings).
+ */
 export function bindingsOf(kind: DocumentKind, file: string, options: BindingOptions = {}): Binding[] {
   return STATIC.instances
-    .filter((binding) => binding.files?.[0] === BOUND_FILE[kind])
+    .filter((binding) => binding.files?.[0] === BOUND_FILE[kind] && binding.contract !== NODE)
     .map(({ files: _files, ...binding }) => ({
       ...binding,
       contract: options.screen && binding.contract === OPERATION ? SCREEN_OPERATION : binding.contract,
       ...(options.overlays?.length ? { compose: { ...binding.compose, overlay: options.overlays } } : {}),
       paths: [file],
     }));
+}
+
+/**
+ * The bindings that the operation resolvedOperations reads of the OpenAPI document at `file` (a path of a source): the
+ * document and the objects of it at their positions (micro.node). The document is read as it is given, without the
+ * compose of its binding: it is a document a run has already composed (loadOpenAPISpec, layOverlays), or a value a
+ * caller of the library gives.
+ */
+export function operationBindings(file: string): Binding[] {
+  return STATIC.instances
+    .filter((binding) => binding.files?.[0] === BOUND_FILE.openapi && (binding.contract === NODE || (binding.contract === OPENAPI && binding.select === undefined)))
+    .map(({ files: _files, compose: _compose, ...binding }) => ({ ...binding, paths: [file] }));
 }
 
 /** The bindings of the operations of an OpenAPI document: the elements an overlay action is laid over. */
@@ -218,12 +237,12 @@ export function overlayRules(
 type GenerateBinding = NonNullable<Config['generate']>[number];
 
 /**
- * The generate bindings of contracts/ssot.config.yaml, with their Renderer Contract read from `contractsDir` (where the
- * Contracts are mounted, in place of contracts/) and their output placed below `outputDir`. They run with `content`
- * only: src/ssot/ reads the output, and nothing is written.
+ * The generate bindings of contracts/ssot.config.yaml whose input is the Contract `contract`, with their Renderer
+ * Contract read from `contractsDir` (where the Contracts are mounted, in place of contracts/) and their output placed
+ * below `outputDir`. They run with `content` only: src/ssot/ reads the output, and nothing is written.
  */
-export function generateBindings(contractsDir: string, outputDir: string): GenerateBinding[] {
-  return (STATIC.generate ?? []).map((binding) => ({
+export function generateBindings(contract: string, contractsDir: string, outputDir: string): GenerateBinding[] {
+  return (STATIC.generate ?? []).filter((binding) => binding.input.contract === contract).map((binding) => ({
     ...binding,
     renderer: `${contractsDir}/${binding.renderer.slice('contracts/'.length)}`,
     output: `${outputDir}/${binding.output}`,

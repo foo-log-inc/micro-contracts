@@ -9,7 +9,8 @@
 - module の設定の解決（defaults からの継承、組み込みの既定値、出力のパスの `{module}`・`{Module}`・`{MODULE}` の置換）を、ssot-contracts の合成（contracts/ssot.config.yaml の設定の binding の `compose`）と micro.config の operation `resolvedModules` に置き換えた。組み込みの既定値は Contract の Schema の `default` に記載した。output の `output`・`template` の欠落の誤りは micro.module の不変条件で検査する。
 - 設定と guardrails の設定の TypeScript の型（`MultiModuleConfig`・`ModuleConfig`・`ModuleDefaults`・`OutputConfig`・`ServerConfig`・`FrontendConfig`・`GuardrailsConfig` など）を、Contract から生成した型（src/generated/contract-types.ts）にした。名前は従来と同じである。
 - OpenAPI の文書の外部の `$ref` の取り込みを、ssot-contracts の合成（contracts/ssot.config.yaml の OpenAPI の文書の binding の `compose.refs` の方式 `bundle`）に置き換えた。取り込める位置は、従来と同じく Components Object の section と `x-` の section の `#/components/<section>/<name>` である。
-- overlay の適用（action の target が選ぶ operation への parameters・responses・その他の member の重ね合わせ、衝突の方針、overlay の値の外部の `$ref` の取り込み）を、ssot-contracts の合成（`compose.overlay` の `value` の規則）に置き換えた。利用者の overlay の文書は、実行ごとに合成の規則に変換する（src/ssot/config.ts）。どの action がどの operation に重なったかは、合成の記録（`overlay-applied`）から読む。`processOverlays` と `loadOpenAPISpec` は従来どおり同期の関数である。
+- overlay の適用（action の target が選ぶ operation への parameters・responses・その他の member の重ね合わせ、衝突の方針、overlay の値の外部の `$ref` の取り込み）を、ssot-contracts の合成（`compose.overlay` の `value` の規則）に置き換えた。利用者の overlay の文書は、実行ごとに合成の規則に変換する（src/ssot/config.ts）。どの action がどの operation に重なったかは、合成の記録（`overlay-applied`）から読む。`loadOpenAPISpec` は従来どおり同期の関数である。
+- operation の解釈（path item と operation の parameter の継承と置き換え、parameter・request body・応答の `$ref` の連鎖の解決、request body と成功の応答の本文の media type・form の field と file・stream の event と discriminator、204・205 の content の検査と、それぞれの誤りの文言）を、micro.openapi の operation `resolvedOperations`（contracts/micro-openapi.contract.yaml）に置き換えた。文書の順と null の operation は、位置ごとの binding（contracts/micro-node.contract.yaml の micro.node）で読む。生成と lint は文書ごとに 1 回この operation を実行し、結果の位置から文書の値を読む（src/ssot/operations.ts）。overlay が注入する parameter の `$ref` も同じ operation が解決する。結果と誤りの文言は従来と同じである。
 
 ### 修正
 
@@ -26,9 +27,15 @@
 - 外部の `$ref` の誤りの文言が、ssot-contracts の code と文言になる（例: `ref-unresolved: $ref #/components/schemas/Missing: not found in <path>`、`ref-conflict: …`、fragment の無い参照は `ref-format: …`、component でない位置への参照は `ref-outside-targets: …`）。誤りになる参照と終了コードは従来と同じである。
 - 外部の `$ref` が指すファイルは、拡張子によらず YAML（JSON を含む）として読む。従来は `.yaml`・`.yml`・`.json` の外の拡張子のファイルを `Unsupported file format` として拒否していた。module の `openapi` のファイル自体の拡張子の検査は従来と同じである。
 - overlay の衝突の文言が `Overlay collision: the overlay "<file>#/actions/<n>" lays at <operation と member の JSON Pointer> a value different from the one <先の overlay のパス> laid` になる（方針 `warn` の警告は先頭に `Warning: ` を付ける）。衝突の箇所と終了コードは従来と同じである。member の順だけが異なる 2 つの値は等しい値として扱い、衝突にしない（従来は JSON の文字列の比較で衝突にしていた）。
+- operation の parameter・応答・media type・x-stream-event の値が null の文書と、文字列でない `$ref` の文書は、従来は TypeError（`Cannot read properties of null` など）で異常終了していた。null の値は member の無い値として読み（null の x-stream-event は x-stream-event の無い誤り）、文字列でない `$ref` は `must point at #/components/<section>/<name>` の誤りにする。
+- `$ref` の名前が `constructor`・`toString` のような JavaScript の object の継承した member の名前の場合、従来はその member（関数）を部品として読んでいた。部品の無い参照として `does not resolve` の誤りにする。
 - 公開の関数の非同期化（移行: 呼び出しに `await` を付ける）:
   - `resolveModuleConfig(moduleName, moduleConfig, defaults)` は `Promise<ResolvedModuleConfig>` を返す。引数の設定も検査し、形式の誤りを `loadConfig` と同じ文言で拒否する。
   - `micro-contracts/insight-provider` の `buildExternalInsight(projectRoot, options)` は `Promise<ExternalInsight>` を返す。
+  - `lintSpec(spec, options)` は `Promise<LintResult>` を返す。
+  - `generateTypes(spec)`・`generateSchemas(spec)` は `Promise<string>` を、`generateServiceInterfaces(spec, options)` は `Promise<Map<string, string>>` を返す。
+  - `buildTemplateContext(spec, moduleName, options)` は `Promise<TemplateContext>` を返す。
+  - `processOverlays(spec, overlayConfig, basePath)` は `Promise<OverlayResult>` を返す。
 - `expandPlaceholders` の export を削除した。`{module}`・`{Module}`・`{MODULE}` の置換は `resolveModuleConfig` が行う（置換の規則は同じ）。
 - `resolveModuleConfig` の `outputs` は、無効にした output（`enabled: false`）を `defaults.outputs` で無効にした場合も含めずに返す（従来は module で無効にした場合だけ除き、`defaults` で無効にした output は `enabled: false` で返し、`output`・`template` の欠落を誤りにしていた）。生成するファイルは変わらない。
 - TypeScript の型の差: `ModuleDefaults` の `contract.output`・`contractPublic.output` と `OutputConfig` の `output`・`template` が省略可能になった（設定の形式では従来から省略できる）。削除したキー（`docs`・`spectral`・`sharedModuleName`・`templates` など）が `unknown` 型の省略可能な member として現れる（値を書くと検査で拒否する）。

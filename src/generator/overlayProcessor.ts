@@ -8,9 +8,8 @@
  */
 
 import path from 'path';
-import { resolveParameter } from '../types.js';
-import { layOverlays } from '../ssot/index.js';
-import type { OpenAPISpec, ParameterObject, ReferenceObject, ResponseObject } from '../types.js';
+import { layOverlays, resolveParameterLists } from '../ssot/index.js';
+import type { OpenAPISpec, ParameterObject, ResponseObject } from '../types.js';
 import { commentText, formatPropertyKey } from './typeGenerator.js';
 
 // =============================================================================
@@ -83,11 +82,11 @@ export interface OverlayConfig {
  * @param overlayConfig - Overlay configuration
  * @param basePath - Base path for resolving overlay file paths
  */
-export function processOverlays(
+export async function processOverlays(
   spec: OpenAPISpec,
   overlayConfig: OverlayConfig,
   basePath: string = process.cwd()
-): OverlayResult {
+): Promise<OverlayResult> {
   const laid = layOverlays(
     spec,
     overlayConfig.files.map(file => ({ file, path: path.resolve(basePath, file) })),
@@ -104,13 +103,15 @@ export function processOverlays(
     log: [],
   };
 
-  for (const action of laid.actions) {
-    if (action.operations.length === 0) continue;
+  // The injected parameters as they resolve, for the overlay's handler input
+  const laidActions = laid.actions.filter(action => action.operations.length > 0);
+  const injected = await resolveParameterLists(
+    result.spec,
+    laidActions.map(action => ({ location: `overlay ${action.file}`, parameters: action.parameters }))
+  );
+  for (const [index, action] of laidActions.entries()) {
     const update = action.update;
-    // The injected parameters as they resolve, for the overlay's handler input
-    const declaredParams = action.parameters.map(param =>
-      resolveParameter(param as ParameterObject | ReferenceObject, result.spec, `overlay ${action.file}`)
-    );
+    const declaredParams = injected[index]!;
     const changes = update
       ? [
           ...declaredParams.map(param => `+${param.name} (${param.in})`),

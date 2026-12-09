@@ -11,7 +11,8 @@ import type {
   LintError,
   ResolvedOperation,
 } from '../types.js';
-import { isReference, hasPrivateProperties, collectReferencedSchemas, collectReachableComponents, isTsIdentifier, parseComponentRef, resolveOperation } from '../types.js';
+import { isReference, hasPrivateProperties, collectReferencedSchemas, collectReachableComponents, isTsIdentifier, parseComponentRef } from '../types.js';
+import { resolveOperations } from '../ssot/index.js';
 
 export interface LintOptions {
   /** Treat warnings as errors */
@@ -29,10 +30,11 @@ export interface LintResult {
 /**
  * Lint OpenAPI specification for x-public/x-private violations
  */
-export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResult {
+export async function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): Promise<LintResult> {
   const errors: LintError[] = [];
   const warnings: LintError[] = [];
   const eventDefs = spec.components?.['x-event-defs'] ?? {};
+  const operations = resolveOperations(spec);
   
   // Check each operation
   for (const [path, pathItem] of Object.entries(spec.paths)) {
@@ -41,7 +43,7 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
       if (!operation) continue;
       
       const location = `${method.toUpperCase()} ${path}`;
-      const resolved = resolveOperation(spec, path, method);
+      const resolved = await operations.get(path, method);
       
       // Routes, service interfaces and template contexts are all keyed by these
       // extensions: an operation without them is dropped from every artifact.

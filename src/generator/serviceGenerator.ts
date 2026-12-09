@@ -15,7 +15,7 @@ import type {
   ServiceMethodInfo,
   HttpMethod,
 } from '../types.js';
-import { resolveOperation } from '../types.js';
+import { resolveOperations, type ResolvedOperations } from '../ssot/index.js';
 import { operationTypeNames } from './typeGenerator.js';
 
 interface ServiceGeneratorOptions {
@@ -53,13 +53,13 @@ interface ServiceMethodTemplateContext {
  * Generate service interface files
  * Returns a map of service name to generated content
  */
-export function generateServiceInterfaces(
+export async function generateServiceInterfaces(
   spec: OpenAPISpec,
   options: ServiceGeneratorOptions = {}
-): Map<string, string> {
+): Promise<Map<string, string>> {
   const { publicOnly = false, serviceTemplate } = options;
   
-  const services = extractServiceInfo(spec, publicOnly);
+  const services = await extractServiceInfo(spec, publicOnly);
   const result = new Map<string, string>();
   
   const compiledTemplate = serviceTemplate
@@ -94,8 +94,9 @@ function compileServiceTemplate(templatePath: string): Handlebars.TemplateDelega
 /**
  * Extract service information from OpenAPI spec
  */
-function extractServiceInfo(spec: OpenAPISpec, publicOnly: boolean): ServiceInfo[] {
+async function extractServiceInfo(spec: OpenAPISpec, publicOnly: boolean): Promise<ServiceInfo[]> {
   const servicesMap = new Map<string, ServiceMethodInfo[]>();
+  const operations = resolveOperations(spec);
   
   for (const [path, pathItem] of Object.entries(spec.paths)) {
     for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
@@ -110,7 +111,7 @@ function extractServiceInfo(spec: OpenAPISpec, publicOnly: boolean): ServiceInfo
       if (!service || !serviceMethod) continue;
       if (publicOnly && !isPublished) continue;
       
-      const methodInfo = extractMethodInfo(path, method, operation, spec);
+      const methodInfo = await extractMethodInfo(path, method, operation, operations);
       if (!methodInfo) continue;
       
       if (!servicesMap.has(service)) {
@@ -128,19 +129,19 @@ function extractServiceInfo(spec: OpenAPISpec, publicOnly: boolean): ServiceInfo
 /**
  * Extract method information from operation
  */
-function extractMethodInfo(
+async function extractMethodInfo(
   path: string,
   httpMethod: HttpMethod,
   operation: OperationObject,
-  spec: OpenAPISpec
-): ServiceMethodInfo | null {
+  operations: ResolvedOperations
+): Promise<ServiceMethodInfo | null> {
   // Canonical extension names only
   const serviceMethod = operation['x-micro-contracts-method'];
   if (!serviceMethod) return null;
   
   const operationId = operation.operationId || serviceMethod;
   const isPublished = operation['x-micro-contracts-published'] === true;
-  const resolved = resolveOperation(spec, path, httpMethod);
+  const resolved = await operations.get(path, httpMethod);
   const typeNames = operationTypeNames(operation, resolved);
 
   // Collect all x-* extensions from the operation

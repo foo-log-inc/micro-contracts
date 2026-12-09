@@ -3,14 +3,16 @@ import * as module0 from "./micro.component@1.0.0.js";
 import * as module1 from "./micro.config@1.0.0.js";
 import * as module2 from "./micro.guardrails@1.0.0.js";
 import * as module3 from "./micro.module@1.0.0.js";
-import * as module4 from "./micro.openapi@1.0.0.js";
-import * as module5 from "./micro.operation@1.0.0.js";
-import * as module6 from "./micro.overlay@1.0.0.js";
-import * as module7 from "./micro.screen-operation@1.0.0.js";
+import * as module4 from "./micro.node@1.0.0.js";
+import * as module5 from "./micro.openapi@1.0.0.js";
+import * as module6 from "./micro.operation@1.0.0.js";
+import * as module7 from "./micro.overlay@1.0.0.js";
+import * as module8 from "./micro.screen-operation@1.0.0.js";
 
 export const compiledBehaviors = {
   "micro.config@1.0.0": module1,
   "micro.module@1.0.0": module3,
+  "micro.openapi@1.0.0": module5,
 };
 
 export const validators = {
@@ -18,10 +20,11 @@ export const validators = {
   "micro.config@1.0.0": module1.validate,
   "micro.guardrails@1.0.0": module2.validate,
   "micro.module@1.0.0": module3.validate,
-  "micro.openapi@1.0.0": module4.validate,
-  "micro.operation@1.0.0": module5.validate,
-  "micro.overlay@1.0.0": module6.validate,
-  "micro.screen-operation@1.0.0": module7.validate,
+  "micro.node@1.0.0": module4.validate,
+  "micro.openapi@1.0.0": module5.validate,
+  "micro.operation@1.0.0": module6.validate,
+  "micro.overlay@1.0.0": module7.validate,
+  "micro.screen-operation@1.0.0": module8.validate,
 };
 
 export const valueCheckers = {
@@ -29,8 +32,9 @@ export const valueCheckers = {
   "micro.config@1.0.0": module1.checkValue,
   "micro.guardrails@1.0.0": module2.checkValue,
   "micro.module@1.0.0": module3.checkValue,
-  "micro.openapi@1.0.0": module4.checkValue,
-  "micro.operation@1.0.0": module5.checkValue,
-  "micro.overlay@1.0.0": module6.checkValue,
-  "micro.screen-operation@1.0.0": module7.checkValue,
+  "micro.node@1.0.0": module4.checkValue,
+  "micro.openapi@1.0.0": module5.checkValue,
+  "micro.operation@1.0.0": module6.checkValue,
+  "micro.overlay@1.0.0": module7.checkValue,
+  "micro.screen-operation@1.0.0": module8.checkValue,
 };

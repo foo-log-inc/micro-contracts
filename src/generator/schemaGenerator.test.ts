@@ -45,7 +45,7 @@ let response: unknown;
 beforeAll(async () => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'schema-generator-test-'));
   const validatorsPath = path.join(tmpDir, 'validators.ts');
-  fs.writeFileSync(validatorsPath, generateSchemas(spec));
+  fs.writeFileSync(validatorsPath, (await generateSchemas(spec)));
   const { allSchemas } = await import(validatorsPath);
 
   app = Fastify();
@@ -135,7 +135,7 @@ describe('validation keywords', () => {
   beforeAll(async () => {
     keywordDir = fs.mkdtempSync(path.join(os.tmpdir(), 'schema-keywords-test-'));
     const validatorsPath = path.join(keywordDir, 'validators.ts');
-    fs.writeFileSync(validatorsPath, generateSchemas(keywordSpec));
+    fs.writeFileSync(validatorsPath, (await generateSchemas(keywordSpec)));
     const { allSchemas } = await import(validatorsPath);
 
     keywordApp = Fastify();
@@ -196,7 +196,7 @@ describe('schema identity', () => {
 
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'schema-identity-test-'));
     const validatorsPath = path.join(dir, 'validators.ts');
-    fs.writeFileSync(validatorsPath, generateSchemas(identitySpec));
+    fs.writeFileSync(validatorsPath, (await generateSchemas(identitySpec)));
     const { allSchemas } = await import(validatorsPath);
 
     const identityApp = Fastify();

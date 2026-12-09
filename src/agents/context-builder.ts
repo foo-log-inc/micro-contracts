@@ -145,7 +145,7 @@ export async function buildAuditOpenapiContext(
       `\`\`\`yaml\n${formatSpec(mod.spec, mod.specPath)}\n\`\`\``,
     );
 
-    const lintResult = lintSpec(mod.spec, { strict: false, screen: mod.screen });
+    const lintResult = await lintSpec(mod.spec, { strict: false, screen: mod.screen });
     if (!lintResult.valid || lintResult.warnings.length > 0) {
       sections.push(`### Lint Results\n\n${formatLintResults(lintResult)}`);
     }

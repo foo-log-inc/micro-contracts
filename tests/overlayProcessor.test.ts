@@ -61,7 +61,7 @@ describe('overlayProcessor', () => {
   });
 
   describe('processOverlays', () => {
-    it('should apply overlay actions to matching operations', () => {
+    it('should apply overlay actions to matching operations', async () => {
       // Create a mock overlay file content
       const mockOverlay = `
 overlay: 1.0.0
@@ -86,7 +86,7 @@ actions:
         files: [overlayPath],
       };
 
-      const result = processOverlays(baseSpec, config);
+      const result = await processOverlays(baseSpec, config);
 
       // Check that 401 was added to all operations with requireAuth
       expect(result.spec.paths['/api/users'].get?.responses['401']).toBeDefined();
@@ -98,7 +98,7 @@ actions:
       fs.rmdirSync(tmpDir);
     });
 
-    it('should extract extension info from overlays', () => {
+    it('should extract extension info from overlays', async () => {
       const mockOverlay = `
 overlay: 1.0.0
 info:
@@ -127,7 +127,7 @@ actions:
         files: [overlayPath],
       };
 
-      const result = processOverlays(baseSpec, config);
+      const result = await processOverlays(baseSpec, config);
 
       // Check extension info was extracted
       const tenantInfo = result.extensionInfo.get('x-middleware:tenantIsolation');
@@ -143,7 +143,7 @@ actions:
       fs.rmdirSync(tmpDir);
     });
 
-    it('should detect collision when same key is injected with different content', () => {
+    it('should detect collision when same key is injected with different content', async () => {
       const overlay1 = `
 overlay: 1.0.0
 info:
@@ -182,7 +182,7 @@ actions:
       };
 
       // Should throw on collision
-      expect(() => processOverlays(baseSpec, config)).toThrow(/collision/i);
+      await expect((async () => processOverlays(baseSpec, config))()).rejects.toThrow(/collision/i);
 
       // Cleanup
       fs.unlinkSync(overlay1Path);
@@ -190,7 +190,7 @@ actions:
       fs.rmdirSync(tmpDir);
     });
 
-    it('adds parameters of the same name in different locations without a collision', () => {
+    it('adds parameters of the same name in different locations without a collision', async () => {
       // A parameter is the pair of its name and its location: the injection adds a query id and a header id as two
       // parameters, so the collision check compares the same pair.
       const overlay = (location: string) => `
@@ -210,7 +210,7 @@ actions:
       fs.writeFileSync(path.join(tmpDir, 'query.yaml'), overlay('query'));
       fs.writeFileSync(path.join(tmpDir, 'header.yaml'), overlay('header'));
 
-      const result = processOverlays(baseSpec, { collision: 'error', files: ['query.yaml', 'header.yaml'] }, tmpDir);
+      const result = await processOverlays(baseSpec, { collision: 'error', files: ['query.yaml', 'header.yaml'] }, tmpDir);
 
       const parameters = result.spec.paths['/api/users'].get!.parameters as Array<{ name: string; in: string }>;
       expect(parameters.map((p) => `${p.in} ${p.name}`)).toEqual(['query id', 'header id']);
@@ -218,7 +218,7 @@ actions:
       fs.rmSync(tmpDir, { recursive: true, force: true });
     });
 
-    it('fails when a configured overlay file does not exist', () => {
+    it('fails when a configured overlay file does not exist', async () => {
       // Skipping it would generate artifacts without the overlay's injections
       // and still report success.
       const config: OverlayConfig = {
@@ -226,10 +226,10 @@ actions:
         files: ['spec/overlays/typo-missing.overlay.yaml'],
       };
 
-      expect(() => processOverlays(baseSpec, config)).toThrow(/Overlay file not found/);
+      await expect((async () => processOverlays(baseSpec, config))()).rejects.toThrow(/Overlay file not found/);
     });
 
-    it('fails on an unsupported overlay target', () => {
+    it('fails on an unsupported overlay target', async () => {
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-test-'));
       const overlayPath = path.join(tmpDir, 'bad-target.overlay.yaml');
       fs.writeFileSync(overlayPath, `
@@ -247,10 +247,10 @@ actions:
 
       const config: OverlayConfig = { collision: 'error', files: [overlayPath] };
 
-      expect(() => processOverlays(baseSpec, config)).toThrow(/unsupported target/);
+      await expect((async () => processOverlays(baseSpec, config))()).rejects.toThrow(/unsupported target/);
     });
 
-    it('reaches code generation for a $.paths[*][*] overlay, not just the spec', () => {
+    it('reaches code generation for a $.paths[*][*] overlay, not just the spec', async () => {
       // The spec came out transformed while the generator saw no overlay at all,
       // so the declaration sat in the repository looking enforced and every
       // generated route ran without it.
@@ -276,7 +276,7 @@ actions:
           description: Unauthorized
 `);
 
-      const result = processOverlays(baseSpec, { collision: 'error', files: [overlayPath] });
+      const result = await processOverlays(baseSpec, { collision: 'error', files: [overlayPath] });
 
       const auth = result.extensionInfo.get('auth');
       expect(auth).toBeDefined();
@@ -294,7 +294,7 @@ actions:
       expect(interfaces).toContain('auth: AuthOverlay;');
     });
 
-    it('injects a parameter held in components.parameters as that parameter', () => {
+    it('injects a parameter held in components.parameters as that parameter', async () => {
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-test-'));
       const overlayPath = path.join(tmpDir, 'tenant.overlay.yaml');
       fs.writeFileSync(overlayPath, `
@@ -314,14 +314,14 @@ actions:
         },
       };
 
-      const result = processOverlays(baseSpec, { collision: 'error', files: [overlayPath] });
+      const result = await processOverlays(baseSpec, { collision: 'error', files: [overlayPath] });
 
       const tenant = result.extensionInfo.get('x-middleware:tenantIsolation');
       expect(tenant?.injectedParameters.map(p => [p.name, p.in])).toEqual([['X-Tenant-Id', 'header']]);
       expect(generateExtensionInterfaces(result.extensionInfo)).toContain("'X-Tenant-Id': string;");
     });
 
-    it('keeps an unnamed $.paths[*][*] overlay a spec-only injection', () => {
+    it('keeps an unnamed $.paths[*][*] overlay a spec-only injection', async () => {
       // Nothing names the overlay, so there is no handler to generate — the
       // action injects into the spec and stops there.
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-test-'));
@@ -342,7 +342,7 @@ actions:
             type: string
 `);
 
-      const result = processOverlays(baseSpec, { collision: 'error', files: [overlayPath] });
+      const result = await processOverlays(baseSpec, { collision: 'error', files: [overlayPath] });
 
       expect(result.extensionInfo.size).toBe(0);
       expect(result.spec.paths['/api/users'].get?.parameters).toContainEqual(
@@ -350,7 +350,7 @@ actions:
       );
     });
 
-    it('selects operations by target when the overlay name is not the marker value', () => {
+    it('selects operations by target when the overlay name is not the marker value', async () => {
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-test-'));
       const overlayPath = path.join(tmpDir, 'renamed.overlay.yaml');
       fs.writeFileSync(overlayPath, `
@@ -367,13 +367,13 @@ actions:
           description: Forbidden
 `);
 
-      const result = processOverlays(baseSpec, { collision: 'error', files: [overlayPath] });
+      const result = await processOverlays(baseSpec, { collision: 'error', files: [overlayPath] });
 
       const auth = result.extensionInfo.get('x-middleware:auth');
       expect([...auth!.appliesTo]).toEqual(['get /api/admin/stats']);
     });
 
-    it('fails on an action key nothing reads', () => {
+    it('fails on an action key nothing reads', async () => {
       // Accepting it would leave the overlay applied to every operation the
       // target selected, with the exclusion silently doing nothing.
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-test-'));
@@ -394,11 +394,10 @@ actions:
           description: Unauthorized
 `);
 
-      expect(() => processOverlays(baseSpec, { collision: 'error', files: [overlayPath] }))
-        .toThrow(/unsupported action key: exclude/);
+      await expect((async () => processOverlays(baseSpec, { collision: 'error', files: [overlayPath] }))()).rejects.toThrow(/unsupported action key: exclude/);
     });
 
-    it('fails on an injected x-micro-contracts-* extension nothing reads', () => {
+    it('fails on an injected x-micro-contracts-* extension nothing reads', async () => {
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-test-'));
       const overlayPath = path.join(tmpDir, 'invented.overlay.yaml');
       fs.writeFileSync(overlayPath, `
@@ -416,11 +415,10 @@ actions:
             - /api/health
 `);
 
-      expect(() => processOverlays(baseSpec, { collision: 'error', files: [overlayPath] }))
-        .toThrow(/injects 'x-micro-contracts-overlays', which nothing reads/);
+      await expect((async () => processOverlays(baseSpec, { collision: 'error', files: [overlayPath] }))()).rejects.toThrow(/injects 'x-micro-contracts-overlays', which nothing reads/);
     });
 
-    it('should allow identical content on collision (idempotent)', () => {
+    it('should allow identical content on collision (idempotent)', async () => {
       const overlay1 = `
 overlay: 1.0.0
 info:
@@ -460,7 +458,7 @@ actions:
       };
 
       // Should NOT throw on identical content
-      const result = processOverlays(baseSpec, config);
+      const result = await processOverlays(baseSpec, config);
       expect(result.spec.paths['/api/users'].get?.responses['401']).toBeDefined();
 
       // Cleanup
@@ -469,7 +467,7 @@ actions:
       fs.rmdirSync(tmpDir);
     });
 
-    it('should apply arbitrary update properties beyond parameters and responses', () => {
+    it('should apply arbitrary update properties beyond parameters and responses', async () => {
       const mockOverlay = `
 overlay: 1.0.0
 info:
@@ -504,7 +502,7 @@ actions:
         files: [overlayPath],
       };
 
-      const result = processOverlays(baseSpec, config);
+      const result = await processOverlays(baseSpec, config);
 
       const op = result.spec.paths['/api/users'].get as any;
 
@@ -531,7 +529,7 @@ actions:
       fs.rmdirSync(tmpDir);
     });
 
-    it('should log applied overlays', () => {
+    it('should log applied overlays', async () => {
       const mockOverlay = `
 overlay: 1.0.0
 info:
@@ -555,7 +553,7 @@ actions:
         files: [overlayPath],
       };
 
-      const result = processOverlays(baseSpec, config);
+      const result = await processOverlays(baseSpec, config);
 
       expect(result.appliedOverlays).toHaveLength(1);
       expect(result.log.length).toBeGreaterThan(0);

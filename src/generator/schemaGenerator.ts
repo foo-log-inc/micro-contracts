@@ -9,13 +9,14 @@ import type {
   ReferenceObject,
   ParameterObject,
 } from '../types.js';
-import { getRefName, resolveOperation } from '../types.js';
+import { getRefName } from '../types.js';
+import { resolveOperations } from '../ssot/index.js';
 import { operationTypeNames } from './typeGenerator.js';
 
 /**
  * Generate JSON Schema TypeScript file from OpenAPI spec
  */
-export function generateSchemas(spec: OpenAPISpec): string {
+export async function generateSchemas(spec: OpenAPISpec): Promise<string> {
   const lines: string[] = [];
   
   lines.push('/**');
@@ -34,7 +35,7 @@ export function generateSchemas(spec: OpenAPISpec): string {
   }
 
   // Generate the parameter, inline request body and inline response schemas of operations
-  const opSchemas = operationSchemas(spec);
+  const opSchemas = await operationSchemas(spec);
   if (opSchemas.length > 0) {
     lines.push('// Operation parameter, request body and response schemas');
     for (const { name, schema } of opSchemas) {
@@ -196,9 +197,10 @@ function convertSubschema(value: unknown, spec: OpenAPISpec): unknown {
  * headers schema and, for one with its own `$id`, validates against the
  * registered copy.
  */
-function operationSchemas(spec: OpenAPISpec): Array<{ name: string; schema: SchemaObject; registered: boolean }> {
+async function operationSchemas(spec: OpenAPISpec): Promise<Array<{ name: string; schema: SchemaObject; registered: boolean }>> {
   const schemas: Array<{ name: string; schema: SchemaObject; registered: boolean }> = [];
   const names = new Set<string>();
+  const operations = resolveOperations(spec);
   const add = (name: string, schema: SchemaObject, registered = true) => {
     if (names.has(name)) return;
     names.add(name);
@@ -210,7 +212,7 @@ function operationSchemas(spec: OpenAPISpec): Array<{ name: string; schema: Sche
       const operation = pathItem[method];
       if (!operation) continue;
 
-      const resolved = resolveOperation(spec, apiPath, method);
+      const resolved = await operations.get(apiPath, method);
       const { parameterSchemas, inline } = operationTypeNames(operation, resolved);
 
       for (const [location, name] of Object.entries(parameterSchemas)) {
