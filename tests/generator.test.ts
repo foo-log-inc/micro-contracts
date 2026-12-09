@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { execFileSync } from 'child_process';
 import yaml from 'js-yaml';
 import Fastify from 'fastify';
 import {
@@ -286,6 +287,61 @@ export function getUsers() { return userServiceApi.getUsers(); }
       expect(clientContent).toContain('getUsers');
       // Check for service API export
       expect(clientContent).toContain('userServiceApi');
+    });
+
+    it('write the frontend service re-exports as a module a project imports the contract types from', { timeout: 180_000 }, async () => {
+      // foo-log-inc/micro-contracts#226: the re-exports opened a /** comment and never closed it, so the whole file
+      // was a comment and exported nothing.
+      const specPath = path.join(tmpDir, 'spec.yaml');
+      fs.writeFileSync(specPath, `
+openapi: 3.0.3
+info: { title: Test API, version: 1.0.0 }
+paths:
+  /api/users:
+    get:
+      operationId: getUsers
+      x-micro-contracts-service: User
+      x-micro-contracts-method: getUsers
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/UserList' } } } }
+components:
+  schemas:
+    UserList: { type: object, required: [names], properties: { names: { type: array, items: { type: string } } } }
+`);
+      const templatePath = path.join(tmpDir, 'client.hbs');
+      fs.writeFileSync(templatePath, 'export const title = {{{json title}}};\n');
+      await generate({
+        defaults: {
+          contract: { output: path.join(tmpDir, 'packages/contract/{module}') },
+          contractPublic: { output: path.join(tmpDir, 'packages/contract-published/{module}') },
+          frontend: { output: path.join(tmpDir, 'frontend/src/{module}'), template: templatePath, client: 'api.generated.ts', service: 'service.generated.ts' },
+        },
+        modules: { core: { openapi: specPath } },
+      }, { skipLint: true });
+
+      // A frontend module of the project imports the client and the contract types through the re-exports.
+      fs.writeFileSync(path.join(tmpDir, 'frontend/src/core/use.ts'), [
+        "import { title, type UserList, type UserServiceApi, ApiError } from './service.generated';",
+        'export const names: UserList = { names: [title] };',
+        'export type Api = UserServiceApi;',
+        'export const isApiError = (error: unknown): boolean => error instanceof ApiError;',
+        '',
+      ].join('\n'));
+      fs.symlinkSync(path.resolve(__dirname, '../node_modules'), path.join(tmpDir, 'node_modules'), 'dir');
+      fs.writeFileSync(path.join(tmpDir, 'tsconfig.json'), JSON.stringify({
+        compilerOptions: {
+          target: 'ES2022', lib: ['ES2022', 'DOM'], strict: true, noEmit: true, skipLibCheck: true,
+          module: 'ESNext', moduleResolution: 'bundler', paths: { '@project/contract/*': ['./packages/contract/*'] },
+        },
+        include: ['frontend', 'packages'],
+      }));
+      let diagnostics = '';
+      try {
+        execFileSync(process.execPath, [path.resolve(__dirname, '../node_modules/typescript/bin/tsc'), '-p', 'tsconfig.json'], { cwd: tmpDir, encoding: 'utf-8', stdio: 'pipe' });
+      } catch (error) {
+        diagnostics = (error as { stdout: string }).stdout;
+      }
+      expect(diagnostics).toBe('');
     });
 
     it('should apply overlays and generate extension interfaces', async () => {

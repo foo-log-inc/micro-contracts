@@ -1595,6 +1595,59 @@ actions:
       expect(calls).toEqual([]);
     });
 
+    it('answer a request its overlay refuses with the refusal, before the request is read and validated', async () => {
+      // foo-log-inc/micro-contracts#227: the overlays ran in the route's handler, after the body had been parsed and
+      // the request validated, so a request without credentials was answered 400 for its body or parameters rather
+      // than 401 by the overlay.
+      await generateProject(`
+openapi: 3.0.3
+info: { title: Items, version: 1.0.0 }
+paths:
+  /items/{id}:
+    put:
+      operationId: putItem
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: putItem
+      x-middleware: [requireAuth]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } }
+      responses:
+        '200':
+          description: stored
+          content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } }
+components:
+  schemas:
+    Item: { type: object, required: [week], properties: { week: { type: integer } } }
+`, { 'auth.overlay.yaml': authOverlay });
+      const { createHandler } = await import(path.join(tmpDir, 'server/lambda.generated.ts'));
+      const served: unknown[] = [];
+      const handle = createHandler({
+        services: { item: { putItem: async (input: { data: unknown }) => { served.push(input); return input.data; } } },
+        overlays: { requireAuth },
+      });
+      const json = { 'content-type': 'application/json' };
+      const put = (id: string, authorization: string, body: string) =>
+        handle(event('PUT', `/items/${id}`, { headers: { ...json, authorization }, body }));
+
+      // Credentials the overlay refuses, with a body the contract refuses, a body that is not JSON or a path
+      // parameter the contract refuses: the overlay answers first.
+      for (const [id, body] of [['7', '{}'], ['7', '{"week":'], ['seven', '{"week":3}']]) {
+        const refused = await put(id, 'Bearer y', body);
+        expect({ statusCode: refused.statusCode, body: refused.body }, `${id} ${body}`).toEqual({
+          statusCode: 401, body: problem(401, 'Unauthorized', '/errors/unauthorized'),
+        });
+      }
+      // Once the overlay admits it, the request is read and validated as before.
+      expect((await put('7', 'Bearer x', '{}')).statusCode).toBe(400);
+      expect((await put('seven', 'Bearer x', '{"week":3}')).statusCode).toBe(400);
+      const admitted = await put('7', 'Bearer x', '{"week":3}');
+      expect({ statusCode: admitted.statusCode, body: admitted.body }).toEqual({ statusCode: 200, body: '{"week":3}' });
+      expect(served).toEqual([{ id: 7, data: { week: 3 } }]);
+    });
+
     it('answer a service\'s error with the status it carries, else 500', async () => {
       const handle = await handler();
       const failure = vi.spyOn(console, 'error').mockImplementation(() => {});

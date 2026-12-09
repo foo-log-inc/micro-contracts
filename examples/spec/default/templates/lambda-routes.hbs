@@ -4,9 +4,10 @@
  * DO NOT EDIT MANUALLY
  *
  * Answers the events of an API Gateway HTTP API (payload format 2.0) and of a
- * Lambda function URL: routes each to its operation, validates the request
- * against the contract's schemas, runs the operation's overlays and calls its
- * service — as the Fastify routes do, without Fastify.
+ * Lambda function URL: routes each to its operation, runs the operation's
+ * overlays, validates the request against the contract's schemas and calls its
+ * service — as the Fastify routes do, without Fastify. The overlays run before
+ * the body is read: a request they refuse is answered with their refusal.
  */
 
 import { Ajv, type ValidateFunction } from 'ajv';
@@ -77,6 +78,7 @@ interface RouteRequest {
   cookies: ReadonlyMap<string, string>;
   /** The route's cookie parameters, by name */
   cookieParams: Record<string, string>;
+  /** The parsed body: none while the overlays run, as they run before it is read */
   body: unknown;
 {{#if forms}}
   /** The parts of a form body (multipart/form-data) */
@@ -117,6 +119,8 @@ interface RouteDefinition {
   cookieNames?: string[];
   /** The serializers of the declared responses, by status as Fastify reads it: `200`, `4xx`, `default` */
   response: Record<string, Serialize>;
+  /** The operation's overlays, run before the body is read and the request validated: an answer is their refusal */
+  overlays?(request: RouteRequest, reply: Reply): Promise<Answer | undefined>;
   handler(request: RouteRequest, reply: Reply): Promise<Answer>;
 }
 
@@ -259,7 +263,10 @@ function check(validate: ValidateFunction | undefined, data: unknown, part: stri
   }
 }
 
-/** Answer an event a route matched: read and validate the request as Fastify does, then run the route */
+/**
+ * Answer an event a route matched: run its overlays on the request as sent (the params and the query as they come,
+ * no body), then read and validate the request as Fastify does, then run the route
+ */
 async function answer(route: Route, values: string[], event: HttpApiEvent): Promise<Answer> {
   const headers = Object.fromEntries(
     Object.entries(event.headers ?? {}).flatMap(([name, value]) => (value === undefined ? [] : [[name.toLowerCase(), value]])),
@@ -276,17 +283,21 @@ async function answer(route: Route, values: string[], event: HttpApiEvent): Prom
         return value === undefined ? [] : [[name, value]];
       }),
     ),
-    body: route.body ? parseBody(event, headers['content-type']) : undefined,
+    body: undefined,
 {{#if forms}}
     parts: () => formParts(event, headers['content-type']),
 {{/if}}
   };
+  const reply = replyOf(route.response);
+  const refusal = await route.overlays?.(request, reply);
+  if (refusal) return refusal;
+  if (route.body) request.body = parseBody(event, headers['content-type']);
   check(route.params, request.params, 'params');
   check(route.body, request.body, 'body');
   check(route.querystring, request.query, 'querystring');
   check(route.headers, request.headers, 'headers');
   check(route.cookies, request.cookieParams, 'cookies');
-  return route.handler(request, replyOf(route.response));
+  return route.handler(request, reply);
 }
 
 // ==========================================================================
@@ -346,11 +357,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       cookieNames: [{{#each cookieParams}}'{{name}}', {{/each~}} ],
 {{/if}}
       response: { {{#each responseSchemas}}'{{status}}': serializer('{{schemaName}}'), {{/each~}} },
-      handler: async (request, reply) => {
 {{#if extensions.length}}
+      {{!-- The overlays run before the body is read and the request validated: a request they refuse is answered with their refusal --}}
+      overlays: async (request, reply) => {
         const result = await runOverlays('{{operationId}}', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
 {{/if}}
+      handler: async (request, reply) => {
 {{#if form}}
         {{!-- The form is read once the overlays admit the request, as the Fastify route reads it --}}
         const form = await readForm(await request.parts(), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => check({{typeNameBase}}FormValidator, body, 'body'));

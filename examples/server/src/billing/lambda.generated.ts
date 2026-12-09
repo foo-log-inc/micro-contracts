@@ -4,9 +4,10 @@
  * DO NOT EDIT MANUALLY
  *
  * Answers the events of an API Gateway HTTP API (payload format 2.0) and of a
- * Lambda function URL: routes each to its operation, validates the request
- * against the contract's schemas, runs the operation's overlays and calls its
- * service — as the Fastify routes do, without Fastify.
+ * Lambda function URL: routes each to its operation, runs the operation's
+ * overlays, validates the request against the contract's schemas and calls its
+ * service — as the Fastify routes do, without Fastify. The overlays run before
+ * the body is read: a request they refuse is answered with their refusal.
  */
 
 import { Ajv, type ValidateFunction } from 'ajv';
@@ -67,6 +68,7 @@ interface RouteRequest {
   cookies: ReadonlyMap<string, string>;
   /** The route's cookie parameters, by name */
   cookieParams: Record<string, string>;
+  /** The parsed body: none while the overlays run, as they run before it is read */
   body: unknown;
 }
 
@@ -101,6 +103,8 @@ interface RouteDefinition {
   cookieNames?: string[];
   /** The serializers of the declared responses, by status as Fastify reads it: `200`, `4xx`, `default` */
   response: Record<string, Serialize>;
+  /** The operation's overlays, run before the body is read and the request validated: an answer is their refusal */
+  overlays?(request: RouteRequest, reply: Reply): Promise<Answer | undefined>;
   handler(request: RouteRequest, reply: Reply): Promise<Answer>;
 }
 
@@ -218,7 +222,10 @@ function check(validate: ValidateFunction | undefined, data: unknown, part: stri
   }
 }
 
-/** Answer an event a route matched: read and validate the request as Fastify does, then run the route */
+/**
+ * Answer an event a route matched: run its overlays on the request as sent (the params and the query as they come,
+ * no body), then read and validate the request as Fastify does, then run the route
+ */
 async function answer(route: Route, values: string[], event: HttpApiEvent): Promise<Answer> {
   const headers = Object.fromEntries(
     Object.entries(event.headers ?? {}).flatMap(([name, value]) => (value === undefined ? [] : [[name.toLowerCase(), value]])),
@@ -235,14 +242,18 @@ async function answer(route: Route, values: string[], event: HttpApiEvent): Prom
         return value === undefined ? [] : [[name, value]];
       }),
     ),
-    body: route.body ? parseBody(event, headers['content-type']) : undefined,
+    body: undefined,
   };
+  const reply = replyOf(route.response);
+  const refusal = await route.overlays?.(request, reply);
+  if (refusal) return refusal;
+  if (route.body) request.body = parseBody(event, headers['content-type']);
   check(route.params, request.params, 'params');
   check(route.body, request.body, 'body');
   check(route.querystring, request.query, 'querystring');
   check(route.headers, request.headers, 'headers');
   check(route.cookies, request.cookieParams, 'cookies');
-  return route.handler(request, replyOf(route.response));
+  return route.handler(request, reply);
 }
 
 // ==========================================================================
@@ -280,9 +291,11 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       querystring: ajv.compile({ $ref: 'Billing_getInvoicesQueryParams#' }),
       headers: ajv.compile(Billing_getInvoicesHeaderParams),
       response: { '200': serializer('InvoiceListResponse'), },
-      handler: async (request, reply) => {
+      overlays: async (request, reply) => {
         const result = await runOverlays('getInvoices', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
+      handler: async (request, reply) => {
         const input: types.Billing_getInvoicesInput = {
           ...(Object.fromEntries(['userId', 'status', ].flatMap(name =>
             Object.hasOwn(request.query, name) ? [[name, request.query[name]]] : [],
@@ -299,9 +312,11 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       body: ajv.compile({ $ref: 'CreateInvoiceRequest#' }),
       headers: ajv.compile(Billing_createInvoiceHeaderParams),
       response: { '201': serializer('Invoice'), },
-      handler: async (request, reply) => {
+      overlays: async (request, reply) => {
         const result = await runOverlays('createInvoice', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
+      handler: async (request, reply) => {
         const input: types.Billing_createInvoiceInput = {
           data: request.body as types.CreateInvoiceRequest,
         };
@@ -316,9 +331,11 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       params: ajv.compile({ $ref: 'Billing_getInvoiceByIdPathParams#' }),
       headers: ajv.compile(Billing_getInvoiceByIdHeaderParams),
       response: { '200': serializer('Invoice'), },
-      handler: async (request, reply) => {
+      overlays: async (request, reply) => {
         const result = await runOverlays('getInvoiceById', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
+      handler: async (request, reply) => {
         const input: types.Billing_getInvoiceByIdInput = {
           ...(request.params as unknown as types.Billing_getInvoiceByIdParams),
         };
@@ -333,9 +350,11 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       params: ajv.compile({ $ref: 'Billing_watchInvoicePathParams#' }),
       headers: ajv.compile(Billing_watchInvoiceHeaderParams),
       response: { },
-      handler: async (request, reply) => {
+      overlays: async (request, reply) => {
         const result = await runOverlays('watchInvoice', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
+      handler: async (request, reply) => {
         const input: types.Billing_watchInvoiceInput = {
           ...(request.params as unknown as types.Billing_watchInvoiceParams),
         };
@@ -353,9 +372,11 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       body: ajv.compile({ $ref: 'PayInvoiceRequest#' }),
       headers: ajv.compile(Billing_payInvoiceHeaderParams),
       response: { '200': serializer('PaymentResult'), },
-      handler: async (request, reply) => {
+      overlays: async (request, reply) => {
         const result = await runOverlays('payInvoice', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
+      handler: async (request, reply) => {
         const input: types.Billing_payInvoiceInput = {
           ...(request.params as unknown as types.Billing_payInvoiceParams),
           data: request.body as types.PayInvoiceRequest,

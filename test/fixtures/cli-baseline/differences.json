@@ -501,7 +501,7 @@
     "id": "examples-clean [\"generate\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7)."
+    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7). The file server/src/billing/lambda.generated.ts it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "examples-clean [\"generate\",\"-m\",\"core\"]",
@@ -513,7 +513,7 @@
     "id": "examples-clean [\"generate\",\"-m\",\"billing\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7)."
+    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7). The file server/src/billing/lambda.generated.ts it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "examples-clean [\"generate\",\"--contracts-only\"]",
@@ -525,7 +525,7 @@
     "id": "examples-clean [\"generate\",\"--output\",\"*routes*\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7)."
+    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7). The file server/src/billing/lambda.generated.ts it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "examples-clean [\"generate\",\"--output\",\"nomatch\"]",
@@ -543,25 +543,25 @@
     "id": "examples-clean [\"generate\",\"--skip-lint\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7)."
+    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7). The file server/src/billing/lambda.generated.ts it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "examples-clean [\"generate\",\"--no-manifest\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it."
+    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The file server/src/billing/lambda.generated.ts it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "examples-clean [\"generate\",\"--manifest-dir\",\"packages\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7)."
+    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7). The file server/src/billing/lambda.generated.ts it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "examples-clean [\"pipeline\",\"--skip\",\"spec-lint,spec-breaking,package-typecheck,code-lint,code-typecheck\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7)."
+    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The manifest of generated files of the examples no longer lists examples/packages/contract/_shared/overlays/index.ts, deleted by the fix of foo-log-inc/micro-contracts#217 (MC-D7). The file server/src/billing/lambda.generated.ts it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "view-contracts/admin-dashboard [\"generate\",\"-c\",\"micro-contracts.config.yaml\"]",
@@ -735,7 +735,7 @@
     "id": "captured/generator/007 [\"generate\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it."
+    "reason": "Format of the YAML of docs/openapi.generated.yaml by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6, js-yaml removed from the dependencies): a string that needs quotes is written in double quotes, where js-yaml wrote single quotes (e.g. '200' as \"200\", a $ref value), and a string that only YAML 1.1 reads as another type (n, y, a date) without quotes, as YAML 1.2 reads it as a string; the values are the same for a YAML 1.2 reader. A committed openapi.generated.yaml of the former format is written again (Written instead of Unchanged), and so is the manifest of generated files that records it. The file frontend/src/core/service.generated.ts it writes is also changed by the fix of foo-log-inc/micro-contracts#226 (MC-D7)."
   },
   {
     "id": "captured/generator/008 [\"generate\",\"--contracts-only\",\"--skip-lint\"]",
@@ -1881,7 +1881,7 @@
     "id": "captured/pipeline/019 [\"init\",\"core\",\"--openapi\",\"my-spec.json\",\"--lambda\"]",
     "field": "files",
     "category": "MC-D6",
-    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z). The starter template spec/default/templates/fastify-routes.hbs it writes is also the one of the fix of foo-log-inc/micro-contracts#200 (MC-D7)."
+    "reason": "Format of the YAML of the document init --openapi writes, by the yaml Engine of ssot-contracts (renderers/yaml.renderer.yaml, judgment a-6), and its reading by the YAML of ssot-contracts as generate reads a spec (js-yaml removed from the dependencies): strings that need quotes are double-quoted; a merge key << is a member of the mapping it is in (js-yaml merged it, so the operation now has no x-micro-contracts-service of its own and init adds one); an unquoted date is a string (js-yaml read it as a timestamp and wrote 2024-01-01T00:00:00.000Z). The starter template spec/default/templates/fastify-routes.hbs it writes is also the one of the fix of foo-log-inc/micro-contracts#200 (MC-D7). The file spec/default/templates/lambda-routes.hbs it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "captured/pipeline/020 [\"generate\"]",
@@ -2319,7 +2319,7 @@
     "id": "init/lambda [\"init\",\"billing\",\"--lambda\"]",
     "field": "files",
     "category": "MC-D7",
-    "reason": "Defect fix, foo-log-inc/micro-contracts#200 (the Fastify routes init writes ran the overlays in the route handler, after Fastify had read and validated the body, so a request the overlay refuses was answered 400 for its body rather than 401 or 403 by the overlay): the starter template spec/default/templates/fastify-routes.hbs runs the overlays in an onRequest hook of each route, before the body is read and the request validated."
+    "reason": "Defect fix, foo-log-inc/micro-contracts#200 (the Fastify routes init writes ran the overlays in the route handler, after Fastify had read and validated the body, so a request the overlay refuses was answered 400 for its body rather than 401 or 403 by the overlay): the starter template spec/default/templates/fastify-routes.hbs runs the overlays in an onRequest hook of each route, before the body is read and the request validated. The file spec/default/templates/lambda-routes.hbs it writes is also changed by the fix of foo-log-inc/micro-contracts#227 (MC-D7)."
   },
   {
     "id": "init/dir [\"init\",\"core\",\"--dir\",\"server/src\"]",
@@ -2590,5 +2590,11 @@
     "field": "stdout",
     "category": "MC-D7",
     "reason": "Defect fix, foo-log-inc/micro-contracts#217 (examples/packages/contract/_shared/overlays/index.ts said it was auto-generated and the manifest of generated files listed it, but generate never wrote it and nothing used it): the file and its line of examples/.generated-manifest.json are deleted, so the manifest of the examples lists 58 generated files where it listed 59."
+  },
+  {
+    "id": "captured/generator/007 [\"generate\",\"--frontend-only\",\"--skip-lint\"]",
+    "field": "files",
+    "category": "MC-D7",
+    "reason": "Defect fix, foo-log-inc/micro-contracts#226 (the service re-exports generate writes for the frontend opened a /** comment and never closed it, so the whole file was a comment and exported nothing): the comment is closed, and the file re-exports the API client and the contract's schemas, services and errors."
   }
 ]
