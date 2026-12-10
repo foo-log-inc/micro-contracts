@@ -6,6 +6,7 @@
 import { generate } from 'ssot-contracts';
 import { compiledBehaviors } from '../generated/behaviors/index.js';
 import { operationsSource } from './source.js';
+import { KeptByText } from './kept.js';
 import type { HttpMethod, OpenAPISpec, ParameterObject, ReferenceObject, ResolvedOperation, SchemaObject, StreamFormat } from '../types.js';
 
 /** A body as resolvedOperations gives it: what generated code carries it as, and its values by their positions. */
@@ -56,32 +57,15 @@ export interface ResolvedOperations {
   get(apiPath: string, method: HttpMethod): Promise<ResolvedOperation>;
 }
 
-/**
- * The outputs of resolvedOperations of the documents read last, by the JSON text of the document: the generators of a
- * run read the same document in turn. A document is keyed by its content, so a document changed in place is read
- * anew.
- */
-const outputs = new Map<string, Promise<Output>>();
-const KEPT_OUTPUTS = 8;
-
-/** Keep `output` as the output for the document whose JSON text is `text`. */
-function keep(text: string, output: Promise<Output>): Promise<Output> {
-  output.catch(() => outputs.delete(text));
-  outputs.set(text, output);
-  if (outputs.size > KEPT_OUTPUTS) outputs.delete(outputs.keys().next().value!);
-  return output;
-}
+/** The outputs of resolvedOperations of the documents read last, by the JSON text of the document. */
+const outputs = new KeptByText<Output>(8);
 
 /** The output of resolvedOperations for the document whose JSON text is `text`. */
 function outputOf(text: string): Promise<Output> {
-  return (
-    outputs.get(text) ??
-    keep(
-      text,
-      generate(operationsSource(JSON.parse(text)), { content: true }, { behaviors: compiledBehaviors }).then(
-        (report) => (JSON.parse(report.files[0]!.content!) as Output[])[0]!,
-      ),
-    )
+  return outputs.of(text, () =>
+    generate(operationsSource(JSON.parse(text)), { content: true }, { behaviors: compiledBehaviors }).then(
+      (report) => (JSON.parse(report.files[0]!.content!) as Output[])[0]!,
+    ),
   );
 }
 
@@ -188,7 +172,7 @@ export async function resolveParameterLists(
   const value = { ...spec, 'x-micro-contracts-parameters': lists.flatMap((list) => list.parameters.map((parameter) => ({ parameter }))) };
   const output = outputOf(JSON.stringify(value));
   const text = JSON.stringify(spec ?? null);
-  if (!outputs.has(text)) keep(text, output.then(({ operations }) => ({ operations, parameters: [] })));
+  if (!outputs.has(text)) outputs.keep(text, output.then(({ operations }) => ({ operations, parameters: [] })));
   const { parameters } = await output;
   let next = 0;
   return lists.map((list) =>
