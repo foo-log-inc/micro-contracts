@@ -20,10 +20,11 @@ export interface TemplateOverlay {
 /**
  * What the templates read of the operations of the OpenAPI document `spec` (already composed), with the overlays
  * `overlays` laid over it, and its screens for the document of a screen module (`screen`): the output of
- * templateContext. Throws the error of the first route (then screen) that cannot be read.
+ * templateContext, with the service interfaces of the published operations only (`publicOnly`). Throws the error of
+ * the first route (then screen) that cannot be read.
  */
-export async function templateOperations<T>(spec: unknown, overlays: TemplateOverlay[], screen: boolean): Promise<T> {
-  const document = { ...(jsonValue(spec) as object), 'x-micro-contracts-template': { overlays, screen } };
+export async function templateOperations<T>(spec: unknown, overlays: TemplateOverlay[], screen: boolean, publicOnly: boolean): Promise<T> {
+  const document = { ...(jsonValue(spec) as object), 'x-micro-contracts-template': { overlays, screen, publicOnly } };
   const report = await generate(templateSource(document), { content: true }, { behaviors: compiledBehaviors });
   const [{ error, ...output }] = JSON.parse(report.files[0]!.content!) as ({ error: string } & T)[];
   if (error !== '') throw new Error(error);

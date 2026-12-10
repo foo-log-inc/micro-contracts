@@ -13,6 +13,10 @@ import type {
   ResolvedModuleConfig,
   ResolvedOperation,
   DependencyRef,
+  InlineEventDefinition,
+  ParameterObject,
+  ScreenEventDefinition,
+  StreamFormat,
 } from '../types.js';
 import {
   isMultiModuleConfig,
@@ -21,9 +25,8 @@ import {
 } from '../types.js';
 import { loadOpenAPISpec, readYamlFile, resolveModules, resolveOperations, withModuleInputsFromConfigDir } from '../ssot/index.js';
 import { generateTypes } from './typeGenerator.js';
-import { operationTypeNames } from '../ssot/naming.js';
+import { operationTypeNames, parameterTsType } from '../ssot/naming.js';
 import { generateSchemas } from './schemaGenerator.js';
-import { generateServiceInterfaces } from './serviceGenerator.js';
 import { lintSpec } from '../ssot/lint.js';
 import { formatLintResults } from '../cli/format.js';
 import {
@@ -31,27 +34,23 @@ import {
   overlayInterfacesInput,
   formatOverlayLog,
   OVERLAYS_RENDERER,
+  operationOfKey,
+  type ExtensionInfo,
   type OverlayResult,
 } from './overlayProcessor.js';
-import {
-  buildTemplateContext,
-  renderTemplate,
-} from './templateProcessor.js';
+import { templateOperations, type TemplateOverlay } from '../ssot/template.js';
 import { undeclaredDependencies } from '../ssot/dependencies.js';
 import { matchGlob } from '../glob.js';
 import { extractDependencies } from '../ssot/dependencies.js';
 import { publicDocument, reachedComponents } from '../ssot/reach.js';
 import { operationsOutput } from '../ssot/operations.js';
-import { WritePlan, renderOutputs, templateText } from '../ssot/write.js';
+import { WritePlan, renderOutputs, renderTemplateFile, templateText } from '../ssot/write.js';
 
 export { generateTypes } from './typeGenerator.js';
 export { generateSchemas } from './schemaGenerator.js';
-export { generateServiceInterfaces } from './serviceGenerator.js';
 export { lintSpec } from '../ssot/lint.js';
 export { formatLintResults } from '../cli/format.js';
 export { processOverlays, generateExtensionInterfaces } from './overlayProcessor.js';
-export { buildTemplateContext, renderTemplate } from './templateProcessor.js';
-export type { ScreenContext, ScreenLink, ScreenAction, ScreenInteraction, TemplateContext } from './templateProcessor.js';
 export { loadOpenAPISpec } from '../ssot/index.js';
 
 export interface GenerateOptions {
@@ -792,3 +791,367 @@ async function generateFrontendClient(
   planFile(plan, path.join(outputDir, config.frontend.service), 'renderers/frontend-services.renderer.yaml', { module: config.name }, '  ');
 }
 
+
+// =============================================================================
+// Template context: what the templates a project configures read
+// =============================================================================
+
+export interface TemplateContext {
+  /** Module name */
+  moduleName: string;
+  /** OpenAPI spec (possibly transformed) */
+  spec: OpenAPISpec;
+  /** OpenAPI title */
+  title: string;
+  /** OpenAPI version */
+  version: string;
+  /** Base URL derived from OpenAPI servers[0].url */
+  baseUrl: string;
+  /** Extension information from overlays */
+  extensionInfo: ExtensionInfo[];
+  /** Applied overlays */
+  appliedOverlays: string[];
+  /** Path to services object (e.g., 'fastify.services.core') */
+  servicesPath: string;
+  /** Contract package import path */
+  contractPackage: string;
+  /** Routes extracted from spec */
+  routes: RouteContext[];
+  /** Services grouped from routes (with methods list) */
+  services: ServiceContext[];
+  /** Service API types for import (e.g., ['UserServiceApi', 'OrderServiceApi']) */
+  serviceTypes: string[];
+  /** Schema types needed for import */
+  schemaTypes: string[];
+  /** All schema names */
+  schemaNames: string[];
+  /** Unique overlays with their parameters (for overlay adapter generation) */
+  uniqueOverlays: UniqueOverlayContext[];
+  /** Some route reads the request's cookies: for a cookie parameter, or for its overlays */
+  readsCookies: boolean;
+  /** Some route's success response streams (see RouteContext.stream) */
+  streams: boolean;
+  /** Some route's request body is a form (see RouteContext.form) */
+  forms: boolean;
+  /** Screen contexts extracted from screen spec (populated when screen mode is enabled) */
+  screens: ScreenContext[];
+}
+
+/**
+ * Pre-parsed screen context from OpenAPI screen specification.
+ * Populated when module has `screen: true` in config.
+ */
+export interface ScreenContext {
+  /** Route path (e.g., '/home') */
+  route: string;
+  /** Stable constant name (e.g., 'HOME') from x-screen-const */
+  screenConst: string;
+  /** Traceability ID (e.g., 'SCR-001') from x-screen-id */
+  screenId: string;
+  /** Generated symbol name (e.g., 'HomePage') from x-screen-name */
+  screenName: string;
+  /** OpenAPI operationId (e.g., 'renderHomePage') */
+  operationId: string;
+  /** Whether back navigation is supported (from x-back-navigation) */
+  supportsBack: boolean;
+  /** ViewModel schema name (from 200 response $ref or x-view-model) */
+  viewModelSchema: string;
+  /** Forward navigation targets (from response links) */
+  links: ScreenLink[];
+  /**
+   * Analytics event declarations (from x-events)
+   * @deprecated Use screenEvent / links[].event / actions[].event instead
+   */
+  events: ScreenEventDefinition[];
+  /** Whether the screen requires authentication (has non-empty security) */
+  requiresAuth: boolean;
+  /** Inline event on the GET operation (screen_view) */
+  screenEvent?: InlineEventDefinition;
+  /** Mutation operations (post/put/patch/delete) with optional inline events */
+  actions: ScreenAction[];
+  /** Interaction bindings with optional inline events */
+  interactions: ScreenInteraction[];
+  /** Path parameters of this screen's route */
+  pathParams: string[];
+}
+
+export interface ScreenLink {
+  /** Link key name (e.g., 'goToSettings') */
+  name: string;
+  /** Target route path */
+  targetRoute: string;
+  /** Target operationId */
+  targetOperationId: string;
+  /** Inline event fired on navigation via this link */
+  event?: InlineEventDefinition;
+}
+
+/** Mutation operation (post/put/patch/delete) on a screen's path */
+export interface ScreenAction {
+  /** HTTP method (post, put, patch, delete) */
+  method: string;
+  operationId: string;
+  summary: string;
+  schemaRef: string;
+  event?: InlineEventDefinition;
+}
+
+/** In-page interaction binding from x-interactions */
+export interface ScreenInteraction {
+  name: string;
+  description: string;
+  event?: InlineEventDefinition;
+  /** Project-specific fields passed through from YAML */
+  extras: Record<string, unknown>;
+}
+
+interface UniqueOverlayContext {
+  name: string;
+  params: ExtensionParameterContext[];
+}
+
+interface RouteContext {
+  path: string;
+  fastifyPath: string;
+  /** URL pattern for client (with ${params.xxx} template syntax) */
+  clientUrlPattern: string;
+  method: string;
+  /** HTTP method in uppercase */
+  httpMethod: string;
+  operationId: string;
+  service: string;
+  serviceKey: string;
+  serviceMethod: string;
+  summary?: string;
+  tags: string[];
+  isPublished: boolean;
+  /** Extensions applied to this route */
+  extensions: RouteExtension[];
+  /** Query parameters */
+  queryParams: ParameterContext[];
+  /** Path parameters */
+  pathParams: ParameterContext[];
+  /** Cookie parameters */
+  cookieParams: ParameterContext[];
+  /**
+   * The validation schema of the path, query, header and cookie parameters,
+   * for each location the operation has parameters in. A header schema names
+   * headers in lower case and is not registered: a route gives it inline.
+   */
+  parameterSchemas: { path?: string; query?: string; header?: string; cookie?: string };
+  /** A JSON request body: its schema, which is also its type */
+  requestBody?: {
+    schemaName: string;
+    required: boolean;
+  };
+  /**
+   * A form request body (`multipart/form-data`): the schema it is validated
+   * with, the type the service receives it as, and its file properties
+   * (`many` for a list of files). A route reads the parts with readForm; a
+   * client sends each property as a part, a file's bytes as a file.
+   */
+  form?: {
+    schemaName: string;
+    type: string;
+    required: boolean;
+    files: Array<{ name: string; many: boolean }>;
+  };
+  /** Every declared response, by status code */
+  responses: ResponseContext[];
+  /**
+   * The schemas a route serializes its responses with: the success response's
+   * body under successStatus, and every other declared response's body under
+   * its status code — a range in the form Fastify reads it (`4xx`), or
+   * `default`. Only bodies generated code carries have one.
+   */
+  responseSchemas: Array<{ status: string; schemaName: string }>;
+  /** Type name base for this route (e.g., 'User_getUsers') */
+  typeNameBase: string;
+  /** The status code a successful call is answered with (200 for a `2XX` or `default` response) */
+  successStatus: number;
+  /** The success response's JSON body type, or 'void' when it has none — or streams (see stream) */
+  responseType: string;
+  /**
+   * For an operation whose success response streams: how it sends its events.
+   * The service returns `AsyncIterable<eventType>`; each event is sent as a
+   * frame of `format` (`sse`: `event: <name>` and `data: <json>`; `ndjson`:
+   * one JSON value per line) under `mediaType`, its `discriminator` property
+   * naming it.
+   */
+  stream?: { format: StreamFormat; mediaType: string; eventType: string; discriminator: string };
+  /** Request body type (if exists) */
+  requestType?: string;
+  /** Params type (path + query combined, if exists) */
+  paramsType?: string;
+  /** Unified input type (e.g., User_getUsersInput) */
+  inputType: string;
+  /** The input a client calls the operation with: inputType, with its cookie parameters optional */
+  clientInputType: string;
+  /** URL pattern for client using input object (with ${input.xxx} template syntax) */
+  clientUrlPatternInput: string;
+  /** Parameters injected by extensions for this route */
+  extensionParams: ExtensionParameterContext[];
+}
+
+interface RouteExtension {
+  /** Marker the overlay target selected on; absent for `$.paths[*][*]` */
+  marker?: string;
+  value: string;
+}
+
+interface ExtensionParameterContext {
+  extensionName: string;
+  name: string;
+  /** The property of the overlay adapter's request the parameter is read from */
+  location: 'headers' | 'query' | 'params' | 'cookies';
+  tsType: string;
+  required: boolean;
+}
+
+interface ParameterContext {
+  name: string;
+  required: boolean;
+  schemaName?: string;
+}
+
+interface ResponseContext {
+  /** The response's key under `responses`: a status code, a range or `default` */
+  statusCode: string;
+  /** The type of its body, when generated code carries the body */
+  schemaName?: string;
+}
+
+interface ServiceContext {
+  name: string;
+  key: string;
+  methods: string[];
+}
+
+
+/**
+ * Build template context from spec and overlay result
+ */
+export async function buildTemplateContext(
+  spec: OpenAPISpec,
+  moduleName: string,
+  options: {
+    servicesPath?: string;
+    contractPackage?: string;
+    extensionInfo?: Map<string, ExtensionInfo>;
+    appliedOverlays?: string[];
+    screen?: boolean;
+  } = {}
+): Promise<TemplateContext> {
+  const servicesPath = options.servicesPath || `fastify.services.${moduleName}`;
+  const contractPackage = options.contractPackage || `@project/contract/${moduleName}`;
+  const extensionInfo = options.extensionInfo 
+    ? Array.from(options.extensionInfo.values())
+    : [];
+  const appliedOverlays = options.appliedOverlays || [];
+  
+  // What the templates read of the operations: the operation templateContext of micro.template (src/ssot/template.ts),
+  // with the overlays laid over the document, each injected parameter with the TypeScript type of its value.
+  const overlays: TemplateOverlay[] = extensionInfo.map((info) => ({
+    name: info.name,
+    ...(info.marker === undefined ? {} : { marker: info.marker }),
+    appliesTo: [...info.appliesTo].map(operationOfKey),
+    parameters: info.injectedParameters.map((param) => ({ name: param.name, in: param.in, tsType: parameterTsType(param), required: Boolean(param.required) })),
+  }));
+  const context = await templateOperations<Pick<TemplateContext, 'routes' | 'services' | 'serviceTypes' | 'schemaTypes' | 'schemaNames' | 'uniqueOverlays' | 'readsCookies' | 'streams' | 'forms' | 'baseUrl' | 'screens'>>(
+    spec,
+    overlays,
+    options.screen === true,
+    false,
+  );
+
+  return {
+    moduleName,
+    spec,
+    title: spec.info.title,
+    version: spec.info.version,
+    baseUrl: context.baseUrl,
+    extensionInfo,
+    appliedOverlays,
+    servicesPath,
+    contractPackage,
+    routes: context.routes,
+    services: context.services,
+    serviceTypes: context.serviceTypes,
+    schemaTypes: context.schemaTypes,
+    schemaNames: context.schemaNames,
+    uniqueOverlays: context.uniqueOverlays,
+    readsCookies: context.readsCookies,
+    streams: context.streams,
+    forms: context.forms,
+    screens: context.screens,
+  };
+}
+
+/**
+ * Render a configured template (renderers of src/ssot/write.ts: the Handlebars
+ * Engine of ssot-contracts, its values escaped as HTML, with the helpers of
+ * src/ssot/helpers.ts). The only path from a configured template to generated
+ * content: a template that cannot be found, parsed or rendered is an error,
+ * never a silent substitution.
+ *
+ * `label` names what is being generated, for the error message.
+ */
+export async function renderTemplate(
+  templatePath: string,
+  context: TemplateContext | Record<string, unknown>,
+  label: string
+): Promise<string> {
+  const [content] = await renderTemplateFile(templatePath, [context], true, {
+    missing: (file) => `Cannot load template '${templatePath}' for ${label}: Template not found: ${file}`,
+    failed: (message) => `Cannot render template '${templatePath}' for ${label}: ${message}`,
+  });
+  return content!;
+}
+
+/** The interface of a service as the operation templateContext gives it, and as a service template reads it (with `spec`). */
+interface ServiceTemplateContext {
+  serviceName: string;
+  interfaceName: string;
+  methods: Array<{
+    name: string;
+    inputType: string;
+    returnType: string;
+    returnTypeStr: string;
+    httpMethod: string;
+    path: string;
+    isPublished: boolean;
+    parameters: ParameterObject[];
+    requestBodySchema?: string;
+    extensions: Record<string, unknown>;
+  }>;
+  imports: string[];
+}
+
+/**
+ * Generate service interface files: each service the operation templateContext gives (the published operations only,
+ * with `publicOnly`), rendered by renderers/service-api.renderer.yaml or by the custom template `serviceTemplate` (its
+ * values not escaped, the document as `spec`), and the index (renderers/services-index.renderer.yaml).
+ * Returns a map of service name to generated content
+ */
+export async function generateServiceInterfaces(
+  spec: OpenAPISpec,
+  options: { publicOnly?: boolean; serviceTemplate?: string } = {}
+): Promise<Map<string, string>> {
+  const { publicOnly = false, serviceTemplate } = options;
+  const { serviceInterfaces, serviceIndex } = await templateOperations<{
+    serviceInterfaces: ServiceTemplateContext[];
+    serviceIndex: Array<{ name: string; key: string }>;
+  }>(spec, [], false, publicOnly);
+
+  const contents = serviceTemplate
+    ? await renderTemplateFile(serviceTemplate, serviceInterfaces.map(service => ({ ...service, spec })), false, {
+        missing: () => `Service template not found: ${serviceTemplate}`,
+        failed: (message) => message,
+      })
+    : await renderOutputs('renderers/service-api.renderer.yaml', serviceInterfaces);
+  const result = new Map<string, string>();
+  serviceInterfaces.forEach((service, index) => result.set(service.serviceName, contents[index]!));
+  const [indexContent] = await renderOutputs('renderers/services-index.renderer.yaml', [{ services: serviceIndex }]);
+  result.set('index', indexContent!);
+  return result;
+}

@@ -74,11 +74,12 @@ instances:
   # The objects of an OpenAPI document that the operation resolvedOperations of micro.openapi reads (micro.node), each
   # at its position: x-micro-contracts-node says what it is, the other x-micro-contracts-* members name its position.
   # They are bound only where resolvedOperations runs, on a document already composed (src/ssot/config.ts:
-  # operationBindings), so they have no compose.
+  # operationBindings), so they have no compose. A parameter is named by its position (the operation templateContext of
+  # micro.template gives the parameters of a method of a service interface by it).
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*, when: { type: object }, members: { x-micro-contracts-node: path, x-micro-contracts-node-path: "{1}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/*, when: { type: object }, members: { x-micro-contracts-node: operation, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-method: "{2}" }, scope: document }
-  - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/parameters/*, when: { type: object }, members: { x-micro-contracts-node: parameter, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-index: "{2}" }, scope: document }
-  - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/*/parameters/*, when: { type: object }, members: { x-micro-contracts-node: parameter, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-method: "{2}", x-micro-contracts-node-index: "{3}" }, scope: document }
+  - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/parameters/*, when: { type: object }, id: "paths\n{1}\nparameters\n{2}", members: { x-micro-contracts-node: parameter, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-index: "{2}" }, scope: document }
+  - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/*/parameters/*, when: { type: object }, id: "paths\n{1}\n{2}\nparameters\n{3}", members: { x-micro-contracts-node: parameter, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-method: "{2}", x-micro-contracts-node-index: "{3}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/*/requestBody, when: { type: object }, members: { x-micro-contracts-node: request, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-method: "{2}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/*/requestBody/content/*, when: { type: object }, members: { x-micro-contracts-node: request-media, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-method: "{2}", x-micro-contracts-node-media: "{3}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/*/requestBody/content/multipart~1form-data/schema, when: { type: object }, members: { x-micro-contracts-node: form, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-method: "{2}" }, scope: document }
@@ -90,7 +91,7 @@ instances:
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /paths/*/*/responses/*/content/*/x-stream-event/discriminator, when: { type: object }, members: { x-micro-contracts-node: event-discriminator, x-micro-contracts-node-path: "{1}", x-micro-contracts-node-method: "{2}", x-micro-contracts-node-status: "{3}", x-micro-contracts-node-media: "{4}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /x-micro-contracts-parameters/*, when: { type: object }, members: { x-micro-contracts-node: parameter-entry, x-micro-contracts-node-index: "{1}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /x-micro-contracts-parameters/*/parameter, when: { type: object }, members: { x-micro-contracts-node: listed-parameter, x-micro-contracts-node-index: "{1}" }, scope: document }
-  - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /components/parameters/*, when: { type: object }, members: { x-micro-contracts-node: parameter, x-micro-contracts-node-component: "{1}" }, scope: document }
+  - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /components/parameters/*, when: { type: object }, id: "components\nparameters\n{1}", members: { x-micro-contracts-node: parameter, x-micro-contracts-node-component: "{1}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /components/requestBodies/*, when: { type: object }, members: { x-micro-contracts-node: request, x-micro-contracts-node-component: "{1}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /components/requestBodies/*/content/*, when: { type: object }, members: { x-micro-contracts-node: request-media, x-micro-contracts-node-component: "{1}", x-micro-contracts-node-media: "{2}" }, scope: document }
   - { files: [openapi.yaml], contract: micro.node@1.0.0, select: /components/requestBodies/*/content/multipart~1form-data/schema, when: { type: object }, members: { x-micro-contracts-node: form, x-micro-contracts-node-component: "{1}" }, scope: document }
@@ -192,8 +193,9 @@ instances:
   - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /servers/0, when: { type: object }, members: { x-micro-contracts-node: server }, scope: document }
   # The screens of a screen module: the x-event of each operation, of each link and of each element of x-interactions
   # (micro.node), the links of each response, the entries of components.x-event-defs, and each element of the
-  # x-interactions of a GET operation and the params of each x-event and entry read as their members (micro.members:
-  # a map cannot take the members of a binding, so templateContext reads them in the order of these bindings).
+  # x-interactions of a GET operation, the params of each x-event and entry, and each operation (its x-* members, for
+  # the service interfaces) read as their members (micro.members: a map cannot take the members of a binding, so
+  # templateContext reads them in the order of these bindings).
   - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /paths/*/*/x-event, when: { type: object }, members: { x-micro-contracts-node: x-event, x-micro-contracts-node-at: "paths\n{1}\n{2}\nx-event" }, scope: document }
   - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /paths/*/*/x-interactions/*/x-event, when: { type: object }, members: { x-micro-contracts-node: x-event, x-micro-contracts-node-at: "paths\n{1}\n{2}\nx-interactions\n{3}\nx-event" }, scope: document }
   - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /paths/*/*/responses/*/links/*/x-event, when: { type: object }, members: { x-micro-contracts-node: x-event, x-micro-contracts-node-at: "paths\n{1}\n{2}\nresponses\n{3}\nlinks\n{4}\nx-event" }, scope: document }
@@ -207,6 +209,11 @@ instances:
   - { files: [openapi.template.yaml], contract: micro.members@1.0.0, select: /paths/*/*/responses/*/links/*/x-event/params, when: { type: object }, scope: document }
   - { files: [openapi.template.yaml], contract: micro.members@1.0.0, select: /components/responses/*/links/*/x-event/params, when: { type: object }, scope: document }
   - { files: [openapi.template.yaml], contract: micro.members@1.0.0, select: /components/x-event-defs/*/params, when: { type: object }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.members@1.0.0, select: /paths/*/get, when: { type: object }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.members@1.0.0, select: /paths/*/post, when: { type: object }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.members@1.0.0, select: /paths/*/put, when: { type: object }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.members@1.0.0, select: /paths/*/patch, when: { type: object }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.members@1.0.0, select: /paths/*/delete, when: { type: object }, scope: document }
   # The inputs of the files a run writes (generate, init), one member each (src/ssot/write.ts). Each file is written
   # by a generate binding of its own, made by the run (src/ssot/config.ts: outputBindings): its Renderer Contract
   # (renderers/), the member that is its input, its path and whether a file that exists is kept.

@@ -5,23 +5,24 @@ id: micro.service-api
 description: The interface of a service, a method for each of its operations.
 input:
   type: object
-  required: [name, imports, methods]
+  required: [serviceName, interfaceName, methods, imports]
   properties:
-    name: { type: string, description: The name of the service (x-micro-contracts-service). }
-    imports: { type: array, items: { type: string }, description: The types the methods name, sorted. }
+    serviceName: { type: string, description: The name of the service (x-micro-contracts-service). }
+    interfaceName: { type: string, description: The name of its interface (<serviceName>ServiceApi). }
     methods:
       type: array
       description: The methods of the service, in the order of the operations of the document.
       items:
         type: object
-        required: [name, httpMethod, path, isPublished, inputType, returnType]
+        required: [name, httpMethod, path, isPublished, inputType, returnTypeStr]
         properties:
           name: { type: string, description: The method (x-micro-contracts-method). }
-          httpMethod: { type: string }
+          httpMethod: { type: string, description: The HTTP method in upper case. }
           path: { type: string }
           isPublished: { type: boolean }
           inputType: { type: string }
-          returnType: { type: string }
+          returnTypeStr: { type: string, description: "What the method returns: Promise<...>, or AsyncIterable<...> for a stream." }
+    imports: { type: array, items: { type: string }, description: The types the methods name, sorted. }
 renderer:
   engine: handlebars
   template: { $ref: ../templates/contract/service-api.ts.hbs }

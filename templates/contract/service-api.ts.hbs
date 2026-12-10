@@ -1,5 +1,5 @@
 /**
- * {{name}} Service API Interface
+ * {{serviceName}} Service API Interface
  * Auto-generated from OpenAPI specification
  * DO NOT EDIT MANUALLY
  */
@@ -12,15 +12,15 @@ import type {
 } from '../schemas/types.js';
 
 {{/if}}
-export interface {{name}}ServiceApi {
+export interface {{interfaceName}} {
 {{#each methods}}
   /**
-   * {{upper httpMethod}} {{path}}
+   * {{httpMethod}} {{path}}
 {{#unless isPublished}}
    * @internal Not included in public contract
 {{/unless}}
    */
-  {{name}}(input: {{inputType}}): {{returnType}};
+  {{name}}(input: {{inputType}}): {{returnTypeStr}};
 
 {{/each}}
 }

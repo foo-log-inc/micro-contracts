@@ -14,7 +14,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { buildTemplateContext, renderTemplate } from '../src/generator/templateProcessor.js';
+import { buildTemplateContext, renderTemplate } from '../src/generator/index.js';
 import { lintSpec } from '../src/ssot/lint.js';
 import { resolveModuleConfig } from '../src/types.js';
 import type { OpenAPISpec } from '../src/types.js';

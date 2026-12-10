@@ -427,35 +427,6 @@ export function isMultiModuleConfig(config: unknown): config is MultiModuleConfi
   return typeof config === 'object' && config !== null && 'modules' in config;
 }
 
-// Route info extracted from OpenAPI
-// Service info for interface generation
-export interface ServiceInfo {
-  name: string;
-  methods: ServiceMethodInfo[];
-}
-
-export interface ServiceMethodInfo {
-  name: string;
-  operationId: string;
-  httpMethod: string;
-  path: string;
-  isPublished: boolean;
-  /** Success response body type, or event type for a stream (see operationTypeNames), or 'void' */
-  responseType: string;
-  /** What the method returns: `Promise<responseType>`, or `AsyncIterable<responseType>` for a stream */
-  returnType: string;
-  /** Input type (see operationTypeNames) */
-  inputType: string;
-  /** Params type (path + query combined; see operationTypeNames) */
-  paramsType?: string;
-  /** All parameters (path, query, header) from the operation */
-  parameters: ParameterObject[];
-  /** Request body type (see operationTypeNames) */
-  requestBodySchema?: string;
-  /** All x-* extension properties from the operation */
-  extensions: Record<string, unknown>;
-}
-
 // Lint result
 export interface LintError {
   type: 'error' | 'warning';

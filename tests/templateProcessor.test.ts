@@ -9,7 +9,7 @@ import os from 'os';
 import {
   buildTemplateContext,
   renderTemplate,
-} from '../src/generator/templateProcessor.js';
+} from '../src/generator/index.js';
 import type { OpenAPISpec } from '../src/types.js';
 import type { ExtensionInfo } from '../src/generator/overlayProcessor.js';
 

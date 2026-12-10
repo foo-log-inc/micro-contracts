@@ -3,15 +3,18 @@ version: 1.0.0
 typeName: TemplateInput
 authority: |
   What the templates of a module read besides its OpenAPI document: the overlays laid over the document, each with
-  the operations it was laid over and the parameters it injects (src/generator/templateProcessor.ts places it at
+  the operations it was laid over and the parameters it injects, whether the document is that of a screen module,
+  and whether the service interfaces are those of the published contract (src/ssot/template.ts places it at
   x-micro-contracts-template of the document, the overlays laid). The operation templateContext is what the
-  templates read of the operations of the document (the routes, the services and the types they name), from the
-  operations as the generators read them (resolvedOperations of micro.openapi) and the objects of the document at
-  their positions (micro.node), each type named by the naming rules of src/ssot/naming.ts (the Leaf MicroNaming).
+  templates and the service interfaces read of the operations of the document, from the operations as the
+  generators read them (resolvedOperations of micro.openapi), the objects of the document at their positions
+  (micro.node) and the objects read as their members (micro.members), each name made by the naming rules of
+  src/ssot/naming.ts (the Leaf MicroNaming).
 schema:
   type: object
-  required: [overlays, screen]
+  required: [overlays, screen, publicOnly]
   properties:
+    publicOnly: { type: boolean, description: "The service interfaces are those of the published contract: of the published operations only." }
     screen: { type: boolean, description: "The document is that of a screen module (modules.<name>.screen): its screens are read." }
     overlays:
       type: array
@@ -44,6 +47,9 @@ relations:
 behaviors:
   templateContext:
     kind: operation
+    output:
+      # Each parameter of a method of a service interface, as the document holds it (as resolved).
+      /serviceInterfaces/*/methods/*/parameters/*: { instance: micro.node }
     description: >-
       What the templates read of the operations of the document: each operation that names a service and a method
       (x-micro-contracts-service, x-micro-contracts-method), in the order of the paths of the document and the
@@ -53,11 +59,16 @@ behaviors:
       its success status and stream); the services (each with its methods, by name in code point order); the
       service and schema types the routes name; the names of the schemas of the document in its order; each
       overlay once with the parameters it injects into the route it is first laid over; whether a route reads
-      cookies, streams or takes a form; and the path of the first server URL. An operation that cannot be read
-      (resolvedOperations), and an overlay parameter that is not in a request location, is the error, the first in
-      the order of the routes.
+      cookies, streams or takes a form; the path of the first server URL; for a screen module, each GET operation
+      with x-screen-id as a screen (its links, actions, x-interactions and events, an event of x-event-defs read
+      from its entry and its params derived from the path parameters where it declares none); and the service
+      interfaces (each service by its name in code point order, its methods with their types, parameters and x-*
+      members, the published operations only for the published contract) with the key of each service. An
+      operation that cannot be read (resolvedOperations), an overlay parameter that is not in a request location
+      and an x-event that names no entry of x-event-defs is the error, the first in the order of the routes, then
+      of the screens.
     source: |
-      @behavior static templateContext(self: Self, document: OpenApiDocument$resolvedOperations[], nodes: OpenApiNode[], members: Members[]): { error: string; routes: { path: string; fastifyPath: string; clientUrlPattern: string; clientUrlPatternInput: string; method: string; httpMethod: string; operationId: string; service: string; serviceKey: string; serviceMethod: string; summary?: WireValue; tags: WireValue[]; isPublished: boolean; extensions: { marker?: string | null; value: string }[]; extensionParams: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[]; queryParams: { name?: WireValue; required: boolean }[]; pathParams: { name?: WireValue; required: boolean }[]; cookieParams: { name?: WireValue; required: boolean }[]; parameterSchemas: { path?: string | null; query?: string | null; header?: string | null; cookie?: string | null }; requestBody?: { schemaName: string; required: boolean } | null; form?: { schemaName: string; type: string; required: boolean; files: { name: string; many: boolean }[] } | null; responses: { statusCode: string; schemaName?: string | null }[]; responseSchemas: { status: string; schemaName: string }[]; typeNameBase: string; successStatus: Int; stream?: { format: string; mediaType: string; eventType: string; discriminator: string } | null; responseType: string; requestType?: string | null; paramsType?: string | null; inputType: string; clientInputType: string }[]; services: { name: string; key: string; methods: string[] }[]; serviceTypes: string[]; schemaTypes: string[]; schemaNames: string[]; uniqueOverlays: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[]; readsCookies: boolean; streams: boolean; forms: boolean; baseUrl: string; screens: { route: string; screenConst: string; screenId: string; screenName: string; operationId: string; supportsBack: boolean; viewModelSchema: string; links: { name: string; targetRoute: string; targetOperationId: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[]; events: WireValue[]; screenEvent?: { name: string; type: string; params?: { [k: string]: string } | null } | null; actions: { method: string; operationId: string; summary: string; schemaRef: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[]; interactions: { name: string; description: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null; extras: { [k: string]: WireValue } }[]; pathParams: string[]; requiresAuth: boolean }[] } {
+      @behavior static templateContext(self: Self, document: OpenApiDocument$resolvedOperations[], nodes: OpenApiNode[], members: Members[]): { error: string; routes: { path: string; fastifyPath: string; clientUrlPattern: string; clientUrlPatternInput: string; method: string; httpMethod: string; operationId: string; service: string; serviceKey: string; serviceMethod: string; summary?: WireValue; tags: WireValue[]; isPublished: boolean; extensions: { marker?: string | null; value: string }[]; extensionParams: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[]; queryParams: { name?: WireValue; required: boolean }[]; pathParams: { name?: WireValue; required: boolean }[]; cookieParams: { name?: WireValue; required: boolean }[]; parameterSchemas: { path?: string | null; query?: string | null; header?: string | null; cookie?: string | null }; requestBody?: { schemaName: string; required: boolean } | null; form?: { schemaName: string; type: string; required: boolean; files: { name: string; many: boolean }[] } | null; responses: { statusCode: string; schemaName?: string | null }[]; responseSchemas: { status: string; schemaName: string }[]; typeNameBase: string; successStatus: Int; stream?: { format: string; mediaType: string; eventType: string; discriminator: string } | null; responseType: string; requestType?: string | null; paramsType?: string | null; inputType: string; clientInputType: string }[]; services: { name: string; key: string; methods: string[] }[]; serviceTypes: string[]; schemaTypes: string[]; schemaNames: string[]; uniqueOverlays: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[]; readsCookies: boolean; streams: boolean; forms: boolean; baseUrl: string; screens: { route: string; screenConst: string; screenId: string; screenName: string; operationId: string; supportsBack: boolean; viewModelSchema: string; links: { name: string; targetRoute: string; targetOperationId: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[]; events: WireValue[]; screenEvent?: { name: string; type: string; params?: { [k: string]: string } | null } | null; actions: { method: string; operationId: string; summary: string; schemaRef: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[]; interactions: { name: string; description: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null; extras: { [k: string]: WireValue } }[]; pathParams: string[]; requiresAuth: boolean }[]; serviceInterfaces: { serviceName: string; interfaceName: string; methods: { name: string; inputType: string; returnType: string; returnTypeStr: string; httpMethod: string; path: string; isPublished: boolean; parameters: string[]; requestBodySchema?: string | null; extensions: { [k: string]: WireValue } }[]; imports: string[] }[]; serviceIndex: { name: string; key: string }[] } {
         const operations = document.length > 0 ? (document[0]?.resolvedOperations.operations ?? []) : [];
         // Each object at its position: the position of a parameter, a request body, the schema of a body and the event
         // of a stream, the names of its position joined by a line feed (as resolvedOperations names a position).
@@ -440,6 +451,58 @@ behaviors:
             },
           };
         });
+        // The service interfaces: each service the operations name (the published operations only, for the published
+        // contract: self.publicOnly), by its name in code point order, each method in the order of the operations, with
+        // its parameters (the Instances of micro.node, by their position) and its x-* members (the Instances of
+        // micro.members of the operations: the bindings after those of the params, by method and the order of the paths).
+        const opRecordIndex = ["get", "post", "put", "patch", "delete"].reduce((acc: { k: Int; list: { p: string; m: string; index: Int }[] }, m): { k: Int; list: { p: string; m: string; index: Int }[] } => {
+          const own = operationNodes.filter((x) => x.m === m).reduce((inner: { k: Int; list: { p: string; m: string; index: Int }[] }, x): { k: Int; list: { p: string; m: string; index: Int }[] } => {
+            const item: { p: string; m: string; index: Int }[] = [{ p: x.p, m: m, index: inner.k }];
+            return { k: inner.k + 1, list: [...inner.list, ...item] };
+          }, { k: acc.k, list: [] as { p: string; m: string; index: Int }[] });
+          return { k: own.k, list: [...acc.list, ...own.list] };
+        }, { k: defParamIndex.k, list: [] as { p: string; m: string; index: Int }[] });
+        const pathNodes = ns.filter((x) => x.k === "path");
+        const getValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "get", v: x.n.get }));
+        const postValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "post", v: x.n.post }));
+        const putValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "put", v: x.n.put }));
+        const patchValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "patch", v: x.n.patch }));
+        const deleteValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "delete", v: x.n["delete"] }));
+        const operationValues: { p: string; m: string; v: WireValue }[] = [...getValues, ...postValues, ...putValues, ...patchValues, ...deleteValues];
+        const operationNames: { p: string; m: string; names: string[] | null }[] = operationValues.map((x) => Std.memberNames(x.v), { into: "names" });
+        const methodRows: { service: string; name: string; inputType: string; returnType: string; returnTypeStr: string; httpMethod: string; path: string; isPublished: boolean; parameters: string[]; requestBodySchema?: string | null; extensions: { [k: string]: WireValue } }[] = routes.filter((r) => !self.publicOnly || r.isPublished).map((r) => {
+          const names = withNames.filter((y) => y.p === r.path && y.m === r.method)[0]?.names ?? null;
+          const event = names?.event ?? null;
+          const response = names?.response ?? null;
+          const record: { [k: string]: WireValue }[] = opRecordIndex.list.filter((y) => y.p === r.path && y.m === r.method).map((y) => members[y.index] ?? ({} as { [k: string]: WireValue }));
+          const values: { [k: string]: WireValue } = record[0] ?? ({} as { [k: string]: WireValue });
+          const memberList: string[] = operationNames.filter((y) => y.p === r.path && y.m === r.method)[0]?.names ?? ([] as string[]);
+          const extensionNames: string[] = memberList.filter((k) => k.startsWith("x-"));
+          const parameters: string[] = (operations.filter((o) => o.path === r.path && o.method === r.method)[0]?.parameters ?? ([] as string[][])).map((at) => at.join("\n"));
+          return {
+            service: r.service,
+            name: r.serviceMethod,
+            inputType: r.inputType,
+            returnType: event ?? (response ?? "void"),
+            returnTypeStr: event !== null ? "AsyncIterable<" + event + ">" : "Promise<" + (response ?? "void") + ">",
+            httpMethod: r.httpMethod,
+            path: r.path,
+            isPublished: r.isPublished,
+            parameters: parameters,
+            requestBodySchema: names?.body ?? null,
+            extensions: Object.fromEntries(extensionNames.map((k) => [k, values[k]])),
+          };
+        });
+        const interfaceNames: string[] = methodRows.reduce((acc: string[], r): string[] => acc.includes(r.service) ? acc : [...acc, r.service], [] as string[]).toSorted();
+        const serviceInterfaces = interfaceNames.map((s) => {
+          const methods: { name: string; inputType: string; returnType: string; returnTypeStr: string; httpMethod: string; path: string; isPublished: boolean; parameters: string[]; requestBodySchema?: string | null; extensions: { [k: string]: WireValue } }[] = methodRows.filter((r) => r.service === s).map((r) => ({ name: r.name, inputType: r.inputType, returnType: r.returnType, returnTypeStr: r.returnTypeStr, httpMethod: r.httpMethod, path: r.path, isPublished: r.isPublished, parameters: r.parameters, requestBodySchema: r.requestBodySchema, extensions: r.extensions }));
+          const types: string[] = methods.reduce((acc: string[], m): string[] => {
+            const own: string[] = m.returnType !== "void" ? [m.inputType, m.returnType] : [m.inputType];
+            return [...acc, ...own.filter((t) => !acc.includes(t))];
+          }, [] as string[]);
+          return { serviceName: s, interfaceName: s + "ServiceApi", methods: methods, imports: types.reduce((acc: string[], t): string[] => acc.includes(t) ? acc : [...acc, t], [] as string[]).toSorted() };
+        });
+        const serviceIndex: { name: string; key: string }[] = interfaceNames.map((s) => ({ name: s, key: routes.filter((r) => r.service === s)[0]?.serviceKey ?? "" }));
         return {
           error: error !== "" ? error : (screens.filter((s) => s.error !== "")[0]?.error ?? ""),
           routes: routes.map((r) => ({
@@ -461,5 +524,7 @@ behaviors:
           forms: routes.some((r) => r.form !== null),
           baseUrl: pathname.length > 0 && pathname.slice(pathname.length - 1) === "/" ? pathname.slice(0, pathname.length - 1) : pathname,
           screens: screens.map((s) => s.screen),
+          serviceInterfaces: serviceInterfaces,
+          serviceIndex: serviceIndex,
         };
       }

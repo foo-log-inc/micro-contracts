@@ -77,7 +77,7 @@ const i64$0 = BigInt("0");
 const i64$1 = BigInt("1");
 const type$0 = { "arr": { "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } }, "resolvedOperations": { "obj": { "operations": { "arr": { "obj": { "body": { "obj": { "discriminator": "string", "event": { "opt": { "arr": "string" } }, "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "format": "string", "kind": "string", "mediaType": "string", "object": { "opt": { "arr": "string" } }, "schema": { "opt": { "arr": "string" } } } }, "error": "string", "method": "string", "otherResponses": { "arr": { "obj": { "json": "bool", "schema": { "opt": { "arr": "string" } }, "statusCode": "string" } } }, "parameters": { "arr": { "arr": "string" } }, "path": "string", "present": "bool", "requestBody": { "opt": { "arr": "string" } }, "responses": { "arr": { "obj": { "at": { "arr": "string" }, "statusCode": "string" } } }, "success": { "obj": { "body": { "obj": { "discriminator": "string", "event": { "opt": { "arr": "string" } }, "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "format": "string", "kind": "string", "mediaType": "string", "object": { "opt": { "arr": "string" } }, "schema": { "opt": { "arr": "string" } } } }, "status": "int", "statusCode": "string" } } } } }, "parameters": { "arr": { "obj": { "at": { "arr": "string" }, "post": "string", "pre": "string" } } } } } } } };
 const type$1 = { "arr": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } } };
-const type$2 = { "name": "TemplateInput", "obj": { "overlays": { "arr": { "obj": { "appliesTo": { "arr": { "obj": { "method": "string", "path": "string" } } }, "marker": { "opt": "string" }, "name": "string", "parameters": { "arr": { "obj": { "in": { "opt": "value" }, "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } } } } }, "screen": "bool" } };
+const type$2 = { "name": "TemplateInput", "obj": { "overlays": { "arr": { "obj": { "appliesTo": { "arr": { "obj": { "method": "string", "path": "string" } } }, "marker": { "opt": "string" }, "name": "string", "parameters": { "arr": { "obj": { "in": { "opt": "value" }, "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } } } } }, "publicOnly": "bool", "screen": "bool" } };
 const type$3 = { "obj": { "at": "string", "c": "string", "i": "string", "k": "string", "m": "string", "n": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, "p": "string", "s": "string", "t": "string" } };
 const type$4 = { "obj": { "body": { "obj": { "discriminator": "string", "event": { "opt": { "arr": "string" } }, "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "format": "string", "kind": "string", "mediaType": "string", "object": { "opt": { "arr": "string" } }, "schema": { "opt": { "arr": "string" } } } }, "error": "string", "method": "string", "otherResponses": { "arr": { "obj": { "json": "bool", "schema": { "opt": { "arr": "string" } }, "statusCode": "string" } } }, "parameters": { "arr": { "arr": "string" } }, "path": "string", "present": "bool", "requestBody": { "opt": { "arr": "string" } }, "responses": { "arr": { "obj": { "at": { "arr": "string" }, "statusCode": "string" } } }, "success": { "obj": { "body": { "obj": { "discriminator": "string", "event": { "opt": { "arr": "string" } }, "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "format": "string", "kind": "string", "mediaType": "string", "object": { "opt": { "arr": "string" } }, "schema": { "opt": { "arr": "string" } } } }, "status": "int", "statusCode": "string" } } } };
 const type$5 = { "obj": { "at": { "arr": "string" }, "p": "string" } };
@@ -87,43 +87,49 @@ const type$8 = { "obj": { "k": "string", "pathname": { "opt": "string" } } };
 const type$9 = { "obj": { "at": "string", "name": "string", "operationId": "string", "raw": { "opt": "value" }, "root": "string" } };
 const type$10 = { "obj": { "at": "string", "hasParams": "bool", "isRef": "bool", "name": "string", "params": { "opt": "value" }, "ref": "string", "type": { "opt": "string" } } };
 const type$11 = { "obj": { "c": "string", "hasParams": "bool", "name": { "opt": "string" }, "params": { "opt": "value" }, "type": { "opt": "string" } } };
-const type$12 = { "obj": { "method": "string", "node": { "arr": { "obj": { "at": "string", "c": "string", "i": "string", "k": "string", "m": "string", "n": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, "p": "string", "s": "string", "t": "string" } } }, "o": { "obj": { "body": { "obj": { "discriminator": "string", "event": { "opt": { "arr": "string" } }, "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "format": "string", "kind": "string", "mediaType": "string", "object": { "opt": { "arr": "string" } }, "schema": { "opt": { "arr": "string" } } } }, "error": "string", "method": "string", "otherResponses": { "arr": { "obj": { "json": "bool", "schema": { "opt": { "arr": "string" } }, "statusCode": "string" } } }, "parameters": { "arr": { "arr": "string" } }, "path": "string", "present": "bool", "requestBody": { "opt": { "arr": "string" } }, "responses": { "arr": { "obj": { "at": { "arr": "string" }, "statusCode": "string" } } }, "success": { "obj": { "body": { "obj": { "discriminator": "string", "event": { "opt": { "arr": "string" } }, "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "format": "string", "kind": "string", "mediaType": "string", "object": { "opt": { "arr": "string" } }, "schema": { "opt": { "arr": "string" } } } }, "status": "int", "statusCode": "string" } } } }, "params": { "arr": { "obj": { "location": "string", "locationIs": "bool", "name": { "opt": "value" }, "nameText": "string", "required": "bool" } } }, "requestRequired": "bool", "service": "string", "shape": { "obj": { "body": { "opt": { "obj": { "formWithFiles": "bool", "ref": { "opt": "string" } } } }, "event": { "opt": { "obj": { "ref": { "opt": "string" } } } }, "method": "string", "operationId": { "opt": "string" }, "otherResponses": { "arr": { "obj": { "ref": { "opt": "string" }, "statusCode": "string" } } }, "parameters": { "arr": { "obj": { "in": "string", "name": "string" } } }, "response": { "opt": { "obj": { "ref": { "opt": "string" } } } }, "service": "string" } } } };
-const type$13 = { "obj": { "k": "int", "list": { "arr": { "obj": { "at": "int", "i": "string", "p": "string" } } } } };
-const type$14 = { "obj": { "m": "string", "n": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, "p": "string" } };
-const type$15 = { "obj": { "i": "string", "p": "string", "r": { "map": "value" } } };
-const type$16 = { "obj": { "at": "string", "kind": "string", "name": "string", "root": "string", "targetOperationId": "string", "targetRoute": "string", "text": { "opt": "string" } } };
-const type$17 = { "obj": { "at": "string", "error": "string", "kind": "string", "method": "string", "operationId": "string", "p": "string", "ref": "string", "summary": "string", "text": { "opt": "string" } } };
-const type$18 = { "obj": { "k": "int", "list": { "arr": { "obj": { "at": "string", "index": "int" } } } } };
-const type$19 = { "obj": { "at": "string", "v": "value" } };
-const type$20 = { "arr": { "obj": { "statusCode": "string" } } };
-const type$21 = { "obj": { "at": "string", "description": "string", "i": "string", "kind": "string", "name": "string", "p": "string", "r": { "map": "value" }, "text": { "opt": "string" } } };
-const type$22 = { "obj": { "at": "string", "names": { "opt": { "arr": "string" } } } };
-const type$23 = { "obj": { "m": "string", "names": { "opt": { "obj": { "base": "string", "body": { "opt": "string" }, "clientInput": { "opt": "string" }, "cookies": { "arr": "string" }, "event": { "opt": "string" }, "form": { "opt": "string" }, "input": "string", "otherTypes": { "map": "string" }, "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "params": { "opt": "string" }, "response": { "opt": "string" } } } }, "p": "string" } };
-const type$24 = { "obj": { "m": "string", "p": "string", "patterns": { "opt": { "obj": { "clientUrlPattern": "string", "clientUrlPatternInput": "string", "defaultOperationId": "string", "fastifyPath": "string" } } } } };
-const type$25 = { "obj": { "key": { "opt": "string" }, "service": "string" } };
-const type$26 = { "obj": { "key": { "opt": "string" }, "statusCode": "string" } };
-const type$27 = { "obj": { "actions": { "arr": { "obj": { "at": "string", "error": "string", "kind": "string", "method": "string", "operationId": "string", "p": "string", "ref": "string", "summary": "string", "text": { "opt": "string" } } } }, "error": "string", "interactions": { "arr": { "obj": { "at": "string", "description": "string", "i": "string", "kind": "string", "name": "string", "p": "string", "r": { "map": "value" }, "text": { "opt": "string" } } } }, "links": { "arr": { "obj": { "at": "string", "kind": "string", "name": "string", "root": "string", "targetOperationId": "string", "targetRoute": "string", "text": { "opt": "string" } } } }, "n": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, "p": "string", "viewModel": "string", "viewRef": "string" } };
-const type$28 = { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } };
-const type$29 = { "arr": { "obj": { "at": "string", "fallback": "string", "kind": "string", "route": "string", "text": { "opt": "string" } } } };
-const type$30 = { "arr": { "obj": { "ref": "string" } } };
-const type$31 = { "obj": { "p": "string", "params": { "opt": { "arr": "string" } } } };
-const type$32 = { "arr": { "obj": { "at": "string", "v": "value" } } };
-const type$33 = { "arr": { "obj": { "p": "string", "v": "value" } } };
-const type$34 = { "arr": "string" };
-const type$35 = { "arr": { "obj": { "name": "string", "params": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } } } } };
-const type$36 = { "obj": { "at": "string", "error": "string", "name": "string", "paramsAt": "string", "present": "bool", "route": "string", "type": "string" } };
-const type$37 = { "obj": { "name": { "opt": "string" }, "ref": "string" } };
-const type$38 = { "obj": { "names": { "opt": { "arr": "string" } }, "p": "string" } };
-const type$39 = { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } };
-const type$40 = { "obj": { "key": "string", "methods": { "arr": "string" }, "name": "string" } };
-const type$41 = { "arr": { "obj": { "route": "string" } } };
-const type$42 = { "obj": { "params": { "opt": { "arr": "string" } }, "route": "string" } };
-const type$43 = { "obj": { "at": "string", "error": "string", "event": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } }, "present": "bool" } };
-const type$44 = { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "root": "string", "targetOperationId": "string", "targetRoute": "string" } };
-const type$45 = { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "p": "string", "schemaRef": "string", "summary": "string" } };
-const type$46 = { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string", "p": "string" } };
-const type$47 = { "obj": { "error": "string", "screen": { "obj": { "actions": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "schemaRef": "string", "summary": "string" } } }, "events": { "arr": "value" }, "interactions": { "arr": { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string" } } }, "links": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "targetOperationId": "string", "targetRoute": "string" } } }, "operationId": "string", "pathParams": { "arr": "string" }, "requiresAuth": "bool", "route": "string", "screenConst": "string", "screenEvent": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "screenId": "string", "screenName": "string", "supportsBack": "bool", "viewModelSchema": "string" } } } };
-const type$48 = { "obj": { "actions": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "schemaRef": "string", "summary": "string" } } }, "events": { "arr": "value" }, "interactions": { "arr": { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string" } } }, "links": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "targetOperationId": "string", "targetRoute": "string" } } }, "operationId": "string", "pathParams": { "arr": "string" }, "requiresAuth": "bool", "route": "string", "screenConst": "string", "screenEvent": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "screenId": "string", "screenName": "string", "supportsBack": "bool", "viewModelSchema": "string" } };
+const type$12 = { "obj": { "m": "string", "p": "string", "v": "value" } };
+const type$13 = { "obj": { "method": "string", "node": { "arr": { "obj": { "at": "string", "c": "string", "i": "string", "k": "string", "m": "string", "n": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, "p": "string", "s": "string", "t": "string" } } }, "o": { "obj": { "body": { "obj": { "discriminator": "string", "event": { "opt": { "arr": "string" } }, "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "format": "string", "kind": "string", "mediaType": "string", "object": { "opt": { "arr": "string" } }, "schema": { "opt": { "arr": "string" } } } }, "error": "string", "method": "string", "otherResponses": { "arr": { "obj": { "json": "bool", "schema": { "opt": { "arr": "string" } }, "statusCode": "string" } } }, "parameters": { "arr": { "arr": "string" } }, "path": "string", "present": "bool", "requestBody": { "opt": { "arr": "string" } }, "responses": { "arr": { "obj": { "at": { "arr": "string" }, "statusCode": "string" } } }, "success": { "obj": { "body": { "obj": { "discriminator": "string", "event": { "opt": { "arr": "string" } }, "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "format": "string", "kind": "string", "mediaType": "string", "object": { "opt": { "arr": "string" } }, "schema": { "opt": { "arr": "string" } } } }, "status": "int", "statusCode": "string" } } } }, "params": { "arr": { "obj": { "location": "string", "locationIs": "bool", "name": { "opt": "value" }, "nameText": "string", "required": "bool" } } }, "requestRequired": "bool", "service": "string", "shape": { "obj": { "body": { "opt": { "obj": { "formWithFiles": "bool", "ref": { "opt": "string" } } } }, "event": { "opt": { "obj": { "ref": { "opt": "string" } } } }, "method": "string", "operationId": { "opt": "string" }, "otherResponses": { "arr": { "obj": { "ref": { "opt": "string" }, "statusCode": "string" } } }, "parameters": { "arr": { "obj": { "in": "string", "name": "string" } } }, "response": { "opt": { "obj": { "ref": { "opt": "string" } } } }, "service": "string" } } } };
+const type$14 = { "obj": { "k": "int", "list": { "arr": { "obj": { "at": "int", "i": "string", "p": "string" } } } } };
+const type$15 = { "obj": { "m": "string", "n": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, "p": "string" } };
+const type$16 = { "obj": { "m": "string", "names": { "opt": { "arr": "string" } }, "p": "string" } };
+const type$17 = { "obj": { "i": "string", "p": "string", "r": { "map": "value" } } };
+const type$18 = { "obj": { "at": "string", "kind": "string", "name": "string", "root": "string", "targetOperationId": "string", "targetRoute": "string", "text": { "opt": "string" } } };
+const type$19 = { "obj": { "at": "string", "error": "string", "kind": "string", "method": "string", "operationId": "string", "p": "string", "ref": "string", "summary": "string", "text": { "opt": "string" } } };
+const type$20 = { "obj": { "k": "int", "list": { "arr": { "obj": { "at": "string", "index": "int" } } } } };
+const type$21 = { "obj": { "at": "string", "v": "value" } };
+const type$22 = { "arr": { "obj": { "statusCode": "string" } } };
+const type$23 = { "obj": { "at": "string", "description": "string", "i": "string", "kind": "string", "name": "string", "p": "string", "r": { "map": "value" }, "text": { "opt": "string" } } };
+const type$24 = { "obj": { "at": "string", "names": { "opt": { "arr": "string" } } } };
+const type$25 = { "obj": { "m": "string", "names": { "opt": { "obj": { "base": "string", "body": { "opt": "string" }, "clientInput": { "opt": "string" }, "cookies": { "arr": "string" }, "event": { "opt": "string" }, "form": { "opt": "string" }, "input": "string", "otherTypes": { "map": "string" }, "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "params": { "opt": "string" }, "response": { "opt": "string" } } } }, "p": "string" } };
+const type$26 = { "obj": { "m": "string", "p": "string", "patterns": { "opt": { "obj": { "clientUrlPattern": "string", "clientUrlPatternInput": "string", "defaultOperationId": "string", "fastifyPath": "string" } } } } };
+const type$27 = { "obj": { "key": { "opt": "string" }, "service": "string" } };
+const type$28 = { "obj": { "key": { "opt": "string" }, "statusCode": "string" } };
+const type$29 = { "obj": { "actions": { "arr": { "obj": { "at": "string", "error": "string", "kind": "string", "method": "string", "operationId": "string", "p": "string", "ref": "string", "summary": "string", "text": { "opt": "string" } } } }, "error": "string", "interactions": { "arr": { "obj": { "at": "string", "description": "string", "i": "string", "kind": "string", "name": "string", "p": "string", "r": { "map": "value" }, "text": { "opt": "string" } } } }, "links": { "arr": { "obj": { "at": "string", "kind": "string", "name": "string", "root": "string", "targetOperationId": "string", "targetRoute": "string", "text": { "opt": "string" } } } }, "n": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, "p": "string", "viewModel": "string", "viewRef": "string" } };
+const type$30 = { "obj": { "k": "int", "list": { "arr": { "obj": { "index": "int", "m": "string", "p": "string" } } } } };
+const type$31 = { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } };
+const type$32 = { "arr": { "obj": { "at": "string", "fallback": "string", "kind": "string", "route": "string", "text": { "opt": "string" } } } };
+const type$33 = { "arr": { "obj": { "ref": "string" } } };
+const type$34 = { "obj": { "p": "string", "params": { "opt": { "arr": "string" } } } };
+const type$35 = { "arr": { "obj": { "at": "string", "v": "value" } } };
+const type$36 = { "arr": { "obj": { "p": "string", "v": "value" } } };
+const type$37 = { "arr": "string" };
+const type$38 = { "arr": { "obj": { "name": "string", "params": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } } } } };
+const type$39 = { "obj": { "at": "string", "error": "string", "name": "string", "paramsAt": "string", "present": "bool", "route": "string", "type": "string" } };
+const type$40 = { "obj": { "name": { "opt": "string" }, "ref": "string" } };
+const type$41 = { "obj": { "names": { "opt": { "arr": "string" } }, "p": "string" } };
+const type$42 = { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } };
+const type$43 = { "obj": { "key": "string", "methods": { "arr": "string" }, "name": "string" } };
+const type$44 = { "obj": { "extensions": { "map": "value" }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "name": "string", "parameters": { "arr": "string" }, "path": "string", "requestBodySchema": { "opt": "string" }, "returnType": "string", "returnTypeStr": "string", "service": "string" } };
+const type$45 = { "arr": { "obj": { "route": "string" } } };
+const type$46 = { "obj": { "params": { "opt": { "arr": "string" } }, "route": "string" } };
+const type$47 = { "obj": { "imports": { "arr": "string" }, "interfaceName": "string", "methods": { "arr": { "obj": { "extensions": { "map": "value" }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "name": "string", "parameters": { "arr": "string" }, "path": "string", "requestBodySchema": { "opt": "string" }, "returnType": "string", "returnTypeStr": "string" } } }, "serviceName": "string" } };
+const type$48 = { "obj": { "key": "string", "name": "string" } };
+const type$49 = { "obj": { "at": "string", "error": "string", "event": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } }, "present": "bool" } };
+const type$50 = { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "root": "string", "targetOperationId": "string", "targetRoute": "string" } };
+const type$51 = { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "p": "string", "schemaRef": "string", "summary": "string" } };
+const type$52 = { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string", "p": "string" } };
+const type$53 = { "obj": { "error": "string", "screen": { "obj": { "actions": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "schemaRef": "string", "summary": "string" } } }, "events": { "arr": "value" }, "interactions": { "arr": { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string" } } }, "links": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "targetOperationId": "string", "targetRoute": "string" } } }, "operationId": "string", "pathParams": { "arr": "string" }, "requiresAuth": "bool", "route": "string", "screenConst": "string", "screenEvent": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "screenId": "string", "screenName": "string", "supportsBack": "bool", "viewModelSchema": "string" } } } };
+const type$54 = { "obj": { "actions": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "schemaRef": "string", "summary": "string" } } }, "events": { "arr": "value" }, "interactions": { "arr": { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string" } } }, "links": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "targetOperationId": "string", "targetRoute": "string" } } }, "operationId": "string", "pathParams": { "arr": "string" }, "requiresAuth": "bool", "route": "string", "screenConst": "string", "screenEvent": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "screenId": "string", "screenName": "string", "supportsBack": "bool", "viewModelSchema": "string" } };
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statusKey, h$memberNames, h$urlPathname, h$pathParams, h$refName, input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
@@ -133,7 +139,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         input = { ...input, "nodes": materializeAbsentOpt(input["nodes"], type$1) };
     if (Object.prototype.hasOwnProperty.call(input, "self"))
         input = { ...input, "self": materializeAbsentOpt(input["self"], type$2) };
-    let co$0, co$1, co$2, co$3, co$4, co$5, co$6, co$7, co$8, co$9, co$10, co$11, co$12, co$13, co$14, co$15, co$16, co$17, co$18, co$19, co$20, co$21, co$22, co$23, co$24, co$25, co$26, co$27, co$28, co$29, co$30, co$31, co$32, co$33, co$34, co$35, co$36, co$37, co$38, co$39, co$40, co$41, co$42, co$43, co$44, co$45, co$46, co$47, co$48, co$49, co$50, co$51, co$52, co$53, co$54, co$55, co$56, co$57, co$58, co$59, co$60, co$61, co$62, co$63, co$64, co$65, co$66, co$67, co$68, co$69, co$70, co$71, co$72, co$73, co$74, co$75, co$76, co$77, co$78, co$79, co$80, co$81, co$82, co$83, co$84, co$85, co$86, co$87, co$88, co$89, co$90, co$91, co$92, co$93, co$94, co$95, co$96, co$97, co$98, co$99, co$100, co$101, co$102, co$103, co$104, co$105, co$106, co$107, co$108, co$109, co$110, co$111, co$112, co$113, co$114, co$115, co$116, co$117, co$118, co$119, co$120, co$121, co$122, co$123, co$124, co$125, co$126, co$127, co$128, co$129, co$130, co$131, co$132, co$133, co$134, co$135, co$136, co$137, co$138, co$139, co$140, co$141, co$142, co$143, co$144, co$145, co$146, co$147, co$148, co$149, co$150, co$151, co$152, co$153, co$154, co$155, co$156, co$157, co$158, co$159, co$160, co$161, co$162, co$163, co$164, co$165, co$166, co$167, co$168, co$169, co$170, co$171, co$172, co$173, co$174, co$175, co$176, co$177, co$178, co$179, co$180, co$181, co$182, co$183, co$184, co$185, co$186, co$187, co$188, co$189, co$190, co$191, co$192, co$193, co$194, co$195, co$196, co$197, co$198, co$199, co$200, co$201, co$202, co$203, co$204, co$205, co$206, co$207, co$208, co$209, co$210, co$211;
+    let co$0, co$1, co$2, co$3, co$4, co$5, co$6, co$7, co$8, co$9, co$10, co$11, co$12, co$13, co$14, co$15, co$16, co$17, co$18, co$19, co$20, co$21, co$22, co$23, co$24, co$25, co$26, co$27, co$28, co$29, co$30, co$31, co$32, co$33, co$34, co$35, co$36, co$37, co$38, co$39, co$40, co$41, co$42, co$43, co$44, co$45, co$46, co$47, co$48, co$49, co$50, co$51, co$52, co$53, co$54, co$55, co$56, co$57, co$58, co$59, co$60, co$61, co$62, co$63, co$64, co$65, co$66, co$67, co$68, co$69, co$70, co$71, co$72, co$73, co$74, co$75, co$76, co$77, co$78, co$79, co$80, co$81, co$82, co$83, co$84, co$85, co$86, co$87, co$88, co$89, co$90, co$91, co$92, co$93, co$94, co$95, co$96, co$97, co$98, co$99, co$100, co$101, co$102, co$103, co$104, co$105, co$106, co$107, co$108, co$109, co$110, co$111, co$112, co$113, co$114, co$115, co$116, co$117, co$118, co$119, co$120, co$121, co$122, co$123, co$124, co$125, co$126, co$127, co$128, co$129, co$130, co$131, co$132, co$133, co$134, co$135, co$136, co$137, co$138, co$139, co$140, co$141, co$142, co$143, co$144, co$145, co$146, co$147, co$148, co$149, co$150, co$151, co$152, co$153, co$154, co$155, co$156, co$157, co$158, co$159, co$160, co$161, co$162, co$163, co$164, co$165, co$166, co$167, co$168, co$169, co$170, co$171, co$172, co$173, co$174, co$175, co$176, co$177, co$178, co$179, co$180, co$181, co$182, co$183, co$184, co$185, co$186, co$187, co$188, co$189, co$190, co$191, co$192, co$193, co$194, co$195, co$196, co$197, co$198, co$199, co$200, co$201, co$202, co$203, co$204, co$205, co$206, co$207, co$208, co$209, co$210, co$211, co$212, co$213, co$214, co$215, co$216, co$217, co$218, co$219, co$220, co$221, co$222, co$223, co$224, co$225, co$226, co$227, co$228, co$229, co$230, co$231;
     const scope = input;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "nodes");
@@ -315,6 +321,19 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     }
     const r_n56 = conformResultToOutType("n56", collected_n56, type$3, true, true);
     scope["n56"] = r_n56;
+    // ── op 'n83' (map undefined) ──
+    const over_n83 = r_n0;
+    if (!Array.isArray(over_n83))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n83': 'over' did not evaluate to an array");
+    const collected_n83 = [];
+    for (let mi_n83 = 0; mi_n83 < over_n83.length; mi_n83++) {
+        const el_n83 = over_n83[mi_n83];
+        if (((slField("ref", el_n83, "k") === "path") ? true : false) !== true)
+            continue;
+        collected_n83.push(el_n83);
+    }
+    const r_n83 = conformResultToOutType("n83", collected_n83, type$3, true, true);
+    scope["n83"] = r_n83;
     // ── op 'n2' (map undefined) ──
     const over_n2 = r_n1;
     if (!Array.isArray(over_n2))
@@ -600,6 +619,61 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     }
     const r_n60 = conformResultToOutType("n60", aug_n60, type$7, true);
     scope["n60"] = r_n60;
+    // ── op 'n84' (map undefined) ──
+    const over_n84 = r_n83;
+    if (!Array.isArray(over_n84))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n84': 'over' did not evaluate to an array");
+    const collected_n84 = [];
+    for (let mi_n84 = 0; mi_n84 < over_n84.length; mi_n84++) {
+        const el_n84 = over_n84[mi_n84];
+        collected_n84.push(({ "m": "get", "p": slField("ref", el_n84, "p"), "v": slField("ref", slField("ref", el_n84, "n"), "get") }));
+    }
+    const r_n84 = conformResultToOutType("n84", collected_n84, type$12, true, true);
+    scope["n84"] = r_n84;
+    // ── op 'n85' (map undefined) ──
+    const over_n85 = r_n83;
+    if (!Array.isArray(over_n85))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n85': 'over' did not evaluate to an array");
+    const collected_n85 = [];
+    for (let mi_n85 = 0; mi_n85 < over_n85.length; mi_n85++) {
+        const el_n85 = over_n85[mi_n85];
+        collected_n85.push(({ "m": "post", "p": slField("ref", el_n85, "p"), "v": slField("ref", slField("ref", el_n85, "n"), "post") }));
+    }
+    const r_n85 = conformResultToOutType("n85", collected_n85, type$12, true, true);
+    scope["n85"] = r_n85;
+    // ── op 'n86' (map undefined) ──
+    const over_n86 = r_n83;
+    if (!Array.isArray(over_n86))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n86': 'over' did not evaluate to an array");
+    const collected_n86 = [];
+    for (let mi_n86 = 0; mi_n86 < over_n86.length; mi_n86++) {
+        const el_n86 = over_n86[mi_n86];
+        collected_n86.push(({ "m": "put", "p": slField("ref", el_n86, "p"), "v": slField("ref", slField("ref", el_n86, "n"), "put") }));
+    }
+    const r_n86 = conformResultToOutType("n86", collected_n86, type$12, true, true);
+    scope["n86"] = r_n86;
+    // ── op 'n87' (map undefined) ──
+    const over_n87 = r_n83;
+    if (!Array.isArray(over_n87))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n87': 'over' did not evaluate to an array");
+    const collected_n87 = [];
+    for (let mi_n87 = 0; mi_n87 < over_n87.length; mi_n87++) {
+        const el_n87 = over_n87[mi_n87];
+        collected_n87.push(({ "m": "patch", "p": slField("ref", el_n87, "p"), "v": slField("ref", slField("ref", el_n87, "n"), "patch") }));
+    }
+    const r_n87 = conformResultToOutType("n87", collected_n87, type$12, true, true);
+    scope["n87"] = r_n87;
+    // ── op 'n88' (map undefined) ──
+    const over_n88 = r_n83;
+    if (!Array.isArray(over_n88))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n88': 'over' did not evaluate to an array");
+    const collected_n88 = [];
+    for (let mi_n88 = 0; mi_n88 < over_n88.length; mi_n88++) {
+        const el_n88 = over_n88[mi_n88];
+        collected_n88.push(({ "m": "delete", "p": slField("ref", el_n88, "p"), "v": slField("ref", slField("ref", el_n88, "n"), "delete") }));
+    }
+    const r_n88 = conformResultToOutType("n88", collected_n88, type$12, true, true);
+    scope["n88"] = r_n88;
     // ── op 'n11' (map undefined) ──
     const over_n11 = r_n10;
     if (!Array.isArray(over_n11))
@@ -626,7 +700,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             cgp.arrAppend(__fa0, [[__fe0]]);
         } })))({ ...mscope_n11, "$v1": __lv0 }))(cgp.arrConcat([r_n6, r_n8])));
     }
-    const r_n11 = conformResultToOutType("n11", collected_n11, type$12, true, true);
+    const r_n11 = conformResultToOutType("n11", collected_n11, type$13, true, true);
     scope["n11"] = r_n11;
     // ── op 'n32' (map undefined) ──
     const over_n32 = r_n31;
@@ -640,7 +714,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const r_n32 = collected_n32;
     scope["n32"] = r_n32;
     // ── op 'n38' (expr) ──
-    const r_n38 = conformResultToOutType("n38", cgp.fold(({ "k": i64$0, "list": [] }), r_n37, (__fa0, __fe0) => (co$58 = cgp.fold(({ "i": i64$0, "k": slField("ref", __fa0, "k"), "list": [] }), ((co$56 = cgp.wireArr(slField("ref", slField("ref", __fe0, "n"), "x-interactions"))) === null ? [] : co$56), (__fa1, __fe1) => (co$57 = (cgp.wireType(__fe1) === "object"), ({ "i": cgp.add(slField("ref", __fa1, "i"), i64$1), "k": (co$57 ? cgp.add(slField("ref", __fa1, "k"), i64$1) : slField("ref", __fa1, "k")), "list": cgp.arrConcat([slField("ref", __fa1, "list"), (co$57 ? [({ "at": slField("ref", __fa1, "k"), "i": cgp.intToStr(slField("ref", __fa1, "i")), "p": slField("ref", __fe0, "p") })] : [])]) }))), ({ "k": slField("ref", co$58, "k"), "list": cgp.arrConcat([slField("ref", __fa0, "list"), slField("ref", co$58, "list")]) }))), type$13, false);
+    const r_n38 = conformResultToOutType("n38", cgp.fold(({ "k": i64$0, "list": [] }), r_n37, (__fa0, __fe0) => (co$58 = cgp.fold(({ "i": i64$0, "k": slField("ref", __fa0, "k"), "list": [] }), ((co$56 = cgp.wireArr(slField("ref", slField("ref", __fe0, "n"), "x-interactions"))) === null ? [] : co$56), (__fa1, __fe1) => (co$57 = (cgp.wireType(__fe1) === "object"), ({ "i": cgp.add(slField("ref", __fa1, "i"), i64$1), "k": (co$57 ? cgp.add(slField("ref", __fa1, "k"), i64$1) : slField("ref", __fa1, "k")), "list": cgp.arrConcat([slField("ref", __fa1, "list"), (co$57 ? [({ "at": slField("ref", __fa1, "k"), "i": cgp.intToStr(slField("ref", __fa1, "i")), "p": slField("ref", __fe0, "p") })] : [])]) }))), ({ "k": slField("ref", co$58, "k"), "list": cgp.arrConcat([slField("ref", __fa0, "list"), slField("ref", co$58, "list")]) }))), type$14, false);
     scope["n38"] = r_n38;
     // ── op 'n40' (map undefined) ──
     const over_n40 = r_n36;
@@ -664,7 +738,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         const el_n43 = over_n43[mi_n43];
         collected_n43.push(({ "m": slField("ref", el_n43, "m"), "n": slField("ref", el_n43, "n"), "p": slField("ref", el_n43, "p") }));
     }
-    const r_n43 = conformResultToOutType("n43", collected_n43, type$14, true, true);
+    const r_n43 = conformResultToOutType("n43", collected_n43, type$15, true, true);
     scope["n43"] = r_n43;
     // ── op 'n45' (map undefined) ──
     const over_n45 = r_n44;
@@ -675,7 +749,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         const el_n45 = over_n45[mi_n45];
         collected_n45.push(({ "m": slField("ref", el_n45, "m"), "n": slField("ref", el_n45, "n"), "p": slField("ref", el_n45, "p") }));
     }
-    const r_n45 = conformResultToOutType("n45", collected_n45, type$14, true, true);
+    const r_n45 = conformResultToOutType("n45", collected_n45, type$15, true, true);
     scope["n45"] = r_n45;
     // ── op 'n47' (map undefined) ──
     const over_n47 = r_n46;
@@ -686,7 +760,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         const el_n47 = over_n47[mi_n47];
         collected_n47.push(({ "m": slField("ref", el_n47, "m"), "n": slField("ref", el_n47, "n"), "p": slField("ref", el_n47, "p") }));
     }
-    const r_n47 = conformResultToOutType("n47", collected_n47, type$14, true, true);
+    const r_n47 = conformResultToOutType("n47", collected_n47, type$15, true, true);
     scope["n47"] = r_n47;
     // ── op 'n49' (map undefined) ──
     const over_n49 = r_n48;
@@ -697,7 +771,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         const el_n49 = over_n49[mi_n49];
         collected_n49.push(({ "m": slField("ref", el_n49, "m"), "n": slField("ref", el_n49, "n"), "p": slField("ref", el_n49, "p") }));
     }
-    const r_n49 = conformResultToOutType("n49", collected_n49, type$14, true, true);
+    const r_n49 = conformResultToOutType("n49", collected_n49, type$15, true, true);
     scope["n49"] = r_n49;
     // ── op 'n62' (map undefined) ──
     const over_n62 = r_n55;
@@ -725,6 +799,45 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     }
     const r_n64 = conformResultToOutType("n64", collected_n64, type$11, true, true);
     scope["n64"] = r_n64;
+    // ── op 'n89' (map memberNames) ──
+    const over_n89 = cgp.arrConcat([r_n84, r_n85, r_n86, r_n87, r_n88]);
+    if (!Array.isArray(over_n89))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n89': 'over' did not evaluate to an array");
+    const kept_n89 = [];
+    const collected_n89 = [];
+    if (!h$memberNames)
+        throw new BehaviorFailure("UNKNOWN_COMPONENT", "component 'memberNames' has no handler (fail-closed)");
+    for (let mi_n89 = 0; mi_n89 < over_n89.length; mi_n89++) {
+        const el_n89 = over_n89[mi_n89];
+        const ports_n89 = {
+            "value": slField("ref", el_n89, "v"),
+        };
+        const mo_n89 = h$memberNames(ports_n89, { nodeId: "n89", component: "memberNames", bound: el_n89 });
+        if ("error" in mo_n89)
+            throw new PlanFailure("OP_FAILED", `operation 'n89' failed under 'fail' policy: ${mo_n89.error}`);
+        collected_n89.push(mo_n89.ok);
+        kept_n89.push(mi_n89);
+    }
+    // map.into zip-attach (behavior.ts applyInto): over と同じ長さ・順序で guard 通過要素へ
+    // "names" を書き戻す（skip 要素は未生成値）。
+    const aug_n89 = [];
+    let mk_n89 = 0;
+    for (let mj_n89 = 0; mj_n89 < over_n89.length; mj_n89++) {
+        const oel_n89 = over_n89[mj_n89];
+        if (mk_n89 < kept_n89.length && kept_n89[mk_n89] === mj_n89) {
+            if (oel_n89 === null || typeof oel_n89 !== "object" || Array.isArray(oel_n89))
+                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n89': 'into' requires object elements (element ${mj_n89} is not an object)`);
+            aug_n89.push({ ...oel_n89, ["names"]: collected_n89[mk_n89] });
+            mk_n89++;
+        }
+        else {
+            if (oel_n89 === null || typeof oel_n89 !== "object" || Array.isArray(oel_n89))
+                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n89': 'into' requires object elements (element ${mj_n89} is not an object)`);
+            aug_n89.push({ ...oel_n89, ["names"]: null });
+        }
+    }
+    const r_n89 = conformResultToOutType("n89", aug_n89, type$16, true);
+    scope["n89"] = r_n89;
     // ── op 'n12' (map undefined) ──
     const over_n12 = r_n11;
     if (!Array.isArray(over_n12))
@@ -736,7 +849,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             continue;
         collected_n12.push(el_n12);
     }
-    const r_n12 = conformResultToOutType("n12", collected_n12, type$12, true, true);
+    const r_n12 = conformResultToOutType("n12", collected_n12, type$13, true, true);
     scope["n12"] = r_n12;
     // ── op 'n39' (map undefined) ──
     const over_n39 = slField("ref", r_n38, "list");
@@ -747,7 +860,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         const el_n39 = over_n39[mi_n39];
         collected_n39.push(({ "i": slField("ref", el_n39, "i"), "p": slField("ref", el_n39, "p"), "r": ((co$59 = cgp.at(slBind(input, "members"), slField("ref", el_n39, "at"))) === null ? ({}) : co$59) }));
     }
-    const r_n39 = conformResultToOutType("n39", collected_n39, type$15, true, true);
+    const r_n39 = conformResultToOutType("n39", collected_n39, type$17, true, true);
     scope["n39"] = r_n39;
     // ── op 'n41' (map undefined) ──
     const over_n41 = r_n40;
@@ -760,7 +873,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
                 cgp.arrAppend(__fa1, [[__fe1]]);
             } }), (__fa0, __fe0) => slField("ref", __fe0, "p")), "text": cgp.wireStr(slField("ref", el_n41, "raw")) }));
     }
-    const r_n41 = conformResultToOutType("n41", collected_n41, type$16, true);
+    const r_n41 = conformResultToOutType("n41", collected_n41, type$18, true);
     scope["n41"] = r_n41;
     // ── op 'n50' (map undefined) ──
     const over_n50 = cgp.arrConcat([r_n43, r_n45, r_n47, r_n49]);
@@ -775,10 +888,10 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             cgp.arrAppend(__fa0, [[__fe0]]);
         } }), ({ "at": cgp.concat(["paths\n", slField("ref", el_n50, "p"), "\n", slField("ref", el_n50, "m"), "\nx-event"]), "error": ((co$67 = cgp.getOpt(cgp.at(co$63, i64$0), "error")) === null ? "" : co$67), "kind": cgp.wireType(slField("ref", slField("ref", el_n50, "n"), "x-event")), "method": slField("ref", el_n50, "m"), "operationId": ((co$68 = cgp.wireStr(slField("ref", slField("ref", el_n50, "n"), "operationId"))) === null ? "" : co$68), "p": slField("ref", el_n50, "p"), "ref": cgp.cond(() => ((co$69 = cgp.getOpt(cgp.at(co$66, i64$0), "isRef")) === null ? false : co$69), () => ((co$70 = cgp.getOpt(cgp.at(co$66, i64$0), "ref")) === null ? "" : co$70), () => ""), "summary": ((co$71 = cgp.wireStr(slField("ref", slField("ref", el_n50, "n"), "summary"))) === null ? "" : co$71), "text": cgp.wireStr(slField("ref", slField("ref", el_n50, "n"), "x-event")) })))))));
     }
-    const r_n50 = conformResultToOutType("n50", collected_n50, type$17, true);
+    const r_n50 = conformResultToOutType("n50", collected_n50, type$19, true);
     scope["n50"] = r_n50;
     // ── op 'n58' (expr) ──
-    const r_n58 = conformResultToOutType("n58", cgp.fold(({ "k": slField("ref", r_n38, "k"), "list": [] }), r_n55, (__fa0, __fe0) => (co$72 = (cgp.wireType(slField("ref", __fe0, "params")) === "object"), ({ "k": (co$72 ? cgp.add(slField("ref", __fa0, "k"), i64$1) : slField("ref", __fa0, "k")), "list": cgp.arrConcat([slField("ref", __fa0, "list"), (co$72 ? [({ "at": cgp.concat([slField("ref", __fe0, "at"), "\nparams"]), "index": slField("ref", __fa0, "k") })] : [])]) }))), type$18, false);
+    const r_n58 = conformResultToOutType("n58", cgp.fold(({ "k": slField("ref", r_n38, "k"), "list": [] }), r_n55, (__fa0, __fe0) => (co$72 = (cgp.wireType(slField("ref", __fe0, "params")) === "object"), ({ "k": (co$72 ? cgp.add(slField("ref", __fa0, "k"), i64$1) : slField("ref", __fa0, "k")), "list": cgp.arrConcat([slField("ref", __fa0, "list"), (co$72 ? [({ "at": cgp.concat([slField("ref", __fe0, "at"), "\nparams"]), "index": slField("ref", __fa0, "k") })] : [])]) }))), type$20, false);
     scope["n58"] = r_n58;
     // ── op 'n63' (map undefined) ──
     const over_n63 = r_n62;
@@ -789,7 +902,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         const el_n63 = over_n63[mi_n63];
         collected_n63.push(({ "at": cgp.concat([slField("ref", el_n63, "at"), "\nparams"]), "v": slField("ref", el_n63, "params") }));
     }
-    const r_n63 = conformResultToOutType("n63", collected_n63, type$19, true, true);
+    const r_n63 = conformResultToOutType("n63", collected_n63, type$21, true, true);
     scope["n63"] = r_n63;
     // ── op 'n65' (map undefined) ──
     const over_n65 = r_n64;
@@ -800,7 +913,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         const el_n65 = over_n65[mi_n65];
         collected_n65.push(({ "at": cgp.concat(["components\nx-event-defs\n", slField("ref", el_n65, "c"), "\nparams"]), "v": slField("ref", el_n65, "params") }));
     }
-    const r_n65 = conformResultToOutType("n65", collected_n65, type$19, true, true);
+    const r_n65 = conformResultToOutType("n65", collected_n65, type$21, true, true);
     scope["n65"] = r_n65;
     // ── op 'n13' (map undefined) ──
     const over_n13 = r_n12;
@@ -813,7 +926,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             continue;
         collected_n13.push(el_n13);
     }
-    const r_n13 = conformResultToOutType("n13", collected_n13, type$12, true, true);
+    const r_n13 = conformResultToOutType("n13", collected_n13, type$13, true, true);
     scope["n13"] = r_n13;
     // ── op 'n14' (map undefined) ──
     const over_n14 = r_n12;
@@ -829,7 +942,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     // ── op 'n18' (expr) ──
     const r_n18 = conformResultToOutType("n18", cgp.fold([], r_n12, (__fa0, __fe0) => cgp.arrConcat([__fa0, cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", __fe0, "o"), "responses"), (__fa2, __fe2) => { if (cgp.not(cgp.fold(false, __fa0, (__fa3, __fe3) => cgp.or(() => cgp.eq(slField("ref", __fe3, "statusCode"), slField("ref", __fe2, "statusCode")), () => __fa3))) === true) {
             cgp.arrAppend(__fa2, [[__fe2]]);
-        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "statusCode": slField("ref", __fe1, "statusCode") })]]); })])), type$20, false);
+        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "statusCode": slField("ref", __fe1, "statusCode") })]]); })])), type$22, false);
     scope["n18"] = r_n18;
     // ── op 'n51' (map undefined) ──
     const over_n51 = r_n39;
@@ -840,10 +953,10 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
         const el_n51 = over_n51[mi_n51];
         collected_n51.push(({ "at": cgp.concat(["paths\n", slField("ref", el_n51, "p"), "\nget\nx-interactions\n", slField("ref", el_n51, "i"), "\nx-event"]), "description": ((co$73 = cgp.wireStr(cgp.at(slField("ref", el_n51, "r"), "description"))) === null ? "" : co$73), "i": slField("ref", el_n51, "i"), "kind": cgp.wireType(cgp.at(slField("ref", el_n51, "r"), "x-event")), "name": ((co$74 = cgp.wireStr(cgp.at(slField("ref", el_n51, "r"), "name"))) === null ? "" : co$74), "p": slField("ref", el_n51, "p"), "r": slField("ref", el_n51, "r"), "text": cgp.wireStr(cgp.at(slField("ref", el_n51, "r"), "x-event")) }));
     }
-    const r_n51 = conformResultToOutType("n51", collected_n51, type$21, true, true);
+    const r_n51 = conformResultToOutType("n51", collected_n51, type$23, true, true);
     scope["n51"] = r_n51;
     // ── op 'n59' (expr) ──
-    const r_n59 = conformResultToOutType("n59", cgp.fold(({ "k": slField("ref", r_n58, "k"), "list": [] }), r_n57, (__fa0, __fe0) => (co$75 = (cgp.wireType(slField("ref", __fe0, "params")) === "object"), ({ "k": (co$75 ? cgp.add(slField("ref", __fa0, "k"), i64$1) : slField("ref", __fa0, "k")), "list": cgp.arrConcat([slField("ref", __fa0, "list"), (co$75 ? [({ "at": cgp.concat(["components\nx-event-defs\n", slField("ref", __fe0, "c"), "\nparams"]), "index": slField("ref", __fa0, "k") })] : [])]) }))), type$18, false);
+    const r_n59 = conformResultToOutType("n59", cgp.fold(({ "k": slField("ref", r_n58, "k"), "list": [] }), r_n57, (__fa0, __fe0) => (co$75 = (cgp.wireType(slField("ref", __fe0, "params")) === "object"), ({ "k": (co$75 ? cgp.add(slField("ref", __fa0, "k"), i64$1) : slField("ref", __fa0, "k")), "list": cgp.arrConcat([slField("ref", __fa0, "list"), (co$75 ? [({ "at": cgp.concat(["components\nx-event-defs\n", slField("ref", __fe0, "c"), "\nparams"]), "index": slField("ref", __fa0, "k") })] : [])]) }))), type$20, false);
     scope["n59"] = r_n59;
     // ── op 'n66' (map memberNames) ──
     const over_n66 = cgp.arrConcat([r_n63, r_n65]);
@@ -882,7 +995,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n66.push({ ...oel_n66, ["names"]: null });
         }
     }
-    const r_n66 = conformResultToOutType("n66", aug_n66, type$22, true);
+    const r_n66 = conformResultToOutType("n66", aug_n66, type$24, true);
     scope["n66"] = r_n66;
     // ── op 'n15' (map typeNames) ──
     const over_n15 = r_n14;
@@ -921,7 +1034,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n15.push({ ...oel_n15, ["names"]: null });
         }
     }
-    const r_n15 = conformResultToOutType("n15", aug_n15, type$23, true);
+    const r_n15 = conformResultToOutType("n15", aug_n15, type$25, true);
     scope["n15"] = r_n15;
     // ── op 'n16' (map routePatterns) ──
     const over_n16 = r_n14;
@@ -961,7 +1074,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n16.push({ ...oel_n16, ["patterns"]: null });
         }
     }
-    const r_n16 = conformResultToOutType("n16", aug_n16, type$24, true);
+    const r_n16 = conformResultToOutType("n16", aug_n16, type$26, true);
     scope["n16"] = r_n16;
     // ── op 'n17' (map serviceKey) ──
     const over_n17 = r_n14;
@@ -1000,7 +1113,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n17.push({ ...oel_n17, ["key"]: null });
         }
     }
-    const r_n17 = conformResultToOutType("n17", aug_n17, type$25, true);
+    const r_n17 = conformResultToOutType("n17", aug_n17, type$27, true);
     scope["n17"] = r_n17;
     // ── op 'n19' (map statusKey) ──
     const over_n19 = r_n18;
@@ -1039,7 +1152,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n19.push({ ...oel_n19, ["key"]: null });
         }
     }
-    const r_n19 = conformResultToOutType("n19", aug_n19, type$26, true);
+    const r_n19 = conformResultToOutType("n19", aug_n19, type$28, true);
     scope["n19"] = r_n19;
     // ── op 'n52' (map undefined) ──
     const over_n52 = r_n30;
@@ -1062,8 +1175,13 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
                 cgp.arrAppend(__fa0, [[__fe0]]);
             } }), "n": slField("ref", el_n52, "n"), "p": slField("ref", el_n52, "p"), "viewModel": co$90, "viewRef": (cgp.and(() => (co$90 === ""), () => ((co$92 = cgp.getOpt(cgp.at(co$88, i64$0), "isRef")) === null ? false : co$92)) ? ((co$93 = cgp.getOpt(cgp.at(co$88, i64$0), "ref")) === null ? "" : co$93) : "") }))))))))));
     }
-    const r_n52 = conformResultToOutType("n52", collected_n52, type$27, true, true);
+    const r_n52 = conformResultToOutType("n52", collected_n52, type$29, true, true);
     scope["n52"] = r_n52;
+    // ── op 'n82' (expr) ──
+    const r_n82 = conformResultToOutType("n82", cgp.fold(({ "k": slField("ref", r_n59, "k"), "list": [] }), ["get", "post", "put", "patch", "delete"], (__fa0, __fe0) => (co$94 = cgp.fold(({ "k": slField("ref", __fa0, "k"), "list": [] }), cgp.foldAppend([], r_n9, (__fa2, __fe2) => { if ((slField("ref", __fe2, "m") === __fe0) === true) {
+        cgp.arrAppend(__fa2, [[__fe2]]);
+    } }), (__fa1, __fe1) => ({ "k": cgp.add(slField("ref", __fa1, "k"), i64$1), "list": cgp.arrConcat([slField("ref", __fa1, "list"), [({ "index": slField("ref", __fa1, "k"), "m": __fe0, "p": slField("ref", __fe1, "p") })]]) })), ({ "k": slField("ref", co$94, "k"), "list": cgp.arrConcat([slField("ref", __fa0, "list"), slField("ref", co$94, "list")]) }))), type$30, false);
+    scope["n82"] = r_n82;
     // ── op 'n20' (map undefined) ──
     const over_n20 = r_n12;
     if (!Array.isArray(over_n20))
@@ -1071,39 +1189,39 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const collected_n20 = [];
     for (let mi_n20 = 0; mi_n20 < over_n20.length; mi_n20++) {
         const el_n20 = over_n20[mi_n20];
-        collected_n20.push((co$95 = ((co$94 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n15, (__fa0, __fe0) => { if (((slField("ref", __fe0, "p") === slField("ref", slField("ref", el_n20, "o"), "path")) && (slField("ref", __fe0, "m") === slField("ref", slField("ref", el_n20, "o"), "method"))) === true) {
+        collected_n20.push((co$96 = ((co$95 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n15, (__fa0, __fe0) => { if (((slField("ref", __fe0, "p") === slField("ref", slField("ref", el_n20, "o"), "path")) && (slField("ref", __fe0, "m") === slField("ref", slField("ref", el_n20, "o"), "method"))) === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), i64$0), "names")) === null ? null : co$94), (co$97 = ((co$96 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n16, (__fa0, __fe0) => { if (((slField("ref", __fe0, "p") === slField("ref", slField("ref", el_n20, "o"), "path")) && (slField("ref", __fe0, "m") === slField("ref", slField("ref", el_n20, "o"), "method"))) === true) {
+        } }), i64$0), "names")) === null ? null : co$95), (co$98 = ((co$97 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n16, (__fa0, __fe0) => { if (((slField("ref", __fe0, "p") === slField("ref", slField("ref", el_n20, "o"), "path")) && (slField("ref", __fe0, "m") === slField("ref", slField("ref", el_n20, "o"), "method"))) === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), i64$0), "patterns")) === null ? null : co$96), (co$98 = cgp.foldAppend([], slField("ref", slBind(input, "self"), "overlays"), (__fa0, __fe0) => { if (cgp.cond(() => cgp.fold(false, slField("ref", __fe0, "appliesTo"), (__fa1, __fe1) => cgp.or(() => (cgp.eq(slField("ref", __fe1, "path"), slField("ref", slField("ref", el_n20, "o"), "path")) && cgp.eq(slField("ref", __fe1, "method"), slField("ref", slField("ref", el_n20, "o"), "method"))), () => __fa1)), () => true, () => false) === true) {
+        } }), i64$0), "patterns")) === null ? null : co$97), (co$99 = cgp.foldAppend([], slField("ref", slBind(input, "self"), "overlays"), (__fa0, __fe0) => { if (cgp.cond(() => cgp.fold(false, slField("ref", __fe0, "appliesTo"), (__fa1, __fe1) => cgp.or(() => (cgp.eq(slField("ref", __fe1, "path"), slField("ref", slField("ref", el_n20, "o"), "path")) && cgp.eq(slField("ref", __fe1, "method"), slField("ref", slField("ref", el_n20, "o"), "method"))), () => __fa1)), () => true, () => false) === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), (co$102 = cgp.flat(cgp.foldAppend([], co$98, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[cgp.foldAppend([], slField("ref", __fe0, "parameters"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[(co$100 = ((co$99 = cgp.wireStr(slField("ref", __fe1, "in"))) === null ? "" : co$99), ({ "error": (((((co$100 === "header") || (co$100 === "query")) || (co$100 === "path")) || (co$100 === "cookie")) ? "" : cgp.concat(["Overlay '", slField("ref", __fe0, "name"), "' injects parameter '", ((co$101 = cgp.wireStr(slField("ref", __fe1, "name"))) === null ? "" : co$101), "' in '", co$100, "', which is not a request location (header, query, path, cookie)."])), "extensionName": slField("ref", __fe0, "name"), "location": ((co$100 === "header") ? "headers" : ((co$100 === "query") ? "query" : ((co$100 === "path") ? "params" : ((co$100 === "cookie") ? "cookies" : "")))), "name": slField("ref", __fe1, "name"), "required": slField("ref", __fe1, "required"), "tsType": slField("ref", __fe1, "tsType") }))]]); })]]); })), (co$104 = ((co$103 = slField("refOpt", co$95, "body")) === null ? null : co$103), (co$105 = (((slField("ref", slField("ref", slField("ref", el_n20, "o"), "body"), "kind") !== "") && (slField("ref", slField("ref", slField("ref", el_n20, "o"), "body"), "kind") !== "form")) && (co$104 !== null)), (co$107 = ((co$106 = slField("refOpt", co$95, "response")) === null ? null : co$106), (co$109 = ((co$108 = slField("refOpt", co$95, "event")) === null ? null : co$108), ({ "clientInputType": ((co$110 = slField("refOpt", co$95, "clientInput")) === null ? ((co$111 = slField("refOpt", co$95, "input")) === null ? "" : co$111) : co$110), "clientUrlPattern": ((co$112 = slField("refOpt", co$97, "clientUrlPattern")) === null ? "" : co$112), "clientUrlPatternInput": ((co$113 = slField("refOpt", co$97, "clientUrlPatternInput")) === null ? "" : co$113), "cookieParams": cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n20, "params"), (__fa1, __fe1) => { if ((slField("ref", __fe1, "locationIs") && (slField("ref", __fe1, "location") === "cookie")) === true) {
+        } }), (co$103 = cgp.flat(cgp.foldAppend([], co$99, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[cgp.foldAppend([], slField("ref", __fe0, "parameters"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[(co$101 = ((co$100 = cgp.wireStr(slField("ref", __fe1, "in"))) === null ? "" : co$100), ({ "error": (((((co$101 === "header") || (co$101 === "query")) || (co$101 === "path")) || (co$101 === "cookie")) ? "" : cgp.concat(["Overlay '", slField("ref", __fe0, "name"), "' injects parameter '", ((co$102 = cgp.wireStr(slField("ref", __fe1, "name"))) === null ? "" : co$102), "' in '", co$101, "', which is not a request location (header, query, path, cookie)."])), "extensionName": slField("ref", __fe0, "name"), "location": ((co$101 === "header") ? "headers" : ((co$101 === "query") ? "query" : ((co$101 === "path") ? "params" : ((co$101 === "cookie") ? "cookies" : "")))), "name": slField("ref", __fe1, "name"), "required": slField("ref", __fe1, "required"), "tsType": slField("ref", __fe1, "tsType") }))]]); })]]); })), (co$105 = ((co$104 = slField("refOpt", co$96, "body")) === null ? null : co$104), (co$106 = (((slField("ref", slField("ref", slField("ref", el_n20, "o"), "body"), "kind") !== "") && (slField("ref", slField("ref", slField("ref", el_n20, "o"), "body"), "kind") !== "form")) && (co$105 !== null)), (co$108 = ((co$107 = slField("refOpt", co$96, "response")) === null ? null : co$107), (co$110 = ((co$109 = slField("refOpt", co$96, "event")) === null ? null : co$109), ({ "clientInputType": ((co$111 = slField("refOpt", co$96, "clientInput")) === null ? ((co$112 = slField("refOpt", co$96, "input")) === null ? "" : co$112) : co$111), "clientUrlPattern": ((co$113 = slField("refOpt", co$98, "clientUrlPattern")) === null ? "" : co$113), "clientUrlPatternInput": ((co$114 = slField("refOpt", co$98, "clientUrlPatternInput")) === null ? "" : co$114), "cookieParams": cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n20, "params"), (__fa1, __fe1) => { if ((slField("ref", __fe1, "locationIs") && (slField("ref", __fe1, "location") === "cookie")) === true) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
-            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "name": slField("ref", __fe0, "name"), "required": slField("ref", __fe0, "required") })]]); }), "error": ((slField("ref", slField("ref", el_n20, "o"), "error") !== "") ? slField("ref", slField("ref", el_n20, "o"), "error") : ((co$114 = cgp.getOpt(cgp.at(cgp.foldAppend([], co$102, (__fa0, __fe0) => { if (cgp.ne(slField("ref", __fe0, "error"), "") === true) {
+            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "name": slField("ref", __fe0, "name"), "required": slField("ref", __fe0, "required") })]]); }), "error": ((slField("ref", slField("ref", el_n20, "o"), "error") !== "") ? slField("ref", slField("ref", el_n20, "o"), "error") : ((co$115 = cgp.getOpt(cgp.at(cgp.foldAppend([], co$103, (__fa0, __fe0) => { if (cgp.ne(slField("ref", __fe0, "error"), "") === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "error")) === null ? "" : co$114)), "extensionParams": cgp.foldAppend([], co$102, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "extensionName": slField("ref", __fe0, "extensionName"), "location": slField("ref", __fe0, "location"), "name": slField("ref", __fe0, "name"), "required": slField("ref", __fe0, "required"), "tsType": slField("ref", __fe0, "tsType") })]]); }), "extensions": cgp.foldAppend([], co$98, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "marker": ((co$115 = slField("ref", __fe0, "marker")) === null ? null : co$115), "value": slField("ref", __fe0, "name") })]]); }), "fastifyPath": ((co$116 = slField("refOpt", co$97, "fastifyPath")) === null ? "" : co$116), "form": (((slField("ref", slField("ref", slField("ref", el_n20, "o"), "body"), "kind") === "form") && (co$104 !== null)) ? ({ "files": slField("ref", slField("ref", slField("ref", el_n20, "o"), "body"), "files"), "required": slField("ref", el_n20, "requestRequired"), "schemaName": ((co$117 = co$104) === null ? "" : co$117), "type": ((co$118 = slField("refOpt", co$95, "form")) === null ? ((co$119 = co$104) === null ? "" : co$119) : co$118) }) : null), "httpMethod": ((slField("ref", slField("ref", el_n20, "o"), "method") === "get") ? "GET" : ((slField("ref", slField("ref", el_n20, "o"), "method") === "post") ? "POST" : ((slField("ref", slField("ref", el_n20, "o"), "method") === "put") ? "PUT" : ((slField("ref", slField("ref", el_n20, "o"), "method") === "patch") ? "PATCH" : "DELETE")))), "inputType": ((co$120 = slField("refOpt", co$95, "input")) === null ? "" : co$120), "isPublished": (cgp.wireBool(cgp.getOpt(cgp.getOpt(cgp.at(slField("ref", el_n20, "node"), i64$0), "n"), "x-micro-contracts-published")) === true), "method": slField("ref", slField("ref", el_n20, "o"), "method"), "operationId": (((slField("ref", slField("ref", el_n20, "shape"), "operationId") !== null) && (slField("ref", slField("ref", el_n20, "shape"), "operationId") !== "")) ? slField("ref", slField("ref", el_n20, "shape"), "operationId") : ((co$121 = slField("refOpt", co$97, "defaultOperationId")) === null ? "" : co$121)), "parameterSchemas": ({ "cookie": ((co$122 = slField("refOpt", slField("refOpt", co$95, "parameterSchemas"), "cookie")) === null ? null : co$122), "header": ((co$123 = slField("refOpt", slField("refOpt", co$95, "parameterSchemas"), "header")) === null ? null : co$123), "path": ((co$124 = slField("refOpt", slField("refOpt", co$95, "parameterSchemas"), "path")) === null ? null : co$124), "query": ((co$125 = slField("refOpt", slField("refOpt", co$95, "parameterSchemas"), "query")) === null ? null : co$125) }), "paramsType": ((co$126 = slField("refOpt", co$95, "params")) === null ? null : co$126), "path": slField("ref", slField("ref", el_n20, "o"), "path"), "pathParams": cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n20, "params"), (__fa1, __fe1) => { if ((slField("ref", __fe1, "locationIs") && (slField("ref", __fe1, "location") === "path")) === true) {
+            } }), i64$0), "error")) === null ? "" : co$115)), "extensionParams": cgp.foldAppend([], co$103, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "extensionName": slField("ref", __fe0, "extensionName"), "location": slField("ref", __fe0, "location"), "name": slField("ref", __fe0, "name"), "required": slField("ref", __fe0, "required"), "tsType": slField("ref", __fe0, "tsType") })]]); }), "extensions": cgp.foldAppend([], co$99, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "marker": ((co$116 = slField("ref", __fe0, "marker")) === null ? null : co$116), "value": slField("ref", __fe0, "name") })]]); }), "fastifyPath": ((co$117 = slField("refOpt", co$98, "fastifyPath")) === null ? "" : co$117), "form": (((slField("ref", slField("ref", slField("ref", el_n20, "o"), "body"), "kind") === "form") && (co$105 !== null)) ? ({ "files": slField("ref", slField("ref", slField("ref", el_n20, "o"), "body"), "files"), "required": slField("ref", el_n20, "requestRequired"), "schemaName": ((co$118 = co$105) === null ? "" : co$118), "type": ((co$119 = slField("refOpt", co$96, "form")) === null ? ((co$120 = co$105) === null ? "" : co$120) : co$119) }) : null), "httpMethod": ((slField("ref", slField("ref", el_n20, "o"), "method") === "get") ? "GET" : ((slField("ref", slField("ref", el_n20, "o"), "method") === "post") ? "POST" : ((slField("ref", slField("ref", el_n20, "o"), "method") === "put") ? "PUT" : ((slField("ref", slField("ref", el_n20, "o"), "method") === "patch") ? "PATCH" : "DELETE")))), "inputType": ((co$121 = slField("refOpt", co$96, "input")) === null ? "" : co$121), "isPublished": (cgp.wireBool(cgp.getOpt(cgp.getOpt(cgp.at(slField("ref", el_n20, "node"), i64$0), "n"), "x-micro-contracts-published")) === true), "method": slField("ref", slField("ref", el_n20, "o"), "method"), "operationId": (((slField("ref", slField("ref", el_n20, "shape"), "operationId") !== null) && (slField("ref", slField("ref", el_n20, "shape"), "operationId") !== "")) ? slField("ref", slField("ref", el_n20, "shape"), "operationId") : ((co$122 = slField("refOpt", co$98, "defaultOperationId")) === null ? "" : co$122)), "parameterSchemas": ({ "cookie": ((co$123 = slField("refOpt", slField("refOpt", co$96, "parameterSchemas"), "cookie")) === null ? null : co$123), "header": ((co$124 = slField("refOpt", slField("refOpt", co$96, "parameterSchemas"), "header")) === null ? null : co$124), "path": ((co$125 = slField("refOpt", slField("refOpt", co$96, "parameterSchemas"), "path")) === null ? null : co$125), "query": ((co$126 = slField("refOpt", slField("refOpt", co$96, "parameterSchemas"), "query")) === null ? null : co$126) }), "paramsType": ((co$127 = slField("refOpt", co$96, "params")) === null ? null : co$127), "path": slField("ref", slField("ref", el_n20, "o"), "path"), "pathParams": cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n20, "params"), (__fa1, __fe1) => { if ((slField("ref", __fe1, "locationIs") && (slField("ref", __fe1, "location") === "path")) === true) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
             } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "name": slField("ref", __fe0, "name"), "required": true })]]); }), "queryParams": cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n20, "params"), (__fa1, __fe1) => { if ((slField("ref", __fe1, "locationIs") && (slField("ref", __fe1, "location") === "query")) === true) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
-            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "name": slField("ref", __fe0, "name"), "required": slField("ref", __fe0, "required") })]]); }), "requestBody": (co$105 ? ({ "required": slField("ref", el_n20, "requestRequired"), "schemaName": ((co$127 = co$104) === null ? "" : co$127) }) : null), "requestType": (co$105 ? co$104 : null), "responseSchemas": cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", el_n20, "o"), "responses"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "schemaName": (((slField("ref", __fe2, "statusCode") === slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "statusCode")) && (co$107 !== null)) ? co$107 : ((co$128 = cgp.at(((co$129 = slField("refOpt", co$95, "otherTypes")) === null ? ({}) : co$129), slField("ref", __fe2, "statusCode"))) === null ? null : co$128)), "statusCode": slField("ref", __fe2, "statusCode") })]]); }), (__fa1, __fe1) => { if (cgp.ne(((co$130 = slField("ref", __fe1, "schemaName")) === null ? "" : co$130), "") === true) {
+            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "name": slField("ref", __fe0, "name"), "required": slField("ref", __fe0, "required") })]]); }), "requestBody": (co$106 ? ({ "required": slField("ref", el_n20, "requestRequired"), "schemaName": ((co$128 = co$105) === null ? "" : co$128) }) : null), "requestType": (co$106 ? co$105 : null), "responseSchemas": cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], slField("ref", slField("ref", el_n20, "o"), "responses"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "schemaName": (((slField("ref", __fe2, "statusCode") === slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "statusCode")) && (co$108 !== null)) ? co$108 : ((co$129 = cgp.at(((co$130 = slField("refOpt", co$96, "otherTypes")) === null ? ({}) : co$130), slField("ref", __fe2, "statusCode"))) === null ? null : co$129)), "statusCode": slField("ref", __fe2, "statusCode") })]]); }), (__fa1, __fe1) => { if (cgp.ne(((co$131 = slField("ref", __fe1, "schemaName")) === null ? "" : co$131), "") === true) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
-            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "schemaName": ((co$131 = slField("ref", __fe0, "schemaName")) === null ? "" : co$131), "status": (cgp.eq(slField("ref", __fe0, "statusCode"), slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "statusCode")) ? cgp.intToStr(slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "status")) : ((co$132 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n19, (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "statusCode"), slField("ref", __fe0, "statusCode")) === true) {
+            } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "schemaName": ((co$132 = slField("ref", __fe0, "schemaName")) === null ? "" : co$132), "status": (cgp.eq(slField("ref", __fe0, "statusCode"), slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "statusCode")) ? cgp.intToStr(slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "status")) : ((co$133 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n19, (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "statusCode"), slField("ref", __fe0, "statusCode")) === true) {
                             cgp.arrAppend(__fa1, [[__fe1]]);
-                        } }), i64$0), "key")) === null ? "" : co$132)) })]]); }), "responseType": ((co$133 = co$107) === null ? "void" : co$133), "responses": cgp.foldAppend([], slField("ref", slField("ref", el_n20, "o"), "responses"), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "schemaName": (((slField("ref", __fe0, "statusCode") === slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "statusCode")) && (co$107 !== null)) ? co$107 : ((co$134 = cgp.at(((co$135 = slField("refOpt", co$95, "otherTypes")) === null ? ({}) : co$135), slField("ref", __fe0, "statusCode"))) === null ? null : co$134)), "statusCode": slField("ref", __fe0, "statusCode") })]]); }), "service": slField("ref", el_n20, "service"), "serviceKey": ((co$136 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n17, (__fa0, __fe0) => { if ((slField("ref", __fe0, "service") === slField("ref", el_n20, "service")) === true) {
+                        } }), i64$0), "key")) === null ? "" : co$133)) })]]); }), "responseType": ((co$134 = co$108) === null ? "void" : co$134), "responses": cgp.foldAppend([], slField("ref", slField("ref", el_n20, "o"), "responses"), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "schemaName": (((slField("ref", __fe0, "statusCode") === slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "statusCode")) && (co$108 !== null)) ? co$108 : ((co$135 = cgp.at(((co$136 = slField("refOpt", co$96, "otherTypes")) === null ? ({}) : co$136), slField("ref", __fe0, "statusCode"))) === null ? null : co$135)), "statusCode": slField("ref", __fe0, "statusCode") })]]); }), "service": slField("ref", el_n20, "service"), "serviceKey": ((co$137 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n17, (__fa0, __fe0) => { if ((slField("ref", __fe0, "service") === slField("ref", el_n20, "service")) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "key")) === null ? "" : co$136), "serviceMethod": slField("ref", el_n20, "method"), "stream": (((slField("ref", slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "body"), "kind") === "stream") && (co$109 !== null)) ? ({ "discriminator": slField("ref", slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "body"), "discriminator"), "eventType": co$109, "format": slField("ref", slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "body"), "format"), "mediaType": slField("ref", slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "body"), "mediaType") }) : null), "successStatus": slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "status"), "summary": cgp.getOpt(cgp.getOpt(cgp.at(slField("ref", el_n20, "node"), i64$0), "n"), "summary"), "tags": ((co$137 = cgp.wireArr(cgp.getOpt(cgp.getOpt(cgp.at(slField("ref", el_n20, "node"), i64$0), "n"), "tags"))) === null ? [] : co$137), "typeNameBase": ((co$138 = slField("refOpt", co$95, "base")) === null ? "" : co$138) }))))))))));
+            } }), i64$0), "key")) === null ? "" : co$137), "serviceMethod": slField("ref", el_n20, "method"), "stream": (((slField("ref", slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "body"), "kind") === "stream") && (co$110 !== null)) ? ({ "discriminator": slField("ref", slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "body"), "discriminator"), "eventType": co$110, "format": slField("ref", slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "body"), "format"), "mediaType": slField("ref", slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "body"), "mediaType") }) : null), "successStatus": slField("ref", slField("ref", slField("ref", el_n20, "o"), "success"), "status"), "summary": cgp.getOpt(cgp.getOpt(cgp.at(slField("ref", el_n20, "node"), i64$0), "n"), "summary"), "tags": ((co$138 = cgp.wireArr(cgp.getOpt(cgp.getOpt(cgp.at(slField("ref", el_n20, "node"), i64$0), "n"), "tags"))) === null ? [] : co$138), "typeNameBase": ((co$139 = slField("refOpt", co$96, "base")) === null ? "" : co$139) }))))))))));
     }
-    const r_n20 = conformResultToOutType("n20", collected_n20, type$28, true, true);
+    const r_n20 = conformResultToOutType("n20", collected_n20, type$31, true, true);
     scope["n20"] = r_n20;
     // ── op 'n53' (expr) ──
-    const r_n53 = conformResultToOutType("n53", cgp.foldAppend([], r_n52, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "at": cgp.concat(["paths\n", slField("ref", __fe0, "p"), "\nget\nx-event"]), "fallback": "screen_view", "kind": cgp.wireType(slField("ref", slField("ref", __fe0, "n"), "x-event")), "route": slField("ref", __fe0, "p"), "text": cgp.wireStr(slField("ref", slField("ref", __fe0, "n"), "x-event")) })], cgp.foldAppend([], slField("ref", __fe0, "links"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": slField("ref", __fe1, "at"), "fallback": "user_action", "kind": slField("ref", __fe1, "kind"), "route": slField("ref", __fe1, "targetRoute"), "text": slField("ref", __fe1, "text") })]]); }), cgp.foldAppend([], slField("ref", __fe0, "actions"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": slField("ref", __fe1, "at"), "fallback": "user_action", "kind": slField("ref", __fe1, "kind"), "route": "", "text": slField("ref", __fe1, "text") })]]); }), cgp.foldAppend([], slField("ref", __fe0, "interactions"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": slField("ref", __fe1, "at"), "fallback": "user_action", "kind": slField("ref", __fe1, "kind"), "route": "", "text": slField("ref", __fe1, "text") })]]); })]); }), type$29, false);
+    const r_n53 = conformResultToOutType("n53", cgp.foldAppend([], r_n52, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "at": cgp.concat(["paths\n", slField("ref", __fe0, "p"), "\nget\nx-event"]), "fallback": "screen_view", "kind": cgp.wireType(slField("ref", slField("ref", __fe0, "n"), "x-event")), "route": slField("ref", __fe0, "p"), "text": cgp.wireStr(slField("ref", slField("ref", __fe0, "n"), "x-event")) })], cgp.foldAppend([], slField("ref", __fe0, "links"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": slField("ref", __fe1, "at"), "fallback": "user_action", "kind": slField("ref", __fe1, "kind"), "route": slField("ref", __fe1, "targetRoute"), "text": slField("ref", __fe1, "text") })]]); }), cgp.foldAppend([], slField("ref", __fe0, "actions"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": slField("ref", __fe1, "at"), "fallback": "user_action", "kind": slField("ref", __fe1, "kind"), "route": "", "text": slField("ref", __fe1, "text") })]]); }), cgp.foldAppend([], slField("ref", __fe0, "interactions"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": slField("ref", __fe1, "at"), "fallback": "user_action", "kind": slField("ref", __fe1, "kind"), "route": "", "text": slField("ref", __fe1, "text") })]]); })]); }), type$32, false);
     scope["n53"] = r_n53;
     // ── op 'n71' (expr) ──
     const r_n71 = conformResultToOutType("n71", cgp.fold([], r_n52, (__fa0, __fe0) => cgp.arrConcat([__fa0, cgp.foldAppend([], cgp.arrConcat([((slField("ref", __fe0, "viewRef") !== "") ? [({ "ref": slField("ref", __fe0, "viewRef") })] : []), cgp.foldAppend([], cgp.foldAppend([], slField("ref", __fe0, "actions"), (__fa3, __fe3) => { if ((slField("ref", __fe3, "ref") !== "") === true) {
                 cgp.arrAppend(__fa3, [[__fe3]]);
             } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "ref": slField("ref", __fe2, "ref") })]]); })]), (__fa1, __fe1) => { if (cgp.not(cgp.fold(false, __fa0, (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "ref"), slField("ref", __fe1, "ref")), () => __fa2))) === true) {
             cgp.arrAppend(__fa1, [[__fe1]]);
-        } })])), type$30, false);
+        } })])), type$33, false);
     scope["n71"] = r_n71;
     // ── op 'n73' (map pathParams) ──
     const over_n73 = r_n52;
@@ -1142,13 +1260,13 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n73.push({ ...oel_n73, ["params"]: null });
         }
     }
-    const r_n73 = conformResultToOutType("n73", aug_n73, type$31, true);
+    const r_n73 = conformResultToOutType("n73", aug_n73, type$34, true);
     scope["n73"] = r_n73;
     // ── op 'n74' (expr) ──
-    const r_n74 = conformResultToOutType("n74", cgp.foldAppend([], r_n52, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.get(cgp.fold(({ "i": i64$0, "list": [] }), ((co$139 = cgp.wireArr(slField("ref", slField("ref", __fe0, "n"), "x-interactions"))) === null ? [] : co$139), (__fa1, __fe1) => ({ "i": cgp.add(slField("ref", __fa1, "i"), i64$1), "list": cgp.arrConcat([slField("ref", __fa1, "list"), [({ "at": cgp.concat([slField("ref", __fe0, "p"), "\n", cgp.intToStr(slField("ref", __fa1, "i"))]), "v": __fe1 })]]) })), "list")]); }), type$32, false, true);
+    const r_n74 = conformResultToOutType("n74", cgp.foldAppend([], r_n52, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.get(cgp.fold(({ "i": i64$0, "list": [] }), ((co$140 = cgp.wireArr(slField("ref", slField("ref", __fe0, "n"), "x-interactions"))) === null ? [] : co$140), (__fa1, __fe1) => ({ "i": cgp.add(slField("ref", __fa1, "i"), i64$1), "list": cgp.arrConcat([slField("ref", __fa1, "list"), [({ "at": cgp.concat([slField("ref", __fe0, "p"), "\n", cgp.intToStr(slField("ref", __fa1, "i"))]), "v": __fe1 })]]) })), "list")]); }), type$35, false, true);
     scope["n74"] = r_n74;
     // ── op 'n76' (expr) ──
-    const r_n76 = conformResultToOutType("n76", cgp.foldAppend([], r_n52, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.foldAppend([], ((co$140 = cgp.wireArr(slField("ref", slField("ref", __fe0, "n"), "security"))) === null ? [] : co$140), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "p": slField("ref", __fe0, "p"), "v": __fe1 })]]); })]); }), type$33, false, true);
+    const r_n76 = conformResultToOutType("n76", cgp.foldAppend([], r_n52, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.foldAppend([], ((co$141 = cgp.wireArr(slField("ref", slField("ref", __fe0, "n"), "security"))) === null ? [] : co$141), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "p": slField("ref", __fe0, "p"), "v": __fe1 })]]); })]); }), type$36, false, true);
     scope["n76"] = r_n76;
     // ── op 'n21' (map undefined) ──
     const over_n21 = r_n20;
@@ -1161,21 +1279,21 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             continue;
         collected_n21.push(el_n21);
     }
-    const r_n21 = conformResultToOutType("n21", collected_n21, type$28, true, true);
+    const r_n21 = conformResultToOutType("n21", collected_n21, type$31, true, true);
     scope["n21"] = r_n21;
     // ── op 'n22' (expr) ──
     const r_n22 = conformResultToOutType("n22", cgp.foldAppend([], r_n20, (__fa0, __fe0) => { if (cgp.includes(__fa0, slField("ref", __fe0, "service")) === false) {
         cgp.arrAppend(__fa0, [[slField("ref", __fe0, "service")]]);
-    } }), type$34, false);
+    } }), type$37, false);
     scope["n22"] = r_n22;
     // ── op 'n24' (expr) ──
-    const r_n24 = conformResultToOutType("n24", cgp.sortStr(cgp.foldAppend([], cgp.fold(["ProblemDetails"], r_n20, (__fa1, __fe1) => cgp.arrConcat([__fa1, cgp.foldAppend([], cgp.arrConcat([((slField("ref", __fe1, "requestBody") !== null) ? [((co$141 = slField("refOpt", slField("refOpt", __fe1, "requestBody"), "schemaName")) === null ? "" : co$141)] : []), cgp.foldAppend([], cgp.foldAppend([], slField("ref", __fe1, "responses"), (__fa4, __fe4) => { if ((((co$142 = slField("ref", __fe4, "schemaName")) === null ? "" : co$142) !== "") === true) {
+    const r_n24 = conformResultToOutType("n24", cgp.sortStr(cgp.foldAppend([], cgp.fold(["ProblemDetails"], r_n20, (__fa1, __fe1) => cgp.arrConcat([__fa1, cgp.foldAppend([], cgp.arrConcat([((slField("ref", __fe1, "requestBody") !== null) ? [((co$142 = slField("refOpt", slField("refOpt", __fe1, "requestBody"), "schemaName")) === null ? "" : co$142)] : []), cgp.foldAppend([], cgp.foldAppend([], slField("ref", __fe1, "responses"), (__fa4, __fe4) => { if ((((co$143 = slField("ref", __fe4, "schemaName")) === null ? "" : co$143) !== "") === true) {
                 cgp.arrAppend(__fa4, [[__fe4]]);
-            } }), (__fa3, __fe3) => { cgp.arrAppend(__fa3, [[((co$143 = slField("ref", __fe3, "schemaName")) === null ? "" : co$143)]]); }), ((slField("ref", __fe1, "paramsType") !== null) ? [((co$144 = slField("ref", __fe1, "paramsType")) === null ? "" : co$144)] : []), [slField("ref", __fe1, "inputType"), slField("ref", __fe1, "clientInputType")], ((slField("ref", __fe1, "stream") !== null) ? [((co$145 = slField("refOpt", slField("refOpt", __fe1, "stream"), "eventType")) === null ? "" : co$145)] : [])]), (__fa2, __fe2) => { if ((!cgp.includes(__fa1, __fe2)) === true) {
+            } }), (__fa3, __fe3) => { cgp.arrAppend(__fa3, [[((co$144 = slField("ref", __fe3, "schemaName")) === null ? "" : co$144)]]); }), ((slField("ref", __fe1, "paramsType") !== null) ? [((co$145 = slField("ref", __fe1, "paramsType")) === null ? "" : co$145)] : []), [slField("ref", __fe1, "inputType"), slField("ref", __fe1, "clientInputType")], ((slField("ref", __fe1, "stream") !== null) ? [((co$146 = slField("refOpt", slField("refOpt", __fe1, "stream"), "eventType")) === null ? "" : co$146)] : [])]), (__fa2, __fe2) => { if ((!cgp.includes(__fa1, __fe2)) === true) {
             cgp.arrAppend(__fa2, [[__fe2]]);
         } })])), (__fa0, __fe0) => { if (cgp.includes(__fa0, __fe0) === false) {
         cgp.arrAppend(__fa0, [[__fe0]]);
-    } })), type$34, false);
+    } })), type$37, false);
     scope["n24"] = r_n24;
     // ── op 'n25' (expr) ──
     const r_n25 = conformResultToOutType("n25", cgp.fold([], r_n20, (__fa0, __fe0) => cgp.arrConcat([__fa0, cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], slField("ref", __fe0, "extensions"), (__fa3, __fe3) => { if (cgp.not(cgp.fold(false, __fa0, (__fa4, __fe4) => cgp.or(() => cgp.eq(slField("ref", __fe4, "name"), slField("ref", __fe3, "value")), () => __fa4))) === true) {
@@ -1184,7 +1302,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
                         cgp.arrAppend(__fa3, [[__fe3]]);
                     } }) })]]); }), (__fa1, __fe1) => { if (cgp.cond(() => cgp.fold(false, __fa1, (__fa2, __fe2) => cgp.or(() => cgp.eq(slField("ref", __fe2, "name"), slField("ref", __fe1, "name")), () => __fa2)), () => true, () => false) === false) {
             cgp.arrAppend(__fa1, [[__fe1]]);
-        } })])), type$35, false, true);
+        } })])), type$38, false, true);
     scope["n25"] = r_n25;
     // ── op 'n61' (map undefined) ──
     const over_n61 = r_n53;
@@ -1193,13 +1311,13 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const collected_n61 = [];
     for (let mi_n61 = 0; mi_n61 < over_n61.length; mi_n61++) {
         const el_n61 = over_n61[mi_n61];
-        collected_n61.push((co$147 = ((co$146 = cgp.getOpt(cgp.at(r_n60, i64$0), "names")) === null ? [] : co$146), (co$148 = cgp.foldAppend([], r_n55, (__fa0, __fe0) => { if ((slField("ref", __fe0, "at") === slField("ref", el_n61, "at")) === true) {
+        collected_n61.push((co$148 = ((co$147 = cgp.getOpt(cgp.at(r_n60, i64$0), "names")) === null ? [] : co$147), (co$149 = cgp.foldAppend([], r_n55, (__fa0, __fe0) => { if ((slField("ref", __fe0, "at") === slField("ref", el_n61, "at")) === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), (co$150 = ((co$149 = cgp.getOpt(cgp.at(co$148, i64$0), "isRef")) === null ? false : co$149), (co$152 = ((co$151 = cgp.getOpt(cgp.at(co$148, i64$0), "ref")) === null ? "" : co$151), (co$153 = cgp.and(() => co$150, () => (cgp.eq(co$152, "#/components/x-event-defs") || cgp.startsWith(co$152, cgp.concat(["#/components/x-event-defs", "/"])))), (co$154 = (cgp.startsWith(co$152, cgp.concat(["#/components/x-event-defs", "/"])) ? cgp.strSlice(co$152, cgp.add(cgp.strLen("#/components/x-event-defs"), i64$1), null) : ""), (co$155 = (((co$154 !== "") && (cgp.indexOf(co$154, "/") < i64$0)) ? co$154 : ""), (co$156 = cgp.foldAppend([], r_n57, (__fa0, __fe0) => { if (((co$155 !== "") && (slField("ref", __fe0, "c") === co$155)) === true) {
+        } }), (co$151 = ((co$150 = cgp.getOpt(cgp.at(co$149, i64$0), "isRef")) === null ? false : co$150), (co$153 = ((co$152 = cgp.getOpt(cgp.at(co$149, i64$0), "ref")) === null ? "" : co$152), (co$154 = cgp.and(() => co$151, () => (cgp.eq(co$153, "#/components/x-event-defs") || cgp.startsWith(co$153, cgp.concat(["#/components/x-event-defs", "/"])))), (co$155 = (cgp.startsWith(co$153, cgp.concat(["#/components/x-event-defs", "/"])) ? cgp.strSlice(co$153, cgp.add(cgp.strLen("#/components/x-event-defs"), i64$1), null) : ""), (co$156 = (((co$155 !== "") && (cgp.indexOf(co$155, "/") < i64$0)) ? co$155 : ""), (co$157 = cgp.foldAppend([], r_n57, (__fa0, __fe0) => { if (((co$156 !== "") && (slField("ref", __fe0, "c") === co$156)) === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), ({ "at": slField("ref", el_n61, "at"), "error": ((co$153 && (cgp.len(co$156) === i64$0)) ? cgp.concat(["x-event references '", co$152, "' but components.x-event-defs has no ", ((co$155 === "") ? "entry by that reference" : cgp.concat(["'", co$155, "'"])), ". Defined: ", ((cgp.len(co$147) > i64$0) ? cgp.join(co$147, ", ") : "(none)"), "."]) : ""), "name": ((slField("ref", el_n61, "kind") === "string") ? ((co$157 = slField("ref", el_n61, "text")) === null ? "" : co$157) : (cgp.and(() => co$150, () => (!co$153)) ? co$152 : (co$153 ? ((co$158 = cgp.getOpt(cgp.at(co$156, i64$0), "name")) === null ? co$155 : co$158) : ((co$159 = cgp.getOpt(cgp.at(co$148, i64$0), "name")) === null ? "" : co$159)))), "paramsAt": (((slField("ref", el_n61, "kind") === "string") || cgp.and(() => co$150, () => (!co$153))) ? "" : (co$153 ? cgp.cond(() => ((co$160 = cgp.getOpt(cgp.at(co$156, i64$0), "hasParams")) === null ? false : co$160), () => cgp.concat(["components\nx-event-defs\n", co$155, "\nparams"]), () => "") : cgp.cond(() => ((co$161 = cgp.getOpt(cgp.at(co$148, i64$0), "hasParams")) === null ? false : co$161), () => cgp.concat([slField("ref", el_n61, "at"), "\nparams"]), () => ""))), "present": (slField("ref", el_n61, "kind") !== "null"), "route": slField("ref", el_n61, "route"), "type": (((slField("ref", el_n61, "kind") === "string") || cgp.and(() => co$150, () => (!co$153))) ? slField("ref", el_n61, "fallback") : (co$153 ? ((co$162 = cgp.getOpt(cgp.at(co$156, i64$0), "type")) === null ? slField("ref", el_n61, "fallback") : co$162) : ((co$163 = cgp.getOpt(cgp.at(co$148, i64$0), "type")) === null ? slField("ref", el_n61, "fallback") : co$163))) }))))))))));
+        } }), ({ "at": slField("ref", el_n61, "at"), "error": ((co$154 && (cgp.len(co$157) === i64$0)) ? cgp.concat(["x-event references '", co$153, "' but components.x-event-defs has no ", ((co$156 === "") ? "entry by that reference" : cgp.concat(["'", co$156, "'"])), ". Defined: ", ((cgp.len(co$148) > i64$0) ? cgp.join(co$148, ", ") : "(none)"), "."]) : ""), "name": ((slField("ref", el_n61, "kind") === "string") ? ((co$158 = slField("ref", el_n61, "text")) === null ? "" : co$158) : (cgp.and(() => co$151, () => (!co$154)) ? co$153 : (co$154 ? ((co$159 = cgp.getOpt(cgp.at(co$157, i64$0), "name")) === null ? co$156 : co$159) : ((co$160 = cgp.getOpt(cgp.at(co$149, i64$0), "name")) === null ? "" : co$160)))), "paramsAt": (((slField("ref", el_n61, "kind") === "string") || cgp.and(() => co$151, () => (!co$154))) ? "" : (co$154 ? cgp.cond(() => ((co$161 = cgp.getOpt(cgp.at(co$157, i64$0), "hasParams")) === null ? false : co$161), () => cgp.concat(["components\nx-event-defs\n", co$156, "\nparams"]), () => "") : cgp.cond(() => ((co$162 = cgp.getOpt(cgp.at(co$149, i64$0), "hasParams")) === null ? false : co$162), () => cgp.concat([slField("ref", el_n61, "at"), "\nparams"]), () => ""))), "present": (slField("ref", el_n61, "kind") !== "null"), "route": slField("ref", el_n61, "route"), "type": (((slField("ref", el_n61, "kind") === "string") || cgp.and(() => co$151, () => (!co$154))) ? slField("ref", el_n61, "fallback") : (co$154 ? ((co$163 = cgp.getOpt(cgp.at(co$157, i64$0), "type")) === null ? slField("ref", el_n61, "fallback") : co$163) : ((co$164 = cgp.getOpt(cgp.at(co$149, i64$0), "type")) === null ? slField("ref", el_n61, "fallback") : co$164))) }))))))))));
     }
-    const r_n61 = conformResultToOutType("n61", collected_n61, type$36, true);
+    const r_n61 = conformResultToOutType("n61", collected_n61, type$39, true);
     scope["n61"] = r_n61;
     // ── op 'n72' (map refName) ──
     const over_n72 = r_n71;
@@ -1238,7 +1356,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n72.push({ ...oel_n72, ["name"]: null });
         }
     }
-    const r_n72 = conformResultToOutType("n72", aug_n72, type$37, true);
+    const r_n72 = conformResultToOutType("n72", aug_n72, type$40, true);
     scope["n72"] = r_n72;
     // ── op 'n75' (map memberNames) ──
     const over_n75 = r_n74;
@@ -1277,7 +1395,7 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n75.push({ ...oel_n75, ["names"]: null });
         }
     }
-    const r_n75 = conformResultToOutType("n75", aug_n75, type$22, true);
+    const r_n75 = conformResultToOutType("n75", aug_n75, type$24, true);
     scope["n75"] = r_n75;
     // ── op 'n77' (map memberNames) ──
     const over_n77 = r_n76;
@@ -1316,58 +1434,71 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n77.push({ ...oel_n77, ["names"]: null });
         }
     }
-    const r_n77 = conformResultToOutType("n77", aug_n77, type$38, true);
+    const r_n77 = conformResultToOutType("n77", aug_n77, type$41, true);
     scope["n77"] = r_n77;
-    // ── op 'n82' (map undefined) ──
-    const over_n82 = r_n20;
-    if (!Array.isArray(over_n82))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n82': 'over' did not evaluate to an array");
-    const collected_n82 = [];
-    for (let mi_n82 = 0; mi_n82 < over_n82.length; mi_n82++) {
-        const el_n82 = over_n82[mi_n82];
-        collected_n82.push(({ "clientInputType": slField("ref", el_n82, "clientInputType"), "clientUrlPattern": slField("ref", el_n82, "clientUrlPattern"), "clientUrlPatternInput": slField("ref", el_n82, "clientUrlPatternInput"), "cookieParams": slField("ref", el_n82, "cookieParams"), "extensionParams": slField("ref", el_n82, "extensionParams"), "extensions": slField("ref", el_n82, "extensions"), "fastifyPath": slField("ref", el_n82, "fastifyPath"), "form": slField("ref", el_n82, "form"), "httpMethod": slField("ref", el_n82, "httpMethod"), "inputType": slField("ref", el_n82, "inputType"), "isPublished": slField("ref", el_n82, "isPublished"), "method": slField("ref", el_n82, "method"), "operationId": slField("ref", el_n82, "operationId"), "parameterSchemas": slField("ref", el_n82, "parameterSchemas"), "paramsType": slField("ref", el_n82, "paramsType"), "path": slField("ref", el_n82, "path"), "pathParams": slField("ref", el_n82, "pathParams"), "queryParams": slField("ref", el_n82, "queryParams"), "requestBody": slField("ref", el_n82, "requestBody"), "requestType": slField("ref", el_n82, "requestType"), "responseSchemas": slField("ref", el_n82, "responseSchemas"), "responseType": slField("ref", el_n82, "responseType"), "responses": slField("ref", el_n82, "responses"), "service": slField("ref", el_n82, "service"), "serviceKey": slField("ref", el_n82, "serviceKey"), "serviceMethod": slField("ref", el_n82, "serviceMethod"), "stream": slField("ref", el_n82, "stream"), "successStatus": slField("ref", el_n82, "successStatus"), "summary": slField("ref", el_n82, "summary"), "tags": slField("ref", el_n82, "tags"), "typeNameBase": slField("ref", el_n82, "typeNameBase") }));
-    }
-    const r_n82 = conformResultToOutType("n82", collected_n82, type$39, true, true);
-    scope["n82"] = r_n82;
-    // ── op 'n84' (map undefined) ──
-    const over_n84 = r_n20;
-    if (!Array.isArray(over_n84))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n84': 'over' did not evaluate to an array");
-    const collected_n84 = [];
-    for (let mi_n84 = 0; mi_n84 < over_n84.length; mi_n84++) {
-        const el_n84 = over_n84[mi_n84];
-        if ((((BigInt(slField("ref", el_n84, "cookieParams").length) > i64$0) || (BigInt(slField("ref", el_n84, "extensions").length) > i64$0)) ? true : false) !== true)
+    // ── op 'n90' (map undefined) ──
+    const over_n90 = r_n20;
+    if (!Array.isArray(over_n90))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n90': 'over' did not evaluate to an array");
+    const collected_n90 = [];
+    for (let mi_n90 = 0; mi_n90 < over_n90.length; mi_n90++) {
+        const el_n90 = over_n90[mi_n90];
+        if (((cgp.not(slField("ref", slBind(input, "self"), "publicOnly")) || slField("ref", el_n90, "isPublished")) ? true : false) !== true)
             continue;
-        collected_n84.push(el_n84);
+        collected_n90.push(el_n90);
     }
-    const r_n84 = conformResultToOutType("n84", collected_n84, type$28, true, true);
-    scope["n84"] = r_n84;
-    // ── op 'n85' (map undefined) ──
-    const over_n85 = r_n20;
-    if (!Array.isArray(over_n85))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n85': 'over' did not evaluate to an array");
-    const collected_n85 = [];
-    for (let mi_n85 = 0; mi_n85 < over_n85.length; mi_n85++) {
-        const el_n85 = over_n85[mi_n85];
-        if (((slField("ref", el_n85, "stream") !== null) ? true : false) !== true)
+    const r_n90 = conformResultToOutType("n90", collected_n90, type$31, true, true);
+    scope["n90"] = r_n90;
+    // ── op 'n95' (map undefined) ──
+    const over_n95 = r_n20;
+    if (!Array.isArray(over_n95))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n95': 'over' did not evaluate to an array");
+    const collected_n95 = [];
+    for (let mi_n95 = 0; mi_n95 < over_n95.length; mi_n95++) {
+        const el_n95 = over_n95[mi_n95];
+        collected_n95.push(({ "clientInputType": slField("ref", el_n95, "clientInputType"), "clientUrlPattern": slField("ref", el_n95, "clientUrlPattern"), "clientUrlPatternInput": slField("ref", el_n95, "clientUrlPatternInput"), "cookieParams": slField("ref", el_n95, "cookieParams"), "extensionParams": slField("ref", el_n95, "extensionParams"), "extensions": slField("ref", el_n95, "extensions"), "fastifyPath": slField("ref", el_n95, "fastifyPath"), "form": slField("ref", el_n95, "form"), "httpMethod": slField("ref", el_n95, "httpMethod"), "inputType": slField("ref", el_n95, "inputType"), "isPublished": slField("ref", el_n95, "isPublished"), "method": slField("ref", el_n95, "method"), "operationId": slField("ref", el_n95, "operationId"), "parameterSchemas": slField("ref", el_n95, "parameterSchemas"), "paramsType": slField("ref", el_n95, "paramsType"), "path": slField("ref", el_n95, "path"), "pathParams": slField("ref", el_n95, "pathParams"), "queryParams": slField("ref", el_n95, "queryParams"), "requestBody": slField("ref", el_n95, "requestBody"), "requestType": slField("ref", el_n95, "requestType"), "responseSchemas": slField("ref", el_n95, "responseSchemas"), "responseType": slField("ref", el_n95, "responseType"), "responses": slField("ref", el_n95, "responses"), "service": slField("ref", el_n95, "service"), "serviceKey": slField("ref", el_n95, "serviceKey"), "serviceMethod": slField("ref", el_n95, "serviceMethod"), "stream": slField("ref", el_n95, "stream"), "successStatus": slField("ref", el_n95, "successStatus"), "summary": slField("ref", el_n95, "summary"), "tags": slField("ref", el_n95, "tags"), "typeNameBase": slField("ref", el_n95, "typeNameBase") }));
+    }
+    const r_n95 = conformResultToOutType("n95", collected_n95, type$42, true, true);
+    scope["n95"] = r_n95;
+    // ── op 'n97' (map undefined) ──
+    const over_n97 = r_n20;
+    if (!Array.isArray(over_n97))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n97': 'over' did not evaluate to an array");
+    const collected_n97 = [];
+    for (let mi_n97 = 0; mi_n97 < over_n97.length; mi_n97++) {
+        const el_n97 = over_n97[mi_n97];
+        if ((((BigInt(slField("ref", el_n97, "cookieParams").length) > i64$0) || (BigInt(slField("ref", el_n97, "extensions").length) > i64$0)) ? true : false) !== true)
             continue;
-        collected_n85.push(el_n85);
+        collected_n97.push(el_n97);
     }
-    const r_n85 = conformResultToOutType("n85", collected_n85, type$28, true, true);
-    scope["n85"] = r_n85;
-    // ── op 'n86' (map undefined) ──
-    const over_n86 = r_n20;
-    if (!Array.isArray(over_n86))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n86': 'over' did not evaluate to an array");
-    const collected_n86 = [];
-    for (let mi_n86 = 0; mi_n86 < over_n86.length; mi_n86++) {
-        const el_n86 = over_n86[mi_n86];
-        if (((slField("ref", el_n86, "form") !== null) ? true : false) !== true)
+    const r_n97 = conformResultToOutType("n97", collected_n97, type$31, true, true);
+    scope["n97"] = r_n97;
+    // ── op 'n98' (map undefined) ──
+    const over_n98 = r_n20;
+    if (!Array.isArray(over_n98))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n98': 'over' did not evaluate to an array");
+    const collected_n98 = [];
+    for (let mi_n98 = 0; mi_n98 < over_n98.length; mi_n98++) {
+        const el_n98 = over_n98[mi_n98];
+        if (((slField("ref", el_n98, "stream") !== null) ? true : false) !== true)
             continue;
-        collected_n86.push(el_n86);
+        collected_n98.push(el_n98);
     }
-    const r_n86 = conformResultToOutType("n86", collected_n86, type$28, true, true);
-    scope["n86"] = r_n86;
+    const r_n98 = conformResultToOutType("n98", collected_n98, type$31, true, true);
+    scope["n98"] = r_n98;
+    // ── op 'n99' (map undefined) ──
+    const over_n99 = r_n20;
+    if (!Array.isArray(over_n99))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n99': 'over' did not evaluate to an array");
+    const collected_n99 = [];
+    for (let mi_n99 = 0; mi_n99 < over_n99.length; mi_n99++) {
+        const el_n99 = over_n99[mi_n99];
+        if (((slField("ref", el_n99, "form") !== null) ? true : false) !== true)
+            continue;
+        collected_n99.push(el_n99);
+    }
+    const r_n99 = conformResultToOutType("n99", collected_n99, type$31, true, true);
+    scope["n99"] = r_n99;
     // ── op 'n23' (map undefined) ──
     const over_n23 = cgp.sortStr(r_n22);
     if (!Array.isArray(over_n23))
@@ -1375,15 +1506,15 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const collected_n23 = [];
     for (let mi_n23 = 0; mi_n23 < over_n23.length; mi_n23++) {
         const el_n23 = over_n23[mi_n23];
-        collected_n23.push(({ "key": ((co$164 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n20, (__fa0, __fe0) => { if (cgp.eq(slField("ref", __fe0, "service"), el_n23) === true) {
+        collected_n23.push(({ "key": ((co$165 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n20, (__fa0, __fe0) => { if (cgp.eq(slField("ref", __fe0, "service"), el_n23) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "serviceKey")) === null ? "" : co$164), "methods": cgp.foldAppend([], cgp.foldAppend([], r_n20, (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "service"), el_n23) === true) {
+            } }), i64$0), "serviceKey")) === null ? "" : co$165), "methods": cgp.foldAppend([], cgp.foldAppend([], r_n20, (__fa1, __fe1) => { if (cgp.eq(slField("ref", __fe1, "service"), el_n23) === true) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
             } }), (__fa0, __fe0) => { if (cgp.includes(__fa0, slField("ref", __fe0, "serviceMethod")) === false) {
                 cgp.arrAppend(__fa0, [[slField("ref", __fe0, "serviceMethod")]]);
             } }), "name": el_n23 }));
     }
-    const r_n23 = conformResultToOutType("n23", collected_n23, type$40, true);
+    const r_n23 = conformResultToOutType("n23", collected_n23, type$43, true);
     scope["n23"] = r_n23;
     // ── op 'n67' (map undefined) ──
     const over_n67 = r_n61;
@@ -1398,20 +1529,46 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     }
     const r_n67 = collected_n67;
     scope["n67"] = r_n67;
-    // ── op 'n68' (expr) ──
-    const r_n68 = conformResultToOutType("n68", cgp.fold([], r_n67, (__fa0, __fe0) => cgp.arrConcat([__fa0, cgp.cond(() => cgp.fold(false, __fa0, (__fa1, __fe1) => cgp.or(() => cgp.eq(slField("ref", __fe1, "route"), slField("ref", __fe0, "route")), () => __fa1)), () => [], () => [({ "route": slField("ref", __fe0, "route") })])])), type$41, false);
-    scope["n68"] = r_n68;
-    // ── op 'n83' (map undefined) ──
-    const over_n83 = r_n23;
-    if (!Array.isArray(over_n83))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n83': 'over' did not evaluate to an array");
-    const collected_n83 = [];
-    for (let mi_n83 = 0; mi_n83 < over_n83.length; mi_n83++) {
-        const el_n83 = over_n83[mi_n83];
-        collected_n83.push(slCat(slField("ref", el_n83, "name"), "ServiceApi"));
+    // ── op 'n91' (map undefined) ──
+    const over_n91 = r_n90;
+    if (!Array.isArray(over_n91))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n91': 'over' did not evaluate to an array");
+    const collected_n91 = [];
+    for (let mi_n91 = 0; mi_n91 < over_n91.length; mi_n91++) {
+        const el_n91 = over_n91[mi_n91];
+        collected_n91.push((co$167 = ((cgp.len(slBind(input, "document")) > i64$0) ? ((co$166 = cgp.getOpt(cgp.getOpt(cgp.at(slBind(input, "document"), i64$0), "resolvedOperations"), "operations")) === null ? [] : co$166) : []), (co$169 = ((co$168 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n15, (__fa0, __fe0) => { if (((slField("ref", __fe0, "p") === slField("ref", el_n91, "path")) && (slField("ref", __fe0, "m") === slField("ref", el_n91, "method"))) === true) {
+            cgp.arrAppend(__fa0, [[__fe0]]);
+        } }), i64$0), "names")) === null ? null : co$168), (co$171 = ((co$170 = slField("refOpt", co$169, "event")) === null ? null : co$170), (co$173 = ((co$172 = slField("refOpt", co$169, "response")) === null ? null : co$172), ({ "extensions": (co$175 = cgp.foldAppend([], ((co$174 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n89, (__fa1, __fe1) => { if (((slField("ref", __fe1, "p") === slField("ref", el_n91, "path")) && (slField("ref", __fe1, "m") === slField("ref", el_n91, "method"))) === true) {
+                cgp.arrAppend(__fa1, [[__fe1]]);
+            } }), i64$0), "names")) === null ? [] : co$174), (__fa0, __fe0) => { if (cgp.startsWith(__fe0, "x-") === true) {
+                cgp.arrAppend(__fa0, [[__fe0]]);
+            } }), cgp.fromEntries(cgp.foldAppend([], co$175, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[__fe0]]); }), cgp.foldAppend([], co$175, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[cgp.at(((co$176 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", r_n82, "list"), (__fa2, __fe2) => { if (((slField("ref", __fe2, "p") === slField("ref", el_n91, "path")) && (slField("ref", __fe2, "m") === slField("ref", el_n91, "method"))) === true) {
+                        cgp.arrAppend(__fa2, [[__fe2]]);
+                    } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((co$177 = cgp.at(slBind(input, "members"), slField("ref", __fe1, "index"))) === null ? ({}) : co$177)]]); }), i64$0)) === null ? ({}) : co$176), __fe0)]]); }))), "httpMethod": slField("ref", el_n91, "httpMethod"), "inputType": slField("ref", el_n91, "inputType"), "isPublished": slField("ref", el_n91, "isPublished"), "name": slField("ref", el_n91, "serviceMethod"), "parameters": cgp.foldAppend([], ((co$178 = cgp.getOpt(cgp.at(cgp.foldAppend([], co$167, (__fa1, __fe1) => { if ((cgp.eq(slField("ref", __fe1, "path"), slField("ref", el_n91, "path")) && cgp.eq(slField("ref", __fe1, "method"), slField("ref", el_n91, "method"))) === true) {
+                cgp.arrAppend(__fa1, [[__fe1]]);
+            } }), i64$0), "parameters")) === null ? [] : co$178), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[cgp.join(__fe0, "\n")]]); }), "path": slField("ref", el_n91, "path"), "requestBodySchema": ((co$179 = slField("refOpt", co$169, "body")) === null ? null : co$179), "returnType": ((co$180 = co$171) === null ? ((co$181 = co$173) === null ? "void" : co$181) : co$180), "returnTypeStr": ((co$171 !== null) ? cgp.concat(["AsyncIterable<", co$171, ">"]) : cgp.concat(["Promise<", ((co$182 = co$173) === null ? "void" : co$182), ">"])), "service": slField("ref", el_n91, "service") }))))));
     }
-    const r_n83 = collected_n83;
-    scope["n83"] = r_n83;
+    const r_n91 = conformResultToOutType("n91", collected_n91, type$44, true, true);
+    scope["n91"] = r_n91;
+    // ── op 'n68' (expr) ──
+    const r_n68 = conformResultToOutType("n68", cgp.fold([], r_n67, (__fa0, __fe0) => cgp.arrConcat([__fa0, cgp.cond(() => cgp.fold(false, __fa0, (__fa1, __fe1) => cgp.or(() => cgp.eq(slField("ref", __fe1, "route"), slField("ref", __fe0, "route")), () => __fa1)), () => [], () => [({ "route": slField("ref", __fe0, "route") })])])), type$45, false);
+    scope["n68"] = r_n68;
+    // ── op 'n92' (expr) ──
+    const r_n92 = conformResultToOutType("n92", cgp.sortStr(cgp.foldAppend([], r_n91, (__fa0, __fe0) => { if (cgp.includes(__fa0, slField("ref", __fe0, "service")) === false) {
+        cgp.arrAppend(__fa0, [[slField("ref", __fe0, "service")]]);
+    } })), type$37, false);
+    scope["n92"] = r_n92;
+    // ── op 'n96' (map undefined) ──
+    const over_n96 = r_n23;
+    if (!Array.isArray(over_n96))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n96': 'over' did not evaluate to an array");
+    const collected_n96 = [];
+    for (let mi_n96 = 0; mi_n96 < over_n96.length; mi_n96++) {
+        const el_n96 = over_n96[mi_n96];
+        collected_n96.push(slCat(slField("ref", el_n96, "name"), "ServiceApi"));
+    }
+    const r_n96 = collected_n96;
+    scope["n96"] = r_n96;
     // ── op 'n69' (map pathParams) ──
     const over_n69 = r_n68;
     if (!Array.isArray(over_n69))
@@ -1449,8 +1606,38 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
             aug_n69.push({ ...oel_n69, ["params"]: null });
         }
     }
-    const r_n69 = conformResultToOutType("n69", aug_n69, type$42, true);
+    const r_n69 = conformResultToOutType("n69", aug_n69, type$46, true);
     scope["n69"] = r_n69;
+    // ── op 'n93' (map undefined) ──
+    const over_n93 = r_n92;
+    if (!Array.isArray(over_n93))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n93': 'over' did not evaluate to an array");
+    const collected_n93 = [];
+    for (let mi_n93 = 0; mi_n93 < over_n93.length; mi_n93++) {
+        const el_n93 = over_n93[mi_n93];
+        collected_n93.push((co$183 = cgp.foldAppend([], cgp.foldAppend([], r_n91, (__fa1, __fe1) => { if ((slField("ref", __fe1, "service") === el_n93) === true) {
+            cgp.arrAppend(__fa1, [[__fe1]]);
+        } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "extensions": slField("ref", __fe0, "extensions"), "httpMethod": slField("ref", __fe0, "httpMethod"), "inputType": slField("ref", __fe0, "inputType"), "isPublished": slField("ref", __fe0, "isPublished"), "name": slField("ref", __fe0, "name"), "parameters": slField("ref", __fe0, "parameters"), "path": slField("ref", __fe0, "path"), "requestBodySchema": slField("ref", __fe0, "requestBodySchema"), "returnType": slField("ref", __fe0, "returnType"), "returnTypeStr": slField("ref", __fe0, "returnTypeStr") })]]); }), ({ "imports": cgp.sortStr(cgp.foldAppend([], cgp.fold([], co$183, (__fa1, __fe1) => cgp.arrConcat([__fa1, cgp.foldAppend([], (cgp.ne(slField("ref", __fe1, "returnType"), "void") ? [slField("ref", __fe1, "inputType"), slField("ref", __fe1, "returnType")] : [slField("ref", __fe1, "inputType")]), (__fa2, __fe2) => { if ((!cgp.includes(__fa1, __fe2)) === true) {
+                    cgp.arrAppend(__fa2, [[__fe2]]);
+                } })])), (__fa0, __fe0) => { if (cgp.includes(__fa0, __fe0) === false) {
+                cgp.arrAppend(__fa0, [[__fe0]]);
+            } })), "interfaceName": cgp.concat([el_n93, "ServiceApi"]), "methods": co$183, "serviceName": el_n93 })));
+    }
+    const r_n93 = conformResultToOutType("n93", collected_n93, type$47, true, true);
+    scope["n93"] = r_n93;
+    // ── op 'n94' (map undefined) ──
+    const over_n94 = r_n92;
+    if (!Array.isArray(over_n94))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n94': 'over' did not evaluate to an array");
+    const collected_n94 = [];
+    for (let mi_n94 = 0; mi_n94 < over_n94.length; mi_n94++) {
+        const el_n94 = over_n94[mi_n94];
+        collected_n94.push(({ "key": ((co$184 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n20, (__fa0, __fe0) => { if ((slField("ref", __fe0, "service") === el_n94) === true) {
+                cgp.arrAppend(__fa0, [[__fe0]]);
+            } }), i64$0), "serviceKey")) === null ? "" : co$184), "name": el_n94 }));
+    }
+    const r_n94 = conformResultToOutType("n94", collected_n94, type$48, true);
+    scope["n94"] = r_n94;
     // ── op 'n70' (map undefined) ──
     const over_n70 = r_n61;
     if (!Array.isArray(over_n70))
@@ -1458,15 +1645,15 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const collected_n70 = [];
     for (let mi_n70 = 0; mi_n70 < over_n70.length; mi_n70++) {
         const el_n70 = over_n70[mi_n70];
-        collected_n70.push((co$165 = cgp.arrConcat([slField("ref", r_n58, "list"), slField("ref", r_n59, "list")]), (co$167 = ((co$166 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n69, (__fa0, __fe0) => { if ((slField("ref", __fe0, "route") === slField("ref", el_n70, "route")) === true) {
+        collected_n70.push((co$185 = cgp.arrConcat([slField("ref", r_n58, "list"), slField("ref", r_n59, "list")]), (co$187 = ((co$186 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n69, (__fa0, __fe0) => { if ((slField("ref", __fe0, "route") === slField("ref", el_n70, "route")) === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), i64$0), "params")) === null ? [] : co$166), ({ "at": slField("ref", el_n70, "at"), "error": slField("ref", el_n70, "error"), "event": ({ "name": slField("ref", el_n70, "name"), "params": (((slField("ref", el_n70, "paramsAt") !== "") || (cgp.len(co$167) > i64$0)) ? ((slField("ref", el_n70, "paramsAt") !== "") ? (co$169 = ((co$168 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n66, (__fa0, __fe0) => { if (((slField("ref", el_n70, "paramsAt") !== "") && (slField("ref", __fe0, "at") === slField("ref", el_n70, "paramsAt"))) === true) {
+        } }), i64$0), "params")) === null ? [] : co$186), ({ "at": slField("ref", el_n70, "at"), "error": slField("ref", el_n70, "error"), "event": ({ "name": slField("ref", el_n70, "name"), "params": (((slField("ref", el_n70, "paramsAt") !== "") || (cgp.len(co$187) > i64$0)) ? ((slField("ref", el_n70, "paramsAt") !== "") ? (co$189 = ((co$188 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n66, (__fa0, __fe0) => { if (((slField("ref", el_n70, "paramsAt") !== "") && (slField("ref", __fe0, "at") === slField("ref", el_n70, "paramsAt"))) === true) {
                     cgp.arrAppend(__fa0, [[__fe0]]);
-                } }), i64$0), "names")) === null ? [] : co$168), cgp.fromEntries(cgp.foldAppend([], co$169, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[__fe0]]); }), cgp.foldAppend([], co$169, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[((co$170 = cgp.wireStr(cgp.at(((co$171 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], co$165, (__fa2, __fe2) => { if (((slField("ref", el_n70, "paramsAt") !== "") && cgp.eq(slField("ref", __fe2, "at"), slField("ref", el_n70, "paramsAt"))) === true) {
+                } }), i64$0), "names")) === null ? [] : co$188), cgp.fromEntries(cgp.foldAppend([], co$189, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[__fe0]]); }), cgp.foldAppend([], co$189, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[((co$190 = cgp.wireStr(cgp.at(((co$191 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], co$185, (__fa2, __fe2) => { if (((slField("ref", el_n70, "paramsAt") !== "") && cgp.eq(slField("ref", __fe2, "at"), slField("ref", el_n70, "paramsAt"))) === true) {
                             cgp.arrAppend(__fa2, [[__fe2]]);
-                        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((co$172 = cgp.at(slBind(input, "members"), slField("ref", __fe1, "index"))) === null ? ({}) : co$172)]]); }), i64$0)) === null ? ({}) : co$171), __fe0))) === null ? "" : co$170)]]); }))) : cgp.fromEntries(cgp.foldAppend([], co$167, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[__fe0]]); }), cgp.foldAppend([], co$167, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [["string"]]); }))) : null), "type": slField("ref", el_n70, "type") }), "present": slField("ref", el_n70, "present") }))));
+                        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((co$192 = cgp.at(slBind(input, "members"), slField("ref", __fe1, "index"))) === null ? ({}) : co$192)]]); }), i64$0)) === null ? ({}) : co$191), __fe0))) === null ? "" : co$190)]]); }))) : cgp.fromEntries(cgp.foldAppend([], co$187, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[__fe0]]); }), cgp.foldAppend([], co$187, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [["string"]]); }))) : null), "type": slField("ref", el_n70, "type") }), "present": slField("ref", el_n70, "present") }))));
     }
-    const r_n70 = conformResultToOutType("n70", collected_n70, type$43, true);
+    const r_n70 = conformResultToOutType("n70", collected_n70, type$49, true);
     scope["n70"] = r_n70;
     // ── op 'n78' (map undefined) ──
     const over_n78 = r_n41;
@@ -1475,11 +1662,11 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const collected_n78 = [];
     for (let mi_n78 = 0; mi_n78 < over_n78.length; mi_n78++) {
         const el_n78 = over_n78[mi_n78];
-        collected_n78.push(({ "event": ((co$173 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa0, __fe0) => { if (((slField("ref", __fe0, "at") === slField("ref", el_n78, "at")) && slField("ref", __fe0, "present")) === true) {
+        collected_n78.push(({ "event": ((co$193 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa0, __fe0) => { if (((slField("ref", __fe0, "at") === slField("ref", el_n78, "at")) && slField("ref", __fe0, "present")) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "event")) === null ? null : co$173), "name": slField("ref", el_n78, "name"), "root": slField("ref", el_n78, "root"), "targetOperationId": slField("ref", el_n78, "targetOperationId"), "targetRoute": slField("ref", el_n78, "targetRoute") }));
+            } }), i64$0), "event")) === null ? null : co$193), "name": slField("ref", el_n78, "name"), "root": slField("ref", el_n78, "root"), "targetOperationId": slField("ref", el_n78, "targetOperationId"), "targetRoute": slField("ref", el_n78, "targetRoute") }));
     }
-    const r_n78 = conformResultToOutType("n78", collected_n78, type$44, true);
+    const r_n78 = conformResultToOutType("n78", collected_n78, type$50, true);
     scope["n78"] = r_n78;
     // ── op 'n79' (map undefined) ──
     const over_n79 = r_n50;
@@ -1488,13 +1675,13 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const collected_n79 = [];
     for (let mi_n79 = 0; mi_n79 < over_n79.length; mi_n79++) {
         const el_n79 = over_n79[mi_n79];
-        collected_n79.push(({ "event": ((co$174 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa0, __fe0) => { if (((slField("ref", __fe0, "at") === slField("ref", el_n79, "at")) && slField("ref", __fe0, "present")) === true) {
+        collected_n79.push(({ "event": ((co$194 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa0, __fe0) => { if (((slField("ref", __fe0, "at") === slField("ref", el_n79, "at")) && slField("ref", __fe0, "present")) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "event")) === null ? null : co$174), "method": slField("ref", el_n79, "method"), "operationId": slField("ref", el_n79, "operationId"), "p": slField("ref", el_n79, "p"), "schemaRef": ((slField("ref", el_n79, "ref") === "") ? "" : ((co$175 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n72, (__fa0, __fe0) => { if ((slField("ref", __fe0, "ref") === slField("ref", el_n79, "ref")) === true) {
+            } }), i64$0), "event")) === null ? null : co$194), "method": slField("ref", el_n79, "method"), "operationId": slField("ref", el_n79, "operationId"), "p": slField("ref", el_n79, "p"), "schemaRef": ((slField("ref", el_n79, "ref") === "") ? "" : ((co$195 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n72, (__fa0, __fe0) => { if ((slField("ref", __fe0, "ref") === slField("ref", el_n79, "ref")) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "name")) === null ? "" : co$175)), "summary": slField("ref", el_n79, "summary") }));
+            } }), i64$0), "name")) === null ? "" : co$195)), "summary": slField("ref", el_n79, "summary") }));
     }
-    const r_n79 = conformResultToOutType("n79", collected_n79, type$45, true);
+    const r_n79 = conformResultToOutType("n79", collected_n79, type$51, true);
     scope["n79"] = r_n79;
     // ── op 'n80' (map undefined) ──
     const over_n80 = r_n51;
@@ -1503,15 +1690,15 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const collected_n80 = [];
     for (let mi_n80 = 0; mi_n80 < over_n80.length; mi_n80++) {
         const el_n80 = over_n80[mi_n80];
-        collected_n80.push(({ "description": slField("ref", el_n80, "description"), "event": ((co$176 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa0, __fe0) => { if (((slField("ref", __fe0, "at") === slField("ref", el_n80, "at")) && slField("ref", __fe0, "present")) === true) {
+        collected_n80.push(({ "description": slField("ref", el_n80, "description"), "event": ((co$196 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa0, __fe0) => { if (((slField("ref", __fe0, "at") === slField("ref", el_n80, "at")) && slField("ref", __fe0, "present")) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0), "event")) === null ? null : co$176), "extras": (co$178 = cgp.foldAppend([], ((co$177 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n75, (__fa1, __fe1) => { if ((slField("ref", __fe1, "at") === cgp.concat([slField("ref", el_n80, "p"), "\n", slField("ref", el_n80, "i")])) === true) {
+            } }), i64$0), "event")) === null ? null : co$196), "extras": (co$198 = cgp.foldAppend([], ((co$197 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n75, (__fa1, __fe1) => { if ((slField("ref", __fe1, "at") === cgp.concat([slField("ref", el_n80, "p"), "\n", slField("ref", el_n80, "i")])) === true) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
-            } }), i64$0), "names")) === null ? [] : co$177), (__fa0, __fe0) => { if (((cgp.ne(__fe0, "name") && cgp.ne(__fe0, "description")) && cgp.ne(__fe0, "x-event")) === true) {
+            } }), i64$0), "names")) === null ? [] : co$197), (__fa0, __fe0) => { if (((cgp.ne(__fe0, "name") && cgp.ne(__fe0, "description")) && cgp.ne(__fe0, "x-event")) === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), cgp.fromEntries(cgp.foldAppend([], co$178, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[__fe0]]); }), cgp.foldAppend([], co$178, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[cgp.at(slField("ref", el_n80, "r"), __fe0)]]); }))), "name": slField("ref", el_n80, "name"), "p": slField("ref", el_n80, "p") }));
+            } }), cgp.fromEntries(cgp.foldAppend([], co$198, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[__fe0]]); }), cgp.foldAppend([], co$198, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[cgp.at(slField("ref", el_n80, "r"), __fe0)]]); }))), "name": slField("ref", el_n80, "name"), "p": slField("ref", el_n80, "p") }));
     }
-    const r_n80 = conformResultToOutType("n80", collected_n80, type$46, true, true);
+    const r_n80 = conformResultToOutType("n80", collected_n80, type$52, true, true);
     scope["n80"] = r_n80;
     // ── op 'n81' (map undefined) ──
     const over_n81 = r_n52;
@@ -1520,52 +1707,52 @@ function run_templateContext(h$typeNames, h$routePatterns, h$serviceKey, h$statu
     const collected_n81 = [];
     for (let mi_n81 = 0; mi_n81 < over_n81.length; mi_n81++) {
         const el_n81 = over_n81[mi_n81];
-        collected_n81.push((co$179 = cgp.foldAppend([], r_n70, (__fa0, __fe0) => { if ((slField("ref", __fe0, "at") === cgp.concat(["paths\n", slField("ref", el_n81, "p"), "\nget\nx-event"])) === true) {
+        collected_n81.push((co$199 = cgp.foldAppend([], r_n70, (__fa0, __fe0) => { if ((slField("ref", __fe0, "at") === cgp.concat(["paths\n", slField("ref", el_n81, "p"), "\nget\nx-event"])) === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), (co$181 = ((co$180 = cgp.getOpt(cgp.at(co$179, i64$0), "error")) === null ? "" : co$180), (co$184 = ((co$182 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n81, "links"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((co$183 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa2, __fe2) => { if ((slField("ref", __fe2, "at") === slField("ref", __fe1, "at")) === true) {
+        } }), (co$201 = ((co$200 = cgp.getOpt(cgp.at(co$199, i64$0), "error")) === null ? "" : co$200), (co$204 = ((co$202 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n81, "links"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((co$203 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa2, __fe2) => { if ((slField("ref", __fe2, "at") === slField("ref", __fe1, "at")) === true) {
                     cgp.arrAppend(__fa2, [[__fe2]]);
-                } }), i64$0), "error")) === null ? "" : co$183)]]); }), (__fa0, __fe0) => { if (cgp.ne(__fe0, "") === true) {
+                } }), i64$0), "error")) === null ? "" : co$203)]]); }), (__fa0, __fe0) => { if (cgp.ne(__fe0, "") === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), i64$0)) === null ? "" : co$182), (co$188 = ((co$185 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n81, "actions"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[(cgp.ne(((co$186 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa2, __fe2) => { if ((slField("ref", __fe2, "at") === slField("ref", __fe1, "at")) === true) {
+        } }), i64$0)) === null ? "" : co$202), (co$208 = ((co$205 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n81, "actions"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[(cgp.ne(((co$206 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa2, __fe2) => { if ((slField("ref", __fe2, "at") === slField("ref", __fe1, "at")) === true) {
                     cgp.arrAppend(__fa2, [[__fe2]]);
-                } }), i64$0), "error")) === null ? "" : co$186), "") ? ((co$187 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa2, __fe2) => { if ((slField("ref", __fe2, "at") === slField("ref", __fe1, "at")) === true) {
+                } }), i64$0), "error")) === null ? "" : co$206), "") ? ((co$207 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa2, __fe2) => { if ((slField("ref", __fe2, "at") === slField("ref", __fe1, "at")) === true) {
                     cgp.arrAppend(__fa2, [[__fe2]]);
-                } }), i64$0), "error")) === null ? "" : co$187) : slField("ref", __fe1, "error"))]]); }), (__fa0, __fe0) => { if (cgp.ne(__fe0, "") === true) {
+                } }), i64$0), "error")) === null ? "" : co$207) : slField("ref", __fe1, "error"))]]); }), (__fa0, __fe0) => { if (cgp.ne(__fe0, "") === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), i64$0)) === null ? "" : co$185), (co$189 = cgp.wireArr(slField("ref", slField("ref", el_n81, "n"), "security")), (co$191 = ((BigInt(slField("ref", el_n81, "links").length) > i64$0) ? ((co$190 = cgp.getOpt(cgp.at(slField("ref", el_n81, "links"), i64$0), "root")) === null ? "" : co$190) : ""), ({ "error": (cgp.ne(co$181, "") ? co$181 : ((slField("ref", el_n81, "error") !== "") ? slField("ref", el_n81, "error") : (cgp.ne(co$184, "") ? co$184 : (cgp.ne(co$188, "") ? co$188 : ((co$192 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n81, "interactions"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((co$193 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa2, __fe2) => { if ((slField("ref", __fe2, "at") === slField("ref", __fe1, "at")) === true) {
+        } }), i64$0)) === null ? "" : co$205), (co$209 = cgp.wireArr(slField("ref", slField("ref", el_n81, "n"), "security")), (co$211 = ((BigInt(slField("ref", el_n81, "links").length) > i64$0) ? ((co$210 = cgp.getOpt(cgp.at(slField("ref", el_n81, "links"), i64$0), "root")) === null ? "" : co$210) : ""), ({ "error": (cgp.ne(co$201, "") ? co$201 : ((slField("ref", el_n81, "error") !== "") ? slField("ref", el_n81, "error") : (cgp.ne(co$204, "") ? co$204 : (cgp.ne(co$208, "") ? co$208 : ((co$212 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", el_n81, "interactions"), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((co$213 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n70, (__fa2, __fe2) => { if ((slField("ref", __fe2, "at") === slField("ref", __fe1, "at")) === true) {
                         cgp.arrAppend(__fa2, [[__fe2]]);
-                    } }), i64$0), "error")) === null ? "" : co$193)]]); }), (__fa0, __fe0) => { if (cgp.ne(__fe0, "") === true) {
+                    } }), i64$0), "error")) === null ? "" : co$213)]]); }), (__fa0, __fe0) => { if (cgp.ne(__fe0, "") === true) {
                 cgp.arrAppend(__fa0, [[__fe0]]);
-            } }), i64$0)) === null ? "" : co$192))))), "screen": ({ "actions": cgp.foldAppend([], cgp.foldAppend([], r_n79, (__fa1, __fe1) => { if ((slField("ref", __fe1, "p") === slField("ref", el_n81, "p")) === true) {
+            } }), i64$0)) === null ? "" : co$212))))), "screen": ({ "actions": cgp.foldAppend([], cgp.foldAppend([], r_n79, (__fa1, __fe1) => { if ((slField("ref", __fe1, "p") === slField("ref", el_n81, "p")) === true) {
                     cgp.arrAppend(__fa1, [[__fe1]]);
-                } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "event": slField("ref", __fe0, "event"), "method": slField("ref", __fe0, "method"), "operationId": slField("ref", __fe0, "operationId"), "schemaRef": slField("ref", __fe0, "schemaRef"), "summary": slField("ref", __fe0, "summary") })]]); }), "events": ((co$194 = cgp.wireArr(slField("ref", slField("ref", el_n81, "n"), "x-events"))) === null ? [] : co$194), "interactions": cgp.foldAppend([], cgp.foldAppend([], r_n80, (__fa1, __fe1) => { if ((slField("ref", __fe1, "p") === slField("ref", el_n81, "p")) === true) {
+                } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "event": slField("ref", __fe0, "event"), "method": slField("ref", __fe0, "method"), "operationId": slField("ref", __fe0, "operationId"), "schemaRef": slField("ref", __fe0, "schemaRef"), "summary": slField("ref", __fe0, "summary") })]]); }), "events": ((co$214 = cgp.wireArr(slField("ref", slField("ref", el_n81, "n"), "x-events"))) === null ? [] : co$214), "interactions": cgp.foldAppend([], cgp.foldAppend([], r_n80, (__fa1, __fe1) => { if ((slField("ref", __fe1, "p") === slField("ref", el_n81, "p")) === true) {
                     cgp.arrAppend(__fa1, [[__fe1]]);
-                } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "description": slField("ref", __fe0, "description"), "event": slField("ref", __fe0, "event"), "extras": slField("ref", __fe0, "extras"), "name": slField("ref", __fe0, "name") })]]); }), "links": cgp.foldAppend([], cgp.foldAppend([], r_n78, (__fa1, __fe1) => { if (((BigInt(slField("ref", el_n81, "links").length) > i64$0) && cgp.eq(slField("ref", __fe1, "root"), co$191)) === true) {
+                } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "description": slField("ref", __fe0, "description"), "event": slField("ref", __fe0, "event"), "extras": slField("ref", __fe0, "extras"), "name": slField("ref", __fe0, "name") })]]); }), "links": cgp.foldAppend([], cgp.foldAppend([], r_n78, (__fa1, __fe1) => { if (((BigInt(slField("ref", el_n81, "links").length) > i64$0) && cgp.eq(slField("ref", __fe1, "root"), co$211)) === true) {
                     cgp.arrAppend(__fa1, [[__fe1]]);
-                } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "event": slField("ref", __fe0, "event"), "name": slField("ref", __fe0, "name"), "targetOperationId": slField("ref", __fe0, "targetOperationId"), "targetRoute": slField("ref", __fe0, "targetRoute") })]]); }), "operationId": ((co$195 = cgp.wireStr(slField("ref", slField("ref", el_n81, "n"), "operationId"))) === null ? "" : co$195), "pathParams": ((co$196 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n73, (__fa0, __fe0) => { if ((slField("ref", __fe0, "p") === slField("ref", el_n81, "p")) === true) {
+                } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "event": slField("ref", __fe0, "event"), "name": slField("ref", __fe0, "name"), "targetOperationId": slField("ref", __fe0, "targetOperationId"), "targetRoute": slField("ref", __fe0, "targetRoute") })]]); }), "operationId": ((co$215 = cgp.wireStr(slField("ref", slField("ref", el_n81, "n"), "operationId"))) === null ? "" : co$215), "pathParams": ((co$216 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n73, (__fa0, __fe0) => { if ((slField("ref", __fe0, "p") === slField("ref", el_n81, "p")) === true) {
                     cgp.arrAppend(__fa0, [[__fe0]]);
-                } }), i64$0), "params")) === null ? [] : co$196), "requiresAuth": cgp.and(() => ((co$189 !== null) && (cgp.len(((co$197 = co$189) === null ? [] : co$197)) > i64$0)), () => cgp.fold(false, r_n77, (__fa0, __fe0) => cgp.or(() => ((slField("ref", __fe0, "p") === slField("ref", el_n81, "p")) && (cgp.len(((co$198 = slField("ref", __fe0, "names")) === null ? [] : co$198)) > i64$0)), () => __fa0))), "route": slField("ref", el_n81, "p"), "screenConst": ((co$199 = cgp.wireStr(slField("ref", slField("ref", el_n81, "n"), "x-screen-const"))) === null ? "" : co$199), "screenEvent": ((co$200 = cgp.getOpt(cgp.at(cgp.foldAppend([], co$179, (__fa0, __fe0) => { if (cgp.cond(() => slField("ref", __fe0, "present"), () => true, () => false) === true) {
+                } }), i64$0), "params")) === null ? [] : co$216), "requiresAuth": cgp.and(() => ((co$209 !== null) && (cgp.len(((co$217 = co$209) === null ? [] : co$217)) > i64$0)), () => cgp.fold(false, r_n77, (__fa0, __fe0) => cgp.or(() => ((slField("ref", __fe0, "p") === slField("ref", el_n81, "p")) && (cgp.len(((co$218 = slField("ref", __fe0, "names")) === null ? [] : co$218)) > i64$0)), () => __fa0))), "route": slField("ref", el_n81, "p"), "screenConst": ((co$219 = cgp.wireStr(slField("ref", slField("ref", el_n81, "n"), "x-screen-const"))) === null ? "" : co$219), "screenEvent": ((co$220 = cgp.getOpt(cgp.at(cgp.foldAppend([], co$199, (__fa0, __fe0) => { if (cgp.cond(() => slField("ref", __fe0, "present"), () => true, () => false) === true) {
                     cgp.arrAppend(__fa0, [[__fe0]]);
-                } }), i64$0), "event")) === null ? null : co$200), "screenId": ((co$201 = cgp.wireStr(slField("ref", slField("ref", el_n81, "n"), "x-screen-id"))) === null ? "" : co$201), "screenName": ((co$202 = cgp.wireStr(slField("ref", slField("ref", el_n81, "n"), "x-screen-name"))) === null ? "" : co$202), "supportsBack": (cgp.wireBool(slField("ref", slField("ref", el_n81, "n"), "x-back-navigation")) === true), "viewModelSchema": ((slField("ref", el_n81, "viewModel") !== "") ? slField("ref", el_n81, "viewModel") : ((co$203 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n72, (__fa0, __fe0) => { if (((slField("ref", el_n81, "viewRef") !== "") && (slField("ref", __fe0, "ref") === slField("ref", el_n81, "viewRef"))) === true) {
+                } }), i64$0), "event")) === null ? null : co$220), "screenId": ((co$221 = cgp.wireStr(slField("ref", slField("ref", el_n81, "n"), "x-screen-id"))) === null ? "" : co$221), "screenName": ((co$222 = cgp.wireStr(slField("ref", slField("ref", el_n81, "n"), "x-screen-name"))) === null ? "" : co$222), "supportsBack": (cgp.wireBool(slField("ref", slField("ref", el_n81, "n"), "x-back-navigation")) === true), "viewModelSchema": ((slField("ref", el_n81, "viewModel") !== "") ? slField("ref", el_n81, "viewModel") : ((co$223 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n72, (__fa0, __fe0) => { if (((slField("ref", el_n81, "viewRef") !== "") && (slField("ref", __fe0, "ref") === slField("ref", el_n81, "viewRef"))) === true) {
                     cgp.arrAppend(__fa0, [[__fe0]]);
-                } }), i64$0), "name")) === null ? "" : co$203)) }) }))))))));
+                } }), i64$0), "name")) === null ? "" : co$223)) }) }))))))));
     }
-    const r_n81 = conformResultToOutType("n81", collected_n81, type$47, true, true);
+    const r_n81 = conformResultToOutType("n81", collected_n81, type$53, true, true);
     scope["n81"] = r_n81;
-    // ── op 'n87' (map undefined) ──
-    const over_n87 = r_n81;
-    if (!Array.isArray(over_n87))
-        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n87': 'over' did not evaluate to an array");
-    const collected_n87 = [];
-    for (let mi_n87 = 0; mi_n87 < over_n87.length; mi_n87++) {
-        const el_n87 = over_n87[mi_n87];
-        collected_n87.push(slField("ref", el_n87, "screen"));
+    // ── op 'n100' (map undefined) ──
+    const over_n100 = r_n81;
+    if (!Array.isArray(over_n100))
+        throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", "map 'n100': 'over' did not evaluate to an array");
+    const collected_n100 = [];
+    for (let mi_n100 = 0; mi_n100 < over_n100.length; mi_n100++) {
+        const el_n100 = over_n100[mi_n100];
+        collected_n100.push(slField("ref", el_n100, "screen"));
     }
-    const r_n87 = conformResultToOutType("n87", collected_n87, type$48, true, true);
-    scope["n87"] = r_n87;
-    return (co$205 = ((co$204 = cgp.getOpt(cgp.at(r_n21, i64$0), "error")) === null ? "" : co$204), (co$207 = ((co$206 = cgp.wireStr(cgp.getOpt(cgp.getOpt(cgp.at(r_n28, i64$0), "n"), "url"))) === null ? "" : co$206), (co$209 = ((BigInt(r_n28.length) === i64$0) ? "" : ((co$208 = cgp.getOpt(cgp.at(r_n29, i64$0), "pathname")) === null ? co$207 : co$208)), ({ "baseUrl": (((cgp.strLen(co$209) > i64$0) && (cgp.strSlice(co$209, cgp.sub(cgp.strLen(co$209), i64$1), null) === "/")) ? cgp.strSlice(co$209, i64$0, cgp.sub(cgp.strLen(co$209), i64$1)) : co$209), "error": (cgp.ne(co$205, "") ? co$205 : ((co$210 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n81, (__fa0, __fe0) => { if ((slField("ref", __fe0, "error") !== "") === true) {
+    const r_n100 = conformResultToOutType("n100", collected_n100, type$54, true, true);
+    scope["n100"] = r_n100;
+    return (co$225 = ((co$224 = cgp.getOpt(cgp.at(r_n21, i64$0), "error")) === null ? "" : co$224), (co$227 = ((co$226 = cgp.wireStr(cgp.getOpt(cgp.getOpt(cgp.at(r_n28, i64$0), "n"), "url"))) === null ? "" : co$226), (co$229 = ((BigInt(r_n28.length) === i64$0) ? "" : ((co$228 = cgp.getOpt(cgp.at(r_n29, i64$0), "pathname")) === null ? co$227 : co$228)), ({ "baseUrl": (((cgp.strLen(co$229) > i64$0) && (cgp.strSlice(co$229, cgp.sub(cgp.strLen(co$229), i64$1), null) === "/")) ? cgp.strSlice(co$229, i64$0, cgp.sub(cgp.strLen(co$229), i64$1)) : co$229), "error": (cgp.ne(co$225, "") ? co$225 : ((co$230 = cgp.getOpt(cgp.at(cgp.foldAppend([], r_n81, (__fa0, __fe0) => { if ((slField("ref", __fe0, "error") !== "") === true) {
             cgp.arrAppend(__fa0, [[__fe0]]);
-        } }), i64$0), "error")) === null ? "" : co$210)), "forms": (BigInt(r_n86.length) > i64$0), "readsCookies": (BigInt(r_n84.length) > i64$0), "routes": r_n82, "schemaNames": ((co$211 = cgp.getOpt(cgp.at(r_n27, i64$0), "names")) === null ? [] : co$211), "schemaTypes": r_n24, "screens": r_n87, "serviceTypes": r_n83, "services": r_n23, "streams": (BigInt(r_n85.length) > i64$0), "uniqueOverlays": r_n25 }))));
+        } }), i64$0), "error")) === null ? "" : co$230)), "forms": (BigInt(r_n99.length) > i64$0), "readsCookies": (BigInt(r_n97.length) > i64$0), "routes": r_n95, "schemaNames": ((co$231 = cgp.getOpt(cgp.at(r_n27, i64$0), "names")) === null ? [] : co$231), "schemaTypes": r_n24, "screens": r_n100, "serviceIndex": r_n94, "serviceInterfaces": r_n93, "serviceTypes": r_n96, "services": r_n23, "streams": (BigInt(r_n98.length) > i64$0), "uniqueOverlays": r_n25 }))));
 }
 async function run_templateContext_async(h$typeNames, h$routePatterns, h$serviceKey, h$statusKey, h$memberNames, h$urlPathname, h$pathParams, h$refName, input) {
     // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
@@ -1658,12 +1845,25 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
         { id: "n79", parent: 50 },
         { id: "n80", parent: 51 },
         { id: "n81", parent: 52 },
-        { id: "n82", parent: 20 },
-        { id: "n83", parent: 23 },
-        { id: "n84", parent: 20 },
-        { id: "n85", parent: 20 },
-        { id: "n86", parent: 20 },
-        { id: "n87", parent: 81 },
+        { id: "n82", parent: 59 },
+        { id: "n83", parent: 0 },
+        { id: "n84", parent: 83 },
+        { id: "n85", parent: 83 },
+        { id: "n86", parent: 83 },
+        { id: "n87", parent: 83 },
+        { id: "n88", parent: 83 },
+        { id: "n89", parent: 84 },
+        { id: "n90", parent: 20 },
+        { id: "n91", parent: 90 },
+        { id: "n92", parent: 91 },
+        { id: "n93", parent: 92 },
+        { id: "n94", parent: 92 },
+        { id: "n95", parent: 20 },
+        { id: "n96", parent: 23 },
+        { id: "n97", parent: 20 },
+        { id: "n98", parent: 20 },
+        { id: "n99", parent: 20 },
+        { id: "n100", parent: 81 },
     ];
     const results = {};
     const scope = () => ({ ...input, ...results });
@@ -1750,12 +1950,25 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
         "n79": { t: { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "p": "string", "schemaRef": "string", "summary": "string" } }, m: true },
         "n80": { t: { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string", "p": "string" } }, m: true, p: true },
         "n81": { t: { "obj": { "error": "string", "screen": { "obj": { "actions": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "schemaRef": "string", "summary": "string" } } }, "events": { "arr": "value" }, "interactions": { "arr": { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string" } } }, "links": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "targetOperationId": "string", "targetRoute": "string" } } }, "operationId": "string", "pathParams": { "arr": "string" }, "requiresAuth": "bool", "route": "string", "screenConst": "string", "screenEvent": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "screenId": "string", "screenName": "string", "supportsBack": "bool", "viewModelSchema": "string" } } } }, m: true, p: true },
-        "n82": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
-        "n83": { t: "string", m: true },
-        "n84": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
-        "n85": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
-        "n86": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
-        "n87": { t: { "obj": { "actions": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "schemaRef": "string", "summary": "string" } } }, "events": { "arr": "value" }, "interactions": { "arr": { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string" } } }, "links": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "targetOperationId": "string", "targetRoute": "string" } } }, "operationId": "string", "pathParams": { "arr": "string" }, "requiresAuth": "bool", "route": "string", "screenConst": "string", "screenEvent": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "screenId": "string", "screenName": "string", "supportsBack": "bool", "viewModelSchema": "string" } }, m: true, p: true },
+        "n82": { t: { "obj": { "k": "int", "list": { "arr": { "obj": { "index": "int", "m": "string", "p": "string" } } } } }, m: false },
+        "n83": { t: { "obj": { "at": "string", "c": "string", "i": "string", "k": "string", "m": "string", "n": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, "p": "string", "s": "string", "t": "string" } }, m: true, p: true },
+        "n84": { t: { "obj": { "m": "string", "p": "string", "v": "value" } }, m: true, p: true },
+        "n85": { t: { "obj": { "m": "string", "p": "string", "v": "value" } }, m: true, p: true },
+        "n86": { t: { "obj": { "m": "string", "p": "string", "v": "value" } }, m: true, p: true },
+        "n87": { t: { "obj": { "m": "string", "p": "string", "v": "value" } }, m: true, p: true },
+        "n88": { t: { "obj": { "m": "string", "p": "string", "v": "value" } }, m: true, p: true },
+        "n89": { t: { "obj": { "m": "string", "names": { "opt": { "arr": "string" } }, "p": "string" } }, m: true },
+        "n90": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
+        "n91": { t: { "obj": { "extensions": { "map": "value" }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "name": "string", "parameters": { "arr": "string" }, "path": "string", "requestBodySchema": { "opt": "string" }, "returnType": "string", "returnTypeStr": "string", "service": "string" } }, m: true, p: true },
+        "n92": { t: { "arr": "string" }, m: false },
+        "n93": { t: { "obj": { "imports": { "arr": "string" }, "interfaceName": "string", "methods": { "arr": { "obj": { "extensions": { "map": "value" }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "name": "string", "parameters": { "arr": "string" }, "path": "string", "requestBodySchema": { "opt": "string" }, "returnType": "string", "returnTypeStr": "string" } } }, "serviceName": "string" } }, m: true, p: true },
+        "n94": { t: { "obj": { "key": "string", "name": "string" } }, m: true },
+        "n95": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
+        "n96": { t: "string", m: true },
+        "n97": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
+        "n98": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
+        "n99": { t: { "obj": { "clientInputType": "string", "clientUrlPattern": "string", "clientUrlPatternInput": "string", "cookieParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "error": "string", "extensionParams": { "arr": { "obj": { "extensionName": "string", "location": "string", "name": { "opt": "value" }, "required": "bool", "tsType": "string" } } }, "extensions": { "arr": { "obj": { "marker": { "opt": "string" }, "value": "string" } } }, "fastifyPath": "string", "form": { "opt": { "obj": { "files": { "arr": { "obj": { "many": "bool", "name": "string" } } }, "required": "bool", "schemaName": "string", "type": "string" } } }, "httpMethod": "string", "inputType": "string", "isPublished": "bool", "method": "string", "operationId": "string", "parameterSchemas": { "obj": { "cookie": { "opt": "string" }, "header": { "opt": "string" }, "path": { "opt": "string" }, "query": { "opt": "string" } } }, "paramsType": { "opt": "string" }, "path": "string", "pathParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "queryParams": { "arr": { "obj": { "name": { "opt": "value" }, "required": "bool" } } }, "requestBody": { "opt": { "obj": { "required": "bool", "schemaName": "string" } } }, "requestType": { "opt": "string" }, "responseSchemas": { "arr": { "obj": { "schemaName": "string", "status": "string" } } }, "responseType": "string", "responses": { "arr": { "obj": { "schemaName": { "opt": "string" }, "statusCode": "string" } } }, "service": "string", "serviceKey": "string", "serviceMethod": "string", "stream": { "opt": { "obj": { "discriminator": "string", "eventType": "string", "format": "string", "mediaType": "string" } } }, "successStatus": "int", "summary": { "opt": "value" }, "tags": { "arr": "value" }, "typeNameBase": "string" } }, m: true, p: true },
+        "n100": { t: { "obj": { "actions": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "method": "string", "operationId": "string", "schemaRef": "string", "summary": "string" } } }, "events": { "arr": "value" }, "interactions": { "arr": { "obj": { "description": "string", "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "extras": { "map": "value" }, "name": "string" } } }, "links": { "arr": { "obj": { "event": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "name": "string", "targetOperationId": "string", "targetRoute": "string" } } }, "operationId": "string", "pathParams": { "arr": "string" }, "requiresAuth": "bool", "route": "string", "screenConst": "string", "screenEvent": { "opt": { "obj": { "name": "string", "params": { "opt": { "map": "string" } }, "type": "string" } } }, "screenId": "string", "screenName": "string", "supportsBack": "bool", "viewModelSchema": "string" } }, m: true, p: true },
     };
     // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
     const execs = {
@@ -3395,97 +3608,322 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
             }
         },
         "n82": async () => {
-            {
-                const over = cgp.ref(["n20"], scope());
-                if (!Array.isArray(over))
-                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n82': 'over' did not evaluate to an array`);
-                const collected = [];
-                for (let mi = 0; mi < over.length; mi++) {
-                    const el = over[mi];
-                    const mscope = () => ({ ...scope(), ["$e192"]: el });
-                    void mscope;
-                    collected.push(cgp.obj([["clientInputType", () => cgp.ref(["$e192", "clientInputType"], mscope())], ["clientUrlPattern", () => cgp.ref(["$e192", "clientUrlPattern"], mscope())], ["clientUrlPatternInput", () => cgp.ref(["$e192", "clientUrlPatternInput"], mscope())], ["cookieParams", () => cgp.ref(["$e192", "cookieParams"], mscope())], ["extensionParams", () => cgp.ref(["$e192", "extensionParams"], mscope())], ["extensions", () => cgp.ref(["$e192", "extensions"], mscope())], ["fastifyPath", () => cgp.ref(["$e192", "fastifyPath"], mscope())], ["form", () => cgp.ref(["$e192", "form"], mscope())], ["httpMethod", () => cgp.ref(["$e192", "httpMethod"], mscope())], ["inputType", () => cgp.ref(["$e192", "inputType"], mscope())], ["isPublished", () => cgp.ref(["$e192", "isPublished"], mscope())], ["method", () => cgp.ref(["$e192", "method"], mscope())], ["operationId", () => cgp.ref(["$e192", "operationId"], mscope())], ["parameterSchemas", () => cgp.ref(["$e192", "parameterSchemas"], mscope())], ["paramsType", () => cgp.ref(["$e192", "paramsType"], mscope())], ["path", () => cgp.ref(["$e192", "path"], mscope())], ["pathParams", () => cgp.ref(["$e192", "pathParams"], mscope())], ["queryParams", () => cgp.ref(["$e192", "queryParams"], mscope())], ["requestBody", () => cgp.ref(["$e192", "requestBody"], mscope())], ["requestType", () => cgp.ref(["$e192", "requestType"], mscope())], ["responseSchemas", () => cgp.ref(["$e192", "responseSchemas"], mscope())], ["responseType", () => cgp.ref(["$e192", "responseType"], mscope())], ["responses", () => cgp.ref(["$e192", "responses"], mscope())], ["service", () => cgp.ref(["$e192", "service"], mscope())], ["serviceKey", () => cgp.ref(["$e192", "serviceKey"], mscope())], ["serviceMethod", () => cgp.ref(["$e192", "serviceMethod"], mscope())], ["stream", () => cgp.ref(["$e192", "stream"], mscope())], ["successStatus", () => cgp.ref(["$e192", "successStatus"], mscope())], ["summary", () => cgp.ref(["$e192", "summary"], mscope())], ["tags", () => cgp.ref(["$e192", "tags"], mscope())], ["typeNameBase", () => cgp.ref(["$e192", "typeNameBase"], mscope())]]));
-                }
-                return { ok: collected };
-            }
+            return { ok: cgp.fold(cgp.obj([["k", () => cgp.ref(["n59", "k"], scope())], ["list", () => cgp.arr([])]]), cgp.arr(["get", "post", "put", "patch", "delete"]), (__fa0, __fe0) => ((__lv0) => ((__ls0) => cgp.obj([["k", () => cgp.ref(["$v62", "k"], __ls0)], ["list", () => cgp.arrConcat([cgp.ref(["$a121", "list"], __ls0), cgp.ref(["$v62", "list"], __ls0)])]]))({ ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$v62": __lv0 }))(cgp.fold(cgp.obj([["k", () => cgp.ref(["$a121", "k"], { ...scope(), "$a121": __fa0, "$e191": __fe0 })], ["list", () => cgp.arr([])]]), cgp.foldAppend(cgp.arr([]), cgp.ref(["n9"], { ...scope(), "$a121": __fa0, "$e191": __fe0 }), (__fa2, __fe2) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e192", "m"], { ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$a122": __fa2, "$e192": __fe2 }), cgp.ref(["$e191"], { ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$a122": __fa2, "$e192": __fe2 })), () => true, () => false) === true) {
+                    cgp.arrAppend(__fa2, [cgp.arr([cgp.ref(["$e192"], { ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$a122": __fa2, "$e192": __fe2 })])]);
+                } }), (__fa1, __fe1) => cgp.obj([["k", () => cgp.add(cgp.ref(["$a123", "k"], { ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$a123": __fa1, "$e193": __fe1 }), cgp.numberLit(1))], ["list", () => cgp.arrConcat([cgp.ref(["$a123", "list"], { ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$a123": __fa1, "$e193": __fe1 }), cgp.arr([cgp.obj([["index", () => cgp.ref(["$a123", "k"], { ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$a123": __fa1, "$e193": __fe1 })], ["m", () => cgp.ref(["$e191"], { ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$a123": __fa1, "$e193": __fe1 })], ["p", () => cgp.ref(["$e193", "p"], { ...{ ...scope(), "$a121": __fa0, "$e191": __fe0 }, "$a123": __fa1, "$e193": __fe1 })]])])])]])))) };
         },
         "n83": async () => {
             {
-                const over = cgp.ref(["n23"], scope());
+                const over = cgp.ref(["n0"], scope());
                 if (!Array.isArray(over))
                     throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n83': 'over' did not evaluate to an array`);
                 const collected = [];
                 for (let mi = 0; mi < over.length; mi++) {
                     const el = over[mi];
-                    const mscope = () => ({ ...scope(), ["$e193"]: el });
-                    void mscope;
-                    collected.push(cgp.concat([cgp.ref(["$e193", "name"], mscope()), "ServiceApi"]));
-                }
-                return { ok: collected };
-            }
-        },
-        "n84": async () => {
-            {
-                const over = cgp.ref(["n20"], scope());
-                if (!Array.isArray(over))
-                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n84': 'over' did not evaluate to an array`);
-                const collected = [];
-                for (let mi = 0; mi < over.length; mi++) {
-                    const el = over[mi];
                     const mscope = () => ({ ...scope(), ["$e194"]: el });
                     void mscope;
-                    if (cgp.cond(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e194", "cookieParams"], mscope())), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e194", "extensions"], mscope())), cgp.numberLit(0))), () => true, () => false) !== true)
+                    if (cgp.cond(() => cgp.eq(cgp.ref(["$e194", "k"], mscope()), "path"), () => true, () => false) !== true)
                         continue;
                     collected.push(cgp.ref(["$e194"], mscope()));
                 }
                 return { ok: collected };
             }
         },
-        "n85": async () => {
+        "n84": async () => {
             {
-                const over = cgp.ref(["n20"], scope());
+                const over = cgp.ref(["n83"], scope());
                 if (!Array.isArray(over))
-                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n85': 'over' did not evaluate to an array`);
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n84': 'over' did not evaluate to an array`);
                 const collected = [];
                 for (let mi = 0; mi < over.length; mi++) {
                     const el = over[mi];
                     const mscope = () => ({ ...scope(), ["$e195"]: el });
                     void mscope;
-                    if (cgp.cond(() => cgp.ne(cgp.ref(["$e195", "stream"], mscope()), null), () => true, () => false) !== true)
-                        continue;
-                    collected.push(cgp.ref(["$e195"], mscope()));
+                    collected.push(cgp.obj([["m", () => "get"], ["p", () => cgp.ref(["$e195", "p"], mscope())], ["v", () => cgp.ref(["$e195", "n", "get"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n85": async () => {
+            {
+                const over = cgp.ref(["n83"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n85': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e196"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["m", () => "post"], ["p", () => cgp.ref(["$e196", "p"], mscope())], ["v", () => cgp.ref(["$e196", "n", "post"], mscope())]]));
                 }
                 return { ok: collected };
             }
         },
         "n86": async () => {
             {
-                const over = cgp.ref(["n20"], scope());
+                const over = cgp.ref(["n83"], scope());
                 if (!Array.isArray(over))
                     throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n86': 'over' did not evaluate to an array`);
                 const collected = [];
                 for (let mi = 0; mi < over.length; mi++) {
                     const el = over[mi];
-                    const mscope = () => ({ ...scope(), ["$e196"]: el });
+                    const mscope = () => ({ ...scope(), ["$e197"]: el });
                     void mscope;
-                    if (cgp.cond(() => cgp.ne(cgp.ref(["$e196", "form"], mscope()), null), () => true, () => false) !== true)
-                        continue;
-                    collected.push(cgp.ref(["$e196"], mscope()));
+                    collected.push(cgp.obj([["m", () => "put"], ["p", () => cgp.ref(["$e197", "p"], mscope())], ["v", () => cgp.ref(["$e197", "n", "put"], mscope())]]));
                 }
                 return { ok: collected };
             }
         },
         "n87": async () => {
             {
-                const over = cgp.ref(["n81"], scope());
+                const over = cgp.ref(["n83"], scope());
                 if (!Array.isArray(over))
                     throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n87': 'over' did not evaluate to an array`);
                 const collected = [];
                 for (let mi = 0; mi < over.length; mi++) {
                     const el = over[mi];
-                    const mscope = () => ({ ...scope(), ["$e197"]: el });
+                    const mscope = () => ({ ...scope(), ["$e198"]: el });
                     void mscope;
-                    collected.push(cgp.ref(["$e197", "screen"], mscope()));
+                    collected.push(cgp.obj([["m", () => "patch"], ["p", () => cgp.ref(["$e198", "p"], mscope())], ["v", () => cgp.ref(["$e198", "n", "patch"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n88": async () => {
+            {
+                const over = cgp.ref(["n83"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n88': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e199"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["m", () => "delete"], ["p", () => cgp.ref(["$e199", "p"], mscope())], ["v", () => cgp.ref(["$e199", "n", "delete"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n89": async () => {
+            {
+                const over = cgp.arrConcat([cgp.ref(["n84"], scope()), cgp.ref(["n85"], scope()), cgp.ref(["n86"], scope()), cgp.ref(["n87"], scope()), cgp.ref(["n88"], scope())]);
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n89': 'over' did not evaluate to an array`);
+                const keptIdx = [];
+                const collected = [];
+                if (!h$memberNames)
+                    throw new BehaviorFailure("UNKNOWN_COMPONENT", `component 'memberNames' has no handler (fail-closed)`);
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e200"]: el });
+                    void mscope;
+                    const ports = {
+                        "value": cgp.ref(["$e200", "v"], mscope()),
+                    };
+                    const outcome = await h$memberNames(ports, { nodeId: "n89", component: "memberNames", bound: el });
+                    if ("error" in outcome)
+                        return outcome;
+                    collected.push(outcome.ok);
+                    keptIdx.push(mi);
+                }
+                {
+                    const augmented = [];
+                    let mk = 0;
+                    for (let mj = 0; mj < over.length; mj++) {
+                        const oel = over[mj];
+                        if (mk < keptIdx.length && keptIdx[mk] === mj) {
+                            if (oel === null || typeof oel !== "object" || Array.isArray(oel))
+                                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n89': 'into' requires object elements (element ${mj} is not an object)`);
+                            augmented.push({ ...oel, ["names"]: collected[mk] });
+                            mk++;
+                        }
+                        else {
+                            if (oel === null || typeof oel !== "object" || Array.isArray(oel))
+                                throw new BehaviorFailure("MAP_INTO_ELEMENT_NOT_OBJECT", `map 'n89': 'into' requires object elements (element ${mj} is not an object)`);
+                            augmented.push({ ...oel, ["names"]: null });
+                        }
+                    }
+                    return { ok: augmented };
+                }
+            }
+        },
+        "n90": async () => {
+            {
+                const over = cgp.ref(["n20"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n90': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e201"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.or(() => cgp.not(cgp.ref(["self", "publicOnly"], mscope())), () => cgp.ref(["$e201", "isPublished"], mscope())), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e201"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n91": async () => {
+            {
+                const over = cgp.ref(["n90"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n91': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e202"]: el });
+                    void mscope;
+                    collected.push(((__lv0) => ((__ls0) => ((__lv1) => ((__ls1) => ((__lv2) => ((__ls2) => ((__lv3) => ((__ls3) => cgp.obj([["extensions", () => ((__lv4) => ((__ls4) => cgp.fromEntries(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v67"], __ls4), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e210"], { ...__ls4, "$a131": __fa0, "$e210": __fe0 })])]); }), cgp.foldAppend(cgp.arr([]), cgp.ref(["$v67"], __ls4), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.at(cgp.coalesce(() => cgp.at(cgp.foldAppend(cgp.arr([]), cgp.foldAppend(cgp.arr([]), cgp.ref(["n82", "list"], { ...__ls4, "$a132": __fa0, "$e211": __fe0 }), (__fa2, __fe2) => { if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e204", "p"], { ...{ ...__ls4, "$a132": __fa0, "$e211": __fe0 }, "$a125": __fa2, "$e204": __fe2 }), cgp.ref(["$e202", "path"], { ...{ ...__ls4, "$a132": __fa0, "$e211": __fe0 }, "$a125": __fa2, "$e204": __fe2 })), () => cgp.eq(cgp.ref(["$e204", "m"], { ...{ ...__ls4, "$a132": __fa0, "$e211": __fe0 }, "$a125": __fa2, "$e204": __fe2 }), cgp.ref(["$e202", "method"], { ...{ ...__ls4, "$a132": __fa0, "$e211": __fe0 }, "$a125": __fa2, "$e204": __fe2 }))), () => true, () => false) === true) {
+                                        cgp.arrAppend(__fa2, [cgp.arr([cgp.ref(["$e204"], { ...{ ...__ls4, "$a132": __fa0, "$e211": __fe0 }, "$a125": __fa2, "$e204": __fe2 })])]);
+                                    } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [cgp.arr([cgp.coalesce(() => cgp.at(cgp.ref(["members"], { ...{ ...__ls4, "$a132": __fa0, "$e211": __fe0 }, "$a126": __fa1, "$e205": __fe1 }), cgp.ref(["$e205", "index"], { ...{ ...__ls4, "$a132": __fa0, "$e211": __fe0 }, "$a126": __fa1, "$e205": __fe1 })), () => cgp.obj([]))])]); }), cgp.numberLit(0)), () => cgp.obj([])), cgp.ref(["$e211"], { ...__ls4, "$a132": __fa0, "$e211": __fe0 }))])]); })))({ ...__ls3, "$v67": __lv4 }))(cgp.foldAppend(cgp.arr([]), cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["n89"], __ls3), (__fa1, __fe1) => { if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e206", "p"], { ...__ls3, "$a127": __fa1, "$e206": __fe1 }), cgp.ref(["$e202", "path"], { ...__ls3, "$a127": __fa1, "$e206": __fe1 })), () => cgp.eq(cgp.ref(["$e206", "m"], { ...__ls3, "$a127": __fa1, "$e206": __fe1 }), cgp.ref(["$e202", "method"], { ...__ls3, "$a127": __fa1, "$e206": __fe1 }))), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa1, [cgp.arr([cgp.ref(["$e206"], { ...__ls3, "$a127": __fa1, "$e206": __fe1 })])]);
+                            } }), cgp.numberLit(0)), "names"), () => cgp.arr([])), (__fa0, __fe0) => { if (cgp.cond(() => cgp.startsWith(cgp.ref(["$e207"], { ...__ls3, "$a128": __fa0, "$e207": __fe0 }), "x-"), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e207"], { ...__ls3, "$a128": __fa0, "$e207": __fe0 })])]);
+                            } }))], ["httpMethod", () => cgp.ref(["$e202", "httpMethod"], __ls3)], ["inputType", () => cgp.ref(["$e202", "inputType"], __ls3)], ["isPublished", () => cgp.ref(["$e202", "isPublished"], __ls3)], ["name", () => cgp.ref(["$e202", "serviceMethod"], __ls3)], ["parameters", () => cgp.foldAppend(cgp.arr([]), cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["$v0"], __ls3), (__fa1, __fe1) => { if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e208", "path"], { ...__ls3, "$a129": __fa1, "$e208": __fe1 }), cgp.ref(["$e202", "path"], { ...__ls3, "$a129": __fa1, "$e208": __fe1 })), () => cgp.eq(cgp.ref(["$e208", "method"], { ...__ls3, "$a129": __fa1, "$e208": __fe1 }), cgp.ref(["$e202", "method"], { ...__ls3, "$a129": __fa1, "$e208": __fe1 }))), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa1, [cgp.arr([cgp.ref(["$e208"], { ...__ls3, "$a129": __fa1, "$e208": __fe1 })])]);
+                            } }), cgp.numberLit(0)), "parameters"), () => cgp.arr([])), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.join(cgp.ref(["$e209"], { ...__ls3, "$a130": __fa0, "$e209": __fe0 }), "\n")])]); })], ["path", () => cgp.ref(["$e202", "path"], __ls3)], ["requestBodySchema", () => cgp.coalesce(() => cgp.refOpt(["$v63", "body"], __ls3), () => null)], ["returnType", () => cgp.coalesce(() => cgp.ref(["$v64"], __ls3), () => cgp.coalesce(() => cgp.ref(["$v65"], __ls3), () => "void"))], ["returnTypeStr", () => cgp.cond(() => cgp.ne(cgp.ref(["$v64"], __ls3), null), () => cgp.concat(["AsyncIterable<", cgp.ref(["$v64"], __ls3), ">"]), () => cgp.concat(["Promise<", cgp.coalesce(() => cgp.ref(["$v65"], __ls3), () => "void"), ">"]))], ["service", () => cgp.ref(["$e202", "service"], __ls3)]]))({ ...__ls2, "$v65": __lv3 }))(cgp.coalesce(() => cgp.refOpt(["$v63", "response"], __ls2), () => null)))({ ...__ls1, "$v64": __lv2 }))(cgp.coalesce(() => cgp.refOpt(["$v63", "event"], __ls1), () => null)))({ ...__ls0, "$v63": __lv1 }))(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["n15"], __ls0), (__fa0, __fe0) => { if (cgp.cond(() => cgp.and(() => cgp.eq(cgp.ref(["$e203", "p"], { ...__ls0, "$a124": __fa0, "$e203": __fe0 }), cgp.ref(["$e202", "path"], { ...__ls0, "$a124": __fa0, "$e203": __fe0 })), () => cgp.eq(cgp.ref(["$e203", "m"], { ...__ls0, "$a124": __fa0, "$e203": __fe0 }), cgp.ref(["$e202", "method"], { ...__ls0, "$a124": __fa0, "$e203": __fe0 }))), () => true, () => false) === true) {
+                        cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e203"], { ...__ls0, "$a124": __fa0, "$e203": __fe0 })])]);
+                    } }), cgp.numberLit(0)), "names"), () => null)))({ ...mscope(), "$v0": __lv0 }))(cgp.cond(() => cgp.gt(cgp.len(cgp.ref(["document"], mscope())), cgp.numberLit(0)), () => cgp.coalesce(() => cgp.getOpt(cgp.getOpt(cgp.at(cgp.ref(["document"], mscope()), cgp.numberLit(0)), "resolvedOperations"), "operations"), () => cgp.arr([])), () => cgp.arr([]))));
+                }
+                return { ok: collected };
+            }
+        },
+        "n92": async () => {
+            return { ok: cgp.sortStr(cgp.foldAppend(cgp.arr([]), cgp.ref(["n91"], scope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a133"], { ...scope(), "$a133": __fa0, "$e212": __fe0 }), cgp.ref(["$e212", "service"], { ...scope(), "$a133": __fa0, "$e212": __fe0 })), () => true, () => false) === false) {
+                    cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e212", "service"], { ...scope(), "$a133": __fa0, "$e212": __fe0 })])]);
+                } })) };
+        },
+        "n93": async () => {
+            {
+                const over = cgp.ref(["n92"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n93': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e213"]: el });
+                    void mscope;
+                    collected.push(((__lv0) => ((__ls0) => cgp.obj([["imports", () => cgp.sortStr(cgp.foldAppend(cgp.arr([]), cgp.fold(cgp.arr([]), cgp.ref(["$v68"], __ls0), (__fa1, __fe1) => cgp.arrConcat([cgp.ref(["$a136"], { ...__ls0, "$a136": __fa1, "$e216": __fe1 }), cgp.foldAppend(cgp.arr([]), cgp.cond(() => cgp.ne(cgp.ref(["$e216", "returnType"], { ...__ls0, "$a136": __fa1, "$e216": __fe1 }), "void"), () => cgp.arr([cgp.ref(["$e216", "inputType"], { ...__ls0, "$a136": __fa1, "$e216": __fe1 }), cgp.ref(["$e216", "returnType"], { ...__ls0, "$a136": __fa1, "$e216": __fe1 })]), () => cgp.arr([cgp.ref(["$e216", "inputType"], { ...__ls0, "$a136": __fa1, "$e216": __fe1 })])), (__fa2, __fe2) => { if (cgp.cond(() => cgp.not(cgp.includes(cgp.ref(["$a136"], { ...{ ...__ls0, "$a136": __fa1, "$e216": __fe1 }, "$a137": __fa2, "$e217": __fe2 }), cgp.ref(["$e217"], { ...{ ...__ls0, "$a136": __fa1, "$e216": __fe1 }, "$a137": __fa2, "$e217": __fe2 }))), () => true, () => false) === true) {
+                                    cgp.arrAppend(__fa2, [cgp.arr([cgp.ref(["$e217"], { ...{ ...__ls0, "$a136": __fa1, "$e216": __fe1 }, "$a137": __fa2, "$e217": __fe2 })])]);
+                                } })])), (__fa0, __fe0) => { if (cgp.cond(() => cgp.includes(cgp.ref(["$a138"], { ...__ls0, "$a138": __fa0, "$e218": __fe0 }), cgp.ref(["$e218"], { ...__ls0, "$a138": __fa0, "$e218": __fe0 })), () => true, () => false) === false) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e218"], { ...__ls0, "$a138": __fa0, "$e218": __fe0 })])]);
+                            } }))], ["interfaceName", () => cgp.concat([cgp.ref(["$e213"], __ls0), "ServiceApi"])], ["methods", () => cgp.ref(["$v68"], __ls0)], ["serviceName", () => cgp.ref(["$e213"], __ls0)]]))({ ...mscope(), "$v68": __lv0 }))(cgp.foldAppend(cgp.arr([]), cgp.foldAppend(cgp.arr([]), cgp.ref(["n91"], mscope()), (__fa1, __fe1) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e214", "service"], { ...mscope(), "$a134": __fa1, "$e214": __fe1 }), cgp.ref(["$e213"], { ...mscope(), "$a134": __fa1, "$e214": __fe1 })), () => true, () => false) === true) {
+                        cgp.arrAppend(__fa1, [cgp.arr([cgp.ref(["$e214"], { ...mscope(), "$a134": __fa1, "$e214": __fe1 })])]);
+                    } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.arr([cgp.obj([["extensions", () => cgp.ref(["$e215", "extensions"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["httpMethod", () => cgp.ref(["$e215", "httpMethod"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["inputType", () => cgp.ref(["$e215", "inputType"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["isPublished", () => cgp.ref(["$e215", "isPublished"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["name", () => cgp.ref(["$e215", "name"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["parameters", () => cgp.ref(["$e215", "parameters"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["path", () => cgp.ref(["$e215", "path"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["requestBodySchema", () => cgp.ref(["$e215", "requestBodySchema"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["returnType", () => cgp.ref(["$e215", "returnType"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })], ["returnTypeStr", () => cgp.ref(["$e215", "returnTypeStr"], { ...mscope(), "$a135": __fa0, "$e215": __fe0 })]])])]); })));
+                }
+                return { ok: collected };
+            }
+        },
+        "n94": async () => {
+            {
+                const over = cgp.ref(["n92"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n94': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e219"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["key", () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["n20"], mscope()), (__fa0, __fe0) => { if (cgp.cond(() => cgp.eq(cgp.ref(["$e220", "service"], { ...mscope(), "$a139": __fa0, "$e220": __fe0 }), cgp.ref(["$e219"], { ...mscope(), "$a139": __fa0, "$e220": __fe0 })), () => true, () => false) === true) {
+                                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e220"], { ...mscope(), "$a139": __fa0, "$e220": __fe0 })])]);
+                            } }), cgp.numberLit(0)), "serviceKey"), () => "")], ["name", () => cgp.ref(["$e219"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n95": async () => {
+            {
+                const over = cgp.ref(["n20"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n95': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e222"]: el });
+                    void mscope;
+                    collected.push(cgp.obj([["clientInputType", () => cgp.ref(["$e222", "clientInputType"], mscope())], ["clientUrlPattern", () => cgp.ref(["$e222", "clientUrlPattern"], mscope())], ["clientUrlPatternInput", () => cgp.ref(["$e222", "clientUrlPatternInput"], mscope())], ["cookieParams", () => cgp.ref(["$e222", "cookieParams"], mscope())], ["extensionParams", () => cgp.ref(["$e222", "extensionParams"], mscope())], ["extensions", () => cgp.ref(["$e222", "extensions"], mscope())], ["fastifyPath", () => cgp.ref(["$e222", "fastifyPath"], mscope())], ["form", () => cgp.ref(["$e222", "form"], mscope())], ["httpMethod", () => cgp.ref(["$e222", "httpMethod"], mscope())], ["inputType", () => cgp.ref(["$e222", "inputType"], mscope())], ["isPublished", () => cgp.ref(["$e222", "isPublished"], mscope())], ["method", () => cgp.ref(["$e222", "method"], mscope())], ["operationId", () => cgp.ref(["$e222", "operationId"], mscope())], ["parameterSchemas", () => cgp.ref(["$e222", "parameterSchemas"], mscope())], ["paramsType", () => cgp.ref(["$e222", "paramsType"], mscope())], ["path", () => cgp.ref(["$e222", "path"], mscope())], ["pathParams", () => cgp.ref(["$e222", "pathParams"], mscope())], ["queryParams", () => cgp.ref(["$e222", "queryParams"], mscope())], ["requestBody", () => cgp.ref(["$e222", "requestBody"], mscope())], ["requestType", () => cgp.ref(["$e222", "requestType"], mscope())], ["responseSchemas", () => cgp.ref(["$e222", "responseSchemas"], mscope())], ["responseType", () => cgp.ref(["$e222", "responseType"], mscope())], ["responses", () => cgp.ref(["$e222", "responses"], mscope())], ["service", () => cgp.ref(["$e222", "service"], mscope())], ["serviceKey", () => cgp.ref(["$e222", "serviceKey"], mscope())], ["serviceMethod", () => cgp.ref(["$e222", "serviceMethod"], mscope())], ["stream", () => cgp.ref(["$e222", "stream"], mscope())], ["successStatus", () => cgp.ref(["$e222", "successStatus"], mscope())], ["summary", () => cgp.ref(["$e222", "summary"], mscope())], ["tags", () => cgp.ref(["$e222", "tags"], mscope())], ["typeNameBase", () => cgp.ref(["$e222", "typeNameBase"], mscope())]]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n96": async () => {
+            {
+                const over = cgp.ref(["n23"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n96': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e223"]: el });
+                    void mscope;
+                    collected.push(cgp.concat([cgp.ref(["$e223", "name"], mscope()), "ServiceApi"]));
+                }
+                return { ok: collected };
+            }
+        },
+        "n97": async () => {
+            {
+                const over = cgp.ref(["n20"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n97': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e224"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.or(() => cgp.gt(cgp.len(cgp.ref(["$e224", "cookieParams"], mscope())), cgp.numberLit(0)), () => cgp.gt(cgp.len(cgp.ref(["$e224", "extensions"], mscope())), cgp.numberLit(0))), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e224"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n98": async () => {
+            {
+                const over = cgp.ref(["n20"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n98': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e225"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.ne(cgp.ref(["$e225", "stream"], mscope()), null), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e225"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n99": async () => {
+            {
+                const over = cgp.ref(["n20"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n99': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e226"]: el });
+                    void mscope;
+                    if (cgp.cond(() => cgp.ne(cgp.ref(["$e226", "form"], mscope()), null), () => true, () => false) !== true)
+                        continue;
+                    collected.push(cgp.ref(["$e226"], mscope()));
+                }
+                return { ok: collected };
+            }
+        },
+        "n100": async () => {
+            {
+                const over = cgp.ref(["n81"], scope());
+                if (!Array.isArray(over))
+                    throw new BehaviorFailure("MAP_OVER_NOT_ARRAY", `map 'n100': 'over' did not evaluate to an array`);
+                const collected = [];
+                for (let mi = 0; mi < over.length; mi++) {
+                    const el = over[mi];
+                    const mscope = () => ({ ...scope(), ["$e227"]: el });
+                    void mscope;
+                    collected.push(cgp.ref(["$e227", "screen"], mscope()));
                 }
                 return { ok: collected };
             }
@@ -3522,7 +3960,8 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
                 34,
                 35,
                 54,
-                56
+                56,
+                83
             ],
             [
                 2,
@@ -3541,7 +3980,12 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
                 48,
                 55,
                 57,
-                60
+                60,
+                84,
+                85,
+                86,
+                87,
+                88
             ],
             [
                 11,
@@ -3553,7 +3997,8 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
                 47,
                 49,
                 62,
-                64
+                64,
+                89
             ],
             [
                 12,
@@ -3577,7 +4022,8 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
                 16,
                 17,
                 19,
-                52
+                52,
+                82
             ],
             [
                 20,
@@ -3596,21 +4042,26 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
                 72,
                 75,
                 77,
-                82,
-                84,
-                85,
-                86
+                90,
+                95,
+                97,
+                98,
+                99
             ],
             [
                 23,
-                67
+                67,
+                91
             ],
             [
                 68,
-                83
+                92,
+                96
             ],
             [
-                69
+                69,
+                93,
+                94
             ],
             [
                 70
@@ -3624,15 +4075,15 @@ async function run_templateContext_async(h$typeNames, h$routePatterns, h$service
                 81
             ],
             [
-                87
+                100
             ]
         ]
     }, ops, exec, (op) => {
         results[op.id] = unproducedValue(op.relationKind);
     });
-    return ((__lv0) => ((__ls0) => ((__lv1) => ((__ls1) => ((__lv2) => ((__ls2) => cgp.obj([["baseUrl", () => cgp.cond(() => cgp.and(() => cgp.gt(cgp.strLen(cgp.ref(["$v29"], __ls2)), cgp.numberLit(0)), () => cgp.eq(cgp.strSlice(cgp.ref(["$v29"], __ls2), cgp.sub(cgp.strLen(cgp.ref(["$v29"], __ls2)), cgp.numberLit(1)), null), "/")), () => cgp.strSlice(cgp.ref(["$v29"], __ls2), cgp.numberLit(0), cgp.sub(cgp.strLen(cgp.ref(["$v29"], __ls2)), cgp.numberLit(1))), () => cgp.ref(["$v29"], __ls2))], ["error", () => cgp.cond(() => cgp.ne(cgp.ref(["$v27"], __ls2), ""), () => cgp.ref(["$v27"], __ls2), () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["n81"], __ls2), (__fa0, __fe0) => { if (cgp.cond(() => cgp.ne(cgp.ref(["$e191", "error"], { ...__ls2, "$a121": __fa0, "$e191": __fe0 }), ""), () => true, () => false) === true) {
-                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e191"], { ...__ls2, "$a121": __fa0, "$e191": __fe0 })])]);
-            } }), cgp.numberLit(0)), "error"), () => ""))], ["forms", () => cgp.gt(cgp.len(cgp.ref(["n86"], __ls2)), cgp.numberLit(0))], ["readsCookies", () => cgp.gt(cgp.len(cgp.ref(["n84"], __ls2)), cgp.numberLit(0))], ["routes", () => cgp.ref(["n82"], __ls2)], ["schemaNames", () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["n27"], __ls2), cgp.numberLit(0)), "names"), () => cgp.arr([]))], ["schemaTypes", () => cgp.ref(["n24"], __ls2)], ["screens", () => cgp.ref(["n87"], __ls2)], ["serviceTypes", () => cgp.ref(["n83"], __ls2)], ["services", () => cgp.ref(["n23"], __ls2)], ["streams", () => cgp.gt(cgp.len(cgp.ref(["n85"], __ls2)), cgp.numberLit(0))], ["uniqueOverlays", () => cgp.ref(["n25"], __ls2)]]))({ ...__ls1, "$v29": __lv2 }))(cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n28"], __ls1)), cgp.numberLit(0)), () => "", () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["n29"], __ls1), cgp.numberLit(0)), "pathname"), () => cgp.ref(["$v28"], __ls1)))))({ ...__ls0, "$v28": __lv1 }))(cgp.coalesce(() => cgp.wireStr(cgp.getOpt(cgp.getOpt(cgp.at(cgp.ref(["n28"], __ls0), cgp.numberLit(0)), "n"), "url")), () => "")))({ ...scope(), "$v27": __lv0 }))(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["n21"], scope()), cgp.numberLit(0)), "error"), () => ""));
+    return ((__lv0) => ((__ls0) => ((__lv1) => ((__ls1) => ((__lv2) => ((__ls2) => cgp.obj([["baseUrl", () => cgp.cond(() => cgp.and(() => cgp.gt(cgp.strLen(cgp.ref(["$v29"], __ls2)), cgp.numberLit(0)), () => cgp.eq(cgp.strSlice(cgp.ref(["$v29"], __ls2), cgp.sub(cgp.strLen(cgp.ref(["$v29"], __ls2)), cgp.numberLit(1)), null), "/")), () => cgp.strSlice(cgp.ref(["$v29"], __ls2), cgp.numberLit(0), cgp.sub(cgp.strLen(cgp.ref(["$v29"], __ls2)), cgp.numberLit(1))), () => cgp.ref(["$v29"], __ls2))], ["error", () => cgp.cond(() => cgp.ne(cgp.ref(["$v27"], __ls2), ""), () => cgp.ref(["$v27"], __ls2), () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.foldAppend(cgp.arr([]), cgp.ref(["n81"], __ls2), (__fa0, __fe0) => { if (cgp.cond(() => cgp.ne(cgp.ref(["$e221", "error"], { ...__ls2, "$a140": __fa0, "$e221": __fe0 }), ""), () => true, () => false) === true) {
+                cgp.arrAppend(__fa0, [cgp.arr([cgp.ref(["$e221"], { ...__ls2, "$a140": __fa0, "$e221": __fe0 })])]);
+            } }), cgp.numberLit(0)), "error"), () => ""))], ["forms", () => cgp.gt(cgp.len(cgp.ref(["n99"], __ls2)), cgp.numberLit(0))], ["readsCookies", () => cgp.gt(cgp.len(cgp.ref(["n97"], __ls2)), cgp.numberLit(0))], ["routes", () => cgp.ref(["n95"], __ls2)], ["schemaNames", () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["n27"], __ls2), cgp.numberLit(0)), "names"), () => cgp.arr([]))], ["schemaTypes", () => cgp.ref(["n24"], __ls2)], ["screens", () => cgp.ref(["n100"], __ls2)], ["serviceIndex", () => cgp.ref(["n94"], __ls2)], ["serviceInterfaces", () => cgp.ref(["n93"], __ls2)], ["serviceTypes", () => cgp.ref(["n96"], __ls2)], ["services", () => cgp.ref(["n23"], __ls2)], ["streams", () => cgp.gt(cgp.len(cgp.ref(["n98"], __ls2)), cgp.numberLit(0))], ["uniqueOverlays", () => cgp.ref(["n25"], __ls2)]]))({ ...__ls1, "$v29": __lv2 }))(cgp.cond(() => cgp.eq(cgp.len(cgp.ref(["n28"], __ls1)), cgp.numberLit(0)), () => "", () => cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["n29"], __ls1), cgp.numberLit(0)), "pathname"), () => cgp.ref(["$v28"], __ls1)))))({ ...__ls0, "$v28": __lv1 }))(cgp.coalesce(() => cgp.wireStr(cgp.getOpt(cgp.getOpt(cgp.at(cgp.ref(["n28"], __ls0), cgp.numberLit(0)), "n"), "url")), () => "")))({ ...scope(), "$v27": __lv0 }))(cgp.coalesce(() => cgp.getOpt(cgp.at(cgp.ref(["n21"], scope()), cgp.numberLit(0)), "error"), () => ""));
 }
 function bind_templateContext(handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
@@ -3701,10 +4152,10 @@ export function typedView_templateContext(_scope) {
     return __out;
 }
 
-export const digest = "sha256:935fc914c56955b664321f69d8b72ff2b6e1d4b0292981fedb29322a2dd40f78";
+export const digest = "sha256:7bc03d602ec7cad01e44c8d36a31a688489114816d8c0acf6050d85727a2b574";
 export const className = "TemplateInput";
-export const methods = [{"method":"templateContext","behavior":"templateContext","kind":"operation","effective":true,"definedIn":{"id":"micro.template","version":"1.0.0","digest":"sha256:884c400fcb35f57551febf8cd9e855b2455017f789dfc749f21b09f0edb51f64"},"relations":["document","nodes","members"],"path":"contracts/micro-template.contract.yaml#/behaviors/templateContext"}];
-export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Members",{"kind":"record","value":{"kind":"ref","name":"WireValue"}}],["OpenApiDocument",{"kind":"object","members":[["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["info",{"shape":{"kind":"object","members":[["title",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["version",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["paths",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["responses",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["parameters",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["requestBodies",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}],["OpenApiNode",{"kind":"object","members":[["x-micro-contracts-node",{"shape":{"kind":"value"},"optional":false}],["x-micro-contracts-node-path",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-method",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-index",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-status",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-media",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-component",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-property",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-root",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-rest",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-file",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-at",{"shape":{"kind":"value"},"optional":true}],["get",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["post",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["put",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["patch",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["delete",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["parameters",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["parameter",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["requestBody",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["responses",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["$ref",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["in",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["content",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-stream-event",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["propertyName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["format",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["contentEncoding",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["contentMediaType",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["nullable",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["properties",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["allOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["oneOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["anyOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["const",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["enum",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["items",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["operationId",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-service",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-method",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-published",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-non-exportable",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-private",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-id",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-const",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-events",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-event",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-interactions",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["summary",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["description",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-back-navigation",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-view-model",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["security",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["params",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tags",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["schemas",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["url",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["TemplateInput",{"kind":"object","members":[["screen",{"shape":{"kind":"value"},"optional":false}],["overlays",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["marker",{"shape":{"kind":"value"},"optional":true}],["appliesTo",{"shape":{"kind":"array","element":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["in",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tsType",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}],["OpenApiDocument$resolvedOperations",{"kind":"object","members":[["resolvedOperations",{"shape":{"kind":"object","members":[["operations",{"shape":{"kind":"array","element":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["present",{"shape":{"kind":"value"},"optional":false}],["error",{"shape":{"kind":"value"},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"array","element":{"kind":"value"}}},"optional":false}],["requestBody",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["responses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["at",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}],["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["mediaType",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["object",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["files",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["many",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["format",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["discriminator",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":false}],["success",{"shape":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["status",{"shape":{"kind":"int"},"optional":false}],["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["mediaType",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["object",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["files",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["many",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["format",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["discriminator",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":false}]],"extends":[]},"optional":false}],["otherResponses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["json",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"object","members":[["at",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["pre",{"shape":{"kind":"value"},"optional":false}],["post",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["OpenApiDocument"]}],["Self",{"kind":"ref","name":"TemplateInput"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}],["ParameterLocation",{"kind":"value"}],["NamedOperation",{"kind":"object","members":[["x-micro-contracts-service",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-method",{"shape":{"kind":"value"},"optional":true}],["operationId",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["NamedParameter",{"kind":"object","members":[["in",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["NamedResolved",{"kind":"object","members":[["parameters",{"shape":{"kind":"array","element":{"kind":"ref","name":"P"}},"optional":false}],["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"value"},"optional":true}],["files",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["success",{"shape":{"kind":"object","members":[["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"value"},"optional":true}],["event",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]},"optional":false}],["otherResponses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["body",{"shape":{"kind":"object","members":[["schema",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}],["SchemaRef",{"kind":"value"}],["OperationShape",{"kind":"object","members":[["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["operationId",{"shape":{"kind":"value"},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"ref","name":"NamedParameter"}},"optional":false}],["body",{"shape":{"kind":"object","members":[["ref",{"shape":{"kind":"ref","name":"SchemaRef"},"optional":false}],["formWithFiles",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":false}],["response",{"shape":{"kind":"object","members":[["ref",{"shape":{"kind":"ref","name":"SchemaRef"},"optional":false}]],"extends":[]},"optional":false}],["event",{"shape":{"kind":"object","members":[["ref",{"shape":{"kind":"ref","name":"SchemaRef"},"optional":false}]],"extends":[]},"optional":false}],["otherResponses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["ref",{"shape":{"kind":"ref","name":"SchemaRef"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}],["OperationNames",{"kind":"object","members":[["base",{"shape":{"kind":"value"},"optional":false}],["input",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"value"},"optional":false}],["parameterSchemas",{"shape":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["query",{"shape":{"kind":"value"},"optional":false}],["header",{"shape":{"kind":"value"},"optional":false}],["cookie",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":false}],["clientInput",{"shape":{"kind":"value"},"optional":false}],["cookies",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["body",{"shape":{"kind":"value"},"optional":false}],["form",{"shape":{"kind":"value"},"optional":false}],["response",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"value"},"optional":false}],["otherTypes",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":false}]],"extends":[]}],["RoutePatterns",{"kind":"object","members":[["fastifyPath",{"shape":{"kind":"value"},"optional":false}],["clientUrlPattern",{"shape":{"kind":"value"},"optional":false}],["clientUrlPatternInput",{"shape":{"kind":"value"},"optional":false}],["defaultOperationId",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["MicroNaming.typeNames",{"params":[["operation",{"kind":"ref","name":"OperationShape"}]],"result":{"kind":"ref","name":"OperationNames"}}],["MicroNaming.routePatterns",{"params":[["path",{"kind":"value"}],["method",{"kind":"value"}]],"result":{"kind":"ref","name":"RoutePatterns"}}],["MicroNaming.serviceKey",{"params":[["service",{"kind":"value"}]],"result":{"kind":"value"}}],["MicroNaming.statusKey",{"params":[["statusCode",{"kind":"value"}]],"result":{"kind":"value"}}],["MicroNaming.pathParams",{"params":[["route",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["MicroNaming.refName",{"params":[["reference",{"kind":"value"}]],"result":{"kind":"value"}}],["TemplateInput.templateContext",{"params":[["self",{"kind":"ref","name":"Self"}],["document",{"kind":"array","element":{"kind":"ref","name":"OpenApiDocument$resolvedOperations"}}],["nodes",{"kind":"array","element":{"kind":"ref","name":"OpenApiNode"}}],["members",{"kind":"array","element":{"kind":"ref","name":"Members"}}]],"result":{"kind":"object","members":[["error",{"shape":{"kind":"value"},"optional":false}],["routes",{"shape":{"kind":"array","element":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["fastifyPath",{"shape":{"kind":"value"},"optional":false}],["clientUrlPattern",{"shape":{"kind":"value"},"optional":false}],["clientUrlPatternInput",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["httpMethod",{"shape":{"kind":"value"},"optional":false}],["operationId",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["serviceKey",{"shape":{"kind":"value"},"optional":false}],["serviceMethod",{"shape":{"kind":"value"},"optional":false}],["summary",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}],["isPublished",{"shape":{"kind":"value"},"optional":false}],["extensions",{"shape":{"kind":"array","element":{"kind":"object","members":[["marker",{"shape":{"kind":"value"},"optional":true}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["extensionParams",{"shape":{"kind":"array","element":{"kind":"object","members":[["extensionName",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["location",{"shape":{"kind":"value"},"optional":false}],["tsType",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["queryParams",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["pathParams",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["cookieParams",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["parameterSchemas",{"shape":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":true}],["query",{"shape":{"kind":"value"},"optional":true}],["header",{"shape":{"kind":"value"},"optional":true}],["cookie",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["requestBody",{"shape":{"kind":"object","members":[["schemaName",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":true}],["form",{"shape":{"kind":"object","members":[["schemaName",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["files",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["many",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]},"optional":true}],["responses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["schemaName",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}],["responseSchemas",{"shape":{"kind":"array","element":{"kind":"object","members":[["status",{"shape":{"kind":"value"},"optional":false}],["schemaName",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["typeNameBase",{"shape":{"kind":"value"},"optional":false}],["successStatus",{"shape":{"kind":"int"},"optional":false}],["stream",{"shape":{"kind":"object","members":[["format",{"shape":{"kind":"value"},"optional":false}],["mediaType",{"shape":{"kind":"value"},"optional":false}],["eventType",{"shape":{"kind":"value"},"optional":false}],["discriminator",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":true}],["responseType",{"shape":{"kind":"value"},"optional":false}],["requestType",{"shape":{"kind":"value"},"optional":true}],["paramsType",{"shape":{"kind":"value"},"optional":true}],["inputType",{"shape":{"kind":"value"},"optional":false}],["clientInputType",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["services",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["key",{"shape":{"kind":"value"},"optional":false}],["methods",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}],["serviceTypes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["schemaTypes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["schemaNames",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["uniqueOverlays",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"array","element":{"kind":"object","members":[["extensionName",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["location",{"shape":{"kind":"value"},"optional":false}],["tsType",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}],["readsCookies",{"shape":{"kind":"value"},"optional":false}],["streams",{"shape":{"kind":"value"},"optional":false}],["forms",{"shape":{"kind":"value"},"optional":false}],["baseUrl",{"shape":{"kind":"value"},"optional":false}],["screens",{"shape":{"kind":"array","element":{"kind":"object","members":[["route",{"shape":{"kind":"value"},"optional":false}],["screenConst",{"shape":{"kind":"value"},"optional":false}],["screenId",{"shape":{"kind":"value"},"optional":false}],["screenName",{"shape":{"kind":"value"},"optional":false}],["operationId",{"shape":{"kind":"value"},"optional":false}],["supportsBack",{"shape":{"kind":"value"},"optional":false}],["viewModelSchema",{"shape":{"kind":"value"},"optional":false}],["links",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["targetRoute",{"shape":{"kind":"value"},"optional":false}],["targetOperationId",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["events",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}],["screenEvent",{"shape":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["actions",{"shape":{"kind":"array","element":{"kind":"object","members":[["method",{"shape":{"kind":"value"},"optional":false}],["operationId",{"shape":{"kind":"value"},"optional":false}],["summary",{"shape":{"kind":"value"},"optional":false}],["schemaRef",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["interactions",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["extras",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}},"optional":false}],["pathParams",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["requiresAuth",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}}]]};
+export const methods = [{"method":"templateContext","behavior":"templateContext","kind":"operation","effective":true,"definedIn":{"id":"micro.template","version":"1.0.0","digest":"sha256:824668dc45322998135691a65743bfb17158d1e68898f6a6556502cd3127150e"},"relations":["document","nodes","members"],"path":"contracts/micro-template.contract.yaml#/behaviors/templateContext"}];
+export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Members",{"kind":"record","value":{"kind":"ref","name":"WireValue"}}],["OpenApiDocument",{"kind":"object","members":[["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["info",{"shape":{"kind":"object","members":[["title",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["version",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["paths",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["responses",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["parameters",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["requestBodies",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}],["OpenApiNode",{"kind":"object","members":[["x-micro-contracts-node",{"shape":{"kind":"value"},"optional":false}],["x-micro-contracts-node-path",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-method",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-index",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-status",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-media",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-component",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-property",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-root",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-rest",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-file",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-at",{"shape":{"kind":"value"},"optional":true}],["get",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["post",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["put",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["patch",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["delete",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["parameters",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["parameter",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["requestBody",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["responses",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["$ref",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["in",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["content",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-stream-event",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["propertyName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["format",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["contentEncoding",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["contentMediaType",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["nullable",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["properties",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["allOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["oneOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["anyOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["const",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["enum",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["items",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["operationId",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-service",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-method",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-published",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-non-exportable",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-private",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-id",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-const",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-events",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-event",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-interactions",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["summary",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["description",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-back-navigation",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-view-model",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["security",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["params",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tags",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["schemas",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["url",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["TemplateInput",{"kind":"object","members":[["publicOnly",{"shape":{"kind":"value"},"optional":false}],["screen",{"shape":{"kind":"value"},"optional":false}],["overlays",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["marker",{"shape":{"kind":"value"},"optional":true}],["appliesTo",{"shape":{"kind":"array","element":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["in",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tsType",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}],["OpenApiDocument$resolvedOperations",{"kind":"object","members":[["resolvedOperations",{"shape":{"kind":"object","members":[["operations",{"shape":{"kind":"array","element":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["present",{"shape":{"kind":"value"},"optional":false}],["error",{"shape":{"kind":"value"},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"array","element":{"kind":"value"}}},"optional":false}],["requestBody",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["responses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["at",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}],["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["mediaType",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["object",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["files",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["many",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["format",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["discriminator",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":false}],["success",{"shape":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["status",{"shape":{"kind":"int"},"optional":false}],["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["mediaType",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["object",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["files",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["many",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["format",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["discriminator",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":false}]],"extends":[]},"optional":false}],["otherResponses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["json",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"object","members":[["at",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["pre",{"shape":{"kind":"value"},"optional":false}],["post",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["OpenApiDocument"]}],["Self",{"kind":"ref","name":"TemplateInput"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}],["ParameterLocation",{"kind":"value"}],["NamedOperation",{"kind":"object","members":[["x-micro-contracts-service",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-method",{"shape":{"kind":"value"},"optional":true}],["operationId",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}],["NamedParameter",{"kind":"object","members":[["in",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["NamedResolved",{"kind":"object","members":[["parameters",{"shape":{"kind":"array","element":{"kind":"ref","name":"P"}},"optional":false}],["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"value"},"optional":true}],["files",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["success",{"shape":{"kind":"object","members":[["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"value"},"optional":true}],["event",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]},"optional":false}],["otherResponses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["body",{"shape":{"kind":"object","members":[["schema",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}],["SchemaRef",{"kind":"value"}],["OperationShape",{"kind":"object","members":[["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["operationId",{"shape":{"kind":"value"},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"ref","name":"NamedParameter"}},"optional":false}],["body",{"shape":{"kind":"object","members":[["ref",{"shape":{"kind":"ref","name":"SchemaRef"},"optional":false}],["formWithFiles",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":false}],["response",{"shape":{"kind":"object","members":[["ref",{"shape":{"kind":"ref","name":"SchemaRef"},"optional":false}]],"extends":[]},"optional":false}],["event",{"shape":{"kind":"object","members":[["ref",{"shape":{"kind":"ref","name":"SchemaRef"},"optional":false}]],"extends":[]},"optional":false}],["otherResponses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["ref",{"shape":{"kind":"ref","name":"SchemaRef"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}],["OperationNames",{"kind":"object","members":[["base",{"shape":{"kind":"value"},"optional":false}],["input",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"value"},"optional":false}],["parameterSchemas",{"shape":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["query",{"shape":{"kind":"value"},"optional":false}],["header",{"shape":{"kind":"value"},"optional":false}],["cookie",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":false}],["clientInput",{"shape":{"kind":"value"},"optional":false}],["cookies",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["body",{"shape":{"kind":"value"},"optional":false}],["form",{"shape":{"kind":"value"},"optional":false}],["response",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"value"},"optional":false}],["otherTypes",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":false}]],"extends":[]}],["RoutePatterns",{"kind":"object","members":[["fastifyPath",{"shape":{"kind":"value"},"optional":false}],["clientUrlPattern",{"shape":{"kind":"value"},"optional":false}],["clientUrlPatternInput",{"shape":{"kind":"value"},"optional":false}],["defaultOperationId",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["MicroNaming.typeNames",{"params":[["operation",{"kind":"ref","name":"OperationShape"}]],"result":{"kind":"ref","name":"OperationNames"}}],["MicroNaming.routePatterns",{"params":[["path",{"kind":"value"}],["method",{"kind":"value"}]],"result":{"kind":"ref","name":"RoutePatterns"}}],["MicroNaming.serviceKey",{"params":[["service",{"kind":"value"}]],"result":{"kind":"value"}}],["MicroNaming.statusKey",{"params":[["statusCode",{"kind":"value"}]],"result":{"kind":"value"}}],["MicroNaming.pathParams",{"params":[["route",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["MicroNaming.refName",{"params":[["reference",{"kind":"value"}]],"result":{"kind":"value"}}],["TemplateInput.templateContext",{"params":[["self",{"kind":"ref","name":"Self"}],["document",{"kind":"array","element":{"kind":"ref","name":"OpenApiDocument$resolvedOperations"}}],["nodes",{"kind":"array","element":{"kind":"ref","name":"OpenApiNode"}}],["members",{"kind":"array","element":{"kind":"ref","name":"Members"}}]],"result":{"kind":"object","members":[["error",{"shape":{"kind":"value"},"optional":false}],["routes",{"shape":{"kind":"array","element":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["fastifyPath",{"shape":{"kind":"value"},"optional":false}],["clientUrlPattern",{"shape":{"kind":"value"},"optional":false}],["clientUrlPatternInput",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["httpMethod",{"shape":{"kind":"value"},"optional":false}],["operationId",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["serviceKey",{"shape":{"kind":"value"},"optional":false}],["serviceMethod",{"shape":{"kind":"value"},"optional":false}],["summary",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tags",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}],["isPublished",{"shape":{"kind":"value"},"optional":false}],["extensions",{"shape":{"kind":"array","element":{"kind":"object","members":[["marker",{"shape":{"kind":"value"},"optional":true}],["value",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["extensionParams",{"shape":{"kind":"array","element":{"kind":"object","members":[["extensionName",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["location",{"shape":{"kind":"value"},"optional":false}],["tsType",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["queryParams",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["pathParams",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["cookieParams",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["parameterSchemas",{"shape":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":true}],["query",{"shape":{"kind":"value"},"optional":true}],["header",{"shape":{"kind":"value"},"optional":true}],["cookie",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["requestBody",{"shape":{"kind":"object","members":[["schemaName",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":true}],["form",{"shape":{"kind":"object","members":[["schemaName",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["files",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["many",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]},"optional":true}],["responses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["schemaName",{"shape":{"kind":"value"},"optional":true}]],"extends":[]}},"optional":false}],["responseSchemas",{"shape":{"kind":"array","element":{"kind":"object","members":[["status",{"shape":{"kind":"value"},"optional":false}],["schemaName",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["typeNameBase",{"shape":{"kind":"value"},"optional":false}],["successStatus",{"shape":{"kind":"int"},"optional":false}],["stream",{"shape":{"kind":"object","members":[["format",{"shape":{"kind":"value"},"optional":false}],["mediaType",{"shape":{"kind":"value"},"optional":false}],["eventType",{"shape":{"kind":"value"},"optional":false}],["discriminator",{"shape":{"kind":"value"},"optional":false}]],"extends":[]},"optional":true}],["responseType",{"shape":{"kind":"value"},"optional":false}],["requestType",{"shape":{"kind":"value"},"optional":true}],["paramsType",{"shape":{"kind":"value"},"optional":true}],["inputType",{"shape":{"kind":"value"},"optional":false}],["clientInputType",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["services",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["key",{"shape":{"kind":"value"},"optional":false}],["methods",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}],["serviceTypes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["schemaTypes",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["schemaNames",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["uniqueOverlays",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"array","element":{"kind":"object","members":[["extensionName",{"shape":{"kind":"value"},"optional":false}],["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["location",{"shape":{"kind":"value"},"optional":false}],["tsType",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}],["readsCookies",{"shape":{"kind":"value"},"optional":false}],["streams",{"shape":{"kind":"value"},"optional":false}],["forms",{"shape":{"kind":"value"},"optional":false}],["baseUrl",{"shape":{"kind":"value"},"optional":false}],["screens",{"shape":{"kind":"array","element":{"kind":"object","members":[["route",{"shape":{"kind":"value"},"optional":false}],["screenConst",{"shape":{"kind":"value"},"optional":false}],["screenId",{"shape":{"kind":"value"},"optional":false}],["screenName",{"shape":{"kind":"value"},"optional":false}],["operationId",{"shape":{"kind":"value"},"optional":false}],["supportsBack",{"shape":{"kind":"value"},"optional":false}],["viewModelSchema",{"shape":{"kind":"value"},"optional":false}],["links",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["targetRoute",{"shape":{"kind":"value"},"optional":false}],["targetOperationId",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["events",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}],["screenEvent",{"shape":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["actions",{"shape":{"kind":"array","element":{"kind":"object","members":[["method",{"shape":{"kind":"value"},"optional":false}],["operationId",{"shape":{"kind":"value"},"optional":false}],["summary",{"shape":{"kind":"value"},"optional":false}],["schemaRef",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}},"optional":false}],["interactions",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["description",{"shape":{"kind":"value"},"optional":false}],["event",{"shape":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"value"},"optional":false}],["params",{"shape":{"kind":"record","value":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["extras",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}},"optional":false}],["pathParams",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["requiresAuth",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["serviceInterfaces",{"shape":{"kind":"array","element":{"kind":"object","members":[["serviceName",{"shape":{"kind":"value"},"optional":false}],["interfaceName",{"shape":{"kind":"value"},"optional":false}],["methods",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["inputType",{"shape":{"kind":"value"},"optional":false}],["returnType",{"shape":{"kind":"value"},"optional":false}],["returnTypeStr",{"shape":{"kind":"value"},"optional":false}],["httpMethod",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"value"},"optional":false}],["isPublished",{"shape":{"kind":"value"},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["requestBodySchema",{"shape":{"kind":"value"},"optional":true}],["extensions",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}},"optional":false}],["imports",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}],["serviceIndex",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["key",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}}]]};
 export const leafMethods = [{"className":"Std","method":"findCycle","params":["edges"]},{"className":"Std","method":"cycleClosingEdges","params":["edges"]},{"className":"Std","method":"matches","params":["value","pattern"]},{"className":"Std","method":"anyMatches","params":["values","pattern"]},{"className":"Std","method":"schemaProblems","params":["schema","value"]},{"className":"Std","method":"metaSchemaProblems","params":["schema","defaultDialect"]},{"className":"Std","method":"flattenAllOf","params":["schema"]},{"className":"Std","method":"schemaLint","params":["schema"]},{"className":"Std","method":"schemaProperties","params":["schema"]},{"className":"Std","method":"memberNames","params":["value"]},{"className":"Std","method":"jsonText","params":["value"]},{"className":"Std","method":"urlPathname","params":["url"]},{"className":"MicroNaming","method":"typeNames","params":["operation"]},{"className":"MicroNaming","method":"routePatterns","params":["path","method"]},{"className":"MicroNaming","method":"serviceKey","params":["service"]},{"className":"MicroNaming","method":"statusKey","params":["statusCode"]},{"className":"MicroNaming","method":"pathParams","params":["route"]},{"className":"MicroNaming","method":"refName","params":["reference"]}];
 export const leafClasses = (() => {
   const classes = {};
@@ -4115,7 +4566,7 @@ __decorate([
   return classes;
 })();
 import { contractCheckValue, contractValidator } from "ssot-contracts/check";
-export const schema = {"type":"object","required":["overlays","screen"],"properties":{"screen":{"type":"boolean","description":"The document is that of a screen module (modules.<name>.screen): its screens are read."},"overlays":{"type":"array","description":"The overlays laid over the document, in the order first laid.","items":{"type":"object","required":["name","appliesTo","parameters"],"properties":{"name":{"type":"string","description":"The name of the overlay."},"marker":{"type":"string","description":"The marker its target selects on; absent for $.paths[*][*]."},"appliesTo":{"type":"array","description":"The operations it was laid over.","items":{"type":"object","required":["path","method"],"properties":{"path":{"type":"string"},"method":{"type":"string"}}}},"parameters":{"type":"array","description":"The parameters it injects, as they resolve.","items":{"type":"object","required":["tsType","required"],"properties":{"name":{"description":"The name of the parameter (read as written)."},"in":{"description":"The location of the parameter (read as written)."},"tsType":{"type":"string","description":"The TypeScript type of its value (src/ssot/naming.ts)."},"required":{"type":"boolean"}}}}}}}}};
+export const schema = {"type":"object","required":["overlays","screen","publicOnly"],"properties":{"publicOnly":{"type":"boolean","description":"The service interfaces are those of the published contract: of the published operations only."},"screen":{"type":"boolean","description":"The document is that of a screen module (modules.<name>.screen): its screens are read."},"overlays":{"type":"array","description":"The overlays laid over the document, in the order first laid.","items":{"type":"object","required":["name","appliesTo","parameters"],"properties":{"name":{"type":"string","description":"The name of the overlay."},"marker":{"type":"string","description":"The marker its target selects on; absent for $.paths[*][*]."},"appliesTo":{"type":"array","description":"The operations it was laid over.","items":{"type":"object","required":["path","method"],"properties":{"path":{"type":"string"},"method":{"type":"string"}}}},"parameters":{"type":"array","description":"The parameters it injects, as they resolve.","items":{"type":"object","required":["tsType","required"],"properties":{"name":{"description":"The name of the parameter (read as written)."},"in":{"description":"The location of the parameter (read as written)."},"tsType":{"type":"string","description":"The TypeScript type of its value (src/ssot/naming.ts)."},"required":{"type":"boolean"}}}}}}}}};
 export const codes = {};
 export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
 export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
