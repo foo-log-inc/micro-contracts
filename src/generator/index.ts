@@ -1055,7 +1055,7 @@ export async function buildTemplateContext(
     name: info.name,
     ...(info.marker === undefined ? {} : { marker: info.marker }),
     appliesTo: [...info.appliesTo].map(operationOfKey),
-    parameters: info.injectedParameters.map((param) => ({ name: param.name, in: param.in, tsType: parameterTsType(param), required: Boolean(param.required) })),
+    parameters: info.injectedParameters.map((param) => ({ name: param.name, in: param.in, tsType: parameterTsType(param), required: param.required || false })),
   }));
   const context = await templateOperations<Pick<TemplateContext, 'routes' | 'services' | 'serviceTypes' | 'schemaTypes' | 'schemaNames' | 'uniqueOverlays' | 'readsCookies' | 'streams' | 'forms' | 'baseUrl' | 'screens'>>(
     spec,

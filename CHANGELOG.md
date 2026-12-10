@@ -48,7 +48,6 @@
 - テンプレートの helper のうち、`camelCase`・`pascalCase`・`snakeCase`・`capitalize`・`join` は ssot-contracts の標準の helper の意味になる。`camelCase`・`pascalCase` は `.`・`_`・`-` を区切りに単語をつなぎ（従来は `-`・`_` の後の小文字だけを大文字にした）、`snakeCase` は `.` も `_` にする。`capitalize` は値の無い引数（`null` など）に空の文字列を出力する（従来は `NaN`）。区切りを省いた `{{join list}}` は `, ` で区切る。`length` は object の member の数を数え、文字列には 0 を返す（従来は文字列の長さ）。標準の helper（`inc`・`notEmpty`・`groupBy`・`filterByField`・`coalesce`・`defaultTo`・`typeOf`・`replace`・`concat`・`jsonBlock`・`yamlBlock`・`yamlFrontmatter`・`expand`・`not`）も使える。
 - テンプレートの文脈は JSON の値として渡す。`extensionInfo` の `appliesTo`（従来は `Set`）は空の object になる。
 - テンプレートの文脈と service の interface の service の並びは、名前の code point の順になる（従来は `localeCompare` の順。大文字と小文字が混じる名前で順が変わる）。
-- 画面の event（`screenEvent`、links・actions・interactions の `event`）の `name`・`type`・`params` の値と、画面の `screenId`・`screenConst`・`screenName`・`operationId`、x-interactions の `name`・`description`、actions の `operationId`・`summary` は、文字列として読む（文字列でない値は空の文字列。従来は値をそのまま渡していた）。route の parameter の `required` と、overlay が注入する parameter の `required` は真偽値として読む（従来は真の値をそのまま渡していた）。
 
 - LLM の 4 command は `--adapter claude`・`--adapter openai` か `--show-prompt` を必須にする。`--adapter` を省いた実行（従来の既定の mock）と `--adapter mock`・`--adapter gemini` は、引数の誤り（終了コード 1）になる。
 

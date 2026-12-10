@@ -15,7 +15,7 @@ export interface TemplateOverlay {
   /** The operations it was laid over */
   appliesTo: Array<{ path: string; method: string }>;
   /** The parameters it injects, as they resolve, each with the TypeScript type of its value */
-  parameters: Array<{ name?: unknown; in?: unknown; tsType: string; required: boolean }>;
+  parameters: Array<{ name?: unknown; in?: unknown; tsType: string; required: unknown }>;
 }
 
 /**

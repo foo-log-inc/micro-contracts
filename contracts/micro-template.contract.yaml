@@ -39,7 +39,7 @@ schema:
                 name: { description: The name of the parameter (read as written). }
                 in: { description: The location of the parameter (read as written). }
                 tsType: { type: string, description: The TypeScript type of its value (src/ssot/naming.ts). }
-                required: { type: boolean }
+                required: { description: "Whether it is required, as the overlay writes it (false when absent or false)." }
 relations:
   document: { target: foo.log.contracts.micro.openapi, all: true, cardinality: many, severity: none, with: [resolvedOperations] }
   nodes: { target: foo.log.contracts.micro.node, all: true, cardinality: many, severity: none }
@@ -68,7 +68,7 @@ behaviors:
       and an x-event that names no entry of x-event-defs is the error, the first in the order of the routes, then
       of the screens.
     source: |
-      @behavior static templateContext(self: Self, document: OpenApiDocument$resolvedOperations[], nodes: OpenApiNode[], members: Members[]): { error: string; routes: { path: string; fastifyPath: string; clientUrlPattern: string; clientUrlPatternInput: string; method: string; httpMethod: string; operationId: string; service: string; serviceKey: string; serviceMethod: string; summary?: WireValue; tags: WireValue[]; isPublished: boolean; extensions: { marker?: string | null; value: string }[]; extensionParams: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[]; queryParams: { name?: WireValue; required: boolean }[]; pathParams: { name?: WireValue; required: boolean }[]; cookieParams: { name?: WireValue; required: boolean }[]; parameterSchemas: { path?: string | null; query?: string | null; header?: string | null; cookie?: string | null }; requestBody?: { schemaName: string; required: boolean } | null; form?: { schemaName: string; type: string; required: boolean; files: { name: string; many: boolean }[] } | null; responses: { statusCode: string; schemaName?: string | null }[]; responseSchemas: { status: string; schemaName: string }[]; typeNameBase: string; successStatus: Int; stream?: { format: string; mediaType: string; eventType: string; discriminator: string } | null; responseType: string; requestType?: string | null; paramsType?: string | null; inputType: string; clientInputType: string }[]; services: { name: string; key: string; methods: string[] }[]; serviceTypes: string[]; schemaTypes: string[]; schemaNames: string[]; uniqueOverlays: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[]; readsCookies: boolean; streams: boolean; forms: boolean; baseUrl: string; screens: { route: string; screenConst: string; screenId: string; screenName: string; operationId: string; supportsBack: boolean; viewModelSchema: string; links: { name: string; targetRoute: string; targetOperationId: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[]; events: WireValue[]; screenEvent?: { name: string; type: string; params?: { [k: string]: string } | null } | null; actions: { method: string; operationId: string; summary: string; schemaRef: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[]; interactions: { name: string; description: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null; extras: { [k: string]: WireValue } }[]; pathParams: string[]; requiresAuth: boolean }[]; serviceInterfaces: { serviceName: string; interfaceName: string; methods: { name: string; inputType: string; returnType: string; returnTypeStr: string; httpMethod: string; path: string; isPublished: boolean; parameters: string[]; requestBodySchema?: string | null; extensions: { [k: string]: WireValue } }[]; imports: string[] }[]; serviceIndex: { name: string; key: string }[] } {
+      @behavior static templateContext(self: Self, document: OpenApiDocument$resolvedOperations[], nodes: OpenApiNode[], members: Members[]): { error: string; routes: { path: string; fastifyPath: string; clientUrlPattern: string; clientUrlPatternInput: string; method: string; httpMethod: string; operationId: string; service: string; serviceKey: string; serviceMethod: string; summary?: WireValue; tags: WireValue[]; isPublished: boolean; extensions: { marker?: string | null; value: string }[]; extensionParams: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[]; queryParams: { name?: WireValue; required: WireValue }[]; pathParams: { name?: WireValue; required: WireValue }[]; cookieParams: { name?: WireValue; required: WireValue }[]; parameterSchemas: { path?: string | null; query?: string | null; header?: string | null; cookie?: string | null }; requestBody?: { schemaName: string; required: WireValue } | null; form?: { schemaName: string; type: string; required: WireValue; files: { name: string; many: boolean }[] } | null; responses: { statusCode: string; schemaName?: string | null }[]; responseSchemas: { status: string; schemaName: string }[]; typeNameBase: string; successStatus: Int; stream?: { format: string; mediaType: string; eventType: string; discriminator: string } | null; responseType: string; requestType?: string | null; paramsType?: string | null; inputType: string; clientInputType: string }[]; services: { name: string; key: string; methods: string[] }[]; serviceTypes: string[]; schemaTypes: string[]; schemaNames: string[]; uniqueOverlays: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[]; readsCookies: boolean; streams: boolean; forms: boolean; baseUrl: string; screens: { route: string; screenConst: WireValue; screenId: WireValue; screenName: WireValue; operationId: WireValue; supportsBack: boolean; viewModelSchema: string; links: { name: string; targetRoute: string; targetOperationId: WireValue; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null }[]; events: WireValue[]; screenEvent?: { name: WireValue; type: WireValue; params?: WireValue | null } | null; actions: { method: string; operationId: WireValue; summary: WireValue; schemaRef: string; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null }[]; interactions: { name: WireValue; description: WireValue; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null; extras: { [k: string]: WireValue } }[]; pathParams: string[]; requiresAuth: boolean }[]; serviceInterfaces: { serviceName: string; interfaceName: string; methods: { name: string; inputType: string; returnType: string; returnTypeStr: string; httpMethod: string; path: string; isPublished: boolean; parameters: string[]; requestBodySchema?: string | null; extensions: { [k: string]: WireValue } }[]; imports: string[] }[]; serviceIndex: { name: string; key: string }[] } {
         const operations = document.length > 0 ? (document[0]?.resolvedOperations.operations ?? []) : [];
         // Each object at its position: the position of a parameter, a request body, the schema of a body and the event
         // of a stream, the names of its position joined by a line feed (as resolvedOperations names a position).
@@ -88,11 +88,11 @@ behaviors:
           name: x.n.name,
           location: Wire.asString(x.n["in"]) ?? "",
           locationIs: Wire.typeOf(x.n["in"]) === "string",
-          required: Wire.typeOf(x.n.required) === "object" || Wire.typeOf(x.n.required) === "array" || Wire.asBool(x.n.required) === true || (Wire.asFloat(x.n.required) ?? 0.0) !== 0.0 || (Wire.asString(x.n.required) ?? "") !== "",
+          required: Wire.typeOf(x.n.required) === "object" || Wire.typeOf(x.n.required) === "array" || Wire.asBool(x.n.required) === true || (Wire.asFloat(x.n.required) ?? 0.0) !== 0.0 || (Wire.asString(x.n.required) ?? "") !== "" ? (x.n.required ?? Wire.of(false)) : Wire.of(false),
         }));
         const requestNodes = ns.filter((x) => x.k === "request").map((x) => ({
           at: x.c !== "" ? "components\nrequestBodies\n" + x.c : "paths\n" + x.p + "\n" + x.m + "\nrequestBody",
-          required: Wire.typeOf(x.n.required) === "object" || Wire.typeOf(x.n.required) === "array" || Wire.asBool(x.n.required) === true || (Wire.asFloat(x.n.required) ?? 0.0) !== 0.0 || (Wire.asString(x.n.required) ?? "") !== "",
+          required: Wire.typeOf(x.n.required) === "object" || Wire.typeOf(x.n.required) === "array" || Wire.asBool(x.n.required) === true || (Wire.asFloat(x.n.required) ?? 0.0) !== 0.0 || (Wire.asString(x.n.required) ?? "") !== "" ? (x.n.required ?? Wire.of(false)) : Wire.of(false),
         }));
         // A schema: the reference it is (its $ref), or null for an inline schema.
         const schemaNodes = [
@@ -113,7 +113,7 @@ behaviors:
           const params = o.parameters.map((at) => {
             const key = at.join("\n");
             const found = parameterNodes.filter((q) => q.at === key);
-            return { name: found[0]?.name ?? null, location: found[0]?.location ?? "", locationIs: found[0]?.locationIs ?? false, required: found[0]?.required ?? false, nameText: Wire.asString(found[0]?.name) ?? "" };
+            return { name: found[0]?.name ?? null, location: found[0]?.location ?? "", locationIs: found[0]?.locationIs ?? false, required: found[0]?.required ?? Wire.of(false), nameText: Wire.asString(found[0]?.name) ?? "" };
           });
           const bodySchema = (o.body.schema ?? ([] as string[])).join("\n");
           const responseSchema = o.success.body.kind === "json" ? (o.success.body.schema ?? ([] as string[])).join("\n") : "";
@@ -133,7 +133,7 @@ behaviors:
             service: service,
             method: method,
             params: params,
-            requestRequired: request[0]?.required ?? false,
+            requestRequired: request[0]?.required ?? Wire.of(false),
             shape: {
               service: service,
               method: method,
@@ -177,9 +177,9 @@ behaviors:
               error: known ? "" : "Overlay '" + v.name + "' injects parameter '" + (Wire.asString(q.name) ?? "") + "' in '" + location + "', which is not a request location (header, query, path, cookie).",
             };
           })).flat();
-          const queryParams: { name?: WireValue; required: boolean }[] = x.params.filter((q) => q.locationIs && q.location === "query").map((q) => ({ name: q.name, required: q.required }));
-          const pathParams: { name?: WireValue; required: boolean }[] = x.params.filter((q) => q.locationIs && q.location === "path").map((q) => ({ name: q.name, required: true }));
-          const cookieParams: { name?: WireValue; required: boolean }[] = x.params.filter((q) => q.locationIs && q.location === "cookie").map((q) => ({ name: q.name, required: q.required }));
+          const queryParams: { name?: WireValue; required: WireValue }[] = x.params.filter((q) => q.locationIs && q.location === "query").map((q) => ({ name: q.name, required: q.required }));
+          const pathParams: { name?: WireValue; required: WireValue }[] = x.params.filter((q) => q.locationIs && q.location === "path").map((q) => ({ name: q.name, required: Wire.of(true) }));
+          const cookieParams: { name?: WireValue; required: WireValue }[] = x.params.filter((q) => q.locationIs && q.location === "cookie").map((q) => ({ name: q.name, required: q.required }));
           const bodyName = names?.body ?? null;
           const isForm = o.body.kind === "form" && bodyName !== null;
           const isJson = o.body.kind !== "" && o.body.kind !== "form" && bodyName !== null;
@@ -251,11 +251,11 @@ behaviors:
           return [...acc, ...own.filter((t) => !acc.includes(t))];
         }, ["ProblemDetails"]).reduce((acc: string[], t): string[] => acc.includes(t) ? acc : [...acc, t], [] as string[]).toSorted();
         // Each overlay once, with the parameters it injects into the first route it is laid over.
-        const uniqueOverlays = routes.reduce((acc: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[], r): { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[] => {
-          const added: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[] = r.extensions.filter((e) => !acc.some((u) => u.name === e.value)).map((e) => ({ name: e.value, params: r.extensionParams.filter((q) => q.extensionName === e.value) }));
-          const firsts: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[] = added.reduce((own: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[], u): { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[] => own.some((v) => v.name === u.name) ? own : [...own, u], [] as { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[]);
+        const uniqueOverlays = routes.reduce((acc: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[], r): { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[] => {
+          const added: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[] = r.extensions.filter((e) => !acc.some((u) => u.name === e.value)).map((e) => ({ name: e.value, params: r.extensionParams.filter((q) => q.extensionName === e.value) }));
+          const firsts: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[] = added.reduce((own: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[], u): { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[] => own.some((v) => v.name === u.name) ? own : [...own, u], [] as { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[]);
           return [...acc, ...firsts];
-        }, [] as { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[]);
+        }, [] as { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: WireValue }[] }[]);
         // The schemas of the document, in its order, and the path of its first server URL.
         const componentNodes = ns.filter((x) => x.k === "components");
         const schemaRows: { k: string; names: string[] | null }[] = componentNodes.map((x) => Std.memberNames(x.n.schemas), { into: "names" });
@@ -271,7 +271,7 @@ behaviors:
           const at: string[] = o.responses.filter((r) => r.statusCode === "200").map((r) => r.at.join("\n"));
           return { p: o.path, at: at };
         });
-        const linkNodes = ns.filter((x) => x.k === "link").map((x) => ({ root: x.n["x-micro-contracts-node-root"] ?? "", name: x.n["x-micro-contracts-node-property"] ?? "", at: x.at, operationId: Wire.asString(x.n.operationId) ?? "", raw: x.n["x-event"] }));
+        const linkNodes = ns.filter((x) => x.k === "link").map((x) => ({ root: x.n["x-micro-contracts-node-root"] ?? "", name: x.n["x-micro-contracts-node-property"] ?? "", at: x.at, operationId: Wire.asString(x.n.operationId) ?? "", operationIdValue: x.n.operationId ?? Wire.of(null), named: Wire.typeOf(x.n.operationId) === "object" || Wire.typeOf(x.n.operationId) === "array" || Wire.asBool(x.n.operationId) === true || (Wire.asFloat(x.n.operationId) ?? 0.0) !== 0.0 || (Wire.asString(x.n.operationId) ?? "") !== "", raw: x.n["x-event"] }));
         // The objects read as their members (foo.log.contracts.micro.members), each at its position (the member x-micro-contracts-node-at
         // that its binding adds, as foo.log.contracts.micro.node names a position).
         const memberRecords: { at: string; r: { [k: string]: WireValue } }[] = members.map((m) => ({ at: Wire.asString(m["x-micro-contracts-node-at"]) ?? "", r: m }));
@@ -289,20 +289,20 @@ behaviors:
         });
         // The links of the responses, the mutations of each path (post, put, patch, then delete) and the elements of
         // x-interactions, each as a screen reads it.
-        const linkRows: { root: string; name: string; at: string; kind: string; text: string | null; targetOperationId: string; targetRoute: string }[] = linkNodes.filter((l) => l.operationId !== "").map((l) => ({ root: l.root, name: l.name, at: l.at + "\nx-event", kind: Wire.typeOf(l.raw), text: Wire.asString(l.raw), targetOperationId: l.operationId, targetRoute: idOps.filter((o) => o.id === l.operationId).reduce((acc: string, o): string => o.p, "") }));
+        const linkRows: { root: string; name: string; at: string; kind: string; text: string | null; targetOperationId: WireValue; targetRoute: string }[] = linkNodes.filter((l) => l.named).map((l) => ({ root: l.root, name: l.name, at: l.at + "\nx-event", kind: Wire.typeOf(l.raw), text: Wire.asString(l.raw), targetOperationId: l.operationIdValue, targetRoute: idOps.filter((o) => o.id === l.operationId).reduce((acc: string, o): string => o.p, "") }));
         const posts: { p: string; m: string; n: OpenApiNode }[] = operationNodes.filter((y) => y.m === "post").map((y) => ({ p: y.p, m: y.m, n: y.n }));
         const puts: { p: string; m: string; n: OpenApiNode }[] = operationNodes.filter((y) => y.m === "put").map((y) => ({ p: y.p, m: y.m, n: y.n }));
         const patches: { p: string; m: string; n: OpenApiNode }[] = operationNodes.filter((y) => y.m === "patch").map((y) => ({ p: y.p, m: y.m, n: y.n }));
         const deletes: { p: string; m: string; n: OpenApiNode }[] = operationNodes.filter((y) => y.m === "delete").map((y) => ({ p: y.p, m: y.m, n: y.n }));
         const mutations: { p: string; m: string; n: OpenApiNode }[] = [...posts, ...puts, ...patches, ...deletes];
-        const actionRows: { p: string; method: string; operationId: string; summary: string; ref: string; error: string; at: string; kind: string; text: string | null }[] = mutations.map((y) => {
+        const actionRows: { p: string; method: string; operationId: WireValue; summary: WireValue; ref: string; error: string; at: string; kind: string; text: string | null }[] = mutations.map((y) => {
           const out = operations.filter((o) => o.path === y.p && o.method === y.m);
           const at = (out[0]?.body.schema ?? ([] as string[])).join("\n");
           const schema = schemaNodes.filter((s) => at !== "" && s.at === at);
-          return { p: y.p, method: y.m, operationId: Wire.asString(y.n.operationId) ?? "", summary: Wire.asString(y.n.summary) ?? "", ref: (schema[0]?.isRef ?? false) ? (schema[0]?.ref ?? "") : "", error: out[0]?.error ?? "", at: "paths\n" + y.p + "\n" + y.m + "\nx-event", kind: Wire.typeOf(y.n["x-event"]), text: Wire.asString(y.n["x-event"]) };
+          return { p: y.p, method: y.m, operationId: Wire.typeOf(y.n.operationId) === "null" ? Wire.of("") : (y.n.operationId ?? Wire.of("")), summary: Wire.typeOf(y.n.summary) === "null" ? Wire.of("") : (y.n.summary ?? Wire.of("")), ref: (schema[0]?.isRef ?? false) ? (schema[0]?.ref ?? "") : "", error: out[0]?.error ?? "", at: "paths\n" + y.p + "\n" + y.m + "\nx-event", kind: Wire.typeOf(y.n["x-event"]), text: Wire.asString(y.n["x-event"]) };
         });
-        const interactionRows: { p: string; i: string; name: string; description: string; at: string; kind: string; text: string | null; r: { [k: string]: WireValue } }[] = interactionRecords.map((r) => ({ p: r.p, i: r.i, name: Wire.asString(r.r.name) ?? "", description: Wire.asString(r.r.description) ?? "", at: "paths\n" + r.p + "\nget\nx-interactions\n" + r.i + "\nx-event", kind: Wire.typeOf(r.r["x-event"]), text: Wire.asString(r.r["x-event"]), r: r.r }));
-        const screenRows: { p: string; n: OpenApiNode; error: string; viewRef: string; viewModel: string; links: { root: string; name: string; at: string; kind: string; text: string | null; targetOperationId: string; targetRoute: string }[]; actions: { p: string; method: string; operationId: string; summary: string; ref: string; error: string; at: string; kind: string; text: string | null }[]; interactions: { p: string; i: string; name: string; description: string; at: string; kind: string; text: string | null; r: { [k: string]: WireValue } }[] }[] = screenOps.map((x) => {
+        const interactionRows: { p: string; i: string; name: WireValue; description: WireValue; at: string; kind: string; text: string | null; r: { [k: string]: WireValue } }[] = interactionRecords.map((r) => ({ p: r.p, i: r.i, name: Wire.typeOf(r.r.name) === "null" ? Wire.of("") : (r.r.name ?? Wire.of("")), description: Wire.typeOf(r.r.description) === "null" ? Wire.of("") : (r.r.description ?? Wire.of("")), at: "paths\n" + r.p + "\nget\nx-interactions\n" + r.i + "\nx-event", kind: Wire.typeOf(r.r["x-event"]), text: Wire.asString(r.r["x-event"]), r: r.r }));
+        const screenRows: { p: string; n: OpenApiNode; error: string; viewRef: string; viewModel: string; links: { root: string; name: string; at: string; kind: string; text: string | null; targetOperationId: WireValue; targetRoute: string }[]; actions: { p: string; method: string; operationId: WireValue; summary: WireValue; ref: string; error: string; at: string; kind: string; text: string | null }[]; interactions: { p: string; i: string; name: WireValue; description: WireValue; at: string; kind: string; text: string | null; r: { [k: string]: WireValue } }[] }[] = screenOps.map((x) => {
           const r200 = responses200.filter((r) => r.p === x.p)[0]?.at ?? ([] as string[]);
           const root = r200.length > 0 ? (r200[0] ?? "") : "\n";
           const get = operations.filter((o) => o.path === x.p && o.method === "get");
@@ -328,8 +328,10 @@ behaviors:
           const own: { at: string; kind: string; text: string | null; fallback: string; route: string }[] = [{ at: "paths\n" + s.p + "\nget\nx-event", kind: Wire.typeOf(s.n["x-event"]), text: Wire.asString(s.n["x-event"]), fallback: "screen_view", route: s.p }];
           return [...acc, ...own, ...linkSites, ...actionSites, ...interactionSites];
         }, [] as { at: string; kind: string; text: string | null; fallback: string; route: string }[]);
-        const eventNodes = ns.filter((x) => x.k === "x-event").map((x) => ({ at: x.at, isRef: Wire.typeOf(x.n["$ref"]) === "string", ref: Wire.asString(x.n["$ref"]) ?? "", name: Wire.asString(x.n.name) ?? "", type: Wire.asString(x.n.type), hasParams: Wire.typeOf(x.n.params) === "object" || Wire.typeOf(x.n.params) === "array" || Wire.asBool(x.n.params) === true || (Wire.asFloat(x.n.params) ?? 0.0) !== 0.0 || (Wire.asString(x.n.params) ?? "") !== "", params: x.n.params }));
-        const defNodes = ns.filter((x) => x.k === "event-def").map((x) => ({ c: x.c, name: Wire.asString(x.n.name), type: Wire.asString(x.n.type), hasParams: Wire.typeOf(x.n.params) === "object" || Wire.typeOf(x.n.params) === "array" || Wire.asBool(x.n.params) === true || (Wire.asFloat(x.n.params) ?? 0.0) !== 0.0 || (Wire.asString(x.n.params) ?? "") !== "", params: x.n.params }));
+        // An event as it is written: its name, type and params are the values of the document (a value that is null or
+        // absent takes the default: an empty name, the type of its place, the name of its entry of x-event-defs).
+        const eventNodes = ns.filter((x) => x.k === "x-event").map((x) => ({ at: x.at, isRef: Wire.typeOf(x.n["$ref"]) === "string", ref: Wire.asString(x.n["$ref"]) ?? "", nameNull: Wire.typeOf(x.n.name) === "null", nameValue: x.n.name ?? Wire.of(null), typeNull: Wire.typeOf(x.n.type) === "null", typeValue: x.n.type ?? Wire.of(null), hasParams: Wire.typeOf(x.n.params) === "object" || Wire.typeOf(x.n.params) === "array" || Wire.asBool(x.n.params) === true || (Wire.asFloat(x.n.params) ?? 0.0) !== 0.0 || (Wire.asString(x.n.params) ?? "") !== "", params: x.n.params ?? Wire.of(null) }));
+        const defNodes = ns.filter((x) => x.k === "event-def").map((x) => ({ c: x.c, nameNull: Wire.typeOf(x.n.name) === "null", nameValue: x.n.name ?? Wire.of(null), typeNull: Wire.typeOf(x.n.type) === "null", typeValue: x.n.type ?? Wire.of(null), hasParams: Wire.typeOf(x.n.params) === "object" || Wire.typeOf(x.n.params) === "array" || Wire.asBool(x.n.params) === true || (Wire.asFloat(x.n.params) ?? 0.0) !== 0.0 || (Wire.asString(x.n.params) ?? "") !== "", params: x.n.params ?? Wire.of(null) }));
         const defRows: { k: string; names: string[] | null }[] = componentNodes.map((x) => Std.memberNames(x.n["x-event-defs"]), { into: "names" });
         const defNames: string[] = defRows[0]?.names ?? ([] as string[]);
         const defPrefix = "#/components/x-event-defs";
@@ -343,36 +345,31 @@ behaviors:
           const defName = rest !== "" && rest.indexOf("/") < 0 ? rest : "";
           const def = defNodes.filter((d) => defName !== "" && d.c === defName);
           const missing = isDefs && def.length === 0;
-          const name = kind === "string" ? (s.text ?? "") : isRef && !isDefs ? ref : isDefs ? (def[0]?.name ?? defName) : (node[0]?.name ?? "");
-          const type = kind === "string" || (isRef && !isDefs) ? s.fallback : isDefs ? (def[0]?.type ?? s.fallback) : (node[0]?.type ?? s.fallback);
-          const paramsAt = kind === "string" || (isRef && !isDefs) ? "" : isDefs ? ((def[0]?.hasParams ?? false) ? "components\nx-event-defs\n" + defName + "\nparams" : "") : (node[0]?.hasParams ?? false) ? s.at + "\nparams" : "";
+          const plain = kind === "string" || (isRef && !isDefs);
+          const name: WireValue = kind === "string" ? Wire.of(s.text ?? "") : isRef && !isDefs ? Wire.of(ref) : isDefs ? ((def[0]?.nameNull ?? true) ? Wire.of(defName) : (def[0]?.nameValue ?? Wire.of(defName))) : (node[0]?.nameNull ?? true) ? Wire.of("") : (node[0]?.nameValue ?? Wire.of(""));
+          const type: WireValue = plain ? Wire.of(s.fallback) : isDefs ? ((def[0]?.typeNull ?? true) ? Wire.of(s.fallback) : (def[0]?.typeValue ?? Wire.of(s.fallback))) : (node[0]?.typeNull ?? true) ? Wire.of(s.fallback) : (node[0]?.typeValue ?? Wire.of(s.fallback));
           return {
             at: s.at,
             present: kind !== "null",
             error: missing ? "x-event references '" + ref + "' but components.x-event-defs has no " + (defName === "" ? "entry by that reference" : "'" + defName + "'") + ". Defined: " + (defNames.length > 0 ? defNames.join(", ") : "(none)") + "." : "",
             name: name,
             type: type,
-            paramsAt: paramsAt,
+            hasParams: plain ? false : isDefs ? (def[0]?.hasParams ?? false) : (node[0]?.hasParams ?? false),
+            params: plain ? Wire.of(null) : isDefs ? (def[0]?.params ?? Wire.of(null)) : (node[0]?.params ?? Wire.of(null)),
             route: s.route,
           };
         });
-        // The params an event declares (by the order of the document), and those derived from the path parameters of its route.
-        const eventParamValues: { at: string; v: WireValue }[] = eventNodes.filter((x) => x.hasParams).map((x) => ({ at: x.at + "\nparams", v: x.params }));
-        const defParamValues: { at: string; v: WireValue }[] = defNodes.filter((x) => x.hasParams).map((x) => ({ at: "components\nx-event-defs\n" + x.c + "\nparams", v: x.params }));
-        const paramValues: { at: string; v: WireValue }[] = [...eventParamValues, ...defParamValues];
-        const paramNames: { at: string; names: string[] | null }[] = paramValues.map((x) => Std.memberNames(x.v), { into: "names" });
+        // The params of an event: those it declares, as written; else those derived from the path parameters of its route.
         const routeList: { route: string }[] = resolvedEvents.filter((e) => e.route !== "").reduce((acc: { route: string }[], e): { route: string }[] => {
           const item: { route: string }[] = acc.some((r) => r.route === e.route) ? ([] as { route: string }[]) : [{ route: e.route }];
           return [...acc, ...item];
         }, [] as { route: string }[]);
         const routeParams: { route: string; params: string[] | null }[] = routeList.map((r) => MicroNaming.pathParams(r.route), { into: "params" });
-        const events: { at: string; present: boolean; error: string; event: { name: string; type: string; params?: { [k: string]: string } | null } }[] = resolvedEvents.map((e) => {
-          const record: { [k: string]: WireValue }[] = memberRecords.filter((m) => e.paramsAt !== "" && m.at === e.paramsAt).map((m) => m.r);
-          const declared: string[] = paramNames.filter((n) => e.paramsAt !== "" && n.at === e.paramsAt)[0]?.names ?? ([] as string[]);
+        const events: { at: string; present: boolean; error: string; event: { name: WireValue; type: WireValue; params?: WireValue | null } }[] = resolvedEvents.map((e) => {
           const fromRoute: string[] = routeParams.filter((r) => r.route === e.route)[0]?.params ?? ([] as string[]);
-          const recordValues: { [k: string]: WireValue } = record[0] ?? ({} as { [k: string]: WireValue });
-          const params: { [k: string]: string } = e.paramsAt !== "" ? Object.fromEntries(declared.map((k) => [k, Wire.asString(recordValues[k]) ?? ""])) : Object.fromEntries(fromRoute.map((k) => [k, "string"]));
-          return { at: e.at, present: e.present, error: e.error, event: { name: e.name, type: e.type, params: e.paramsAt !== "" || fromRoute.length > 0 ? params : null } };
+          const derived: { [k: string]: string } = Object.fromEntries(fromRoute.map((k) => [k, "string"]));
+          const params: WireValue | null = e.hasParams ? e.params : fromRoute.length > 0 ? Wire.of(derived) : Wire.typeOf(e.params) === "null" ? null : e.params;
+          return { at: e.at, present: e.present, error: e.error, event: { name: e.name, type: e.type, params: params } };
         });
         // The component each reference names (the view model of a screen, the request body of an action).
         const refList: { ref: string }[] = screenRows.reduce((acc: { ref: string }[], s): { ref: string }[] => {
@@ -399,15 +396,15 @@ behaviors:
         }, [] as { p: string; v: WireValue }[]);
         const securityNames: { p: string; names: string[] | null }[] = securityValues.map((x) => Std.memberNames(x.v), { into: "names" });
         // The links, actions and elements of x-interactions of the screens, each with its event.
-        const linkOut: { root: string; name: string; targetRoute: string; targetOperationId: string; event: { name: string; type: string; params?: { [k: string]: string } | null } | null }[] = linkRows.map((l) => ({ root: l.root, name: l.name, targetRoute: l.targetRoute, targetOperationId: l.targetOperationId, event: events.filter((e) => e.at === l.at && e.present)[0]?.event ?? null }));
-        const actionOut: { p: string; method: string; operationId: string; summary: string; schemaRef: string; event: { name: string; type: string; params?: { [k: string]: string } | null } | null }[] = actionRows.map((a) => ({ p: a.p, method: a.method, operationId: a.operationId, summary: a.summary, schemaRef: a.ref === "" ? "" : (refNames.filter((r) => r.ref === a.ref)[0]?.name ?? ""), event: events.filter((e) => e.at === a.at && e.present)[0]?.event ?? null }));
-        const interactionOut: { p: string; name: string; description: string; event: { name: string; type: string; params?: { [k: string]: string } | null } | null; extras: { [k: string]: WireValue } }[] = interactionRows.map((e) => {
+        const linkOut: { root: string; name: string; targetRoute: string; targetOperationId: WireValue; event: { name: WireValue; type: WireValue; params?: WireValue | null } | null }[] = linkRows.map((l) => ({ root: l.root, name: l.name, targetRoute: l.targetRoute, targetOperationId: l.targetOperationId, event: events.filter((e) => e.at === l.at && e.present)[0]?.event ?? null }));
+        const actionOut: { p: string; method: string; operationId: WireValue; summary: WireValue; schemaRef: string; event: { name: WireValue; type: WireValue; params?: WireValue | null } | null }[] = actionRows.map((a) => ({ p: a.p, method: a.method, operationId: a.operationId, summary: a.summary, schemaRef: a.ref === "" ? "" : (refNames.filter((r) => r.ref === a.ref)[0]?.name ?? ""), event: events.filter((e) => e.at === a.at && e.present)[0]?.event ?? null }));
+        const interactionOut: { p: string; name: WireValue; description: WireValue; event: { name: WireValue; type: WireValue; params?: WireValue | null } | null; extras: { [k: string]: WireValue } }[] = interactionRows.map((e) => {
           const names: string[] = interactionNames.filter((n) => n.at === e.p + "\n" + e.i)[0]?.names ?? ([] as string[]);
           const extraNames: string[] = names.filter((k) => k !== "name" && k !== "description" && k !== "x-event");
           const extras: { [k: string]: WireValue } = Object.fromEntries(extraNames.map((k) => [k, e.r[k]]));
           return { p: e.p, name: e.name, description: e.description, event: events.filter((v) => v.at === e.at && v.present)[0]?.event ?? null, extras: extras };
         });
-        const screens: { error: string; screen: { route: string; screenConst: string; screenId: string; screenName: string; operationId: string; supportsBack: boolean; viewModelSchema: string; links: { name: string; targetRoute: string; targetOperationId: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[]; events: WireValue[]; screenEvent?: { name: string; type: string; params?: { [k: string]: string } | null } | null; actions: { method: string; operationId: string; summary: string; schemaRef: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[]; interactions: { name: string; description: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null; extras: { [k: string]: WireValue } }[]; pathParams: string[]; requiresAuth: boolean } }[] = screenRows.map((s) => {
+        const screens: { error: string; screen: { route: string; screenConst: WireValue; screenId: WireValue; screenName: WireValue; operationId: WireValue; supportsBack: boolean; viewModelSchema: string; links: { name: string; targetRoute: string; targetOperationId: WireValue; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null }[]; events: WireValue[]; screenEvent?: { name: WireValue; type: WireValue; params?: WireValue | null } | null; actions: { method: string; operationId: WireValue; summary: WireValue; schemaRef: string; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null }[]; interactions: { name: WireValue; description: WireValue; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null; extras: { [k: string]: WireValue } }[]; pathParams: string[]; requiresAuth: boolean } }[] = screenRows.map((s) => {
           const eventOf = events.filter((e) => e.at === "paths\n" + s.p + "\nget\nx-event");
           const linkErrors: string[] = s.links.map((l) => events.filter((e) => e.at === l.at)[0]?.error ?? "");
           const actionErrors: string[] = s.actions.map((a) => (events.filter((e) => e.at === a.at)[0]?.error ?? "") !== "" ? (events.filter((e) => e.at === a.at)[0]?.error ?? "") : a.error);
@@ -419,17 +416,17 @@ behaviors:
           const screenError = eventError !== "" ? eventError : s.error !== "" ? s.error : linkError !== "" ? linkError : actionError !== "" ? actionError : interactionError;
           const security = Wire.asArray(s.n.security);
           const root = s.links.length > 0 ? (s.links[0]?.root ?? "") : "";
-          const links: { name: string; targetRoute: string; targetOperationId: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[] = linkOut.filter((l) => s.links.length > 0 && l.root === root).map((l) => ({ name: l.name, targetRoute: l.targetRoute, targetOperationId: l.targetOperationId, event: l.event }));
-          const actions: { method: string; operationId: string; summary: string; schemaRef: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null }[] = actionOut.filter((a) => a.p === s.p).map((a) => ({ method: a.method, operationId: a.operationId, summary: a.summary, schemaRef: a.schemaRef, event: a.event }));
-          const interactions: { name: string; description: string; event?: { name: string; type: string; params?: { [k: string]: string } | null } | null; extras: { [k: string]: WireValue } }[] = interactionOut.filter((e) => e.p === s.p).map((e) => ({ name: e.name, description: e.description, event: e.event, extras: e.extras }));
+          const links: { name: string; targetRoute: string; targetOperationId: WireValue; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null }[] = linkOut.filter((l) => s.links.length > 0 && l.root === root).map((l) => ({ name: l.name, targetRoute: l.targetRoute, targetOperationId: l.targetOperationId, event: l.event }));
+          const actions: { method: string; operationId: WireValue; summary: WireValue; schemaRef: string; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null }[] = actionOut.filter((a) => a.p === s.p).map((a) => ({ method: a.method, operationId: a.operationId, summary: a.summary, schemaRef: a.schemaRef, event: a.event }));
+          const interactions: { name: WireValue; description: WireValue; event?: { name: WireValue; type: WireValue; params?: WireValue | null } | null; extras: { [k: string]: WireValue } }[] = interactionOut.filter((e) => e.p === s.p).map((e) => ({ name: e.name, description: e.description, event: e.event, extras: e.extras }));
           return {
             error: screenError,
             screen: {
               route: s.p,
-              screenConst: Wire.asString(s.n["x-screen-const"]) ?? "",
-              screenId: Wire.asString(s.n["x-screen-id"]) ?? "",
-              screenName: Wire.asString(s.n["x-screen-name"]) ?? "",
-              operationId: Wire.asString(s.n.operationId) ?? "",
+              screenConst: Wire.typeOf(s.n["x-screen-const"]) === "object" || Wire.typeOf(s.n["x-screen-const"]) === "array" || Wire.asBool(s.n["x-screen-const"]) === true || (Wire.asFloat(s.n["x-screen-const"]) ?? 0.0) !== 0.0 || (Wire.asString(s.n["x-screen-const"]) ?? "") !== "" ? (s.n["x-screen-const"] ?? Wire.of("")) : Wire.of(""),
+              screenId: s.n["x-screen-id"] ?? Wire.of(null),
+              screenName: Wire.typeOf(s.n["x-screen-name"]) === "object" || Wire.typeOf(s.n["x-screen-name"]) === "array" || Wire.asBool(s.n["x-screen-name"]) === true || (Wire.asFloat(s.n["x-screen-name"]) ?? 0.0) !== 0.0 || (Wire.asString(s.n["x-screen-name"]) ?? "") !== "" ? (s.n["x-screen-name"] ?? Wire.of("")) : Wire.of(""),
+              operationId: Wire.typeOf(s.n.operationId) === "object" || Wire.typeOf(s.n.operationId) === "array" || Wire.asBool(s.n.operationId) === true || (Wire.asFloat(s.n.operationId) ?? 0.0) !== 0.0 || (Wire.asString(s.n.operationId) ?? "") !== "" ? (s.n.operationId ?? Wire.of("")) : Wire.of(""),
               supportsBack: Wire.asBool(s.n["x-back-navigation"]) === true,
               viewModelSchema: s.viewModel !== "" ? s.viewModel : (refNames.filter((r) => s.viewRef !== "" && r.ref === s.viewRef)[0]?.name ?? ""),
               links: links,

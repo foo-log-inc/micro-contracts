@@ -1011,3 +1011,79 @@ describe('Screen Spec - Module config', () => {
     expect(resolved.screen).toBe(false);
   });
 });
+
+describe('Screen Spec - values as written', () => {
+  // The template context passes the values of the document as they are, as 0.20.8 did: a value that is not a string
+  // (a number, a boolean, an object) is not turned into a string or an empty string.
+  it('passes the values of a screen, its events, actions and interactions as they are written', async () => {
+    const spec = {
+      openapi: '3.0.3',
+      info: { title: 'T', version: '1.0.0' },
+      paths: {
+        '/items/{itemId}': {
+          get: {
+            operationId: 7,
+            'x-screen-id': 1001,
+            'x-screen-const': 42,
+            'x-screen-name': true,
+            'x-event': { name: 5, type: false, params: { itemId: 9, flags: ['a'] } },
+            'x-interactions': [{ name: 3, description: { text: 'd' }, 'x-event': { name: 'tap', params: 'raw' }, extra: 1 }],
+            responses: { '200': { description: 'ok' } },
+          },
+          post: {
+            operationId: 'save',
+            summary: 12,
+            'x-event': { name: null },
+            responses: { '204': { description: 'saved' } },
+          },
+        },
+      },
+    } as unknown as OpenAPISpec;
+    const ctx = await buildTemplateContext(spec, 'test', { screen: true });
+
+    const screen = ctx.screens[0]! as unknown as Record<string, unknown>;
+    expect(screen.screenId).toBe(1001);
+    expect(screen.screenConst).toBe(42);
+    expect(screen.screenName).toBe(true);
+    expect(screen.operationId).toBe(7);
+    expect(screen.screenEvent).toEqual({ name: 5, type: false, params: { itemId: 9, flags: ['a'] } });
+    expect(screen.interactions).toEqual([
+      { name: 3, description: { text: 'd' }, event: { name: 'tap', type: 'user_action', params: 'raw' }, extras: { extra: 1 } },
+    ]);
+    // A value that is null takes the default, as 0.20.8 did (`?? ''` for the name of an event).
+    expect(screen.actions).toEqual([
+      { method: 'post', operationId: 'save', summary: 12, schemaRef: '', event: { name: '', type: 'user_action' } },
+    ]);
+  });
+});
+
+describe('Template context - required as written', () => {
+  // `required` of a parameter and of a request body is the value the document writes, or false (as 0.20.8 did: `|| false`).
+  it('passes the required of a parameter and of a request body as it is written', async () => {
+    const spec = {
+      openapi: '3.0.3',
+      info: { title: 'T', version: '1.0.0' },
+      paths: {
+        '/items': {
+          post: {
+            operationId: 'createItem',
+            'x-micro-contracts-service': 'Items',
+            'x-micro-contracts-method': 'create',
+            parameters: [
+              { name: 'q', in: 'query', required: 'yes', schema: { type: 'string' } },
+              { name: 'c', in: 'cookie', required: 0, schema: { type: 'string' } },
+            ],
+            requestBody: { required: 1, content: { 'application/json': { schema: { type: 'object' } } } },
+            responses: { '204': { description: 'ok' } },
+          },
+        },
+      },
+    } as unknown as OpenAPISpec;
+    const ctx = await buildTemplateContext(spec, 'test', {});
+
+    const route = ctx.routes[0]! as unknown as Record<string, unknown>;
+    expect(route.queryParams).toEqual([{ name: 'q', required: 'yes' }]);
+    expect(route.cookieParams).toEqual([{ name: 'c', required: false }]);
+    expect(route.requestBody).toEqual({ schemaName: expect.any(String), required: 1 });
+  });
+});
