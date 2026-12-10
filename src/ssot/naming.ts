@@ -145,7 +145,6 @@ export interface OperationNames {
   clientInput: string | null;
   /** The names of the cookie parameters, which the client input makes optional */
   cookies: string[];
-  /** The request body| null;
   /** The request body's type: its schema's, which validators.ts validates it with */
   body: string | null;
   /**
