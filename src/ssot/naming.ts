@@ -311,6 +311,11 @@ export function routePatterns(apiPath: string, method: string): RoutePatterns {
   };
 }
 
+/** The names of the path parameters of a route, in its order: /users/{id} -> ['id']. */
+export function routePathParams(route: string): string[] {
+  return [...route.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!);
+}
+
 /**
  * The status a route serializes a response that is not its success response under: the response's key, a range as
  * Fastify reads it (`4XX` -> `4xx`).
@@ -410,5 +415,15 @@ export class MicroNaming {
   /** The status a route serializes a response under (responseStatusKey). */
   @leaf static statusKey(statusCode: string): string {
     return responseStatusKey(statusCode);
+  }
+
+  /** The names of the path parameters of a route (routePathParams). */
+  @leaf static pathParams(route: string): string[] {
+    return routePathParams(route);
+  }
+
+  /** The component a reference names (getRefName). */
+  @leaf static refName(reference: string): string {
+    return getRefName(reference);
   }
 }

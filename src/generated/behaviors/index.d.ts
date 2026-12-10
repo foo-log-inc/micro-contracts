@@ -8,6 +8,7 @@ export declare const validators: {
   readonly "micro.config@1.0.0": ContractValidate;
   readonly "micro.guardrails@1.0.0": ContractValidate;
   readonly "micro.lint@1.0.0": ContractValidate;
+  readonly "micro.members@1.0.0": ContractValidate;
   readonly "micro.module@1.0.0": ContractValidate;
   readonly "micro.module-dependencies@1.0.0": ContractValidate;
   readonly "micro.node@1.0.0": ContractValidate;
@@ -25,6 +26,7 @@ export declare const valueCheckers: {
   readonly "micro.config@1.0.0": ContractCheckValue;
   readonly "micro.guardrails@1.0.0": ContractCheckValue;
   readonly "micro.lint@1.0.0": ContractCheckValue;
+  readonly "micro.members@1.0.0": ContractCheckValue;
   readonly "micro.module@1.0.0": ContractCheckValue;
   readonly "micro.module-dependencies@1.0.0": ContractCheckValue;
   readonly "micro.node@1.0.0": ContractCheckValue;

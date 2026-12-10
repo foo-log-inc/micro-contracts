@@ -3,28 +3,29 @@ import * as module0 from "./micro.component@1.0.0.js";
 import * as module1 from "./micro.config@1.0.0.js";
 import * as module2 from "./micro.guardrails@1.0.0.js";
 import * as module3 from "./micro.lint@1.0.0.js";
-import * as module4 from "./micro.module@1.0.0.js";
-import * as module5 from "./micro.module-dependencies@1.0.0.js";
-import * as module6 from "./micro.node@1.0.0.js";
-import * as module7 from "./micro.openapi@1.0.0.js";
-import * as module8 from "./micro.operation@1.0.0.js";
-import * as module9 from "./micro.output@1.0.0.js";
-import * as module10 from "./micro.overlay@1.0.0.js";
-import * as module11 from "./micro.reach@1.0.0.js";
-import * as module12 from "./micro.screen-operation@1.0.0.js";
-import * as module13 from "./micro.service-lint@1.0.0.js";
-import * as module14 from "./micro.template@1.0.0.js";
+import * as module4 from "./micro.members@1.0.0.js";
+import * as module5 from "./micro.module@1.0.0.js";
+import * as module6 from "./micro.module-dependencies@1.0.0.js";
+import * as module7 from "./micro.node@1.0.0.js";
+import * as module8 from "./micro.openapi@1.0.0.js";
+import * as module9 from "./micro.operation@1.0.0.js";
+import * as module10 from "./micro.output@1.0.0.js";
+import * as module11 from "./micro.overlay@1.0.0.js";
+import * as module12 from "./micro.reach@1.0.0.js";
+import * as module13 from "./micro.screen-operation@1.0.0.js";
+import * as module14 from "./micro.service-lint@1.0.0.js";
+import * as module15 from "./micro.template@1.0.0.js";
 
 export const compiledBehaviors = {
   "micro.component@1.0.0": module0,
   "micro.config@1.0.0": module1,
   "micro.lint@1.0.0": module3,
-  "micro.module@1.0.0": module4,
-  "micro.module-dependencies@1.0.0": module5,
-  "micro.openapi@1.0.0": module7,
-  "micro.reach@1.0.0": module11,
-  "micro.service-lint@1.0.0": module13,
-  "micro.template@1.0.0": module14,
+  "micro.module@1.0.0": module5,
+  "micro.module-dependencies@1.0.0": module6,
+  "micro.openapi@1.0.0": module8,
+  "micro.reach@1.0.0": module12,
+  "micro.service-lint@1.0.0": module14,
+  "micro.template@1.0.0": module15,
 };
 
 export const validators = {
@@ -32,17 +33,18 @@ export const validators = {
   "micro.config@1.0.0": module1.validate,
   "micro.guardrails@1.0.0": module2.validate,
   "micro.lint@1.0.0": module3.validate,
-  "micro.module@1.0.0": module4.validate,
-  "micro.module-dependencies@1.0.0": module5.validate,
-  "micro.node@1.0.0": module6.validate,
-  "micro.openapi@1.0.0": module7.validate,
-  "micro.operation@1.0.0": module8.validate,
-  "micro.output@1.0.0": module9.validate,
-  "micro.overlay@1.0.0": module10.validate,
-  "micro.reach@1.0.0": module11.validate,
-  "micro.screen-operation@1.0.0": module12.validate,
-  "micro.service-lint@1.0.0": module13.validate,
-  "micro.template@1.0.0": module14.validate,
+  "micro.members@1.0.0": module4.validate,
+  "micro.module@1.0.0": module5.validate,
+  "micro.module-dependencies@1.0.0": module6.validate,
+  "micro.node@1.0.0": module7.validate,
+  "micro.openapi@1.0.0": module8.validate,
+  "micro.operation@1.0.0": module9.validate,
+  "micro.output@1.0.0": module10.validate,
+  "micro.overlay@1.0.0": module11.validate,
+  "micro.reach@1.0.0": module12.validate,
+  "micro.screen-operation@1.0.0": module13.validate,
+  "micro.service-lint@1.0.0": module14.validate,
+  "micro.template@1.0.0": module15.validate,
 };
 
 export const valueCheckers = {
@@ -50,15 +52,16 @@ export const valueCheckers = {
   "micro.config@1.0.0": module1.checkValue,
   "micro.guardrails@1.0.0": module2.checkValue,
   "micro.lint@1.0.0": module3.checkValue,
-  "micro.module@1.0.0": module4.checkValue,
-  "micro.module-dependencies@1.0.0": module5.checkValue,
-  "micro.node@1.0.0": module6.checkValue,
-  "micro.openapi@1.0.0": module7.checkValue,
-  "micro.operation@1.0.0": module8.checkValue,
-  "micro.output@1.0.0": module9.checkValue,
-  "micro.overlay@1.0.0": module10.checkValue,
-  "micro.reach@1.0.0": module11.checkValue,
-  "micro.screen-operation@1.0.0": module12.checkValue,
-  "micro.service-lint@1.0.0": module13.checkValue,
-  "micro.template@1.0.0": module14.checkValue,
+  "micro.members@1.0.0": module4.checkValue,
+  "micro.module@1.0.0": module5.checkValue,
+  "micro.module-dependencies@1.0.0": module6.checkValue,
+  "micro.node@1.0.0": module7.checkValue,
+  "micro.openapi@1.0.0": module8.checkValue,
+  "micro.operation@1.0.0": module9.checkValue,
+  "micro.output@1.0.0": module10.checkValue,
+  "micro.overlay@1.0.0": module11.checkValue,
+  "micro.reach@1.0.0": module12.checkValue,
+  "micro.screen-operation@1.0.0": module13.checkValue,
+  "micro.service-lint@1.0.0": module14.checkValue,
+  "micro.template@1.0.0": module15.checkValue,
 };

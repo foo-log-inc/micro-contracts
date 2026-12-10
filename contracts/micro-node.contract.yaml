@@ -77,6 +77,12 @@ schema:
     x-interactions: {}
     x-micro-contracts-depend-on: {}
     summary: {}
+    description: {}
+    x-back-navigation: {}
+    x-view-model: {}
+    security: {}
+    params: {}
+    x-event-defs: {}
     tags: {}
     schemas: {}
     url: {}

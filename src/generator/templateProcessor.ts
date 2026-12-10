@@ -6,10 +6,8 @@
  * Supports custom templates for server routes, frontend clients, etc.
  */
 
-import type { OpenAPISpec, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
+import type { OpenAPISpec, ScreenEventDefinition, InlineEventDefinition, StreamFormat } from '../types.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
-import { isReference, getRefName, parseComponentRef } from '../types.js';
-import { resolveOperations, type ResolvedOperations } from '../ssot/index.js';
 import { parameterTsType } from '../ssot/naming.js';
 import { operationOfKey } from './overlayProcessor.js';
 import { templateOperations, type TemplateOverlay } from '../ssot/template.js';
@@ -283,10 +281,11 @@ export async function buildTemplateContext(
     appliesTo: [...info.appliesTo].map(operationOfKey),
     parameters: info.injectedParameters.map((param) => ({ name: param.name, in: param.in, tsType: parameterTsType(param), required: Boolean(param.required) })),
   }));
-  const context = await templateOperations<Pick<TemplateContext, 'routes' | 'services' | 'serviceTypes' | 'schemaTypes' | 'schemaNames' | 'uniqueOverlays' | 'readsCookies' | 'streams' | 'forms' | 'baseUrl'>>(spec, overlays);
-
-  // Extract screen contexts when screen mode is enabled
-  const screens = options.screen ? await extractScreens(spec, resolveOperations(spec)) : [];
+  const context = await templateOperations<Pick<TemplateContext, 'routes' | 'services' | 'serviceTypes' | 'schemaTypes' | 'schemaNames' | 'uniqueOverlays' | 'readsCookies' | 'streams' | 'forms' | 'baseUrl' | 'screens'>>(
+    spec,
+    overlays,
+    options.screen === true,
+  );
 
   return {
     moduleName,
@@ -307,7 +306,7 @@ export async function buildTemplateContext(
     readsCookies: context.readsCookies,
     streams: context.streams,
     forms: context.forms,
-    screens,
+    screens: context.screens,
   };
 }
 
@@ -331,244 +330,3 @@ export async function renderTemplate(
   });
   return content!;
 }
-
-
-
-
-// =============================================================================
-// Screen Extraction
-// =============================================================================
-
-/**
- * Build an operationId → route path lookup from spec paths
- */
-function buildOperationRouteMap(spec: OpenAPISpec): Map<string, string> {
-  const map = new Map<string, string>();
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
-      const operation = pathItem[method];
-      if (operation?.operationId) {
-        map.set(operation.operationId, apiPath);
-      }
-    }
-  }
-  return map;
-}
-
-/**
- * Extract {param} segments from a route path.
- */
-function extractPathParams(route: string): string[] {
-  const matches = route.matchAll(/\{(\w+)\}/g);
-  return [...matches].map(m => m[1]);
-}
-
-/**
- * Resolve raw x-event (string | object | $ref) into InlineEventDefinition.
- */
-function resolveInlineEvent(
-  raw: string | Record<string, unknown> | undefined,
-  eventDefs: Record<string, Record<string, unknown>>,
-  defaultType: string,
-): InlineEventDefinition | undefined {
-  if (raw == null) return undefined;
-
-  if (typeof raw === 'string') {
-    return { name: raw, type: defaultType };
-  }
-
-  if (typeof raw === 'object' && '$ref' in raw && typeof raw.$ref === 'string') {
-    const ref = raw.$ref;
-    const parsed = parseComponentRef(ref);
-    if (parsed?.section !== 'x-event-defs') {
-      return { name: ref, type: defaultType };
-    }
-    const defName = parsed.name;
-    const resolved = defName === undefined ? undefined : eventDefs[defName];
-    if (defName === undefined || !resolved) {
-      // Using the ref name as the event name would turn a typo into an event.
-      throw new Error(
-        `x-event references '${ref}' but components.x-event-defs has no ` +
-        `${defName === undefined ? 'entry by that reference' : `'${defName}'`}. ` +
-        `Defined: ${Object.keys(eventDefs).join(', ') || '(none)'}.`
-      );
-    }
-    return {
-      name: (resolved.name as string) ?? defName,
-      type: (resolved.type as string) ?? defaultType,
-      params: resolved.params as Record<string, string> | undefined,
-    };
-  }
-
-  return {
-    name: (raw.name as string) ?? '',
-    type: (raw.type as string) ?? defaultType,
-    params: raw.params as Record<string, string> | undefined,
-  };
-}
-
-/**
- * Auto-derive params from path parameters when no explicit params are set.
- * Only applies to 'get' (screen path params) and 'link' (target route params).
- */
-function deriveEventParams(
-  event: InlineEventDefinition,
-  placement: 'get' | 'link',
-  context: { routePath: string; targetRoute?: string },
-): InlineEventDefinition {
-  if (event.params) return event;
-
-  const route = placement === 'get' ? context.routePath : context.targetRoute;
-  if (route) {
-    const params = extractPathParams(route);
-    if (params.length > 0) {
-      event.params = Object.fromEntries(params.map(p => [p, 'string']));
-    }
-  }
-  return event;
-}
-
-/**
- * Extract schema $ref name from a mutation operation's request body.
- */
-function extractSchemaRef(resolved: ResolvedOperation): string {
-  const schema = resolved.body?.schema;
-  return schema && isReference(schema) ? getRefName(schema.$ref) : '';
-}
-
-/**
- * Extract screen contexts from OpenAPI spec.
- * Parses GET operations that have x-screen-id into ScreenContext objects.
- */
-async function extractScreens(spec: OpenAPISpec, operations: ResolvedOperations): Promise<ScreenContext[]> {
-  const screens: ScreenContext[] = [];
-  const operationRouteMap = buildOperationRouteMap(spec);
-  const components = (spec.components ?? {}) as Record<string, unknown>;
-  const eventDefs = (components['x-event-defs'] ?? {}) as Record<string, Record<string, unknown>>;
-
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    const operation = pathItem.get;
-    if (!operation) continue;
-
-    const screenId = operation['x-screen-id'];
-    if (!screenId) continue;
-
-    const screenConst = operation['x-screen-const'] || '';
-    const screenName = operation['x-screen-name'] || '';
-    const operationId = operation.operationId || '';
-    const supportsBack = operation['x-back-navigation'] === true;
-
-    // Legacy x-events (backward compat)
-    const legacyEvents = operation['x-events'] || [];
-
-    // Inline x-event on GET (screen_view)
-    let screenEvent = resolveInlineEvent(
-      operation['x-event'] as string | Record<string, unknown> | undefined,
-      eventDefs,
-      'screen_view',
-    );
-    if (screenEvent) {
-      deriveEventParams(screenEvent, 'get', { routePath: apiPath });
-    }
-
-    const requiresAuth = Array.isArray(operation.security)
-      ? operation.security.length > 0 && operation.security.some(s => Object.keys(s).length > 0)
-      : false;
-
-    const resolvedGet = await operations.get(apiPath, 'get');
-    const response200 = resolvedGet.responses['200'];
-
-    // A declared 200 is always the success response (the lowest 2xx code)
-    let viewModelSchema = operation['x-view-model'] || '';
-    const getBody = resolvedGet.success.body;
-    if (!viewModelSchema && resolvedGet.success.statusCode === '200' && getBody?.kind === 'json') {
-      const schema = getBody.schema;
-      if (schema && isReference(schema)) {
-        viewModelSchema = getRefName(schema.$ref);
-      }
-    }
-
-    // Navigation links from 200 response (with optional inline x-event)
-    const links: ScreenLink[] = [];
-    if (response200) {
-      const responseLinks = response200.links;
-      if (responseLinks) {
-        for (const [linkName, linkObj] of Object.entries(responseLinks)) {
-          if (linkObj.operationId) {
-            const targetRoute = operationRouteMap.get(linkObj.operationId) || '';
-            let linkEvent = resolveInlineEvent(
-              linkObj['x-event'] as string | Record<string, unknown> | undefined,
-              eventDefs,
-              'user_action',
-            );
-            if (linkEvent) {
-              deriveEventParams(linkEvent, 'link', { routePath: apiPath, targetRoute });
-            }
-            links.push({
-              name: linkName,
-              targetRoute,
-              targetOperationId: linkObj.operationId,
-              event: linkEvent,
-            });
-          }
-        }
-      }
-    }
-
-    // Mutation operations (post/put/patch/delete)
-    const actions: ScreenAction[] = [];
-    const mutationMethods = ['post', 'put', 'patch', 'delete'] as const;
-    for (const method of mutationMethods) {
-      const mutationOp = pathItem[method];
-      if (!mutationOp) continue;
-      const actionEvent = resolveInlineEvent(
-        mutationOp['x-event'] as string | Record<string, unknown> | undefined,
-        eventDefs,
-        'user_action',
-      );
-      actions.push({
-        method,
-        operationId: mutationOp.operationId ?? '',
-        summary: mutationOp.summary ?? '',
-        schemaRef: extractSchemaRef(await operations.get(apiPath, method)),
-        event: actionEvent,
-      });
-    }
-
-    // x-interactions
-    const rawInteractions = (operation['x-interactions'] ?? []) as InteractionDefinitionRaw[];
-    const interactions: ScreenInteraction[] = rawInteractions.map(i => {
-      const { name, description, 'x-event': rawEvent, ...extras } = i;
-      return {
-        name: name ?? '',
-        description: description ?? '',
-        event: resolveInlineEvent(
-          rawEvent as string | Record<string, unknown> | undefined,
-          eventDefs,
-          'user_action',
-        ),
-        extras,
-      };
-    });
-
-    screens.push({
-      route: apiPath,
-      screenConst,
-      screenId,
-      screenName,
-      operationId,
-      supportsBack,
-      viewModelSchema,
-      links,
-      events: legacyEvents,
-      screenEvent,
-      actions,
-      interactions,
-      pathParams: extractPathParams(apiPath),
-      requiresAuth,
-    });
-  }
-
-  return screens;
-}
-
