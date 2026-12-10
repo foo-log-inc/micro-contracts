@@ -1,8 +1,8 @@
-id: micro.component
+id: foo.log.contracts.micro.component
 version: 1.0.0
 typeName: Component
 authority: |
-  A part of an OpenAPI document whose references the lint (micro.lint) follows: a component
+  A part of an OpenAPI document whose references the lint (foo.log.contracts.micro.lint) follows: a component
   (/components/<section>/<name> of every section, named by its local reference "#/components/<section>/<name>"),
   and a part of an operation that a reference starts from (its request body, a response, a parameter of the
   operation or of its path item). The binding adds x-micro-contracts-node-at, the names of its position joined
@@ -11,12 +11,12 @@ schema:
   type: object
   properties:
     x-micro-contracts-node-at: { type: string, description: "The names of its position, joined by a line feed." }
-    # What the published document reads of an operation (micro.reach: publicDocument), of any value.
+    # What the published document reads of an operation (foo.log.contracts.micro.reach: publicDocument), of any value.
     x-micro-contracts-published: {}
     tags: {}
 relations:
   reaches:
-    target: micro.component
+    target: foo.log.contracts.micro.component
     via: /**/$ref
     cardinality: many
     closure: true

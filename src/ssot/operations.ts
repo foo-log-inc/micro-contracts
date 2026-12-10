@@ -1,6 +1,6 @@
 /**
  * The operations of an OpenAPI document as every generator and check reads them: the output of the operation
- * resolvedOperations of micro.openapi (contracts/micro-openapi.contract.yaml), which decides what each operation
+ * resolvedOperations of foo.log.contracts.micro.openapi (contracts/micro-openapi.contract.yaml), which decides what each operation
  * takes and returns, given back here as the values of the document at the positions it names.
  */
 import { generate } from 'ssot-contracts';
@@ -125,9 +125,9 @@ function resolvedOf(spec: OpenAPISpec, output: OperationOutput): ResolvedOperati
 
 /**
  * The operations of the OpenAPI document `spec` as every generator and check reads them (the operation
- * resolvedOperations of micro.openapi), read when the first one is asked for: a reader that asks for none reads
+ * resolvedOperations of foo.log.contracts.micro.openapi), read when the first one is asked for: a reader that asks for none reads
  * nothing. An operation that cannot be read so rejects with why when it is asked for; the document itself is an
- * error only when it is not one micro.openapi describes.
+ * error only when it is not one foo.log.contracts.micro.openapi describes.
  */
 export function resolveOperations(spec: OpenAPISpec): ResolvedOperations {
   let byPath: Promise<Map<string, Map<string, OperationOutput>>> | undefined;

@@ -1,9 +1,9 @@
-id: micro.config
+id: foo.log.contracts.micro.config
 version: 1.0.0
 typeName: MultiModuleConfig
 authority: |
   A micro-contracts project configuration (micro-contracts.config.yaml) of the multi-module format: the
-  defaults of every module and the modules by name. Each module is an Instance of micro.module of its own.
+  defaults of every module and the modules by name. Each module is an Instance of foo.log.contracts.micro.module of its own.
   Every object is closed: a member that it does not declare is a violation of code unknown-key, and a member
   that the format removed is a violation of code removed-key whose message is what to use instead.
 schema:
@@ -40,9 +40,9 @@ schema:
       additionalProperties: false
       x-ssot-violation: { keyword: "false", code: unknown-key }
 relations:
-  # The modules as their dependencies are read (micro.module-dependencies), each with what its OpenAPI document
+  # The modules as their dependencies are read (foo.log.contracts.micro.module-dependencies), each with what its OpenAPI document
   # declares: bound where the dependencies of a project are read.
-  dependencyModules: { target: micro.module-dependencies, all: true, cardinality: many, with: [declared] }
+  dependencyModules: { target: foo.log.contracts.micro.module-dependencies, all: true, cardinality: many, with: [declared] }
 behaviors:
   resolvedModules:
     kind: operation

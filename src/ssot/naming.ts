@@ -4,7 +4,7 @@
  * property key, the text of a comment and the component a reference names. This is the one place of each rule. It is a
  * module of the TypeScript of micro-contracts (the generators and the helpers of the templates, src/ssot/helpers.ts,
  * import it) and the Leaf MicroNaming of the Contracts (contracts/ssot.config.yaml: the operation templateContext of
- * micro.template calls it), so that both apply the same rules. As a Leaf source, it imports nothing but the
+ * foo.log.contracts.micro.template calls it), so that both apply the same rules. As a Leaf source, it imports nothing but the
  * authoring entry of ssot-contracts.
  */
 import { leaf } from 'ssot-contracts/bc-authoring';

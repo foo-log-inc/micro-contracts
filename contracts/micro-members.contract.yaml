@@ -1,12 +1,12 @@
-id: micro.members
+id: foo.log.contracts.micro.members
 version: 1.0.0
 typeName: Members
 authority: |
   An object of an OpenAPI document read as its members by name, each of any value: an element of the x-interactions
   of a GET operation, the params of an x-event and of an entry of components.x-event-defs, and an operation, which
-  the operation templateContext of micro.template reads (the bindings of openapi.template.yaml). Each binding adds
+  the operation templateContext of foo.log.contracts.micro.template reads (the bindings of openapi.template.yaml). Each binding adds
   the entry x-micro-contracts-node-at, the position of the object (the names of its position joined by a line
-  feed, as micro.node names a position), by which the Behavior reads the Instance; the names of the members of the
+  feed, as foo.log.contracts.micro.node names a position), by which the Behavior reads the Instance; the names of the members of the
   object are read from the document (Std.memberNames).
 schema:
   type: object

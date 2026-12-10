@@ -1,10 +1,10 @@
-id: micro.service-lint
+id: foo.log.contracts.micro.service-lint
 version: 1.0.0
 typeName: ServiceLint
-extends: micro.lint@1.0.0
+extends: foo.log.contracts.micro.lint@1.0.0
 authority: |
   The lint of the OpenAPI document of a module of services (a module that is not modules.<name>.screen: true):
-  the rules of micro.lint, and the rules that name the service and the method of each operation, which the
+  the rules of foo.log.contracts.micro.lint, and the rules that name the service and the method of each operation, which the
   routes, the service interfaces and the template contexts are keyed by (a screen module reads its operations
   through the screen context instead).
 behaviors:

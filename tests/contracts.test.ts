@@ -41,22 +41,22 @@ const CONTRACT_IDS = Object.entries(CONTRACTS)
 describe('Contracts', () => {
   it('every contract resolves', () => {
     expect(CONTRACT_IDS.sort()).toEqual([
-      'micro.component',
-      'micro.config',
-      'micro.guardrails',
-      'micro.lint',
-      'micro.members',
-      'micro.module',
-      'micro.module-dependencies',
-      'micro.node',
-      'micro.openapi',
-      'micro.operation',
-      'micro.output',
-      'micro.overlay',
-      'micro.reach',
-      'micro.screen-operation',
-      'micro.service-lint',
-      'micro.template',
+      'foo.log.contracts.micro.component',
+      'foo.log.contracts.micro.config',
+      'foo.log.contracts.micro.guardrails',
+      'foo.log.contracts.micro.lint',
+      'foo.log.contracts.micro.members',
+      'foo.log.contracts.micro.module',
+      'foo.log.contracts.micro.module-dependencies',
+      'foo.log.contracts.micro.node',
+      'foo.log.contracts.micro.openapi',
+      'foo.log.contracts.micro.operation',
+      'foo.log.contracts.micro.output',
+      'foo.log.contracts.micro.overlay',
+      'foo.log.contracts.micro.reach',
+      'foo.log.contracts.micro.screen-operation',
+      'foo.log.contracts.micro.service-lint',
+      'foo.log.contracts.micro.template',
     ]);
     for (const id of CONTRACT_IDS) {
       expect(resolveContract(id).id).toBe(id);
@@ -67,10 +67,10 @@ describe('Contracts', () => {
       { instances: { contract: string }[] },
     ];
     const bound = new Set(config.instances.map((b) => b.contract.split('@')[0]));
-    // A screen module binds its operations to micro.screen-operation instead of micro.operation, and its lint to
-    // micro.lint instead of micro.service-lint (src/ssot/config.ts).
-    bound.add('micro.screen-operation');
-    bound.add('micro.lint');
+    // A screen module binds its operations to foo.log.contracts.micro.screen-operation instead of foo.log.contracts.micro.operation, and its lint to
+    // foo.log.contracts.micro.lint instead of foo.log.contracts.micro.service-lint (src/ssot/config.ts).
+    bound.add('foo.log.contracts.micro.screen-operation');
+    bound.add('foo.log.contracts.micro.lint');
     expect([...bound].sort()).toEqual([...CONTRACT_IDS].sort());
   });
 
@@ -87,11 +87,11 @@ describe('Contracts', () => {
       let errors: string[];
       try {
         readDocuments(recorded.kind, { file }, options);
-        // An invariant of a module (micro.module: an output that names no file or no template, after the defaults
+        // An invariant of a module (foo.log.contracts.micro.module: an output that names no file or no template, after the defaults
         // it inherits) is checked when the module is resolved (resolveModuleConfig), as before: not when a
         // configuration is loaded.
         errors = (await validateDocument(recorded.kind, { file }, options))
-          .filter((v) => v.severity === 'error' && !(v.kind === 'invariant' && v.contract === 'micro.module@1.0.0'))
+          .filter((v) => v.severity === 'error' && !(v.kind === 'invariant' && v.contract === 'foo.log.contracts.micro.module@1.0.0'))
           .map((v) => `${v.contract} ${v.path ?? ''}: ${v.reason}`);
       } catch (error) {
         // A document that ssot-contracts cannot read as an Instance (one that is not a mapping) is rejected.

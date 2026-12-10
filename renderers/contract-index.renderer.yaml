@@ -1,7 +1,7 @@
 # The index of a contract package (contract and contract-published): what it exports.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.contract-index
+id: foo.log.contracts.micro.contract-index
 description: The index.ts of a contract package.
 input:
   type: object

@@ -1,7 +1,7 @@
 # A file of deps/ of a contract package: the types a module may use through its declared dependencies on another.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.deps-module
+id: foo.log.contracts.micro.deps-module
 description: The re-export of the types of one module that a module depends on.
 input:
   type: object

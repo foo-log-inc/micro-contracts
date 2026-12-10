@@ -117,7 +117,7 @@ export const CONFIG_VALUE_FILE = `${EMBEDDED}/micro-contracts.config.yaml`;
  */
 export function configValueSource(config: unknown): SpecSource {
   return directorySource(ROOT, {
-    config: sourceConfig(bindingsOf('config', CONFIG_VALUE_FILE), generateBindings('micro.config@1.0.0', 'resolvedModules', EMBEDDED)),
+    config: sourceConfig(bindingsOf('config', CONFIG_VALUE_FILE), generateBindings('foo.log.contracts.micro.config@1.0.0', 'resolvedModules', EMBEDDED)),
     mounts: {
       ...GENERATE_MOUNTS,
       [CONFIG_VALUE_FILE]: { file: jsonValue(config) },
@@ -131,7 +131,7 @@ export function configValueSource(config: unknown): SpecSource {
  * contracts/ssot.config.yaml that runs it.
  */
 export function operationsSource(spec: unknown): SpecSource {
-  return openapiValueSource(spec, operationBindings(OPENAPI_VALUE_FILE), 'micro.openapi@1.0.0', 'resolvedOperations');
+  return openapiValueSource(spec, operationBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.openapi@1.0.0', 'resolvedOperations');
 }
 
 /**
@@ -154,33 +154,33 @@ function openapiValueSource(spec: unknown, instances: ReturnType<typeof operatio
  * dependencies it declares are read, and by the generate binding that runs the operation declaredDependencies.
  */
 export function declarationsSource(spec: unknown): SpecSource {
-  return openapiValueSource(jsonValue(spec), declarationBindings(OPENAPI_VALUE_FILE), 'micro.openapi@1.0.0', 'declaredDependencies');
+  return openapiValueSource(jsonValue(spec), declarationBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.openapi@1.0.0', 'declaredDependencies');
 }
 
 /**
  * A source with the embedded Contracts and the OpenAPI document `spec` (a value, already composed): bound as what its
- * parts reach through $ref is read (micro.reach), and by the generate binding that runs the operation reached.
+ * parts reach through $ref is read (foo.log.contracts.micro.reach), and by the generate binding that runs the operation reached.
  */
 export function reachSource(spec: unknown): SpecSource {
-  return openapiValueSource(jsonValue(spec), reachBindings(OPENAPI_VALUE_FILE), 'micro.reach@1.0.0', 'reached');
+  return openapiValueSource(jsonValue(spec), reachBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.reach@1.0.0', 'reached');
 }
 
 /**
  * A source with the embedded Contracts and the OpenAPI document `document` (a value, already composed, with the input
  * of the templates at x-micro-contracts-template): bound as what the templates read of its operations is made
- * (micro.template), and by the generate binding that runs the operation templateContext.
+ * (foo.log.contracts.micro.template), and by the generate binding that runs the operation templateContext.
  */
 export function templateSource(document: unknown): SpecSource {
-  return openapiValueSource(jsonValue(document), templateBindings(OPENAPI_VALUE_FILE), 'micro.template@1.0.0', 'templateContext');
+  return openapiValueSource(jsonValue(document), templateBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.template@1.0.0', 'templateContext');
 }
 
 /**
  * A source with the embedded Contracts and the OpenAPI document `spec` (a value, already composed): bound as its
- * published document is made (micro.reach, with its path items, operations and tags), and by the generate binding that
+ * published document is made (foo.log.contracts.micro.reach, with its path items, operations and tags), and by the generate binding that
  * runs the operation publicDocument.
  */
 export function publicSource(spec: unknown): SpecSource {
-  return openapiValueSource(jsonValue(spec), publicBindings(OPENAPI_VALUE_FILE), 'micro.reach@1.0.0', 'publicDocument');
+  return openapiValueSource(jsonValue(spec), publicBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.reach@1.0.0', 'publicDocument');
 }
 
 /**
@@ -202,7 +202,7 @@ export function dependenciesSource(config: unknown, documents: { file: string; v
   const mounts: Record<string, Mount> = { ...GENERATE_MOUNTS, [configFile]: { file: jsonValue(config) } };
   for (const document of documents) mounts[sourcePath(document.file)] = { file: jsonValue(document.value) };
   return directorySource(ROOT, {
-    config: sourceConfig(dependencyBindings(configFile, documents.map((d) => sourcePath(d.file)), module), generateBindings('micro.config@1.0.0', 'dependencies', EMBEDDED)),
+    config: sourceConfig(dependencyBindings(configFile, documents.map((d) => sourcePath(d.file)), module), generateBindings('foo.log.contracts.micro.config@1.0.0', 'dependencies', EMBEDDED)),
     mounts,
   });
 }

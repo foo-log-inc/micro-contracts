@@ -1,7 +1,7 @@
 # The screen specification init --screens writes (spec/<module>/openapi/<module>.yaml).
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.init-screen-spec
+id: foo.log.contracts.micro.init-screen-spec
 description: The starter screen specification of a module.
 input:
   type: object

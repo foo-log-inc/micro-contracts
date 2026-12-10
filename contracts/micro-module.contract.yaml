@@ -1,8 +1,8 @@
-id: micro.module
+id: foo.log.contracts.micro.module
 version: 1.0.0
 typeName: ModuleConfig
 authority: |
-  A module of a micro-contracts project configuration (an element of modules of micro.config): its OpenAPI
+  A module of a micro-contracts project configuration (an element of modules of foo.log.contracts.micro.config): its OpenAPI
   document and what it overrides of the defaults. The binding names the Instance by the name of the module.
 schema:
   $ref: "config-defs.yaml#/$defs/ModuleConfig"

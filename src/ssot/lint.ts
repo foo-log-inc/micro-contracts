@@ -1,7 +1,7 @@
 /**
- * The lint of an OpenAPI document: the rules of micro.lint (micro.service-lint for a module of services,
+ * The lint of an OpenAPI document: the rules of foo.log.contracts.micro.lint (foo.log.contracts.micro.service-lint for a module of services,
  * contracts/micro-lint.contract.yaml), checked by ssot-contracts on the document with the output of the operation
- * resolvedOperations of micro.openapi placed at x-micro-contracts-lint, so that every rule reads an operation as the
+ * resolvedOperations of foo.log.contracts.micro.openapi placed at x-micro-contracts-lint, so that every rule reads an operation as the
  * generators read it.
  */
 import { validate } from 'ssot-contracts';

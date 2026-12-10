@@ -1,4 +1,4 @@
-id: micro.output
+id: foo.log.contracts.micro.output
 version: 1.0.0
 typeName: Output
 authority: |

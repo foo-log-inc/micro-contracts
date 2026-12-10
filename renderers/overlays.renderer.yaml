@@ -1,7 +1,7 @@
 # overlays/index.ts of a contract package: the interfaces of the overlays laid over the document of a module.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.overlays
+id: foo.log.contracts.micro.overlays
 description: The input and handler types of each overlay, the registry of each marker and of every overlay, and the overlay info.
 input:
   type: object

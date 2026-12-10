@@ -1,10 +1,10 @@
-id: micro.screen-operation
+id: foo.log.contracts.micro.screen-operation
 version: 1.0.0
 typeName: ScreenOperation
-extends: micro.operation@1.0.0
+extends: foo.log.contracts.micro.operation@1.0.0
 authority: |
   An operation of the OpenAPI document of a screen module (modules.<name>.screen: true): a screen and its
-  navigation, events and interactions (the x-screen-* extensions), named as micro.operation names it.
+  navigation, events and interactions (the x-screen-* extensions), named as foo.log.contracts.micro.operation names it.
 schema:
   properties:
     x-screen-const: { type: string }

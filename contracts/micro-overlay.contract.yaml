@@ -1,4 +1,4 @@
-id: micro.overlay
+id: foo.log.contracts.micro.overlay
 version: 1.0.0
 typeName: OverlayDocument
 authority: |

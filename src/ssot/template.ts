@@ -1,6 +1,6 @@
 /**
  * What the templates of a module read of the operations of its OpenAPI document: the output of the operation
- * templateContext of micro.template (contracts/micro-template.contract.yaml), run on the document with the overlays
+ * templateContext of foo.log.contracts.micro.template (contracts/micro-template.contract.yaml), run on the document with the overlays
  * laid over it placed at x-micro-contracts-template.
  */
 import { generate } from 'ssot-contracts';

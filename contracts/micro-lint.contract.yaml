@@ -1,21 +1,21 @@
-id: micro.lint
+id: foo.log.contracts.micro.lint
 version: 1.0.0
 typeName: Lint
 authority: |
   The lint of the OpenAPI document of a module (micro-contracts lint, and generate before it generates): the rules
   every operation and component of the document must keep, each an invariant with the code it is reported with.
-  The lint places the output of the operation resolvedOperations of micro.openapi (what each operation takes and
+  The lint places the output of the operation resolvedOperations of foo.log.contracts.micro.openapi (what each operation takes and
   returns, by the positions of the document) at x-micro-contracts-lint of the document it checks, and this
   Contract describes that object: the rules read an operation as resolvedOperations reads it, and read the
-  document through its Relations (each object at its position, micro.node; each part that a reference starts
-  from and the components it reaches, micro.component). This Contract has the rules of every module; the rules
-  that only a module of services keeps (not a screen module) are those of micro.service-lint.
+  document through its Relations (each object at its position, foo.log.contracts.micro.node; each part that a reference starts
+  from and the components it reaches, foo.log.contracts.micro.component). This Contract has the rules of every module; the rules
+  that only a module of services keeps (not a screen module) are those of foo.log.contracts.micro.service-lint.
 schema:
   type: object
   required: [operations]
   properties:
     operations:
-      description: The operations of the document, as the operation resolvedOperations of micro.openapi gives them.
+      description: The operations of the document, as the operation resolvedOperations of foo.log.contracts.micro.openapi gives them.
       type: array
       items:
         type: object
@@ -60,11 +60,11 @@ schema:
                 json: { type: boolean }
                 schema: { type: [array, "null"], items: { type: string } }
 relations:
-  document: { target: micro.openapi, all: true, cardinality: many }
-  nodes: { target: micro.node, all: true, cardinality: many }
+  document: { target: foo.log.contracts.micro.openapi, all: true, cardinality: many }
+  nodes: { target: foo.log.contracts.micro.node, all: true, cardinality: many }
   # The parts and components, with the components each reaches: read only when an operation is published.
   parts:
-    target: micro.component
+    target: foo.log.contracts.micro.component
     all: true
     cardinality: many
     with: [reached]
@@ -83,7 +83,7 @@ relations:
                     - { required: [patch], properties: { patch: { required: [x-micro-contracts-published], properties: { x-micro-contracts-published: { const: true } } } } }
                     - { required: [delete], properties: { delete: { required: [x-micro-contracts-published], properties: { x-micro-contracts-published: { const: true } } } } }
   # The findings of this lint, which every rule reads: computed once (findings).
-  scan: { target: micro.lint, all: true, cardinality: many, with: [findings] }
+  scan: { target: foo.log.contracts.micro.lint, all: true, cardinality: many, with: [findings] }
 behaviors:
   findings:
     kind: operation
@@ -98,7 +98,7 @@ behaviors:
       marked non-exportable when it has x-micro-contracts-non-exportable: true itself. What a
       published operation (x-micro-contracts-published: true) reaches is, for its request body, its responses
       and its parameters as resolvedOperations resolves them, every component of components.schemas reached
-      through $ref at any depth (micro.component), and every inline schema (the schema and x-stream-event of
+      through $ref at any depth (foo.log.contracts.micro.component), and every inline schema (the schema and x-stream-event of
       their media types and headers, and the schema of a parameter) below them.
     source: |
       @behavior static findings(self: Self, document: OpenApiDocument[], nodes: OpenApiNode[], parts: Component$reached[]): { code: string; path: string; reason: string }[] {

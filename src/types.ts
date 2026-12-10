@@ -249,7 +249,7 @@ export interface SchemaObject {
 // Multi-Module Configuration
 // =============================================================================
 
-// The configuration types are generated from the Contracts of contracts/ (micro.config, micro.module): the
+// The configuration types are generated from the Contracts of contracts/ (foo.log.contracts.micro.config, foo.log.contracts.micro.module): the
 // Contract is what loadConfig checks a configuration against, so its type and its check cannot disagree.
 export type {
   MultiModuleConfig,
@@ -508,7 +508,7 @@ interface SuccessResponse {
 /**
  * What an operation takes and returns, with every $ref into
  * components.parameters, components.requestBodies and components.responses
- * resolved: the operation resolvedOperations of micro.openapi decides it
+ * resolved: the operation resolvedOperations of foo.log.contracts.micro.openapi decides it
  * (contracts/micro-openapi.contract.yaml), and resolveOperations
  * (src/ssot/operations.ts) gives it with the values of the document. Every
  * generator and check reads an operation through it.

@@ -1,7 +1,7 @@
 # services/<Service>ServiceApi.ts of a contract package: the interface of a service.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.service-api
+id: foo.log.contracts.micro.service-api
 description: The interface of a service, a method for each of its operations.
 input:
   type: object

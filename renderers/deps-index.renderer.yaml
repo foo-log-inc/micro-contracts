@@ -1,7 +1,7 @@
 # The index of deps/ of a contract package.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.deps-index
+id: foo.log.contracts.micro.deps-index
 description: The index of the re-exports of the modules a module depends on.
 input:
   type: object

@@ -1,27 +1,27 @@
-id: micro.reach
+id: foo.log.contracts.micro.reach
 version: 1.0.0
 typeName: Reach
 authority: |
   An OpenAPI document as the generator asks what its parts reach through $ref: the published contract keeps the
   components its published operations reach, and the deps/ re-exports of a module the schemas a declared operation
-  reaches. Each part and component is an Instance of micro.component (bound where the generator asks: the
+  reaches. Each part and component is an Instance of foo.log.contracts.micro.component (bound where the generator asks: the
   components, each operation, the parameters of each path item and operation, each request body and response), and
   what it reaches is the closure of its Relation reaches, the one following of $ref of micro-contracts (the lint
-  reads the same Relation). The Schema accepts every object: the document is checked by micro.openapi. Where the
+  reads the same Relation). The Schema accepts every object: the document is checked by foo.log.contracts.micro.openapi. Where the
   published document is made (the operation publicDocument), each path item and tag is also an Instance
-  of micro.node, and the parameters of each path item an Instance of micro.output.
+  of foo.log.contracts.micro.node, and the parameters of each path item an Instance of foo.log.contracts.micro.output.
 schema:
   type: object
 relations:
-  parts: { target: micro.component, all: true, cardinality: many, severity: none, with: [reached] }
+  parts: { target: foo.log.contracts.micro.component, all: true, cardinality: many, severity: none, with: [reached] }
   # The path items and tags of the document, each at its position: read only by publicDocument.
-  nodes: { target: micro.node, all: true, cardinality: many, severity: none }
+  nodes: { target: foo.log.contracts.micro.node, all: true, cardinality: many, severity: none }
 behaviors:
   reached:
     kind: operation
     description: >-
       Each part and component of the document, by its position (its names joined by a line feed), with the
-      components it reaches through $ref (the operation reached of micro.component), in the order they are bound.
+      components it reaches through $ref (the operation reached of foo.log.contracts.micro.component), in the order they are bound.
     source: |
       @behavior static reached(self: Self, parts: Component$reached[]): { at: string; reached: string[] }[] {
         return parts.map((p) => ({ at: p["x-micro-contracts-node-at"] ?? "", reached: p.reached }));
@@ -40,14 +40,14 @@ behaviors:
     output:
       /spec: { document: true, override: true }
       /spec/paths: { entries: true }
-      /spec/paths/*/value/get: { instance: micro.component }
-      /spec/paths/*/value/post: { instance: micro.component }
-      /spec/paths/*/value/put: { instance: micro.component }
-      /spec/paths/*/value/patch: { instance: micro.component }
-      /spec/paths/*/value/delete: { instance: micro.component }
-      /spec/paths/*/value/parameters: { instance: micro.output }
-      /spec/tags/*: { instance: micro.node }
-      /spec/components/*/*: { instance: micro.component }
+      /spec/paths/*/value/get: { instance: foo.log.contracts.micro.component }
+      /spec/paths/*/value/post: { instance: foo.log.contracts.micro.component }
+      /spec/paths/*/value/put: { instance: foo.log.contracts.micro.component }
+      /spec/paths/*/value/patch: { instance: foo.log.contracts.micro.component }
+      /spec/paths/*/value/delete: { instance: foo.log.contracts.micro.component }
+      /spec/paths/*/value/parameters: { instance: foo.log.contracts.micro.output }
+      /spec/tags/*: { instance: foo.log.contracts.micro.node }
+      /spec/components/*/*: { instance: foo.log.contracts.micro.component }
     source: |
       @behavior static publicDocument(self: Self, parts: Component$reached[], nodes: OpenApiNode[]): { spec: { paths: { key: string; value: { get?: string | null; post?: string | null; put?: string | null; patch?: string | null; delete?: string | null; parameters?: string | null } }[]; tags: string[] | null; components: { [k: string]: { [k: string]: string } } | null } } {
         // The published operations (the parts at paths/<path>/<method>), each with the tags it names.

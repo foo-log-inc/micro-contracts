@@ -45,15 +45,15 @@ const BOUND_FILE: Readonly<Record<DocumentKind, string>> = {
  * The Contracts a screen module binds instead (modules.<name>.screen): its operations, and its lint (a screen module
  * does not name a service and a method of its operations).
  */
-const OPERATION = 'micro.operation@1.0.0';
+const OPERATION = 'foo.log.contracts.micro.operation@1.0.0';
 const SCREEN_CONTRACTS: Readonly<Record<string, string>> = {
-  [OPERATION]: 'micro.screen-operation@1.0.0',
-  'micro.service-lint@1.0.0': 'micro.lint@1.0.0',
+  [OPERATION]: 'foo.log.contracts.micro.screen-operation@1.0.0',
+  'foo.log.contracts.micro.service-lint@1.0.0': 'foo.log.contracts.micro.lint@1.0.0',
 };
 
 /** The OpenAPI document, and the objects of it that its operation resolvedOperations reads at their positions. */
-const OPENAPI = 'micro.openapi@1.0.0';
-const NODE = 'micro.node@1.0.0';
+const OPENAPI = 'foo.log.contracts.micro.openapi@1.0.0';
+const NODE = 'foo.log.contracts.micro.node@1.0.0';
 
 /** The root of every source: the root of the file system, so that a file is read wherever it is. */
 export const ROOT = path.resolve('/');
@@ -125,7 +125,7 @@ export interface BindingOptions {
 
 /**
  * The bindings of the document of `kind` at `file` (a path of a source, sourcePath). The objects of an OpenAPI
- * document that resolvedOperations reads (micro.node) are bound only where it runs (operationBindings); the bindings
+ * document that resolvedOperations reads (foo.log.contracts.micro.node) are bound only where it runs (operationBindings); the bindings
  * of the kind lint bind the document the lint checks (src/ssot/lint.ts).
  */
 export function bindingsOf(kind: DocumentKind, file: string, options: BindingOptions = {}): Binding[] {
@@ -141,7 +141,7 @@ export function bindingsOf(kind: DocumentKind, file: string, options: BindingOpt
 
 /**
  * The bindings that the operation resolvedOperations reads of the OpenAPI document at `file` (a path of a source): the
- * document and the objects of it at their positions (micro.node). The document is read as it is given, without the
+ * document and the objects of it at their positions (foo.log.contracts.micro.node). The document is read as it is given, without the
  * compose of its binding: it is a document a run has already composed (loadOpenAPISpec, layOverlays), or a value a
  * caller of the library gives.
  */
@@ -292,7 +292,7 @@ export interface OutputPlan {
 export function outputBinding(plan: OutputPlan, member: string, embeddedDir: string): GenerateBinding {
   return {
     renderer: `${embeddedDir}/${plan.renderer}`,
-    input: { contract: 'micro.output@1.0.0', forEach: 'instance', include: [member] },
+    input: { contract: 'foo.log.contracts.micro.output@1.0.0', forEach: 'instance', include: [member] },
     output: sourcePath(plan.file).slice(1),
     ...(plan.keep ? { ifExists: 'keep' as const } : {}),
   };
@@ -311,7 +311,7 @@ export function projectRenderer(template: string, escape: boolean): unknown {
   return {
     apiVersion: 'render-contracts/v1',
     kind: 'Renderer',
-    id: 'micro.project-template',
+    id: 'foo.log.contracts.micro.project-template',
     description: 'A template a project configures.',
     input: true,
     renderer: {
@@ -325,7 +325,7 @@ export function projectRenderer(template: string, escape: boolean): unknown {
 /** The files the bindings of the dependencies of a project are bound under in contracts/ssot.config.yaml. */
 const DEPENDENCIES_CONFIG = 'micro-contracts.dependencies.yaml';
 const DEPENDENCIES_DOCUMENT = 'openapi.dependencies.yaml';
-const MODULE_DEPENDENCIES = 'micro.module-dependencies@1.0.0';
+const MODULE_DEPENDENCIES = 'foo.log.contracts.micro.module-dependencies@1.0.0';
 
 /** The bindings of contracts/ssot.config.yaml bound under the file `bound`, binding the document at `file` (a path of a source). */
 function boundUnder(bound: string, file: string): Binding[] {

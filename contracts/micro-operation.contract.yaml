@@ -1,4 +1,4 @@
-id: micro.operation
+id: foo.log.contracts.micro.operation
 version: 1.0.0
 typeName: Operation
 authority: |

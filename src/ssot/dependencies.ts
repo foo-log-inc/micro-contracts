@@ -1,8 +1,8 @@
 /**
  * The dependencies of the modules of a project: what the OpenAPI document of each module declares
  * (x-micro-contracts-depend-on) and whether the dependencies it names (dependsOn) are declared, read by the Contracts
- * (micro.module-dependencies, the operation declaredDependencies of micro.openapi and the operation dependencies of
- * micro.config) from the configuration and the documents of the modules.
+ * (foo.log.contracts.micro.module-dependencies, the operation declaredDependencies of foo.log.contracts.micro.openapi and the operation dependencies of
+ * foo.log.contracts.micro.config) from the configuration and the documents of the modules.
  */
 import { generate, validate } from 'ssot-contracts';
 import { compiledBehaviors } from '../generated/behaviors/index.js';
@@ -16,7 +16,7 @@ export interface ModuleDocument {
   value: unknown;
 }
 
-/** The dependencies of the modules, as the operation dependencies of micro.config gives them. */
+/** The dependencies of the modules, as the operation dependencies of foo.log.contracts.micro.config gives them. */
 export interface DependencyGraph {
   /** Each module, in the order of the configuration: the dependencies its document declares, and the modules they are on */
   modules: { name: string; dependencies: string[]; targets: string[] }[];
@@ -42,13 +42,13 @@ export async function undeclaredDependencies(
   documents: ModuleDocument[],
   module?: string,
 ): Promise<{ module: string; dependency: string }[]> {
-  const report = await validate(dependenciesSource(config, documents, module), { contract: ['micro.module-dependencies'] }, { behaviors: compiledBehaviors });
+  const report = await validate(dependenciesSource(config, documents, module), { contract: ['foo.log.contracts.micro.module-dependencies'] }, { behaviors: compiledBehaviors });
   return undeclaredOf(report.violations);
 }
 
 /**
  * The dependencies the OpenAPI document `spec` declares (x-micro-contracts-depend-on), as the operation
- * declaredDependencies of micro.openapi reads them: those of info, those of each operation that declares one by its
+ * declaredDependencies of foo.log.contracts.micro.openapi reads them: those of info, those of each operation that declares one by its
  * operationId, and all of them once.
  */
 export async function extractDependencies(spec: unknown): Promise<ModuleDependencies> {

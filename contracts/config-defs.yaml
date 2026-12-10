@@ -1,5 +1,5 @@
 # The parts of a micro-contracts project configuration (micro-contracts.config.yaml) that the defaults and the
-# modules share. micro.config and micro.module name them with $ref; each definition is one type of the
+# modules share. foo.log.contracts.micro.config and foo.log.contracts.micro.module name them with $ref; each definition is one type of the
 # generated src/generated/contract-types.ts.
 #
 # Every object of the configuration is closed: a member that it does not declare is a violation of code

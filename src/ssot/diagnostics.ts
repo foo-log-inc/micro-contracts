@@ -36,7 +36,7 @@ function list(items: string[]): string {
 }
 
 /**
- * The error for the violations of a project configuration (micro.config), or undefined when it has none: the keys
+ * The error for the violations of a project configuration (foo.log.contracts.micro.config), or undefined when it has none: the keys
  * the format does not have (a removed key with what to use instead), then any other value the format rejects.
  */
 export function configError(violations: CheckViolation[]): Error | undefined {
@@ -56,7 +56,7 @@ export function configError(violations: CheckViolation[]): Error | undefined {
 }
 
 /**
- * The error for the violations of the guardrails configuration at `file` (micro.guardrails), or undefined when it has
+ * The error for the violations of the guardrails configuration at `file` (foo.log.contracts.micro.guardrails), or undefined when it has
  * none. A configuration that is not a mapping is the whole message; a violation inside one is listed under it.
  */
 export function guardrailsError(file: string, violations: CheckViolation[]): Error | undefined {
@@ -69,7 +69,7 @@ export function guardrailsError(file: string, violations: CheckViolation[]): Err
 }
 
 /**
- * The error for the violations of the action `index` of the overlay `file` (micro.overlay), or undefined when it has
+ * The error for the violations of the action `index` of the overlay `file` (foo.log.contracts.micro.overlay), or undefined when it has
  * none: the action keys nothing reads (in the order of the action), then the first x-micro-contracts-* extension it
  * injects that nothing reads (in the order of its update).
  */
@@ -108,7 +108,7 @@ export function overlayError(file: string, violations: CheckViolation[]): Error 
 }
 
 /**
- * The error for the violations of the module `name` (micro.module), composed with the defaults it inherits, or
+ * The error for the violations of the module `name` (foo.log.contracts.micro.module), composed with the defaults it inherits, or
  * undefined when it has none: an output that names no file or no template, the first in the order of `outputs`
  * (the order the module declares them in).
  */
@@ -148,7 +148,7 @@ export function overlayLayError(error: unknown): unknown {
 }
 
 /** The Contracts of the lint: the codes of their invariants are the codes a lint reports. */
-const LINT_CONTRACTS = new Set(['micro.lint@1.0.0', 'micro.service-lint@1.0.0']);
+const LINT_CONTRACTS = new Set(['foo.log.contracts.micro.lint@1.0.0', 'foo.log.contracts.micro.service-lint@1.0.0']);
 
 /** Where the lint places the object its Contract describes, in the document it checks (src/ssot/lint.ts). */
 const LINT_AT = '/x-micro-contracts-lint';
@@ -169,7 +169,7 @@ function lintPlace(pointer: string): { location: string; path?: string } {
 }
 
 /**
- * The result of the lint for the violations `violations` of its Contracts (micro.lint, micro.service-lint) and
+ * The result of the lint for the violations `violations` of its Contracts (foo.log.contracts.micro.lint, foo.log.contracts.micro.service-lint) and
  * whether they make it valid (`valid`: no error, and no warning under --strict). Each violation of an invariant is a
  * lint error or warning with the code of the invariant; any other violation means the lint did not run as its
  * Contracts declare, and is an error.
@@ -190,7 +190,7 @@ export function lintResult(violations: ValidateReport['violations'], valid: bool
 
 /**
  * The dependencies the modules name but their OpenAPI documents do not declare, for the violations of
- * micro.module-dependencies (its invariant dependsOnDeclared: each at /modules/<name>/dependsOn/<index>, the
+ * foo.log.contracts.micro.module-dependencies (its invariant dependsOnDeclared: each at /modules/<name>/dependsOn/<index>, the
  * dependency as the reason). Any other violation means the dependencies could not be read, and is an error.
  */
 export function undeclaredDependencies(violations: ValidateReport['violations']): { module: string; dependency: string }[] {

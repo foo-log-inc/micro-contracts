@@ -887,7 +887,7 @@ function outputDependencyGraph(graph: DependencyGraph): void {
 }
 
 /**
- * The modules whose declared dependencies are `ref` or below it (the operation dependencies of micro.config decides
+ * The modules whose declared dependencies are `ref` or below it (the operation dependencies of foo.log.contracts.micro.config decides
  * it). Fails when `ref` names nothing declared: "nothing depends on this" must not be the answer to a reference that
  * does not exist.
  */

@@ -1,7 +1,7 @@
 # services/index.ts of a contract package: the service interfaces and the registry of the services.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.services-index
+id: foo.log.contracts.micro.services-index
 description: The re-export of the service interfaces, and ServiceRegistry with each service under its key.
 input:
   type: object

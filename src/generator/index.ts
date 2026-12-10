@@ -1049,7 +1049,7 @@ export async function buildTemplateContext(
     : [];
   const appliedOverlays = options.appliedOverlays || [];
   
-  // What the templates read of the operations: the operation templateContext of micro.template (src/ssot/template.ts),
+  // What the templates read of the operations: the operation templateContext of foo.log.contracts.micro.template (src/ssot/template.ts),
   // with the overlays laid over the document, each injected parameter with the TypeScript type of its value.
   const overlays: TemplateOverlay[] = extensionInfo.map((info) => ({
     name: info.name,

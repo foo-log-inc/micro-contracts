@@ -63,9 +63,9 @@ export function resolveContract(contract: string): ResolvedContract {
 
 /** The Contracts a document of a project is checked against, by the kind of the document. */
 const CHECKED: Readonly<Record<'config' | 'guardrails' | 'overlay', keyof typeof validators>> = {
-  config: 'micro.config@1.0.0',
-  guardrails: 'micro.guardrails@1.0.0',
-  overlay: 'micro.overlay@1.0.0',
+  config: 'foo.log.contracts.micro.config@1.0.0',
+  guardrails: 'foo.log.contracts.micro.guardrails@1.0.0',
+  overlay: 'foo.log.contracts.micro.overlay@1.0.0',
 };
 
 /**
@@ -94,7 +94,7 @@ function oneDocument(file: string, documents: unknown[]): unknown {
 }
 
 /**
- * Check a project configuration of the multi-module format against its Contract (micro.config): a key the format
+ * Check a project configuration of the multi-module format against its Contract (foo.log.contracts.micro.config): a key the format
  * does not have, or has removed, and a value of a type the format does not take, fail loudly instead of being
  * silently ignored.
  */
@@ -103,14 +103,14 @@ export function validateConfigKeys(config: unknown): void {
   if (error) throw error;
 }
 
-/** Check the guardrails configuration read from `file` against its Contract (micro.guardrails). */
+/** Check the guardrails configuration read from `file` against its Contract (foo.log.contracts.micro.guardrails). */
 export function validateGuardrailsConfig(file: string, config: unknown): void {
   const error = guardrailsError(file, checkDocument('guardrails', config));
   if (error) throw error;
 }
 
 /**
- * The check of an overlay read from `file` against its Contract (micro.overlay): the error of the document outside
+ * The check of an overlay read from `file` against its Contract (foo.log.contracts.micro.overlay): the error of the document outside
  * its actions, and the error of each action, which the action reports when it is applied.
  */
 function checkOverlay(file: string, overlay: unknown): { error?: Error; actionError(index: number, action: Record<string, unknown>): Error | undefined } {
@@ -153,7 +153,7 @@ interface LaidAction extends OverlayTarget {
 
 /**
  * Lay the overlays `files` over the OpenAPI document `spec`, in order, under the collision policy `collision`: each
- * overlay checked against its Contract (micro.overlay), each action converted into the rules of the compose of the
+ * overlay checked against its Contract (foo.log.contracts.micro.overlay), each action converted into the rules of the compose of the
  * document (src/ssot/config.ts) and laid by ssot-contracts. An action reports its own violation and an unsupported
  * target before any rule is laid. Returns the document, each action with the operations it was laid over (the
  * records of the rules), and the collisions the policy warn reports.
@@ -235,7 +235,7 @@ function isRef(value: unknown): value is { $ref: string } {
 /**
  * Every module of `config` as the generator reads it, in the order of `config.modules`: composed with the defaults
  * it inherits, the built-in defaults and its name in place of {module} (the compose of the binding of the
- * configuration, contracts/ssot.config.yaml), then read by the operation resolvedModules of micro.config. Throws
+ * configuration, contracts/ssot.config.yaml), then read by the operation resolvedModules of foo.log.contracts.micro.config. Throws
  * when the configuration is not of its format, and for the first module, in order, with an output that names no file
  * or no template.
  */
@@ -245,7 +245,7 @@ export async function resolveModules(config: MultiModuleConfig): Promise<Resolve
   const [document] = resolveInstance(source, { instance: CONFIG_VALUE_FILE }).documents;
   const modules = (document.value as unknown as MultiModuleConfig).modules;
   for (const [name, module] of Object.entries(modules)) {
-    const error = moduleError(name, Object.keys(module.outputs ?? {}), validators['micro.module@1.0.0'](module));
+    const error = moduleError(name, Object.keys(module.outputs ?? {}), validators['foo.log.contracts.micro.module@1.0.0'](module));
     if (error) throw error;
   }
 

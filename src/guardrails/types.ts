@@ -5,7 +5,7 @@
  * that protect generated artifacts and enforce change policies.
  */
 
-// The configuration types are generated from the Contract of the guardrails configuration (micro.guardrails), the
+// The configuration types are generated from the Contract of the guardrails configuration (foo.log.contracts.micro.guardrails), the
 // Contract loadGuardrailsConfig checks a configuration against.
 import type { CheckCommandConfig, GuardrailsConfig } from '../generated/contract-types.js';
 export type { CheckCommandConfig, GuardrailsConfig };

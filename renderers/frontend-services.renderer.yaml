@@ -1,7 +1,7 @@
 # The service re-exports of the frontend of a module (frontend.service of the configuration).
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.frontend-services
+id: foo.log.contracts.micro.frontend-services
 description: The re-export of the API clients and the contract types of a module for its frontend.
 input:
   type: object

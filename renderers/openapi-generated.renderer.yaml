@@ -1,7 +1,7 @@
 # docs/openapi.generated.yaml of a contract package: the OpenAPI document the package is generated from.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.openapi-generated
+id: foo.log.contracts.micro.openapi-generated
 description: The OpenAPI document of a contract package, under a header that names its source.
 input:
   type: object

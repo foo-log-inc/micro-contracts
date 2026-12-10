@@ -1,12 +1,12 @@
-id: micro.openapi
+id: foo.log.contracts.micro.openapi
 version: 1.0.0
 typeName: OpenApiDocument
 authority: |
   The OpenAPI document of a module of a micro-contracts project (modules.<name>.openapi), and a document
   that one references with $ref. The Schema declares the type of the members micro-contracts reads and
   keeps every other member: it does not check the OpenAPI format. Each operation is an Instance of
-  micro.operation (micro.screen-operation for a screen module), and each component an Instance of
-  micro.component. The operation resolvedOperations is what every generator and check reads of an
+  foo.log.contracts.micro.operation (foo.log.contracts.micro.screen-operation for a screen module), and each component an Instance of
+  foo.log.contracts.micro.component. The operation resolvedOperations is what every generator and check reads of an
   operation: its parameters, request body and responses with their $ref resolved, and the bodies generated
   code carries.
 schema:
@@ -34,11 +34,11 @@ schema:
         requestBodies: { type: object, additionalProperties: {} }
         x-event-defs: { type: object }
 relations:
-  nodes: { target: micro.node, all: true, cardinality: many }
-# The operations of the document, each read where the dependencies of a module are read (micro.node: its Relation
+  nodes: { target: foo.log.contracts.micro.node, all: true, cardinality: many }
+# The operations of the document, each read where the dependencies of a module are read (foo.log.contracts.micro.node: its Relation
 # document names the document by its file).
 inverseRelations:
-  operations: { source: micro.node, relation: document }
+  operations: { source: foo.log.contracts.micro.node, relation: document }
 behaviors:
   declaredDependencies:
     kind: operation

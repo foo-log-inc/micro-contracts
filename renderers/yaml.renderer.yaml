@@ -1,7 +1,7 @@
 # A value as YAML: an OpenAPI document micro-contracts writes (openapi.generated.yaml, init --openapi).
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.yaml
+id: foo.log.contracts.micro.yaml
 description: >-
   Serializes a value as YAML, no line folded, with a string that a reader of YAML 1.1 reads as another type quoted,
   so that a reader of YAML 1.1 and of YAML 1.2 reads the same value.

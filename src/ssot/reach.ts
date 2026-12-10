@@ -1,6 +1,6 @@
 /**
- * What the parts of an OpenAPI document reach through $ref, as the operation reached of micro.reach gives it: the
- * closure of the Relation reaches of micro.component (contracts/micro-component.contract.yaml), the one following of
+ * What the parts of an OpenAPI document reach through $ref, as the operation reached of foo.log.contracts.micro.reach gives it: the
+ * closure of the Relation reaches of foo.log.contracts.micro.component (contracts/micro-component.contract.yaml), the one following of
  * $ref of micro-contracts; and the published document, made from what its published operations reach.
  */
 import { generate } from 'ssot-contracts';
@@ -39,7 +39,7 @@ export async function reachedComponents(spec: unknown): Promise<Reached> {
 
 /**
  * The published document of the OpenAPI document `spec` (a document already composed), as the operation
- * publicDocument of micro.reach makes it: its published operations, the tags they name and the components they reach,
+ * publicDocument of foo.log.contracts.micro.reach makes it: its published operations, the tags they name and the components they reach,
  * every other member of the document kept in its place.
  */
 export async function publicDocument<T>(spec: T): Promise<T> {

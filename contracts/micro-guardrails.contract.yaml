@@ -1,4 +1,4 @@
-id: micro.guardrails
+id: foo.log.contracts.micro.guardrails
 version: 1.0.0
 typeName: GuardrailsConfig
 authority: |

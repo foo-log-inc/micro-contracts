@@ -122,7 +122,7 @@ export function loadGuardrailsConfigWithPath(configPath?: string): LoadedGuardra
   }
   
   const config = readYamlFile(resolvedPath) as GuardrailsConfig;
-  // The configuration is checked against its Contract (micro.guardrails).
+  // The configuration is checked against its Contract (foo.log.contracts.micro.guardrails).
   validateGuardrailsConfig(resolvedPath, config);
 
   // Merge with defaults for any missing sections.

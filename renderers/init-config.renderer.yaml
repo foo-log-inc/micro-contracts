@@ -2,7 +2,7 @@
 # Lambda handler.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.init-config
+id: foo.log.contracts.micro.init-config
 description: The starter configuration of a project of one module.
 input:
   type: object

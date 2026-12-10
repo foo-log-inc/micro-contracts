@@ -1,4 +1,4 @@
-id: micro.template
+id: foo.log.contracts.micro.template
 version: 1.0.0
 typeName: TemplateInput
 authority: |
@@ -7,8 +7,8 @@ authority: |
   and whether the service interfaces are those of the published contract (src/ssot/template.ts places it at
   x-micro-contracts-template of the document, the overlays laid). The operation templateContext is what the
   templates and the service interfaces read of the operations of the document, from the operations as the
-  generators read them (resolvedOperations of micro.openapi), the objects of the document at their positions
-  (micro.node) and the objects read as their members (micro.members), each name made by the naming rules of
+  generators read them (resolvedOperations of foo.log.contracts.micro.openapi), the objects of the document at their positions
+  (foo.log.contracts.micro.node) and the objects read as their members (foo.log.contracts.micro.members), each name made by the naming rules of
   src/ssot/naming.ts (the Leaf MicroNaming).
 schema:
   type: object
@@ -41,15 +41,15 @@ schema:
                 tsType: { type: string, description: The TypeScript type of its value (src/ssot/naming.ts). }
                 required: { type: boolean }
 relations:
-  document: { target: micro.openapi, all: true, cardinality: many, severity: none, with: [resolvedOperations] }
-  nodes: { target: micro.node, all: true, cardinality: many, severity: none }
-  members: { target: micro.members, all: true, cardinality: many, severity: none }
+  document: { target: foo.log.contracts.micro.openapi, all: true, cardinality: many, severity: none, with: [resolvedOperations] }
+  nodes: { target: foo.log.contracts.micro.node, all: true, cardinality: many, severity: none }
+  members: { target: foo.log.contracts.micro.members, all: true, cardinality: many, severity: none }
 behaviors:
   templateContext:
     kind: operation
     output:
       # Each parameter of a method of a service interface, as the document holds it (as resolved).
-      /serviceInterfaces/*/methods/*/parameters/*: { instance: micro.node }
+      /serviceInterfaces/*/methods/*/parameters/*: { instance: foo.log.contracts.micro.node }
     description: >-
       What the templates read of the operations of the document: each operation that names a service and a method
       (x-micro-contracts-service, x-micro-contracts-method), in the order of the paths of the document and the
@@ -272,8 +272,8 @@ behaviors:
           return { p: o.path, at: at };
         });
         const linkNodes = ns.filter((x) => x.k === "link").map((x) => ({ root: x.n["x-micro-contracts-node-root"] ?? "", name: x.n["x-micro-contracts-node-property"] ?? "", at: x.at, operationId: Wire.asString(x.n.operationId) ?? "", raw: x.n["x-event"] }));
-        // The objects read as their members (micro.members), each at its position (the member x-micro-contracts-node-at
-        // that its binding adds, as micro.node names a position).
+        // The objects read as their members (foo.log.contracts.micro.members), each at its position (the member x-micro-contracts-node-at
+        // that its binding adds, as foo.log.contracts.micro.node names a position).
         const memberRecords: { at: string; r: { [k: string]: WireValue } }[] = members.map((m) => ({ at: Wire.asString(m["x-micro-contracts-node-at"]) ?? "", r: m }));
         // The elements of the x-interactions of each GET operation that are objects, each with its members.
         const interactionElements: { p: string; i: string }[] = operationNodes.filter((x) => x.m === "get").reduce((acc: { p: string; i: string }[], x): { p: string; i: string }[] => {
@@ -444,8 +444,8 @@ behaviors:
         });
         // The service interfaces: each service the operations name (the published operations only, for the published
         // contract: self.publicOnly), by its name in code point order, each method in the order of the operations, with
-        // its parameters (the Instances of micro.node, by their position) and its x-* members (the Instance of
-        // micro.members of the operation, by its position).
+        // its parameters (the Instances of foo.log.contracts.micro.node, by their position) and its x-* members (the Instance of
+        // foo.log.contracts.micro.members of the operation, by its position).
         const pathNodes = ns.filter((x) => x.k === "path");
         const getValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "get", v: x.n.get }));
         const postValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "post", v: x.n.post }));

@@ -169,7 +169,7 @@ describe('CLI baseline: the CLI does what the CLI before the replacement did', (
   });
 
   it('every lint code occurs in the runs of the CLI, reported by the Contracts of the lint', () => {
-    // The lint reports what the invariants of micro.lint and micro.service-lint find (docs/lint-rules-mapping.md):
+    // The lint reports what the invariants of foo.log.contracts.micro.lint and foo.log.contracts.micro.service-lint find (docs/lint-rules-mapping.md):
     // every place a code was reported is reported by the CLI that runs them.
     const texts = first.entries.map((e) => `${e.stdout}\n${e.stderr}`);
     const missing = coverage.lintSites

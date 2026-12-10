@@ -1,7 +1,7 @@
 # A value as JSON: the output of an operation of a Contract, read back by src/ssot/.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.json
+id: foo.log.contracts.micro.json
 description: Serializes a value as JSON.
 input: {}
 renderer:

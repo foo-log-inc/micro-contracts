@@ -2,7 +2,7 @@
 # of a contract package, a template of outputs rendered by the generator), or a file of templates/ written as it is.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.raw
+id: foo.log.contracts.micro.raw
 description: Writes a text as it is.
 input: { type: string }
 renderer:

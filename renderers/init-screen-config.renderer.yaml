@@ -1,7 +1,7 @@
 # The configuration init --screens writes (micro-contracts.config.yaml) for a screen module.
 apiVersion: render-contracts/v1
 kind: Renderer
-id: micro.init-screen-config
+id: foo.log.contracts.micro.init-screen-config
 description: The starter configuration of a project of one screen module.
 input:
   type: object
