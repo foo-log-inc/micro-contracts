@@ -1,0 +1,26 @@
+/**
+ * {{name}} Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+{{#if imports.length}}
+import type {
+{{#each imports}}
+  {{this}},
+{{/each}}
+} from '../schemas/types.js';
+
+{{/if}}
+export interface {{name}}ServiceApi {
+{{#each methods}}
+  /**
+   * {{upper httpMethod}} {{path}}
+{{#unless isPublished}}
+   * @internal Not included in public contract
+{{/unless}}
+   */
+  {{name}}(input: {{inputType}}): {{returnType}};
+
+{{/each}}
+}

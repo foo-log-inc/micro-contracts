@@ -2,11 +2,9 @@
  * Service interface generator from OpenAPI specification
  * 
  * Generates TypeScript interfaces grouped by x-micro-contracts-service extension.
- * Supports custom Handlebars templates for service interface generation.
+ * Supports a custom Handlebars template for the service interfaces.
  */
 
-import fs from 'fs';
-import Handlebars from 'handlebars';
 import type { 
   OpenAPISpec, 
   OperationObject,
@@ -16,7 +14,8 @@ import type {
   HttpMethod,
 } from '../types.js';
 import { resolveOperations, type ResolvedOperations } from '../ssot/index.js';
-import { operationTypeNames } from './typeGenerator.js';
+import { operationTypeNames, serviceKey } from '../ssot/naming.js';
+import { renderOutputs, renderTemplateFile } from '../ssot/write.js';
 
 interface ServiceGeneratorOptions {
   /** Only include public endpoints (x-public: true) */
@@ -50,7 +49,8 @@ interface ServiceMethodTemplateContext {
 }
 
 /**
- * Generate service interface files
+ * Generate service interface files: each service by its Renderer Contract (renderers/service-api.renderer.yaml, or
+ * the custom template, its values not escaped), and the index (renderers/services-index.renderer.yaml).
  * Returns a map of service name to generated content
  */
 export async function generateServiceInterfaces(
@@ -61,34 +61,26 @@ export async function generateServiceInterfaces(
   
   const services = await extractServiceInfo(spec, publicOnly);
   const result = new Map<string, string>();
-  
-  const compiledTemplate = serviceTemplate
-    ? compileServiceTemplate(serviceTemplate)
-    : null;
-  
-  for (const service of services) {
-    const content = compiledTemplate
-      ? generateServiceInterfaceFromTemplate(compiledTemplate, service, spec)
-      : generateServiceInterface(service, spec);
-    result.set(service.name, content);
-  }
+
+  const contents = serviceTemplate
+    ? await renderTemplateFile(serviceTemplate, services.map(service => serviceTemplateContext(service, spec)), false, {
+        missing: () => `Service template not found: ${serviceTemplate}`,
+        failed: (message) => message,
+      })
+    : await renderOutputs('renderers/service-api.renderer.yaml', services.map(service => ({
+        name: service.name,
+        imports: collectImportsForService(service),
+        methods: service.methods.map(({ name, httpMethod, path, isPublished, inputType, returnType }) => ({ name, httpMethod, path, isPublished, inputType, returnType })),
+      })));
+  services.forEach((service, index) => result.set(service.name, contents[index]!));
   
   // Generate index.ts
-  const indexContent = generateServicesIndex(services);
-  result.set('index', indexContent);
+  const [indexContent] = await renderOutputs('renderers/services-index.renderer.yaml', [
+    { services: services.map(service => ({ name: service.name, key: serviceKey(service.name) })) },
+  ]);
+  result.set('index', indexContent!);
   
   return result;
-}
-
-/**
- * Load and compile a custom service template
- */
-function compileServiceTemplate(templatePath: string): Handlebars.TemplateDelegate {
-  if (!fs.existsSync(templatePath)) {
-    throw new Error(`Service template not found: ${templatePath}`);
-  }
-  const content = fs.readFileSync(templatePath, 'utf-8');
-  return Handlebars.compile(content, { noEscape: true });
 }
 
 /**
@@ -169,68 +161,12 @@ async function extractMethodInfo(
 }
 
 /**
- * Generate service interface content
+ * The context of the custom service interface template for one service
  */
-function generateServiceInterface(service: ServiceInfo, _spec: OpenAPISpec): string {
-  const lines: string[] = [];
-  
-  lines.push('/**');
-  lines.push(` * ${service.name} Service API Interface`);
-  lines.push(' * Auto-generated from OpenAPI specification');
-  lines.push(' * DO NOT EDIT MANUALLY');
-  lines.push(' */');
-  lines.push('');
-  
-  // Collect all types needed
-  const types = new Set<string>();
-  for (const method of service.methods) {
-    // Always use Input type (even for parameterless operations)
-    types.add(method.inputType);
-    if (method.responseType !== 'void') types.add(method.responseType);
-  }
-  
-  // Generate imports
-  if (types.size > 0) {
-    const typeList = Array.from(types).sort().join(',\n  ');
-    lines.push('import type {');
-    lines.push(`  ${typeList},`);
-    lines.push("} from '../schemas/types.js';");
-    lines.push('');
-  }
-  
-  // Generate interface
-  lines.push(`export interface ${service.name}ServiceApi {`);
-  
-  for (const method of service.methods) {
-    // JSDoc comment
-    lines.push('  /**');
-    lines.push(`   * ${method.httpMethod.toUpperCase()} ${method.path}`);
-    if (!method.isPublished) {
-      lines.push('   * @internal Not included in public contract');
-    }
-    lines.push('   */');
-    
-    // Method signature with single Input parameter (always present)
-    const inputTypeName = method.inputType;
-    const returnTypeStr = method.returnType;
-    
-    lines.push(`  ${method.name}(input: ${inputTypeName}): ${returnTypeStr};`);
-    lines.push('');
-  }
-  
-  lines.push('}');
-  
-  return lines.join('\n');
-}
-
-/**
- * Generate service interface content using a custom Handlebars template
- */
-function generateServiceInterfaceFromTemplate(
-  template: Handlebars.TemplateDelegate,
+function serviceTemplateContext(
   service: ServiceInfo,
   spec: OpenAPISpec
-): string {
+): ServiceTemplateContext {
   const imports = collectImportsForService(service);
   
   const methods: ServiceMethodTemplateContext[] = service.methods.map(method => {
@@ -252,15 +188,13 @@ function generateServiceInterfaceFromTemplate(
     };
   });
   
-  const context: ServiceTemplateContext = {
+  return {
     serviceName: service.name,
     interfaceName: `${service.name}ServiceApi`,
     methods,
     imports,
     spec,
   };
-  
-  return template(context);
 }
 
 /**
@@ -275,59 +209,5 @@ function collectImportsForService(service: ServiceInfo): string[] {
     }
   }
   return Array.from(types).sort();
-}
-
-/**
- * Generate services index.ts
- */
-function generateServicesIndex(services: ServiceInfo[]): string {
-  const lines: string[] = [];
-  
-  lines.push('/**');
-  lines.push(' * Service API Interfaces');
-  lines.push(' * Auto-generated from OpenAPI specification');
-  lines.push(' * DO NOT EDIT MANUALLY');
-  lines.push(' */');
-  lines.push('');
-  
-  // Import service APIs for use in ServiceRegistry
-  for (const service of services) {
-    lines.push(`import type { ${service.name}ServiceApi } from './${service.name}ServiceApi.js';`);
-  }
-  lines.push('');
-  
-  // Re-export individual service APIs
-  for (const service of services) {
-    lines.push(`export type { ${service.name}ServiceApi };`);
-  }
-  
-  // Generate ServiceRegistry interface for DI Container
-  lines.push('');
-  lines.push('/**');
-  lines.push(' * Service Registry for Dependency Injection');
-  lines.push(' * Use this interface for DI container type definitions');
-  lines.push(' */');
-  lines.push('export interface ServiceRegistry {');
-  
-  for (const service of services) {
-    const propertyName = serviceKey(service.name);
-    lines.push(`  ${propertyName}: ${service.name}ServiceApi;`);
-  }
-  
-  lines.push('}');
-  
-  return lines.join('\n');
-}
-
-/**
- * The key a service has in ServiceRegistry, which routes reach it by: its
- * name without a "Service" suffix, starting in lower case.
- * e.g., "Account" -> "account", "UserService" -> "user"
- */
-export function serviceKey(serviceName: string): string {
-  // Remove "Service" suffix if present
-  const baseName = serviceName.replace(/Service$/, '');
-  // Convert to camelCase (first letter lowercase)
-  return baseName.charAt(0).toLowerCase() + baseName.slice(1);
 }
 

@@ -200,3 +200,25 @@ export function undeclaredDependencies(violations: ValidateReport['violations'])
   }
   return violations.map((v) => ({ module: pointerTokens(v.path ?? '')[1]!, dependency: v.reason }));
 }
+
+/** The messages of the failures of a template a project configures: no file to read at `file`, or the error `message` of Handlebars. */
+export interface TemplateWording {
+  missing(file: string): string;
+  failed(message: string): string;
+}
+
+/** The prefix ssot-contracts gives the error of a rendering by the Handlebars Engine, before the error itself. */
+const HANDLEBARS_FAILED = "RENDER_FAILED: the Engine 'handlebars' failed: ";
+
+/**
+ * The error for `error`, thrown by generate while it rendered the template at `file` (an absolute path), in the words
+ * of `wording`: the file that cannot be read, or the error of Handlebars (a template that cannot be parsed, a helper
+ * that is not registered, a helper that throws). Any other error is not a failure of the template, and is as it is.
+ */
+export function templateError(file: string, error: unknown, wording: TemplateWording): unknown {
+  if (!(error instanceof ResolveError) || error.errors.length !== 1) return error;
+  const [{ code, message }] = error.errors;
+  if (code === 'render-resource-not-found') return new Error(wording.missing(file));
+  if (code === 'render-render-failed' && message.startsWith(HANDLEBARS_FAILED)) return new Error(wording.failed(message.slice(HANDLEBARS_FAILED.length)));
+  return error;
+}

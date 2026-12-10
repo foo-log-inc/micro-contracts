@@ -1,0 +1,23 @@
+/**
+ * Input for {{name}} overlay
+ * Parameters extracted from HTTP request by the routes layer
+ */
+export interface {{overlayTypeName name}}OverlayInput {
+{{#each parameters}}
+{{#if description}}
+  /** {{comment description}} */
+{{/if}}
+  '{{name}}'{{#unless required}}?{{/unless}}: {{type}};
+{{else}}
+  // No parameters required
+{{/each}}
+}
+
+/**
+ * Handler for {{name}} overlay
+{{#if responses.length}}
+ * May return errors: {{join responses ", "}}
+{{/if}}
+ */
+export type {{overlayTypeName name}}Overlay = (input: {{overlayTypeName name}}OverlayInput) => Promise<OverlayResult>;
+

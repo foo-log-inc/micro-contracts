@@ -289,7 +289,7 @@ actions:
         'post /api/users',
       ]);
 
-      const interfaces = generateExtensionInterfaces(result.extensionInfo);
+      const interfaces = await generateExtensionInterfaces(result.extensionInfo);
       expect(interfaces).toContain('export type AuthOverlay');
       expect(interfaces).toContain('auth: AuthOverlay;');
     });
@@ -318,7 +318,7 @@ actions:
 
       const tenant = result.extensionInfo.get('x-middleware:tenantIsolation');
       expect(tenant?.injectedParameters.map(p => [p.name, p.in])).toEqual([['X-Tenant-Id', 'header']]);
-      expect(generateExtensionInterfaces(result.extensionInfo)).toContain("'X-Tenant-Id': string;");
+      expect(await generateExtensionInterfaces(result.extensionInfo)).toContain("'X-Tenant-Id': string;");
     });
 
     it('keeps an unnamed $.paths[*][*] overlay a spec-only injection', async () => {
@@ -565,7 +565,7 @@ actions:
   });
 
   describe('generateExtensionInterfaces', () => {
-    it('should generate TypeScript interfaces from extension info', () => {
+    it('should generate TypeScript interfaces from extension info', async () => {
       const extensionInfo = new Map<string, ExtensionInfo>([
         ['x-middleware:requireAuth', {
           name: 'requireAuth',
@@ -585,7 +585,7 @@ actions:
         }],
       ]);
 
-      const result = generateExtensionInterfaces(extensionInfo);
+      const result = await generateExtensionInterfaces(extensionInfo);
 
       // Check that it generates valid TypeScript with new Overlay naming
       expect(result).toContain('export type MiddlewareValue');
@@ -600,7 +600,7 @@ actions:
       expect(result).toContain('tenantIsolation: TenantIsolationOverlay');
     });
 
-    it('should include injected parameters in input type and errors in comment', () => {
+    it('should include injected parameters in input type and errors in comment', async () => {
       const extensionInfo = new Map<string, ExtensionInfo>([
         ['x-middleware:tenantIsolation', {
           name: 'tenantIsolation',
@@ -613,7 +613,7 @@ actions:
         }],
       ]);
 
-      const result = generateExtensionInterfaces(extensionInfo);
+      const result = await generateExtensionInterfaces(extensionInfo);
 
       // Parameters are now in input interface, errors in JSDoc comment
       expect(result).toContain("'X-Tenant-Id'");

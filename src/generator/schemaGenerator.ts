@@ -11,7 +11,7 @@ import type {
 } from '../types.js';
 import { getRefName } from '../types.js';
 import { resolveOperations } from '../ssot/index.js';
-import { operationTypeNames } from './typeGenerator.js';
+import { operationTypeNames } from '../ssot/naming.js';
 
 /**
  * Generate JSON Schema TypeScript file from OpenAPI spec

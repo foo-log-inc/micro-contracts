@@ -20,15 +20,17 @@ import {
   validateConfigKeys,
 } from '../types.js';
 import { loadOpenAPISpec, readYamlFile, resolveModules, resolveOperations, withModuleInputsFromConfigDir } from '../ssot/index.js';
-import { generateTypes, operationTypeNames } from './typeGenerator.js';
+import { generateTypes } from './typeGenerator.js';
+import { operationTypeNames } from '../ssot/naming.js';
 import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
 import { lintSpec } from '../ssot/lint.js';
 import { formatLintResults } from '../cli/format.js';
-import { 
-  processOverlays, 
-  generateExtensionInterfaces,
+import {
+  processOverlays,
+  overlayInterfacesInput,
   formatOverlayLog,
+  OVERLAYS_RENDERER,
   type OverlayResult,
 } from './overlayProcessor.js';
 import {
@@ -449,7 +451,7 @@ async function generateContractPackage(
   const hasOverlays = overlayResult !== null && overlayResult.extensionInfo.size > 0 && !publicOnly;
   if (hasOverlays) {
     plan.line(`  Generating overlay interfaces...`);
-    planFile(plan, path.join(outputDir, 'overlays', 'index.ts'), RAW, generateExtensionInterfaces(overlayResult.extensionInfo));
+    planFile(plan, path.join(outputDir, 'overlays', 'index.ts'), OVERLAYS_RENDERER, overlayInterfacesInput(overlayResult.extensionInfo));
   }
 
   // Generate package index
@@ -552,7 +554,7 @@ async function generateFromOutputs(
 
     // Failures propagate: a template that cannot be found, parsed or rendered
     // leaves the previous generated file in place, so the run must not succeed.
-    const content = renderTemplate(output.template, extendedContext, `output '${output.id}'`);
+    const content = await renderTemplate(output.template, extendedContext, `output '${output.id}'`);
 
     if (output.overwrite) {
       planFile(plan, output.output, RAW, content);
@@ -742,7 +744,7 @@ async function generateServerRoutes(
     appliedOverlays: overlayResult?.appliedOverlays,
     screen: config.screen,
   });
-  const routesContent = renderTemplate(
+  const routesContent = await renderTemplate(
     config.server.template,
     templateContext,
     `server routes of module '${config.name}'`
@@ -778,7 +780,7 @@ async function generateFrontendClient(
     appliedOverlays: overlayResult?.appliedOverlays,
     screen: config.screen,
   });
-  const clientContent = renderTemplate(
+  const clientContent = await renderTemplate(
     config.frontend.template,
     templateContext,
     `frontend client of module '${config.name}'`

@@ -10,7 +10,8 @@
 import path from 'path';
 import { layOverlays, resolveParameterLists } from '../ssot/index.js';
 import type { OpenAPISpec, ParameterObject, ResponseObject } from '../types.js';
-import { commentText, formatPropertyKey } from './typeGenerator.js';
+import { formatPropertyKey, markerTypeName, parameterTsType } from '../ssot/naming.js';
+import { renderOutputs } from '../ssot/write.js';
 
 // =============================================================================
 // Types
@@ -187,231 +188,82 @@ function extractExtensionInfo(
 // Overlay Interface Generation
 // =============================================================================
 
+/** The Renderer Contract of overlays/index.ts of a contract package. */
+export const OVERLAYS_RENDERER = 'renderers/overlays.renderer.yaml';
+
+/** An overlay as the template of overlays/index.ts reads it. */
+interface OverlayTypesInput {
+  name: string;
+  key: string;
+  parameters: Array<{ name: string; required: boolean; type: string; description?: string }>;
+  responses: string[];
+}
+
+/** The input of the Renderer Contract of overlays/index.ts (renderers/overlays.renderer.yaml). */
+interface OverlayInterfacesInput {
+  markers: Array<{ marker: string; typeName: string; overlays: OverlayTypesInput[] }>;
+  markerless: OverlayTypesInput[];
+  registry: OverlayTypesInput[];
+  infos: Array<{ key: string; name: string; marker?: string; parameterNames: string; responseNames: string }>;
+}
+
+/** The overlay `info` as the template of its input and handler types reads it. */
+function overlayTypesInput(info: ExtensionInfo): OverlayTypesInput {
+  return {
+    name: info.name,
+    key: formatPropertyKey(info.name),
+    parameters: info.injectedParameters.map((param) => ({
+      name: param.name,
+      required: Boolean(param.required),
+      type: parameterTsType(param),
+      ...(param.description ? { description: param.description } : {}),
+    })),
+    responses: Object.keys(info.injectedResponses),
+  };
+}
+
 /**
- * Generate TypeScript interfaces for overlays
+ * The input of overlays/index.ts for the overlays `extensionInfo`: the overlays grouped by the marker their target
+ * selects on (a marker block types the marker's own value union, so an overlay selected by `$.paths[*][*]` — which
+ * has no marker — has no block), the registry of every overlay, and each overlay by its key.
+ */
+export function overlayInterfacesInput(extensionInfo: Map<string, ExtensionInfo>): OverlayInterfacesInput {
+  const markers: OverlayInterfacesInput['markers'] = [];
+  const markerless: OverlayTypesInput[] = [];
+  for (const info of extensionInfo.values()) {
+    if (!info.marker) {
+      markerless.push(overlayTypesInput(info));
+      continue;
+    }
+    let group = markers.find((m) => m.marker === info.marker);
+    if (!group) markers.push((group = { marker: info.marker, typeName: markerTypeName(info.marker), overlays: [] }));
+    group.overlays.push(overlayTypesInput(info));
+  }
+  return {
+    markers,
+    markerless,
+    registry: [...markers.flatMap((m) => m.overlays), ...markerless],
+    infos: [...extensionInfo].map(([key, info]) => ({
+      key,
+      name: info.name,
+      ...(info.marker ? { marker: info.marker } : {}),
+      parameterNames: JSON.stringify(info.injectedParameters.map((p) => p.name)),
+      responseNames: JSON.stringify(Object.keys(info.injectedResponses)),
+    })),
+  };
+}
+
+/**
+ * Generate TypeScript interfaces for overlays (renderers/overlays.renderer.yaml)
  * 
  * These interfaces are HTTP-agnostic. The HTTP layer (routes template)
  * extracts parameters from the request and passes them to overlay handlers.
  */
-export function generateExtensionInterfaces(
+export async function generateExtensionInterfaces(
   extensionInfo: Map<string, ExtensionInfo>
-): string {
-  const lines: string[] = [];
-  
-  lines.push('/**');
-  lines.push(' * Overlay Interfaces');
-  lines.push(' * Auto-generated from overlay specifications');
-  lines.push(' * DO NOT EDIT MANUALLY');
-  lines.push(' * ');
-  lines.push(' * These interfaces are HTTP-agnostic. Overlay handlers receive');
-  lines.push(' * extracted parameters and return success/failure with optional context.');
-  lines.push(' */');
-  lines.push('');
-
-  // Generate common result type
-  lines.push('// =============================================================================');
-  lines.push('// Common Types');
-  lines.push('// =============================================================================');
-  lines.push('');
-  lines.push('/**');
-  lines.push(' * Result returned by overlay handlers');
-  lines.push(' * - success: true → continue to next handler/service');
-  lines.push(' * - success: false → return error response');
-  lines.push(' */');
-  lines.push('export interface OverlayResult<TContext = unknown> {');
-  lines.push('  success: boolean;');
-  lines.push('  error?: {');
-  lines.push('    status: number;');
-  lines.push('    message: string;');
-  lines.push('    code?: string;');
-  lines.push('  };');
-  lines.push('  /** Context passed to subsequent handlers and service */');
-  lines.push('  context?: TContext;');
-  lines.push('}');
-  lines.push('');
-
-  // Group by marker. A marker block types the marker's own value union, so an
-  // overlay selected by `$.paths[*][*]` — which has no marker — has no block.
-  const byMarker = new Map<string, ExtensionInfo[]>();
-  const markerless: ExtensionInfo[] = [];
-  for (const info of extensionInfo.values()) {
-    if (!info.marker) {
-      markerless.push(info);
-      continue;
-    }
-    if (!byMarker.has(info.marker)) {
-      byMarker.set(info.marker, []);
-    }
-    byMarker.get(info.marker)!.push(info);
-  }
-
-  // Generate interfaces for each marker
-  for (const [marker, extensions] of byMarker) {
-    // A marker like 'x-middleware' names its types without the 'x-' prefix: 'Middleware'
-    const markerName = overlayTypeName(marker.replace(/^x-/, ''));
-    
-    lines.push(`// =============================================================================`);
-    lines.push(`// ${markerName} Overlays`);
-    lines.push(`// =============================================================================`);
-    lines.push('');
-
-    // Generate value type
-    const values = extensions.map(e => `'${e.name}'`).join(' | ');
-    lines.push(`export type ${markerName}Value = ${values};`);
-    lines.push('');
-
-    // Generate input and handler types for each extension
-    for (const ext of extensions) {
-      pushOverlayTypes(lines, ext);
-    }
-
-    // Generate registry interface
-    const registryName = `${markerName}Registry`;
-    lines.push(`/**`);
-    lines.push(` * Registry interface for ${marker} overlay handlers`);
-    lines.push(` */`);
-    lines.push(`export interface ${registryName} {`);
-    for (const ext of extensions) {
-      lines.push(`  ${formatPropertyKey(ext.name)}: ${overlayTypeName(ext.name)}Overlay;`);
-    }
-    lines.push(`}`);
-    lines.push('');
-  }
-
-  if (markerless.length > 0) {
-    lines.push(`// =============================================================================`);
-    lines.push(`// Overlays applied to every operation`);
-    lines.push(`// =============================================================================`);
-    lines.push('');
-
-    for (const ext of markerless) {
-      pushOverlayTypes(lines, ext);
-    }
-  }
-
-  const allExtensions = [...[...byMarker.values()].flat(), ...markerless];
-
-  // Generate unified OverlayRegistry (combines all markers)
-  lines.push('// =============================================================================');
-  lines.push('// Unified Overlay Registry');
-  lines.push('// =============================================================================');
-  lines.push('');
-  lines.push('/**');
-  lines.push(' * Combined registry interface for all overlay handlers');
-  lines.push(' * Use this when a single handler registry is needed');
-  lines.push(' */');
-  lines.push('export interface OverlayRegistry {');
-  for (const ext of allExtensions) {
-    lines.push(`  ${formatPropertyKey(ext.name)}: ${overlayTypeName(ext.name)}Overlay;`);
-  }
-  lines.push('}');
-  lines.push('');
-
-  // Generate combined extension info type
-  lines.push('// =============================================================================');
-  lines.push('// Overlay Info (for templates)');
-  lines.push('// =============================================================================');
-  lines.push('');
-  lines.push('export interface OverlayInfoMap {');
-  for (const [key, info] of extensionInfo) {
-    lines.push(`  '${key}': {`);
-    lines.push(`    name: '${info.name}';`);
-    if (info.marker) {
-      lines.push(`    marker: '${info.marker}';`);
-    }
-    lines.push(`    injectedParameters: ${JSON.stringify(info.injectedParameters.map(p => p.name))};`);
-    lines.push(`    injectedResponses: ${JSON.stringify(Object.keys(info.injectedResponses))};`);
-    lines.push(`  };`);
-  }
-  lines.push('}');
-  lines.push('');
-
-  return lines.join('\n');
-}
-
-/**
- * Emit the input and handler types for one overlay.
- *
- * Every overlay gets these, whether a marker or `$.paths[*][*]` selected it.
- */
-function pushOverlayTypes(lines: string[], ext: ExtensionInfo): void {
-  const inputName = `${overlayTypeName(ext.name)}OverlayInput`;
-  const handlerName = `${overlayTypeName(ext.name)}Overlay`;
-
-  // Generate input type from injected parameters
-  lines.push(`/**`);
-  lines.push(` * Input for ${ext.name} overlay`);
-  lines.push(` * Parameters extracted from HTTP request by the routes layer`);
-  lines.push(` */`);
-  lines.push(`export interface ${inputName} {`);
-
-  if (ext.injectedParameters.length > 0) {
-    for (const param of ext.injectedParameters) {
-      const optional = param.required ? '' : '?';
-      const tsType = parameterToTsType(param);
-      if (param.description) {
-        lines.push(`  /** ${commentText(param.description)} */`);
-      }
-      // Use OpenAPI parameter name as-is (quoted for names with special chars)
-      lines.push(`  '${param.name}'${optional}: ${tsType};`);
-    }
-  } else {
-    // No parameters - empty input
-    lines.push(`  // No parameters required`);
-  }
-  lines.push(`}`);
-  lines.push('');
-
-  // Generate handler type
-  lines.push(`/**`);
-  lines.push(` * Handler for ${ext.name} overlay`);
-  if (Object.keys(ext.injectedResponses).length > 0) {
-    lines.push(` * May return errors: ${Object.keys(ext.injectedResponses).join(', ')}`);
-  }
-  lines.push(` */`);
-  lines.push(`export type ${handlerName} = (input: ${inputName}) => Promise<OverlayResult>;`);
-  lines.push('');
-}
-
-/**
- * Convert parameter to TypeScript type
- */
-function parameterToTsType(param: ParameterObject): string {
-  if (!param.schema) return 'unknown';
-  
-  const schema = param.schema as { type?: string; format?: string };
-  switch (schema.type) {
-    case 'string':
-      return 'string';
-    case 'integer':
-    case 'number':
-      return 'number';
-    case 'boolean':
-      return 'boolean';
-    case 'array':
-      return 'unknown[]';
-    default:
-      return 'unknown';
-  }
-}
-
-/**
- * The stem of the type names generated for an overlay (and its marker): the
- * name's words — the runs of characters an identifier can hold — each
- * capitalized and joined. 'tenant-isolation' -> 'TenantIsolation',
- * 'requireAuth' -> 'RequireAuth'.
- *
- * The one place an overlay name becomes part of a type name: the overlay
- * interfaces and the templates (through the `overlayTypeName` helper) both
- * use it, so a template names exactly the types generated.
- */
-export function overlayTypeName(name: string): string {
-  const stem = name
-    .split(/[^A-Za-z0-9_$]+/)
-    .filter(Boolean)
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join('');
-  return /^[0-9]/.test(stem) ? `_${stem}` : stem;
+): Promise<string> {
+  const [content] = await renderOutputs(OVERLAYS_RENDERER, [overlayInterfacesInput(extensionInfo)]);
+  return content!;
 }
 
 // =============================================================================

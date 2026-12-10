@@ -1,0 +1,58 @@
+# overlays/index.ts of a contract package: the interfaces of the overlays laid over the document of a module.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.overlays
+description: The input and handler types of each overlay, the registry of each marker and of every overlay, and the overlay info.
+input:
+  type: object
+  required: [markers, markerless, registry, infos]
+  properties:
+    markers:
+      type: array
+      description: The overlays selected on a marker, by marker, in the order first laid.
+      items:
+        type: object
+        required: [marker, typeName, overlays]
+        properties:
+          marker: { type: string, description: The marker (x-...). }
+          typeName: { type: string, description: The stem of the type names of the marker. }
+          overlays: { type: array, items: { $ref: "#/$defs/overlay" } }
+    markerless: { type: array, items: { $ref: "#/$defs/overlay" }, description: "The overlays selected by $.paths[*][*], in the order first laid." }
+    registry: { type: array, items: { $ref: "#/$defs/overlay" }, description: "Every overlay: those of the markers, then the markerless ones." }
+    infos:
+      type: array
+      description: Each overlay by its key (<marker>:<name>, or the name), in the order first laid.
+      items:
+        type: object
+        required: [key, name, parameterNames, responseNames]
+        properties:
+          key: { type: string }
+          name: { type: string }
+          marker: { type: string }
+          parameterNames: { type: string, description: The names of the injected parameters, as a JSON array. }
+          responseNames: { type: string, description: The status codes of the injected responses, as a JSON array. }
+  $defs:
+    overlay:
+      type: object
+      required: [name, key, parameters, responses]
+      properties:
+        name: { type: string, description: The name of the overlay. }
+        key: { type: string, description: The name as a TypeScript property key. }
+        parameters:
+          type: array
+          items:
+            type: object
+            required: [name, required, type]
+            properties:
+              name: { type: string }
+              required: { type: boolean }
+              type: { type: string, description: The TypeScript type of the parameter. }
+              description: { type: string }
+        responses: { type: array, items: { type: string }, description: The status codes of the injected responses. }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/contract/overlays.ts.hbs }
+  partials:
+    overlay: { $ref: ../templates/contract/overlay-types.ts.hbs }
+output:
+  mediaType: application/typescript

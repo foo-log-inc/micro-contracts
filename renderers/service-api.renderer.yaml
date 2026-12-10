@@ -1,0 +1,29 @@
+# services/<Service>ServiceApi.ts of a contract package: the interface of a service.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.service-api
+description: The interface of a service, a method for each of its operations.
+input:
+  type: object
+  required: [name, imports, methods]
+  properties:
+    name: { type: string, description: The name of the service (x-micro-contracts-service). }
+    imports: { type: array, items: { type: string }, description: The types the methods name, sorted. }
+    methods:
+      type: array
+      description: The methods of the service, in the order of the operations of the document.
+      items:
+        type: object
+        required: [name, httpMethod, path, isPublished, inputType, returnType]
+        properties:
+          name: { type: string, description: The method (x-micro-contracts-method). }
+          httpMethod: { type: string }
+          path: { type: string }
+          isPublished: { type: boolean }
+          inputType: { type: string }
+          returnType: { type: string }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/contract/service-api.ts.hbs }
+output:
+  mediaType: application/typescript

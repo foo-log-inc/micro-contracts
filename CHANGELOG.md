@@ -18,6 +18,9 @@
 - `generate` と `init` が書く全てのファイルを、ssot-contracts の `generate` の binding で書くようにした（src/ssot/write.ts）。契約のパッケージの固定のファイル（errors・http・streams・forms・schemas/index・index）、deps/ の再 export、frontend の service の再 export、docs/openapi.generated.yaml の見出し、`init` の雛形（starter templates・設定・container など）は、renderers/ の Renderer Contract と templates/ のファイルにした（src/cli/templates.ts を削除）。型・validator・service の interface・利用者のテンプレートの出力は、生成器が作った内容を raw の Renderer Contract で書く。内容が同じファイルは書かない（`Unchanged`）。`init` と outputs の `overwrite: false` は、既にあるファイルを残す指定（`ifExists: keep`）で書く。
 - docs/openapi.generated.yaml と `init --openapi` が書く OpenAPI の文書の YAML を、js-yaml から ssot-contracts の yaml の Engine（renderers/yaml.renderer.yaml）で書くようにした。YAML 1.1 の読み手が別の型に読む文字列（`n`・`y`・日付の形など）は、従来と同じく引用符で書く（Engine の `yaml11Compatible`）。`init --openapi` と guardrails の OpenAPI の文書の探索は、文書を ssot-contracts の YAML の解析で読む。js-yaml を dependencies から除いた（試験だけが使うため devDependencies に置く）。
 - 公開の契約（contract-published）の文書と、`hasPublicEndpoints` の出力が読む文書の組み立て（公開の operation・その tag・到達する部品の選び出し）を、Contract の operation（contracts/ の micro.reach の `publicDocument`。出力の参照の `document` の `override`）に置き換えた。文書の他の member の位置と順は従来と同じである。
+- テンプレートの描画を、ssot-contracts の Renderer Contract と handlebars の Engine にした。設定の outputs・server・frontend のテンプレートと service のテンプレート（`serviceTemplate`）は、テンプレートのファイルを読む Renderer Contract（src/ssot/config.ts の `projectRenderer`）で描画し、組み込みの service の interface・services/index.ts・overlays/index.ts は renderers/ と templates/ の Renderer Contract とテンプレートで描画する。src の handlebars の import を除いた（handlebars は ssot-contracts の Engine が読むため dependencies に残す）。値の escape は従来と同じ（outputs・server・frontend のテンプレートは HTML の特殊文字を escape し、service のテンプレートは escape しない）。
+- テンプレートの helper は ssot-contracts の標準の helper と、micro-contracts の helper（`comment`・`overlayTypeName`・`refName`・`hasEvent`・`eventParamsSignature` と、標準の helper の別名 `length`・`includes`・`uppercase`・`lowercase`。src/ssot/helpers.ts）である。
+- TypeScript の名前の規則（operation の型の名前、service の key、overlay の型の名前、property の key、comment の文）を src/ssot/naming.ts の 1 か所にした。
 - 依存の ssot-contracts を 0.21.6 から 0.21.8（完全固定）に上げた。YAML のファイルの読み込みは、contracts/ssot.config.yaml の `yaml.mergeKeys` により、従来（js-yaml）と同じく YAML 1.1 の merge key（`<<`）を合成する。
 - 開発の依存の cli-contracts を 0.37.7（完全固定）に上げ、生成した program の runtime の import を `ssot-contracts/bc-runtime` にした（devDependencies の behavior-contracts を除いた）。
 
@@ -33,6 +36,9 @@
 - 別のディレクトリの設定を `-c`（`--config`）で渡すと、`deps`・`lint` などは module の OpenAPI の文書を設定のファイルのディレクトリから読み、`generate` は作業ディレクトリから読んで失敗していた欠陥を修正した（foo-log-inc/micro-contracts#220「別のディレクトリの設定を -c で渡すと、deps と generate で openapi のパスの基準が異なり generate が失敗する」）。module の OpenAPI の文書と overlay（`defaults.overlays.shared`・`modules.<名前>.overlays`）の相対のパスは、全ての command で設定のファイルのディレクトリから読む。決めるのは設定の読み込み（`loadConfig`）の 1 か所である。
 
 ### 利用者への影響
+
+- テンプレートの helper のうち、`camelCase`・`pascalCase`・`snakeCase`・`capitalize`・`join` は ssot-contracts の標準の helper の意味になる。`camelCase`・`pascalCase` は `.`・`_`・`-` を区切りに単語をつなぎ（従来は `-`・`_` の後の小文字だけを大文字にした）、`snakeCase` は `.` も `_` にする。`capitalize` は値の無い引数（`null` など）に空の文字列を出力する（従来は `NaN`）。区切りを省いた `{{join list}}` は `, ` で区切る。`length` は object の member の数を数え、文字列には 0 を返す（従来は文字列の長さ）。標準の helper（`inc`・`notEmpty`・`groupBy`・`filterByField`・`coalesce`・`defaultTo`・`typeOf`・`replace`・`concat`・`jsonBlock`・`yamlBlock`・`yamlFrontmatter`・`expand`・`not`）も使える。
+- テンプレートの文脈は JSON の値として渡す。`extensionInfo` の `appliesTo`（従来は `Set`）は空の object になる。
 
 - LLM の 4 command は `--adapter claude`・`--adapter openai` か `--show-prompt` を必須にする。`--adapter` を省いた実行（従来の既定の mock）と `--adapter mock`・`--adapter gemini` は、引数の誤り（終了コード 1）になる。
 
@@ -63,6 +69,7 @@
   - `lintSpec(spec, options)` は `Promise<LintResult>` を返す。
   - `generateTypes(spec)`・`generateSchemas(spec)` は `Promise<string>` を、`generateServiceInterfaces(spec, options)` は `Promise<Map<string, string>>` を返す。
   - `buildTemplateContext(spec, moduleName, options)` は `Promise<TemplateContext>` を返す。
+  - `renderTemplate(templatePath, context, label)` と `generateExtensionInterfaces(extensionInfo)` は `Promise<string>` を返す。
   - `processOverlays(spec, overlayConfig, basePath)` は `Promise<OverlayResult>` を返す。
   - `extractDependencies(spec)` は `Promise<ModuleDependencies>` を返す。
 - `expandPlaceholders` の export を削除した。`{module}`・`{Module}`・`{MODULE}` の置換は `resolveModuleConfig` が行う（置換の規則は同じ）。

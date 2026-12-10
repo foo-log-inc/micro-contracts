@@ -1,0 +1,22 @@
+# services/index.ts of a contract package: the service interfaces and the registry of the services.
+apiVersion: render-contracts/v1
+kind: Renderer
+id: micro.services-index
+description: The re-export of the service interfaces, and ServiceRegistry with each service under its key.
+input:
+  type: object
+  required: [services]
+  properties:
+    services:
+      type: array
+      items:
+        type: object
+        required: [name, key]
+        properties:
+          name: { type: string, description: The name of the service. }
+          key: { type: string, description: The key of the service in ServiceRegistry. }
+renderer:
+  engine: handlebars
+  template: { $ref: ../templates/contract/services-index.ts.hbs }
+output:
+  mediaType: application/typescript

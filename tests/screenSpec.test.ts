@@ -11,8 +11,10 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import Handlebars from 'handlebars';
-import { buildTemplateContext } from '../src/generator/templateProcessor.js';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { buildTemplateContext, renderTemplate } from '../src/generator/templateProcessor.js';
 import { lintSpec } from '../src/ssot/lint.js';
 import { resolveModuleConfig } from '../src/types.js';
 import type { OpenAPISpec } from '../src/types.js';
@@ -26,8 +28,13 @@ function raw(operation: unknown): Record<string, unknown> {
   return operation as Record<string, unknown>;
 }
 
-// Import template processor to register Handlebars helpers
-import '../src/generator/templateProcessor.js';
+/** `source`, a template, rendered from `context` as a configured template is (renderTemplate). */
+async function render(source: string, context: Parameters<typeof renderTemplate>[1]): Promise<string> {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'screen-template-test-'));
+  const file = path.join(dir, 'template.hbs');
+  fs.writeFileSync(file, source);
+  return renderTemplate(file, context, 'the test template');
+}
 
 // =====================================================================
 // Test fixtures
@@ -882,8 +889,7 @@ SCREEN: {{screenConst}} -> {{route}} ({{screenId}})
 {{/each}}
 {{/each}}`;
 
-    const template = Handlebars.compile(templateSource);
-    const output = template(ctx);
+    const output = await render(templateSource, ctx);
 
     expect(output).toContain('SCREEN: HOME -> /home (SCR-001)');
     expect(output).toContain('LINK: goToSettings -> /settings');
@@ -904,8 +910,7 @@ SCREEN: {{screenConst}} -> {{route}} ({{screenId}})
 {{/if}}
 {{/each}}`;
 
-    const template = Handlebars.compile(templateSource);
-    const output = template(ctx);
+    const output = await render(templateSource, ctx);
 
     expect(output).toContain('HomePage events:');
     expect(output).toContain('- trackView(home_view)');
@@ -919,10 +924,9 @@ describe('Screen Spec - Template rendering (inline x-event)', () => {
     const spec = createInlineEventSpec();
     const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
-    const tmpl = Handlebars.compile(`{{#each screens}}{{#if screenEvent}}
+    const output = await render(`{{#each screens}}{{#if screenEvent}}
 SCREEN_EVENT: {{screenName}} -> {{screenEvent.name}} ({{screenEvent.type}})
-{{/if}}{{/each}}`);
-    const output = tmpl(ctx);
+{{/if}}{{/each}}`, ctx);
 
     expect(output).toContain('SCREEN_EVENT: CalendarPage -> calendar_view (screen_view)');
     expect(output).toContain('SCREEN_EVENT: OAuthCallbackPage -> oauth_callback_result (system)');
@@ -932,10 +936,9 @@ SCREEN_EVENT: {{screenName}} -> {{screenEvent.name}} ({{screenEvent.type}})
     const spec = createInlineEventSpec();
     const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
-    const tmpl = Handlebars.compile(`{{#each screens}}{{#each links}}{{#if this.event}}
+    const output = await render(`{{#each screens}}{{#each links}}{{#if this.event}}
 LINK_EVENT: {{this.name}} -> {{this.event.name}}
-{{/if}}{{/each}}{{/each}}`);
-    const output = tmpl(ctx);
+{{/if}}{{/each}}{{/each}}`, ctx);
 
     expect(output).toContain('LINK_EVENT: goToDetail -> item_tap');
   });
@@ -944,10 +947,9 @@ LINK_EVENT: {{this.name}} -> {{this.event.name}}
     const spec = createInlineEventSpec();
     const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
-    const tmpl = Handlebars.compile(`{{#each screens}}{{#each actions}}{{#if this.event}}
+    const output = await render(`{{#each screens}}{{#each actions}}{{#if this.event}}
 ACTION_EVENT: {{this.method}} {{this.operationId}} -> {{this.event.name}}
-{{/if}}{{/each}}{{/each}}`);
-    const output = tmpl(ctx);
+{{/if}}{{/each}}{{/each}}`, ctx);
 
     expect(output).toContain('ACTION_EVENT: post actionCalendarPage -> mode_switch');
     expect(output).toContain('ACTION_EVENT: delete deleteCalendarItem -> item_delete');
@@ -957,10 +959,9 @@ ACTION_EVENT: {{this.method}} {{this.operationId}} -> {{this.event.name}}
     const spec = createInlineEventSpec();
     const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
-    const tmpl = Handlebars.compile(`{{#each screens}}{{#each interactions}}{{#if this.event}}
+    const output = await render(`{{#each screens}}{{#each interactions}}{{#if this.event}}
 INTERACTION: {{this.name}} -> {{this.event.name}}
-{{/if}}{{/each}}{{/each}}`);
-    const output = tmpl(ctx);
+{{/if}}{{/each}}{{/each}}`, ctx);
 
     expect(output).toContain('INTERACTION: daySwipe -> day_swipe');
     expect(output).toContain('INTERACTION: itemSelect -> item_select');
@@ -970,8 +971,7 @@ INTERACTION: {{this.name}} -> {{this.event.name}}
     const spec = createInlineEventSpec();
     const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
-    const tmpl = Handlebars.compile(`{{#each screens}}{{#if (hasEvent this)}}HAS:{{screenConst}} {{/if}}{{/each}}`);
-    const output = tmpl(ctx);
+    const output = await render(`{{#each screens}}{{#if (hasEvent this)}}HAS:{{screenConst}} {{/if}}{{/each}}`, ctx);
 
     expect(output).toContain('HAS:CALENDAR');
     expect(output).toContain('HAS:OAUTH_CALLBACK');
@@ -982,8 +982,7 @@ INTERACTION: {{this.name}} -> {{this.event.name}}
     const spec = createInlineEventSpec();
     const ctx = await buildTemplateContext(spec, 'test', { screen: true });
 
-    const tmpl = Handlebars.compile(`{{#each screens}}{{#if screenEvent}}{{eventParamsSignature screenEvent.params}}|{{/if}}{{/each}}`);
-    const output = tmpl(ctx);
+    const output = await render(`{{#each screens}}{{#if screenEvent}}{{eventParamsSignature screenEvent.params}}|{{/if}}{{/each}}`, ctx);
 
     expect(output).toContain('yearMonth: string');
     expect(output).toContain('success: boolean');

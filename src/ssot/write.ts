@@ -5,10 +5,16 @@
  */
 import { generate } from 'ssot-contracts';
 import { compiledBehaviors } from '../generated/behaviors/index.js';
-import { EMBEDDED, sourcePath, type OutputPlan } from './config.js';
+import path from 'path';
+import { EMBEDDED, PROJECT_RENDERER, projectRenderer, sourcePath, type OutputPlan } from './config.js';
+import { templateError, type TemplateWording } from './diagnostics.js';
+import { TEMPLATE_HELPERS } from './helpers.js';
 import { outputsSource } from './source.js';
 
 export { templateText } from './source.js';
+
+/** What a run of generate is given: the compiled Behaviors, and the helpers of the templates (src/ssot/helpers.ts). */
+const RUNTIME = { behaviors: compiledBehaviors, helpers: TEMPLATE_HELPERS };
 
 /** A file a run writes: where, its Renderer Contract (a file of renderers/) and its input, and whether a file that exists is kept. */
 interface OutputFile extends OutputPlan {
@@ -25,21 +31,36 @@ type OutputState = 'written' | 'unchanged';
  */
 async function writeOutputs(files: OutputFile[]): Promise<OutputState[]> {
   if (files.length === 0) return [];
-  const report = await generate(outputsSource(files), {}, { behaviors: compiledBehaviors });
+  const report = await generate(outputsSource(files), {}, RUNTIME);
   const states = new Map(report.files.map((file) => [file.path, file.status]));
   return files.map((file) => states.get(sourcePath(file.file)) as OutputState);
 }
 
 /**
- * The content of each of `inputs` rendered by the Renderer Contract `renderer` (a file of renderers/), nothing
- * written: a value a Renderer Contract makes that another one writes (the YAML of an OpenAPI document under its header).
+ * The content of each of `inputs` rendered by the Renderer Contract `renderer` (a file of renderers/, or of `renderers`,
+ * the Renderer Contracts placed by the run), nothing written: a value a Renderer Contract makes that another one writes
+ * (the YAML of an OpenAPI document under its header), and the content of a template a project configures.
  */
-export async function renderOutputs(renderer: string, inputs: unknown[]): Promise<string[]> {
+export async function renderOutputs(renderer: string, inputs: unknown[], renderers: Record<string, unknown> = {}): Promise<string[]> {
   if (inputs.length === 0) return [];
   const files = inputs.map((input, index) => ({ file: `${RENDERED}/${index}`, renderer, input }));
-  const report = await generate(outputsSource(files), { content: true }, { behaviors: compiledBehaviors });
+  const report = await generate(outputsSource(files, renderers), { content: true }, RUNTIME);
   const contents = new Map(report.files.map((file) => [file.path, file.content]));
   return files.map((file) => contents.get(sourcePath(file.file))!);
+}
+
+/**
+ * The contents of the template `template` that a project configures (absolute, or relative to the working directory),
+ * rendered from each of `inputs` by its Renderer Contract (projectRenderer: its values escaped as HTML, or not). Throws what
+ * the template failed with, in the words of `wording` (templateError): its file that cannot be read, or the error of
+ * Handlebars.
+ */
+export async function renderTemplateFile(template: string, inputs: unknown[], escape: boolean, wording: TemplateWording): Promise<string[]> {
+  try {
+    return await renderOutputs(PROJECT_RENDERER, inputs, { [PROJECT_RENDERER]: projectRenderer(template, escape) });
+  } catch (error) {
+    throw templateError(path.resolve(template), error, wording);
+  }
 }
 
 /** Where renderOutputs places what it renders (no file of the disk is there, and nothing is written). */

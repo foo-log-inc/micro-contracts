@@ -189,16 +189,21 @@ export function dependenciesSource(config: unknown, documents: { file: string; v
 const OUTPUTS_VALUE_FILE = `${EMBEDDED}/micro-contracts.outputs.yaml`;
 
 /**
- * A source with the embedded Contracts, Renderer Contracts and templates, and the inputs of the files `files` placed
- * at OUTPUTS_VALUE_FILE (each the member of its index): by its generate bindings, one per file (outputBinding),
- * generate writes them. The root is the root of the file system, so that a file is written wherever it is.
+ * A source with the embedded Contracts, Renderer Contracts and templates, the Renderer Contracts `renderers` (values,
+ * each placed at its path below EMBEDDED: the Renderer Contract of a template a project configures), and the inputs of
+ * the files `files` placed at OUTPUTS_VALUE_FILE (each the member of its index): by its generate bindings, one per file
+ * (outputBinding), generate writes them. The root is the root of the file system, so that a file is written wherever
+ * it is.
  */
-export function outputsSource(files: (OutputPlan & { input: unknown })[]): SpecSource {
+export function outputsSource(files: (OutputPlan & { input: unknown })[], renderers: Record<string, unknown> = {}): SpecSource {
+  const mounts: Record<string, Mount> = {};
+  for (const [file, value] of Object.entries(renderers)) mounts[`${EMBEDDED}/${file}`] = { file: value };
   return directorySource(ROOT, {
     config: sourceConfig(outputBindings(OUTPUTS_VALUE_FILE), files.map((file, index) => outputBinding(file, String(index), EMBEDDED))),
     mounts: {
       ...GENERATE_MOUNTS,
       [`${EMBEDDED}/templates`]: { files: TEMPLATE_FILES },
+      ...mounts,
       [OUTPUTS_VALUE_FILE]: { file: jsonValue(Object.fromEntries(files.map((file, index) => [String(index), file.input]))) },
     },
   });

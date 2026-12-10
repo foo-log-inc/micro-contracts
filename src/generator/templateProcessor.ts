@@ -1,20 +1,18 @@
 /**
  * Template Processor
  * 
- * Provides Handlebars template loading and processing for code generation.
+ * Builds the context of the templates a project configures (server routes, frontend clients, outputs) and renders
+ * them.
  * Supports custom templates for server routes, frontend clients, etc.
  */
 
-import fs from 'fs';
-import path from 'path';
-import Handlebars from 'handlebars';
 import type { OpenAPISpec, ParameterObject, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
-import { operationKey, overlayTypeName } from './overlayProcessor.js';
+import { operationKey } from './overlayProcessor.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
 import { isReference, getRefName, parseComponentRef } from '../types.js';
 import { resolveOperations, type ResolvedOperations } from '../ssot/index.js';
-import { commentText, operationTypeNames } from './typeGenerator.js';
-import { serviceKey as serviceKeyOf } from './serviceGenerator.js';
+import { operationTypeNames, parameterTsType, serviceKey as serviceKeyOf } from '../ssot/naming.js';
+import { renderTemplateFile } from '../ssot/write.js';
 
 // =============================================================================
 // Types
@@ -264,18 +262,6 @@ interface ServiceContext {
 // =============================================================================
 
 /**
- * Load and compile a template
- */
-export function loadTemplate(templatePath: string): Handlebars.TemplateDelegate {
-  if (!fs.existsSync(templatePath)) {
-    throw new Error(`Template not found: ${templatePath}`);
-  }
-  
-  const content = fs.readFileSync(templatePath, 'utf-8');
-  return Handlebars.compile(content);
-}
-
-/**
  * Build template context from spec and overlay result
  */
 export async function buildTemplateContext(
@@ -410,45 +396,24 @@ function extractSchemaTypes(routes: RouteContext[]): string[] {
 }
 
 /**
- * Process template with context
- */
-export function processTemplate(
-  template: Handlebars.TemplateDelegate,
-  context: TemplateContext
-): string {
-  return template(context);
-}
-
-/**
- * Render a configured template. The only path from a configured template to
- * generated content: a template that cannot be found, parsed or rendered is an
- * error, never a silent substitution.
+ * Render a configured template (renderers of src/ssot/write.ts: the Handlebars
+ * Engine of ssot-contracts, its values escaped as HTML, with the helpers of
+ * src/ssot/helpers.ts). The only path from a configured template to generated
+ * content: a template that cannot be found, parsed or rendered is an error,
+ * never a silent substitution.
  *
  * `label` names what is being generated, for the error message.
  */
-export function renderTemplate(
+export async function renderTemplate(
   templatePath: string,
   context: TemplateContext | Record<string, unknown>,
   label: string
-): string {
-  let template: Handlebars.TemplateDelegate;
-  try {
-    template = loadTemplate(path.resolve(templatePath));
-  } catch (error) {
-    throw new Error(
-      `Cannot load template '${templatePath}' for ${label}: ` +
-      (error instanceof Error ? error.message : String(error))
-    );
-  }
-
-  try {
-    return template(context);
-  } catch (error) {
-    throw new Error(
-      `Cannot render template '${templatePath}' for ${label}: ` +
-      (error instanceof Error ? error.message : String(error))
-    );
-  }
+): Promise<string> {
+  const [content] = await renderTemplateFile(templatePath, [context], true, {
+    missing: (file) => `Cannot load template '${templatePath}' for ${label}: Template not found: ${file}`,
+    failed: (message) => `Cannot render template '${templatePath}' for ${label}: ${message}`,
+  });
+  return content!;
 }
 
 // =============================================================================
@@ -513,7 +478,7 @@ async function extractRoutes(
             extensionName: info.name,
             name: param.name,
             location: REQUEST_LOCATIONS[param.in],
-            tsType: parameterToTsType(param),
+            tsType: parameterTsType(param),
             required: param.required || false,
           });
         }
@@ -643,27 +608,6 @@ function extractServices(routes: RouteContext[]): ServiceContext[] {
 }
 
 
-/**
- * Convert OpenAPI parameter to TypeScript type
- */
-function parameterToTsType(param: ParameterObject): string {
-  if (!param.schema) return 'unknown';
-  
-  const schema = param.schema as { type?: string; format?: string };
-  switch (schema.type) {
-    case 'string':
-      return 'string';
-    case 'integer':
-    case 'number':
-      return 'number';
-    case 'boolean':
-      return 'boolean';
-    case 'array':
-      return 'unknown[]';
-    default:
-      return 'unknown';
-  }
-}
 
 // =============================================================================
 // Screen Extraction
@@ -902,92 +846,3 @@ async function extractScreens(spec: OpenAPISpec, operations: ResolvedOperations)
   return screens;
 }
 
-// =============================================================================
-// Register Handlebars Helpers
-// =============================================================================
-
-// Comparison helpers
-Handlebars.registerHelper('eq', (a, b) => a === b);
-Handlebars.registerHelper('ne', (a, b) => a !== b);
-Handlebars.registerHelper('gt', (a, b) => a > b);
-Handlebars.registerHelper('gte', (a, b) => a >= b);
-Handlebars.registerHelper('lt', (a, b) => a < b);
-Handlebars.registerHelper('lte', (a, b) => a <= b);
-Handlebars.registerHelper('and', function(...args) {
-  args.pop();  // Handlebars options object
-  return args.every(Boolean);
-});
-Handlebars.registerHelper('or', function(...args) {
-  args.pop();  // Handlebars options object
-  return args.some(Boolean);
-});
-
-// Array/Object helpers
-Handlebars.registerHelper('length', (arr) => arr?.length || 0);
-Handlebars.registerHelper('first', (arr) => arr?.[0]);
-Handlebars.registerHelper('last', (arr) => arr?.[arr?.length - 1]);
-Handlebars.registerHelper('join', (arr, sep) => arr?.join(sep) || '');
-Handlebars.registerHelper('includes', (arr, val) => arr?.includes(val));
-Handlebars.registerHelper('keys', (obj) => Object.keys(obj || {}));
-Handlebars.registerHelper('values', (obj) => Object.values(obj || {}));
-
-// String helpers
-// Text from the spec inside a generated comment: {{comment summary}}
-Handlebars.registerHelper('comment', (str) => (typeof str === 'string' ? commentText(str) : str));
-Handlebars.registerHelper('uppercase', (str) => str?.toUpperCase());
-Handlebars.registerHelper('lowercase', (str) => str?.toLowerCase());
-Handlebars.registerHelper('capitalize', (str) => str?.charAt(0).toUpperCase() + str?.slice(1));
-Handlebars.registerHelper('camelCase', (str: string) => {
-  return str?.replace(/[-_]([a-z])/g, (_match: string, c: string) => c.toUpperCase());
-});
-Handlebars.registerHelper('pascalCase', (str: string) => {
-  const camel = str?.replace(/[-_]([a-z])/g, (_match: string, c: string) => c.toUpperCase());
-  return camel?.charAt(0).toUpperCase() + camel?.slice(1);
-});
-Handlebars.registerHelper('kebabCase', (str) => {
-  return str?.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
-});
-Handlebars.registerHelper('snakeCase', (str: string) => {
-  return str?.replace(/([a-z])([A-Z])/g, '$1_$2').replace(/-/g, '_').toLowerCase();
-});
-
-// Overlay helper: the stem of the type names generated for an overlay
-// (`{{overlayTypeName name}}OverlayInput`)
-Handlebars.registerHelper('overlayTypeName', (name: string) => overlayTypeName(name));
-
-// Ref helper: the component name of a reference; no reference, no name
-Handlebars.registerHelper('refName', (ref: string) => {
-  return typeof ref === 'string' && ref ? getRefName(ref) : '';
-});
-
-// JSON helper
-Handlebars.registerHelper('json', (obj) => JSON.stringify(obj, null, 2));
-
-// Screen event helpers
-Handlebars.registerHelper('hasEvent', (ctx) =>
-  !!(ctx?.screenEvent || ctx?.links?.some((l: ScreenLink) => l.event) ||
-     ctx?.actions?.some((a: ScreenAction) => a.event) ||
-     ctx?.interactions?.some((i: ScreenInteraction) => i.event))
-);
-
-Handlebars.registerHelper('eventParamsSignature', (params) => {
-  if (!params) return '';
-  return Object.entries(params)
-    .map(([k, v]) => `${k}: ${v === 'integer' ? 'number' : v}`)
-    .join(', ');
-});
-
-// Conditional block helpers
-Handlebars.registerHelper('ifCond', function(this: unknown, v1, operator, v2, options) {
-  switch (operator) {
-    case '==': return v1 == v2 ? (options as Handlebars.HelperOptions).fn(this) : (options as Handlebars.HelperOptions).inverse(this);
-    case '===': return v1 === v2 ? (options as Handlebars.HelperOptions).fn(this) : (options as Handlebars.HelperOptions).inverse(this);
-    case '!=': return v1 != v2 ? (options as Handlebars.HelperOptions).fn(this) : (options as Handlebars.HelperOptions).inverse(this);
-    case '!==': return v1 !== v2 ? (options as Handlebars.HelperOptions).fn(this) : (options as Handlebars.HelperOptions).inverse(this);
-    case '<': return v1 < v2 ? (options as Handlebars.HelperOptions).fn(this) : (options as Handlebars.HelperOptions).inverse(this);
-    case '<=': return v1 <= v2 ? (options as Handlebars.HelperOptions).fn(this) : (options as Handlebars.HelperOptions).inverse(this);
-    case '>': return v1 > v2 ? (options as Handlebars.HelperOptions).fn(this) : (options as Handlebars.HelperOptions).inverse(this);
-    case '>=': return v1 >= v2 ? (options as Handlebars.HelperOptions).fn(this) : (options as Handlebars.HelperOptions).inverse(this);
-    default: return (options as Handlebars.HelperOptions).inverse(this);
-  }
-});

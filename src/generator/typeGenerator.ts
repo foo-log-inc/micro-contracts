@@ -7,11 +7,10 @@ import type {
   SchemaObject, 
   ReferenceObject,
   ParameterObject,
-  OperationObject,
   OpenAPIType,
-  ResolvedOperation,
 } from '../types.js';
-import { isReference, getRefName, isTsIdentifier } from '../types.js';
+import { isReference, getRefName } from '../types.js';
+import { commentText, formatPropertyKey, literalType, operationTypeNames, paramsTypeMembers } from '../ssot/naming.js';
 import { resolveOperations } from '../ssot/index.js';
 
 /**
@@ -329,112 +328,6 @@ function resolveTypeString(types: OpenAPIType[], schema: SchemaObject, nullable:
 }
 
 /**
- * Generate a valid TypeScript identifier from service and method
- * e.g., "User" + "getSchema" -> "User_getSchema"
- */
-function getOperationTypeName(operation: OperationObject): string {
-  const service = operation['x-micro-contracts-service'] as string | undefined;
-  const method = operation['x-micro-contracts-method'] as string | undefined;
-  
-  if (service && method) {
-    // Use x-micro-contracts-service + _ + x-micro-contracts-method for type name
-    return `${service}_${method}`;
-  }
-  
-  // Fallback: sanitize operationId (replace dots with underscores, etc.)
-  if (operation.operationId) {
-    return operation.operationId.replace(/[^a-zA-Z0-9]/g, '_');
-  }
-  
-  return 'Unknown';
-}
-
-/** The request locations whose parameters are validated, and the suffix of each one's schema. */
-const PARAMETER_SCHEMA_SUFFIXES = {
-  path: 'PathParams', query: 'QueryParams', header: 'HeaderParams', cookie: 'CookieParams',
-} as const;
-
-/**
- * The parameters an operation's Params type is made of: path, query and
- * cookie. Headers are validated but left out of the service's input.
- */
-function paramsTypeMembers(resolved: ResolvedOperation): ParameterObject[] {
-  return resolved.parameters.filter(p => p.in === 'query' || p.in === 'path' || p.in === 'cookie');
-}
-
-/**
- * The type names generated for one operation.
- *
- * The single definition of what an operation contributes to types.ts: the
- * emitter below, validators.ts and the deps/ re-exports all read it, so none
- * of them can name a type that is never generated.
- */
-export function operationTypeNames(operation: OperationObject, resolved: ResolvedOperation): {
-  base: string;
-  input: string;
-  params?: string;
-  /** The validation schema of the parameters of each request location that has any */
-  parameterSchemas: Partial<Record<keyof typeof PARAMETER_SCHEMA_SUFFIXES, string>>;
-  /**
-   * The input a client calls the operation with, where it differs from the
-   * service's: the input with its cookie parameters optional, since the
-   * browser sends cookies and a client does not.
-   */
-  clientInput?: { name: string; cookies: string[] };
-  /** The request body's type: its schema's, which validators.ts validates it with */
-  body?: string;
-  /**
-   * For a form body with files: the type the service receives the form as,
-   * each file as its bytes (`Uint8Array`) where the schema has a binary string
-   */
-  form?: string;
-  /** The success response's JSON body type; absent when the response has none or streams */
-  response?: string;
-  /** For a success response that streams, the type of one event */
-  event?: string;
-  /** The body type of every other response with a body generated code carries */
-  otherResponses: Array<{ statusCode: string; type: string }>;
-  /** The inline schemas named after the operation, with their names */
-  inline: Array<{ name: string; schema: SchemaObject }>;
-} {
-  const base = getOperationTypeName(operation);
-  const params = paramsTypeMembers(resolved).length > 0 ? `${base}Params` : undefined;
-
-  const parameterSchemas: Partial<Record<keyof typeof PARAMETER_SCHEMA_SUFFIXES, string>> = {};
-  for (const [location, suffix] of Object.entries(PARAMETER_SCHEMA_SUFFIXES) as Array<[keyof typeof PARAMETER_SCHEMA_SUFFIXES, string]>) {
-    if (resolved.parameters.some(p => p.in === location)) parameterSchemas[location] = `${base}${suffix}`;
-  }
-
-  const inline: Array<{ name: string; schema: SchemaObject }> = [];
-  // A $ref schema is its component's type; an inline one, of any shape, is
-  // generated under the operation's name.
-  const nameSchema = (schema: SchemaObject | ReferenceObject | undefined, inlineName: string): string | undefined => {
-    if (!schema) return undefined;
-    if (isReference(schema)) return getRefName(schema.$ref);
-    inline.push({ name: inlineName, schema });
-    return inlineName;
-  };
-
-  const body = nameSchema(resolved.body?.schema, `${base}Body`);
-  const form = resolved.body?.kind === 'form' && resolved.body.files.length > 0 ? `${base}Form` : undefined;
-  const success = resolved.success.body;
-  const response = nameSchema(success?.kind === 'json' ? success.schema : undefined, `${base}Response`);
-  const event = nameSchema(success?.kind === 'stream' ? success.event : undefined, `${base}Event`);
-  // Another response's inline body is named by its status: <base>404Response,
-  // <base>4XXResponse, <base>DefaultResponse.
-  const otherResponses = resolved.otherResponses.flatMap(({ statusCode, body: responseBody }) => {
-    const suffix = statusCode === 'default' ? 'Default' : statusCode;
-    const type = nameSchema(responseBody?.schema, `${base}${suffix}Response`);
-    return type ? [{ statusCode, type }] : [];
-  });
-
-  const cookies = resolved.parameters.filter(p => p.in === 'cookie').map(p => p.name);
-  const clientInput = cookies.length > 0 ? { name: `${base}ClientInput`, cookies } : undefined;
-
-  return { base, input: `${base}Input`, params, parameterSchemas, clientInput, body, form, response, event, otherResponses, inline };
-}
-
-/**
  * Generate parameter types for operations
  */
 async function generateOperationTypes(spec: OpenAPISpec): Promise<string> {
@@ -565,31 +458,5 @@ function generateParamsType(
 
   lines.push('}');
   return lines.join('\n');
-}
-
-/**
- * Render a name as a TypeScript property key. Schema property names (and
- * overlay names) are arbitrary strings, so names that are not identifiers
- * are emitted as quoted keys.
- */
-export function formatPropertyKey(name: string): string {
-  return isTsIdentifier(name) ? name : literalType(name);
-}
-
-/**
- * Text from the spec (a description, a summary) as the text of a generated
- * comment: a `*` followed by `/` would close the comment there, so the `/`
- * is escaped (`src/**\/*.ts` reads the same in an editor's hover).
- */
-export function commentText(text: string): string {
-  return text.replace(/\*\//g, '*\\/');
-}
-
-/** A JSON value as the TypeScript literal type admitting exactly that value. */
-function literalType(value: unknown): string {
-  if (typeof value === 'string') {
-    return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-  }
-  return JSON.stringify(value);
 }
 

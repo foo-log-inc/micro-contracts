@@ -3,18 +3,23 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import Handlebars from 'handlebars';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import {
   buildTemplateContext,
-  loadTemplate,
-  processTemplate,
   renderTemplate,
 } from '../src/generator/templateProcessor.js';
 import type { OpenAPISpec } from '../src/types.js';
 import type { ExtensionInfo } from '../src/generator/overlayProcessor.js';
+
+/** `source`, a template, rendered from `context` as a configured template is (renderTemplate). */
+async function render(source: string, context: Parameters<typeof renderTemplate>[1]): Promise<string> {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'template-test-'));
+  const file = path.join(dir, 'template.hbs');
+  fs.writeFileSync(file, source);
+  return renderTemplate(file, context, 'the test template');
+}
 
 describe('templateProcessor', () => {
   let testSpec: OpenAPISpec;
@@ -199,23 +204,19 @@ describe('templateProcessor', () => {
     });
   });
 
-  describe('processTemplate', () => {
+  describe('rendering a template with the context', () => {
     it('should render template with context', async () => {
-      const template = Handlebars.compile('Hello {{moduleName}}!');
       const context = await buildTemplateContext(testSpec, 'core');
 
-      const result = processTemplate(template, context);
+      const result = await render('Hello {{moduleName}}!', context);
 
       expect(result).toBe('Hello core!');
     });
 
     it('should iterate over routes', async () => {
-      const template = Handlebars.compile(
-        '{{#each routes}}{{operationId}}\\n{{/each}}'
-      );
       const context = await buildTemplateContext(testSpec, 'core');
 
-      const result = processTemplate(template, context);
+      const result = await render('{{#each routes}}{{operationId}}\\n{{/each}}', context);
 
       expect(result).toContain('getUsers');
       expect(result).toContain('createUser');
@@ -235,7 +236,7 @@ describe('templateProcessor', () => {
       fs.writeFileSync(templatePath, 'routes: {{routes.length}}');
       const context = await buildTemplateContext(testSpec, 'core', {});
 
-      const result = renderTemplate(templatePath, context, "output 'routes'");
+      const result = await renderTemplate(templatePath, context, "output 'routes'");
 
       expect(result).toBe(`routes: ${context.routes.length}`);
     });
@@ -244,7 +245,7 @@ describe('templateProcessor', () => {
       const missing = path.join(tmpDir, 'typo.hbs');
       const context = await buildTemplateContext(testSpec, 'core', {});
 
-      expect(() => renderTemplate(missing, context, "output 'routes'")).toThrow(
+      await expect(renderTemplate(missing, context, "output 'routes'")).rejects.toThrow(
         /Cannot load template .*typo\.hbs.* for output 'routes'/
       );
     });
@@ -254,90 +255,65 @@ describe('templateProcessor', () => {
       fs.writeFileSync(templatePath, '{{#each routes}}{{/wrongclose}}');
       const context = await buildTemplateContext(testSpec, 'core', {});
 
-      expect(() => renderTemplate(templatePath, context, "output 'routes'")).toThrow(
+      await expect(renderTemplate(templatePath, context, "output 'routes'")).rejects.toThrow(
         /Cannot (load|render) template .*broken\.hbs.* for output 'routes'/
       );
     });
   });
 
   describe('Handlebars helpers', () => {
-    it('should have eq helper', () => {
-      const template = Handlebars.compile('{{#if (eq a b)}}equal{{else}}not equal{{/if}}');
-      expect(template({ a: 1, b: 1 })).toBe('equal');
-      expect(template({ a: 1, b: 2 })).toBe('not equal');
+    it('should have eq helper', async () => {
+      expect(await render('{{#if (eq a b)}}equal{{else}}not equal{{/if}}', { a: 1, b: 1 })).toBe('equal');
+      expect(await render('{{#if (eq a b)}}equal{{else}}not equal{{/if}}', { a: 1, b: 2 })).toBe('not equal');
     });
 
-    it('should have uppercase helper', () => {
-      const template = Handlebars.compile('{{uppercase method}}');
-      expect(template({ method: 'get' })).toBe('GET');
+    it('should have uppercase helper', async () => {
+      expect(await render('{{uppercase method}}', { method: 'get' })).toBe('GET');
     });
 
-    it('should have camelCase helper', () => {
-      const template = Handlebars.compile('{{camelCase name}}');
-      expect(template({ name: 'x-middleware' })).toBe('xMiddleware');
-      expect(template({ name: 'balance_sheet' })).toBe('balanceSheet');
+    it('should have camelCase helper', async () => {
+      expect(await render('{{camelCase name}}', { name: 'x-middleware' })).toBe('xMiddleware');
+      expect(await render('{{camelCase name}}', { name: 'balance_sheet' })).toBe('balanceSheet');
     });
 
-    it('should have pascalCase helper', () => {
-      const template = Handlebars.compile('{{pascalCase name}}');
-      expect(template({ name: 'x-middleware' })).toBe('XMiddleware');
-      expect(template({ name: 'balance_sheet' })).toBe('BalanceSheet');
+    it('should have pascalCase helper', async () => {
+      expect(await render('{{pascalCase name}}', { name: 'x-middleware' })).toBe('XMiddleware');
+      expect(await render('{{pascalCase name}}', { name: 'balance_sheet' })).toBe('BalanceSheet');
     });
 
-    it('should have snakeCase helper', () => {
-      const template = Handlebars.compile('{{snakeCase name}}');
-      expect(template({ name: 'getUserById' })).toBe('get_user_by_id');
-      expect(template({ name: 'x-middleware' })).toBe('x_middleware');
-      expect(template({ name: 'UserService' })).toBe('user_service');
+    it('should have snakeCase helper', async () => {
+      expect(await render('{{snakeCase name}}', { name: 'getUserById' })).toBe('get_user_by_id');
+      expect(await render('{{snakeCase name}}', { name: 'x-middleware' })).toBe('x_middleware');
+      expect(await render('{{snakeCase name}}', { name: 'UserService' })).toBe('user_service');
     });
 
-    it('should have refName helper', () => {
-      const template = Handlebars.compile('{{refName ref}}');
-      expect(template({ ref: '#/components/schemas/LoadStatus' })).toBe('LoadStatus');
-      expect(template({ ref: '#/components/schemas/User' })).toBe('User');
-      expect(template({ ref: '' })).toBe('');
+    it('should have refName helper', async () => {
+      expect(await render('{{refName ref}}', { ref: '#/components/schemas/LoadStatus' })).toBe('LoadStatus');
+      expect(await render('{{refName ref}}', { ref: '#/components/schemas/User' })).toBe('User');
+      expect(await render('{{refName ref}}', { ref: '' })).toBe('');
     });
 
-    it('should have join helper', () => {
-      const template = Handlebars.compile('{{join items ", "}}');
-      expect(template({ items: ['a', 'b', 'c'] })).toBe('a, b, c');
+    it('should have join helper', async () => {
+      expect(await render('{{join items ", "}}', { items: ['a', 'b', 'c'] })).toBe('a, b, c');
     });
 
-    it('should have first helper', () => {
-      const template = Handlebars.compile('{{first items}}');
-      expect(template({ items: ['a', 'b', 'c'] })).toBe('a');
+    it('should have first helper', async () => {
+      expect(await render('{{first items}}', { items: ['a', 'b', 'c'] })).toBe('a');
     });
 
-    it('should have json helper', () => {
-      const template = Handlebars.compile('{{{json obj}}}');
-      const result = template({ obj: { a: 1 } });
+    it('should have json helper', async () => {
+      const result = await render('{{{json obj}}}', { obj: { a: 1 } });
       expect(JSON.parse(result)).toEqual({ a: 1 });
     });
   });
 
-  describe('loadTemplate', () => {
-    it('should load template from file', () => {
-      const fs = require('fs');
-      const path = require('path');
-      const os = require('os');
-      
-      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'template-test-'));
-      const templatePath = path.join(tmpDir, 'test.hbs');
-      fs.writeFileSync(templatePath, 'Hello {{name}}!');
-
-      const template = loadTemplate(templatePath);
-      const result = template({ name: 'World' });
-
-      expect(result).toBe('Hello World!');
-
-      // Cleanup
-      fs.unlinkSync(templatePath);
-      fs.rmdirSync(tmpDir);
+  describe('reading a template from its file', () => {
+    it('should load template from file', async () => {
+      expect(await render('Hello {{name}}!', { name: 'World' })).toBe('Hello World!');
     });
 
-    it('should throw if template not found', () => {
-      expect(() => loadTemplate('/nonexistent/template.hbs')).toThrow();
+    it('should throw if template not found', async () => {
+      await expect(renderTemplate('/nonexistent/template.hbs', {}, 'the test template')).rejects.toThrow();
     });
   });
 });
-

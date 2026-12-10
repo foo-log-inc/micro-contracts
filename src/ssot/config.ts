@@ -291,6 +291,30 @@ export function outputBinding(plan: OutputPlan, member: string, embeddedDir: str
   };
 }
 
+/** Where the Renderer Contract of a template a project configures is placed, below EMBEDDED (projectRenderer). */
+export const PROJECT_RENDERER = 'project-renderers/template.renderer.yaml';
+
+/**
+ * The Renderer Contract of the template `template` that a project configures (an output's template, the server and
+ * frontend templates, the service template; absolute, or relative to the working directory), placed at
+ * PROJECT_RENDERER: the Handlebars Engine with the template read from its file, its values escaped as HTML (`escape`,
+ * the templates of outputs, server and frontend) or not (the service template).
+ */
+export function projectRenderer(template: string, escape: boolean): unknown {
+  return {
+    apiVersion: 'render-contracts/v1',
+    kind: 'Renderer',
+    id: 'micro.project-template',
+    description: 'A template a project configures.',
+    input: true,
+    renderer: {
+      engine: 'handlebars',
+      template: { $ref: path.posix.relative(path.posix.dirname(`${EMBEDDED}/${PROJECT_RENDERER}`), sourcePath(template)) },
+    },
+    output: { mediaType: escape ? 'text/html' : 'text/plain' },
+  };
+}
+
 /** The files the bindings of the dependencies of a project are bound under in contracts/ssot.config.yaml. */
 const DEPENDENCIES_CONFIG = 'micro-contracts.dependencies.yaml';
 const DEPENDENCIES_DOCUMENT = 'openapi.dependencies.yaml';
