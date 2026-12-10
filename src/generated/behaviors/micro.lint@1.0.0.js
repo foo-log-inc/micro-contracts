@@ -19,7 +19,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, PlanFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt, runPlanAsync, unproducedValue } from "ssot-contracts/bc-runtime";
+import { SPEC_VERSIONS, BehaviorFailure, PlanFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt, runPlanAsync, unproducedValue } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -70,41 +70,2363 @@ const i64$3 = BigInt("3");
 const i64$2 = BigInt("2");
 const i64$5 = BigInt("5");
 const i64$1 = BigInt("1");
-const type$0 = { "arr": { "name": "OpenApiDocument", "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } } } } };
-const type$1 = { "arr": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } } };
-const type$2 = { "arr": { "obj": { "reached": { "arr": "string" }, "tags": { "opt": "value" }, "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-published": { "opt": "value" } } } };
-const type$3 = { "name": "Lint", "obj": { "operations": { "arr": { "obj": { "body": { "obj": { "kind": "string", "schema": { "opt": { "arr": "string" } } } }, "method": "string", "otherResponses": { "arr": { "obj": { "json": "bool", "schema": { "opt": { "arr": "string" } } } } }, "parameters": { "arr": { "arr": "string" } }, "path": "string", "present": "bool", "requestBody": { "opt": { "arr": "string" } }, "responses": { "arr": { "obj": { "at": { "arr": "string" }, "statusCode": "string" } } }, "success": { "obj": { "body": { "obj": { "event": { "opt": { "arr": "string" } }, "kind": "string", "schema": { "opt": { "arr": "string" } } } } } } } } } } };
-const type$4 = { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } };
-const type$5 = { "obj": { "names": { "opt": { "arr": "string" } } } };
-const type$6 = { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } };
-const type$7 = { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } };
-const type$8 = { "obj": { "at": "string", "service": "value", "text": { "opt": "string" } } };
-const type$9 = { "obj": { "at": "string", "method": "value", "text": { "opt": "string" } } };
-const type$10 = { "arr": { "obj": { "at": "string", "i": "string", "m": "string", "object": "bool", "p": "string" } } };
-const type$11 = { "arr": { "obj": { "at": "string", "c": "string", "eventType": "string", "f": "string", "m": "string", "p": "string", "s": "string" } } };
-const type$12 = { "arr": { "obj": { "at": "string", "code": "string", "label": "string", "roots": { "arr": "string" } } } };
-const type$13 = { "arr": { "obj": { "code": "string", "path": "string", "reason": "string" } } };
-const type$14 = { "obj": { "at": "string", "invalid": "string", "unknown": "string" } };
-const type$15 = { "arr": { "obj": { "root": "string", "target": "string" } } };
-const type$16 = { "arr": { "obj": { "from": "string", "to": "string" } } };
-const type$17 = { "obj": { "done": "bool", "pairs": { "arr": { "obj": { "from": "string", "to": "string" } } } } };
-const type$18 = { "arr": { "obj": { "findings": { "arr": { "obj": { "code": "string", "path": "string", "reason": "string" } } }, "operations": { "arr": { "obj": { "body": { "obj": { "kind": "string", "schema": { "opt": { "arr": "string" } } } }, "method": "string", "otherResponses": { "arr": { "obj": { "json": "bool", "schema": { "opt": { "arr": "string" } } } } }, "parameters": { "arr": { "arr": "string" } }, "path": "string", "present": "bool", "requestBody": { "opt": { "arr": "string" } }, "responses": { "arr": { "obj": { "at": { "arr": "string" }, "statusCode": "string" } } }, "success": { "obj": { "body": { "obj": { "event": { "opt": { "arr": "string" } }, "kind": "string", "schema": { "opt": { "arr": "string" } } } } } } } } } } } };
-const type$19 = { "obj": { "code": "string", "path": "string", "reason": "string" } };
+const type$0 = { "arr": { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } } };
+const type$1 = { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } };
+const type$2 = "string";
+const type$3 = { "arr": { "obj": { "names": { "opt": { "arr": "string" } } } } };
+const type$4 = { "obj": { "names": { "opt": { "arr": "string" } } } };
+const type$5 = { "arr": "string" };
+const type$6 = { "arr": { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } } };
+const type$7 = { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } };
+const type$8 = "bool";
+const type$9 = { "arr": { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } } };
+const type$10 = { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } };
+const type$11 = { "arr": "value" };
+const type$12 = { "arr": { "obj": { "at": "string", "service": "value", "text": { "opt": "string" } } } };
+const type$13 = { "obj": { "at": "string", "service": "value", "text": { "opt": "string" } } };
+const type$14 = "value";
+const type$15 = { "arr": { "obj": { "at": "string", "method": "value", "text": { "opt": "string" } } } };
+const type$16 = { "obj": { "at": "string", "method": "value", "text": { "opt": "string" } } };
+const type$17 = { "arr": { "obj": { "at": "string", "i": "string", "m": "string", "object": "bool", "p": "string" } } };
+const type$18 = { "obj": { "at": "string", "i": "string", "m": "string", "object": "bool", "p": "string" } };
+const type$19 = { "arr": { "obj": { "at": "string", "c": "string", "eventType": "string", "f": "string", "m": "string", "p": "string", "s": "string" } } };
+const type$20 = { "obj": { "at": "string", "c": "string", "eventType": "string", "f": "string", "m": "string", "p": "string", "s": "string" } };
+const type$21 = { "arr": { "obj": { "at": "string", "code": "string", "label": "string", "roots": { "arr": "string" } } } };
+const type$22 = { "obj": { "at": "string", "code": "string", "label": "string", "roots": { "arr": "string" } } };
+const type$23 = { "arr": { "obj": { "code": "string", "path": "string", "reason": "string" } } };
+const type$24 = { "obj": { "code": "string", "path": "string", "reason": "string" } };
+const type$25 = { "arr": { "obj": { "at": "string", "invalid": "string", "unknown": "string" } } };
+const type$26 = { "obj": { "at": "string", "invalid": "string", "unknown": "string" } };
+const type$27 = { "arr": { "obj": { "root": "string", "target": "string" } } };
+const type$28 = { "obj": { "root": "string", "target": "string" } };
+const type$29 = { "arr": { "obj": { "from": "string", "to": "string" } } };
+const type$30 = { "obj": { "from": "string", "to": "string" } };
+const type$31 = { "obj": { "done": "bool", "pairs": { "arr": { "obj": { "from": "string", "to": "string" } } } } };
+const type$32 = { "arr": { "obj": { "at": "string", "set": "bool", "text": "string" } } };
+const type$33 = { "obj": { "at": "string", "set": "bool", "text": "string" } };
+const type$34 = { "arr": { "obj": { "i": "string", "m": "string", "ok": "bool", "p": "string" } } };
+const type$35 = { "obj": { "i": "string", "m": "string", "ok": "bool", "p": "string" } };
+const type$36 = { "arr": { "obj": { "eventType": "string", "i": "string", "m": "string", "named": "bool", "p": "string" } } };
+const type$37 = { "obj": { "eventType": "string", "i": "string", "m": "string", "named": "bool", "p": "string" } };
+const type$38 = { "arr": { "obj": { "c": "string", "escaped": "string", "eventType": "string", "f": "string", "m": "string", "p": "string", "s": "string" } } };
+const type$39 = { "obj": { "c": "string", "escaped": "string", "eventType": "string", "f": "string", "m": "string", "p": "string", "s": "string" } };
+const type$40 = { "arr": { "obj": { "at": "string", "c": "string", "f": "string", "i": "string", "m": "string", "p": "string", "s": "string", "t": "string" } } };
+const type$41 = { "obj": { "at": "string", "c": "string", "f": "string", "i": "string", "m": "string", "p": "string", "s": "string", "t": "string" } };
+const type$42 = { "arr": { "obj": { "c": "string", "f": "string", "i": "string", "isString": "bool", "m": "string", "p": "string", "ref": "string", "s": "string", "set": "bool" } } };
+const type$43 = { "obj": { "c": "string", "f": "string", "i": "string", "isString": "bool", "m": "string", "p": "string", "ref": "string", "s": "string", "set": "bool" } };
+const type$44 = { "arr": { "obj": { "rest": "string", "root": "string" } } };
+const type$45 = { "obj": { "rest": "string", "root": "string" } };
+const type$46 = { "arr": { "obj": { "isRef": "bool", "private": "bool", "ref": "string", "rest": "string", "root": "string" } } };
+const type$47 = { "obj": { "isRef": "bool", "private": "bool", "ref": "string", "rest": "string", "root": "string" } };
+const type$48 = { "arr": { "obj": { "nonExportable": "bool", "private": "bool", "root": "string" } } };
+const type$49 = { "obj": { "nonExportable": "bool", "private": "bool", "root": "string" } };
+const type$50 = { "arr": { "name": "OpenApiDocument", "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } } } } };
+const type$51 = { "arr": { "obj": { "reached": { "arr": "string" }, "tags": { "opt": "value" }, "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-published": { "opt": "value" } } } };
+const type$52 = { "name": "Lint", "obj": { "operations": { "arr": { "obj": { "body": { "obj": { "kind": "string", "schema": { "opt": { "arr": "string" } } } }, "method": "string", "otherResponses": { "arr": { "obj": { "json": "bool", "schema": { "opt": { "arr": "string" } } } } }, "parameters": { "arr": { "arr": "string" } }, "path": "string", "present": "bool", "requestBody": { "opt": { "arr": "string" } }, "responses": { "arr": { "obj": { "at": { "arr": "string" }, "statusCode": "string" } } }, "success": { "obj": { "body": { "obj": { "event": { "opt": { "arr": "string" } }, "kind": "string", "schema": { "opt": { "arr": "string" } } } } } } } } } } };
+const type$53 = { "arr": { "obj": { "findings": { "arr": { "obj": { "code": "string", "path": "string", "reason": "string" } } }, "operations": { "arr": { "obj": { "body": { "obj": { "kind": "string", "schema": { "opt": { "arr": "string" } } } }, "method": "string", "otherResponses": { "arr": { "obj": { "json": "bool", "schema": { "opt": { "arr": "string" } } } } }, "parameters": { "arr": { "arr": "string" } }, "path": "string", "present": "bool", "requestBody": { "opt": { "arr": "string" } }, "responses": { "arr": { "obj": { "at": { "arr": "string" }, "statusCode": "string" } } }, "success": { "obj": { "body": { "obj": { "event": { "opt": { "arr": "string" } }, "kind": "string", "schema": { "opt": { "arr": "string" } } } } } } } } } } } };
 const re$0 = cgp.reTestPrepare("^(?:properties\n[^\n]+|items|additionalProperties|(?:allOf|oneOf|anyOf)\n[0-9]+)(?:\n(?:properties\n[^\n]+|items|additionalProperties|(?:allOf|oneOf|anyOf)\n[0-9]+))*$");
 const re$1 = cgp.reTestPrepare("^[$A-Z_a-z][$0-9A-Z_a-z]*$");
 const re$2 = cgp.reTestPrepare("^[^/]*$");
 const re$3 = cgp.reTestPrepare("^#/components/(?:schemas|responses|parameters|examples|requestBodies|headers|securitySchemes|links|callbacks|pathItems|x-[^/]*)/[^/]+$");
+function cf$0(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$0, v);
+    return v.map((e, i) => cf$1(n, e, f + "[" + i + "]"));
+}
+function cf$1(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$1, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22, m23, m24, m25, m26, m27, m28, m29, m30, m31, m32, m33, m34, m35, m36, m37, m38, m39, m40, m41, m42, m43, m44, m45, m46, m47, m48, m49, m50, m51, m52, m53, m54, m55, m56, m57, m58, m59, m60, m61, m62, m63;
+    if (Object.prototype.hasOwnProperty.call(o, "$ref")) {
+        const e = o["$ref"];
+        m0 = e;
+    }
+    else
+        m0 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "allOf")) {
+        const e = o["allOf"];
+        m1 = e;
+    }
+    else
+        m1 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "anyOf")) {
+        const e = o["anyOf"];
+        m2 = e;
+    }
+    else
+        m2 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "const")) {
+        const e = o["const"];
+        m3 = e;
+    }
+    else
+        m3 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "content")) {
+        const e = o["content"];
+        m4 = e;
+    }
+    else
+        m4 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "contentEncoding")) {
+        const e = o["contentEncoding"];
+        m5 = e;
+    }
+    else
+        m5 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "contentMediaType")) {
+        const e = o["contentMediaType"];
+        m6 = e;
+    }
+    else
+        m6 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "delete")) {
+        const e = o["delete"];
+        m7 = e;
+    }
+    else
+        m7 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "description")) {
+        const e = o["description"];
+        m8 = e;
+    }
+    else
+        m8 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "enum")) {
+        const e = o["enum"];
+        m9 = e;
+    }
+    else
+        m9 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "format")) {
+        const e = o["format"];
+        m10 = e;
+    }
+    else
+        m10 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "get")) {
+        const e = o["get"];
+        m11 = e;
+    }
+    else
+        m11 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "in")) {
+        const e = o["in"];
+        m12 = e;
+    }
+    else
+        m12 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "items")) {
+        const e = o["items"];
+        m13 = e;
+    }
+    else
+        m13 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "name")) {
+        const e = o["name"];
+        m14 = e;
+    }
+    else
+        m14 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "nullable")) {
+        const e = o["nullable"];
+        m15 = e;
+    }
+    else
+        m15 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "oneOf")) {
+        const e = o["oneOf"];
+        m16 = e;
+    }
+    else
+        m16 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "operationId")) {
+        const e = o["operationId"];
+        m17 = e;
+    }
+    else
+        m17 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "parameter")) {
+        const e = o["parameter"];
+        m18 = e;
+    }
+    else
+        m18 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "parameters")) {
+        const e = o["parameters"];
+        m19 = e;
+    }
+    else
+        m19 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "params")) {
+        const e = o["params"];
+        m20 = e;
+    }
+    else
+        m20 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "patch")) {
+        const e = o["patch"];
+        m21 = e;
+    }
+    else
+        m21 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "post")) {
+        const e = o["post"];
+        m22 = e;
+    }
+    else
+        m22 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "properties")) {
+        const e = o["properties"];
+        m23 = e;
+    }
+    else
+        m23 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "propertyName")) {
+        const e = o["propertyName"];
+        m24 = e;
+    }
+    else
+        m24 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "put")) {
+        const e = o["put"];
+        m25 = e;
+    }
+    else
+        m25 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "requestBody")) {
+        const e = o["requestBody"];
+        m26 = e;
+    }
+    else
+        m26 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "required")) {
+        const e = o["required"];
+        m27 = e;
+    }
+    else
+        m27 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "responses")) {
+        const e = o["responses"];
+        m28 = e;
+    }
+    else
+        m28 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "schema")) {
+        const e = o["schema"];
+        m29 = e;
+    }
+    else
+        m29 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "schemas")) {
+        const e = o["schemas"];
+        m30 = e;
+    }
+    else
+        m30 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "security")) {
+        const e = o["security"];
+        m31 = e;
+    }
+    else
+        m31 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "summary")) {
+        const e = o["summary"];
+        m32 = e;
+    }
+    else
+        m32 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "tags")) {
+        const e = o["tags"];
+        m33 = e;
+    }
+    else
+        m33 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "type")) {
+        const e = o["type"];
+        m34 = e;
+    }
+    else
+        m34 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "url")) {
+        const e = o["url"];
+        m35 = e;
+    }
+    else
+        m35 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-back-navigation")) {
+        const e = o["x-back-navigation"];
+        m36 = e;
+    }
+    else
+        m36 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-event")) {
+        const e = o["x-event"];
+        m37 = e;
+    }
+    else
+        m37 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-event-defs")) {
+        const e = o["x-event-defs"];
+        m38 = e;
+    }
+    else
+        m38 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-events")) {
+        const e = o["x-events"];
+        m39 = e;
+    }
+    else
+        m39 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-interactions")) {
+        const e = o["x-interactions"];
+        m40 = e;
+    }
+    else
+        m40 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-depend-on")) {
+        const e = o["x-micro-contracts-depend-on"];
+        m41 = e;
+    }
+    else
+        m41 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-method")) {
+        const e = o["x-micro-contracts-method"];
+        m42 = e;
+    }
+    else
+        m42 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node")) {
+        const e = o["x-micro-contracts-node"];
+        m43 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "x-micro-contracts-node", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-at")) {
+        const e = o["x-micro-contracts-node-at"];
+        m44 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-at", true)));
+    }
+    else
+        m44 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-component")) {
+        const e = o["x-micro-contracts-node-component"];
+        m45 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-component", true)));
+    }
+    else
+        m45 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-file")) {
+        const e = o["x-micro-contracts-node-file"];
+        m46 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-file", true)));
+    }
+    else
+        m46 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-index")) {
+        const e = o["x-micro-contracts-node-index"];
+        m47 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-index", true)));
+    }
+    else
+        m47 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-media")) {
+        const e = o["x-micro-contracts-node-media"];
+        m48 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-media", true)));
+    }
+    else
+        m48 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-method")) {
+        const e = o["x-micro-contracts-node-method"];
+        m49 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-method", true)));
+    }
+    else
+        m49 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-path")) {
+        const e = o["x-micro-contracts-node-path"];
+        m50 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-path", true)));
+    }
+    else
+        m50 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-property")) {
+        const e = o["x-micro-contracts-node-property"];
+        m51 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-property", true)));
+    }
+    else
+        m51 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-rest")) {
+        const e = o["x-micro-contracts-node-rest"];
+        m52 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-rest", true)));
+    }
+    else
+        m52 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-root")) {
+        const e = o["x-micro-contracts-node-root"];
+        m53 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-root", true)));
+    }
+    else
+        m53 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-status")) {
+        const e = o["x-micro-contracts-node-status"];
+        m54 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "x-micro-contracts-node-status", true)));
+    }
+    else
+        m54 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-non-exportable")) {
+        const e = o["x-micro-contracts-non-exportable"];
+        m55 = e;
+    }
+    else
+        m55 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-published")) {
+        const e = o["x-micro-contracts-published"];
+        m56 = e;
+    }
+    else
+        m56 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-service")) {
+        const e = o["x-micro-contracts-service"];
+        m57 = e;
+    }
+    else
+        m57 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-private")) {
+        const e = o["x-private"];
+        m58 = e;
+    }
+    else
+        m58 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-screen-const")) {
+        const e = o["x-screen-const"];
+        m59 = e;
+    }
+    else
+        m59 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-screen-id")) {
+        const e = o["x-screen-id"];
+        m60 = e;
+    }
+    else
+        m60 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-screen-name")) {
+        const e = o["x-screen-name"];
+        m61 = e;
+    }
+    else
+        m61 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-stream-event")) {
+        const e = o["x-stream-event"];
+        m62 = e;
+    }
+    else
+        m62 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "x-view-model")) {
+        const e = o["x-view-model"];
+        m63 = e;
+    }
+    else
+        m63 = null;
+    return { "$ref": m0, "allOf": m1, "anyOf": m2, "const": m3, "content": m4, "contentEncoding": m5, "contentMediaType": m6, "delete": m7, "description": m8, "enum": m9, "format": m10, "get": m11, "in": m12, "items": m13, "name": m14, "nullable": m15, "oneOf": m16, "operationId": m17, "parameter": m18, "parameters": m19, "params": m20, "patch": m21, "post": m22, "properties": m23, "propertyName": m24, "put": m25, "requestBody": m26, "required": m27, "responses": m28, "schema": m29, "schemas": m30, "security": m31, "summary": m32, "tags": m33, "type": m34, "url": m35, "x-back-navigation": m36, "x-event": m37, "x-event-defs": m38, "x-events": m39, "x-interactions": m40, "x-micro-contracts-depend-on": m41, "x-micro-contracts-method": m42, "x-micro-contracts-node": m43, "x-micro-contracts-node-at": m44, "x-micro-contracts-node-component": m45, "x-micro-contracts-node-file": m46, "x-micro-contracts-node-index": m47, "x-micro-contracts-node-media": m48, "x-micro-contracts-node-method": m49, "x-micro-contracts-node-path": m50, "x-micro-contracts-node-property": m51, "x-micro-contracts-node-rest": m52, "x-micro-contracts-node-root": m53, "x-micro-contracts-node-status": m54, "x-micro-contracts-non-exportable": m55, "x-micro-contracts-published": m56, "x-micro-contracts-service": m57, "x-private": m58, "x-screen-const": m59, "x-screen-id": m60, "x-screen-name": m61, "x-stream-event": m62, "x-view-model": m63 };
+}
+function cf$2(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$3, v);
+    return v.map((e, i) => cf$3(n, e, f + "[" + i + "]"));
+}
+function cf$3(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$4, v);
+    const o = v;
+    let m0;
+    if (Object.prototype.hasOwnProperty.call(o, "names")) {
+        const e = o["names"];
+        m0 = (e === null ? null : cf$4(n, e, f + "." + "names"));
+    }
+    else
+        m0 = null;
+    return { "names": m0 };
+}
+function cf$4(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$5, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i)));
+}
+function cf$5(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$6, v);
+    return v.map((e, i) => cf$6(n, e, f + "[" + i + "]"));
+}
+function cf$6(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$7, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11, m12, m13, m14, m15;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "event")) {
+        const e = o["event"];
+        m1 = e;
+    }
+    else
+        m1 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "events")) {
+        const e = o["events"];
+        m2 = e;
+    }
+    else
+        m2 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "hasEvents")) {
+        const e = o["hasEvents"];
+        m3 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "hasEvents", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "hasEvents", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "hasInteractions")) {
+        const e = o["hasInteractions"];
+        m4 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "hasInteractions", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "hasInteractions", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "interactions")) {
+        const e = o["interactions"];
+        m5 = e;
+    }
+    else
+        m5 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "m")) {
+        const e = o["m"];
+        m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "m", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "m", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "method")) {
+        const e = o["method"];
+        m7 = e;
+    }
+    else
+        m7 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "nonExportable")) {
+        const e = o["nonExportable"];
+        m8 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "nonExportable", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "nonExportable", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "operationId")) {
+        const e = o["operationId"];
+        m9 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "operationId", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "operationId", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "p")) {
+        const e = o["p"];
+        m10 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "p", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "p", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "published")) {
+        const e = o["published"];
+        m11 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "published", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "published", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "screenConst")) {
+        const e = o["screenConst"];
+        m12 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "screenConst", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "screenConst", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "screenId")) {
+        const e = o["screenId"];
+        m13 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "screenId", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "screenId", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "screenName")) {
+        const e = o["screenName"];
+        m14 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "screenName", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "screenName", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "service")) {
+        const e = o["service"];
+        m15 = e;
+    }
+    else
+        m15 = null;
+    return { "at": m0, "event": m1, "events": m2, "hasEvents": m3, "hasInteractions": m4, "interactions": m5, "m": m6, "method": m7, "nonExportable": m8, "operationId": m9, "p": m10, "published": m11, "screenConst": m12, "screenId": m13, "screenName": m14, "service": m15 };
+}
+function cf$7(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$9, v);
+    return v.map((e, i) => cf$8(n, e, f + "[" + i + "]"));
+}
+function cf$8(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$10, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10;
+    if (Object.prototype.hasOwnProperty.call(o, "composite")) {
+        const e = o["composite"];
+        m0 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "composite", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "composite", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "hasProperties")) {
+        const e = o["hasProperties"];
+        m1 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "hasProperties", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "hasProperties", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "hasRequired")) {
+        const e = o["hasRequired"];
+        m2 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "hasRequired", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "hasRequired", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "isRef")) {
+        const e = o["isRef"];
+        m3 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "isRef", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "isRef", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "keyword")) {
+        const e = o["keyword"];
+        m4 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "keyword", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "keyword", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "nonExportable")) {
+        const e = o["nonExportable"];
+        m5 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "nonExportable", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "nonExportable", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "private")) {
+        const e = o["private"];
+        m6 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "private", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "private", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "ref")) {
+        const e = o["ref"];
+        m7 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "ref", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "ref", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "required")) {
+        const e = o["required"];
+        m8 = cf$9(n, e, f + "." + "required");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "required", type$11);
+    if (Object.prototype.hasOwnProperty.call(o, "rest")) {
+        const e = o["rest"];
+        m9 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "rest", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "rest", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "root")) {
+        const e = o["root"];
+        m10 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "root", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "root", type$2);
+    return { "composite": m0, "hasProperties": m1, "hasRequired": m2, "isRef": m3, "keyword": m4, "nonExportable": m5, "private": m6, "ref": m7, "required": m8, "rest": m9, "root": m10 };
+}
+function cf$9(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$11, v);
+    return v.map((e) => e);
+}
+function cf$10(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$12, v);
+    return v.map((e, i) => cf$11(n, e, f + "[" + i + "]"));
+}
+function cf$11(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$13, v);
+    const o = v;
+    let m0, m1, m2;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "service")) {
+        const e = o["service"];
+        m1 = e;
+    }
+    else
+        return cgp.conformMissingProp(n, f, "service", type$14);
+    if (Object.prototype.hasOwnProperty.call(o, "text")) {
+        const e = o["text"];
+        m2 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "text", true)));
+    }
+    else
+        m2 = null;
+    return { "at": m0, "service": m1, "text": m2 };
+}
+function cf$12(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$15, v);
+    return v.map((e, i) => cf$13(n, e, f + "[" + i + "]"));
+}
+function cf$13(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$16, v);
+    const o = v;
+    let m0, m1, m2;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "method")) {
+        const e = o["method"];
+        m1 = e;
+    }
+    else
+        return cgp.conformMissingProp(n, f, "method", type$14);
+    if (Object.prototype.hasOwnProperty.call(o, "text")) {
+        const e = o["text"];
+        m2 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "text", true)));
+    }
+    else
+        m2 = null;
+    return { "at": m0, "method": m1, "text": m2 };
+}
+function cf$14(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$17, v);
+    return v.map((e, i) => cf$15(n, e, f + "[" + i + "]"));
+}
+function cf$15(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$18, v);
+    const o = v;
+    let m0, m1, m2, m3, m4;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "i")) {
+        const e = o["i"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "i"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "i", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "m")) {
+        const e = o["m"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "m"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "m", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "object")) {
+        const e = o["object"];
+        m3 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "object"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "object", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "p")) {
+        const e = o["p"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "p"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "p", type$2);
+    return { "at": m0, "i": m1, "m": m2, "object": m3, "p": m4 };
+}
+function cf$16(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$19, v);
+    return v.map((e, i) => cf$17(n, e, f + "[" + i + "]"));
+}
+function cf$17(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$20, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "c")) {
+        const e = o["c"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "c"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "c", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "eventType")) {
+        const e = o["eventType"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "eventType"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "eventType", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "f")) {
+        const e = o["f"];
+        m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "f"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "f", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "m")) {
+        const e = o["m"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "m"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "m", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "p")) {
+        const e = o["p"];
+        m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "p"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "p", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "s")) {
+        const e = o["s"];
+        m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "s"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "s", type$2);
+    return { "at": m0, "c": m1, "eventType": m2, "f": m3, "m": m4, "p": m5, "s": m6 };
+}
+function cf$18(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$21, v);
+    return v.map((e, i) => cf$19(n, e, f + "[" + i + "]"));
+}
+function cf$19(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$22, v);
+    const o = v;
+    let m0, m1, m2, m3;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "code")) {
+        const e = o["code"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "code"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "code", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "label")) {
+        const e = o["label"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "label"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "label", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "roots")) {
+        const e = o["roots"];
+        m3 = cf$4(n, e, f + "." + "roots");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "roots", type$5);
+    return { "at": m0, "code": m1, "label": m2, "roots": m3 };
+}
+function cf$20(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$23, v);
+    return v.map((e, i) => cf$21(n, e, f + "[" + i + "]"));
+}
+function cf$21(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$24, v);
+    const o = v;
+    let m0, m1, m2;
+    if (Object.prototype.hasOwnProperty.call(o, "code")) {
+        const e = o["code"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "code"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "code", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "path")) {
+        const e = o["path"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "path"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "path", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "reason")) {
+        const e = o["reason"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "reason"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "reason", type$2);
+    return { "code": m0, "path": m1, "reason": m2 };
+}
+function cf$22(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$25, v);
+    return v.map((e, i) => cf$23(n, e, f + "[" + i + "]"));
+}
+function cf$23(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$26, v);
+    const o = v;
+    let m0, m1, m2;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "invalid")) {
+        const e = o["invalid"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "invalid"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "invalid", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "unknown")) {
+        const e = o["unknown"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "unknown"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "unknown", type$2);
+    return { "at": m0, "invalid": m1, "unknown": m2 };
+}
+function cf$24(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$27, v);
+    return v.map((e, i) => cf$25(n, e, f + "[" + i + "]"));
+}
+function cf$25(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$28, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "root")) {
+        const e = o["root"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "root"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "root", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "target")) {
+        const e = o["target"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "target"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "target", type$2);
+    return { "root": m0, "target": m1 };
+}
+function cf$26(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$29, v);
+    return v.map((e, i) => cf$27(n, e, f + "[" + i + "]"));
+}
+function cf$27(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$30, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "from")) {
+        const e = o["from"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "from"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "from", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "to")) {
+        const e = o["to"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "to"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "to", type$2);
+    return { "from": m0, "to": m1 };
+}
+function cf$28(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$31, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "done")) {
+        const e = o["done"];
+        m0 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "done"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "done", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "pairs")) {
+        const e = o["pairs"];
+        m1 = cf$26(n, e, f + "." + "pairs");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "pairs", type$29);
+    return { "done": m0, "pairs": m1 };
+}
+function cf$29(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$32, v);
+    return v.map((e, i) => cf$30(n, e, f + "[" + i + "]"));
+}
+function cf$30(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$33, v);
+    const o = v;
+    let m0, m1, m2;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "set")) {
+        const e = o["set"];
+        m1 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "set"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "set", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "text")) {
+        const e = o["text"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "text"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "text", type$2);
+    return { "at": m0, "set": m1, "text": m2 };
+}
+function cf$31(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$34, v);
+    return v.map((e, i) => cf$32(n, e, f + "[" + i + "]"));
+}
+function cf$32(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$35, v);
+    const o = v;
+    let m0, m1, m2, m3;
+    if (Object.prototype.hasOwnProperty.call(o, "i")) {
+        const e = o["i"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "i"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "i", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "m")) {
+        const e = o["m"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "m"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "m", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "ok")) {
+        const e = o["ok"];
+        m2 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "ok"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "ok", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "p")) {
+        const e = o["p"];
+        m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "p"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "p", type$2);
+    return { "i": m0, "m": m1, "ok": m2, "p": m3 };
+}
+function cf$33(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$36, v);
+    return v.map((e, i) => cf$34(n, e, f + "[" + i + "]"));
+}
+function cf$34(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$37, v);
+    const o = v;
+    let m0, m1, m2, m3, m4;
+    if (Object.prototype.hasOwnProperty.call(o, "eventType")) {
+        const e = o["eventType"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "eventType"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "eventType", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "i")) {
+        const e = o["i"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "i"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "i", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "m")) {
+        const e = o["m"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "m"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "m", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "named")) {
+        const e = o["named"];
+        m3 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "named"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "named", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "p")) {
+        const e = o["p"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "p"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "p", type$2);
+    return { "eventType": m0, "i": m1, "m": m2, "named": m3, "p": m4 };
+}
+function cf$35(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$38, v);
+    return v.map((e, i) => cf$36(n, e, f + "[" + i + "]"));
+}
+function cf$36(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$39, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6;
+    if (Object.prototype.hasOwnProperty.call(o, "c")) {
+        const e = o["c"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "c"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "c", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "escaped")) {
+        const e = o["escaped"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "escaped"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "escaped", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "eventType")) {
+        const e = o["eventType"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "eventType"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "eventType", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "f")) {
+        const e = o["f"];
+        m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "f"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "f", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "m")) {
+        const e = o["m"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "m"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "m", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "p")) {
+        const e = o["p"];
+        m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "p"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "p", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "s")) {
+        const e = o["s"];
+        m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "s"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "s", type$2);
+    return { "c": m0, "escaped": m1, "eventType": m2, "f": m3, "m": m4, "p": m5, "s": m6 };
+}
+function cf$37(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$40, v);
+    return v.map((e, i) => cf$38(n, e, f + "[" + i + "]"));
+}
+function cf$38(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$41, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6, m7;
+    if (Object.prototype.hasOwnProperty.call(o, "at")) {
+        const e = o["at"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "at"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "at", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "c")) {
+        const e = o["c"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "c"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "c", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "f")) {
+        const e = o["f"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "f"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "f", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "i")) {
+        const e = o["i"];
+        m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "i"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "i", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "m")) {
+        const e = o["m"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "m"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "m", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "p")) {
+        const e = o["p"];
+        m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "p"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "p", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "s")) {
+        const e = o["s"];
+        m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "s"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "s", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "t")) {
+        const e = o["t"];
+        m7 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "t"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "t", type$2);
+    return { "at": m0, "c": m1, "f": m2, "i": m3, "m": m4, "p": m5, "s": m6, "t": m7 };
+}
+function cf$39(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$42, v);
+    return v.map((e, i) => cf$40(n, e, f + "[" + i + "]"));
+}
+function cf$40(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$43, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6, m7, m8;
+    if (Object.prototype.hasOwnProperty.call(o, "c")) {
+        const e = o["c"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "c"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "c", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "f")) {
+        const e = o["f"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "f"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "f", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "i")) {
+        const e = o["i"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "i"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "i", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "isString")) {
+        const e = o["isString"];
+        m3 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "isString"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "isString", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "m")) {
+        const e = o["m"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "m"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "m", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "p")) {
+        const e = o["p"];
+        m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "p"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "p", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "ref")) {
+        const e = o["ref"];
+        m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "ref"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "ref", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "s")) {
+        const e = o["s"];
+        m7 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "s"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "s", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "set")) {
+        const e = o["set"];
+        m8 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "set"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "set", type$8);
+    return { "c": m0, "f": m1, "i": m2, "isString": m3, "m": m4, "p": m5, "ref": m6, "s": m7, "set": m8 };
+}
+function cf$41(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$44, v);
+    return v.map((e, i) => cf$42(n, e, f + "[" + i + "]"));
+}
+function cf$42(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$45, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "rest")) {
+        const e = o["rest"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "rest"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "rest", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "root")) {
+        const e = o["root"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "root"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "root", type$2);
+    return { "rest": m0, "root": m1 };
+}
+function cf$43(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$46, v);
+    return v.map((e, i) => cf$44(n, e, f + "[" + i + "]"));
+}
+function cf$44(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$47, v);
+    const o = v;
+    let m0, m1, m2, m3, m4;
+    if (Object.prototype.hasOwnProperty.call(o, "isRef")) {
+        const e = o["isRef"];
+        m0 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "isRef"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "isRef", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "private")) {
+        const e = o["private"];
+        m1 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "private"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "private", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "ref")) {
+        const e = o["ref"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "ref"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "ref", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "rest")) {
+        const e = o["rest"];
+        m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "rest"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "rest", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "root")) {
+        const e = o["root"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "root"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "root", type$2);
+    return { "isRef": m0, "private": m1, "ref": m2, "rest": m3, "root": m4 };
+}
+function cf$45(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$48, v);
+    return v.map((e, i) => cf$46(n, e, f + "[" + i + "]"));
+}
+function cf$46(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$49, v);
+    const o = v;
+    let m0, m1, m2;
+    if (Object.prototype.hasOwnProperty.call(o, "nonExportable")) {
+        const e = o["nonExportable"];
+        m0 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "nonExportable"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "nonExportable", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "private")) {
+        const e = o["private"];
+        m1 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "private"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "private", type$8);
+    if (Object.prototype.hasOwnProperty.call(o, "root")) {
+        const e = o["root"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "root"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "root", type$2);
+    return { "nonExportable": m0, "private": m1, "root": m2 };
+}
+function wj$47(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$48(e)) : v;
+}
+function wj$48(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["components"];
+    const m0 = wj$49(e0);
+    const e1 = o["info"];
+    const m1 = wj$51(e1);
+    const e2 = o["openapi"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["paths"];
+    const m3 = wj$50(e3);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "components":
+                out["components"] = m0;
+                break;
+            case "info":
+                out["info"] = m1;
+                break;
+            case "openapi":
+                out["openapi"] = m2;
+                break;
+            case "paths":
+                out["paths"] = m3;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "components"))
+        out["components"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "info"))
+        out["info"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "openapi"))
+        out["openapi"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "paths"))
+        out["paths"] = m3;
+    return out;
+}
+function wj$49(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["parameters"];
+    const m0 = wj$50(e0);
+    const e1 = o["requestBodies"];
+    const m1 = wj$50(e1);
+    const e2 = o["responses"];
+    const m2 = wj$50(e2);
+    const e3 = o["schemas"];
+    const m3 = wj$50(e3);
+    const e4 = o["x-event-defs"];
+    const m4 = (e4 === undefined ? null : e4);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "parameters":
+                out["parameters"] = m0;
+                break;
+            case "requestBodies":
+                out["requestBodies"] = m1;
+                break;
+            case "responses":
+                out["responses"] = m2;
+                break;
+            case "schemas":
+                out["schemas"] = m3;
+                break;
+            case "x-event-defs":
+                out["x-event-defs"] = m4;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "parameters"))
+        out["parameters"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "requestBodies"))
+        out["requestBodies"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "responses"))
+        out["responses"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "schemas"))
+        out["schemas"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-event-defs"))
+        out["x-event-defs"] = m4;
+    return out;
+}
+function wj$50(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    for (const k of Object.keys(o)) {
+        const e = o[k];
+        const x = (e === undefined ? null : e);
+        if (k === "__proto__")
+            Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+        else
+            out[k] = x;
+    }
+    return out;
+}
+function wj$51(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["title"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["version"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["x-micro-contracts-depend-on"];
+    const m2 = wj$52(e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "title":
+                out["title"] = m0;
+                break;
+            case "version":
+                out["version"] = m1;
+                break;
+            case "x-micro-contracts-depend-on":
+                out["x-micro-contracts-depend-on"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "title"))
+        out["title"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "version"))
+        out["version"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-depend-on"))
+        out["x-micro-contracts-depend-on"] = m2;
+    return out;
+}
+function wj$52(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
+}
+function wj$53(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$54(e)) : v;
+}
+function wj$54(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["$ref"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["allOf"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["anyOf"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["const"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["content"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["contentEncoding"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["contentMediaType"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["delete"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["description"];
+    const m8 = (e8 === undefined ? null : e8);
+    const e9 = o["enum"];
+    const m9 = (e9 === undefined ? null : e9);
+    const e10 = o["format"];
+    const m10 = (e10 === undefined ? null : e10);
+    const e11 = o["get"];
+    const m11 = (e11 === undefined ? null : e11);
+    const e12 = o["in"];
+    const m12 = (e12 === undefined ? null : e12);
+    const e13 = o["items"];
+    const m13 = (e13 === undefined ? null : e13);
+    const e14 = o["name"];
+    const m14 = (e14 === undefined ? null : e14);
+    const e15 = o["nullable"];
+    const m15 = (e15 === undefined ? null : e15);
+    const e16 = o["oneOf"];
+    const m16 = (e16 === undefined ? null : e16);
+    const e17 = o["operationId"];
+    const m17 = (e17 === undefined ? null : e17);
+    const e18 = o["parameter"];
+    const m18 = (e18 === undefined ? null : e18);
+    const e19 = o["parameters"];
+    const m19 = (e19 === undefined ? null : e19);
+    const e20 = o["params"];
+    const m20 = (e20 === undefined ? null : e20);
+    const e21 = o["patch"];
+    const m21 = (e21 === undefined ? null : e21);
+    const e22 = o["post"];
+    const m22 = (e22 === undefined ? null : e22);
+    const e23 = o["properties"];
+    const m23 = (e23 === undefined ? null : e23);
+    const e24 = o["propertyName"];
+    const m24 = (e24 === undefined ? null : e24);
+    const e25 = o["put"];
+    const m25 = (e25 === undefined ? null : e25);
+    const e26 = o["requestBody"];
+    const m26 = (e26 === undefined ? null : e26);
+    const e27 = o["required"];
+    const m27 = (e27 === undefined ? null : e27);
+    const e28 = o["responses"];
+    const m28 = (e28 === undefined ? null : e28);
+    const e29 = o["schema"];
+    const m29 = (e29 === undefined ? null : e29);
+    const e30 = o["schemas"];
+    const m30 = (e30 === undefined ? null : e30);
+    const e31 = o["security"];
+    const m31 = (e31 === undefined ? null : e31);
+    const e32 = o["summary"];
+    const m32 = (e32 === undefined ? null : e32);
+    const e33 = o["tags"];
+    const m33 = (e33 === undefined ? null : e33);
+    const e34 = o["type"];
+    const m34 = (e34 === undefined ? null : e34);
+    const e35 = o["url"];
+    const m35 = (e35 === undefined ? null : e35);
+    const e36 = o["x-back-navigation"];
+    const m36 = (e36 === undefined ? null : e36);
+    const e37 = o["x-event"];
+    const m37 = (e37 === undefined ? null : e37);
+    const e38 = o["x-event-defs"];
+    const m38 = (e38 === undefined ? null : e38);
+    const e39 = o["x-events"];
+    const m39 = (e39 === undefined ? null : e39);
+    const e40 = o["x-interactions"];
+    const m40 = (e40 === undefined ? null : e40);
+    const e41 = o["x-micro-contracts-depend-on"];
+    const m41 = (e41 === undefined ? null : e41);
+    const e42 = o["x-micro-contracts-method"];
+    const m42 = (e42 === undefined ? null : e42);
+    const e43 = o["x-micro-contracts-node"];
+    const m43 = (e43 === undefined ? null : e43);
+    const e44 = o["x-micro-contracts-node-at"];
+    const m44 = (e44 === undefined ? null : e44);
+    const e45 = o["x-micro-contracts-node-component"];
+    const m45 = (e45 === undefined ? null : e45);
+    const e46 = o["x-micro-contracts-node-file"];
+    const m46 = (e46 === undefined ? null : e46);
+    const e47 = o["x-micro-contracts-node-index"];
+    const m47 = (e47 === undefined ? null : e47);
+    const e48 = o["x-micro-contracts-node-media"];
+    const m48 = (e48 === undefined ? null : e48);
+    const e49 = o["x-micro-contracts-node-method"];
+    const m49 = (e49 === undefined ? null : e49);
+    const e50 = o["x-micro-contracts-node-path"];
+    const m50 = (e50 === undefined ? null : e50);
+    const e51 = o["x-micro-contracts-node-property"];
+    const m51 = (e51 === undefined ? null : e51);
+    const e52 = o["x-micro-contracts-node-rest"];
+    const m52 = (e52 === undefined ? null : e52);
+    const e53 = o["x-micro-contracts-node-root"];
+    const m53 = (e53 === undefined ? null : e53);
+    const e54 = o["x-micro-contracts-node-status"];
+    const m54 = (e54 === undefined ? null : e54);
+    const e55 = o["x-micro-contracts-non-exportable"];
+    const m55 = (e55 === undefined ? null : e55);
+    const e56 = o["x-micro-contracts-published"];
+    const m56 = (e56 === undefined ? null : e56);
+    const e57 = o["x-micro-contracts-service"];
+    const m57 = (e57 === undefined ? null : e57);
+    const e58 = o["x-private"];
+    const m58 = (e58 === undefined ? null : e58);
+    const e59 = o["x-screen-const"];
+    const m59 = (e59 === undefined ? null : e59);
+    const e60 = o["x-screen-id"];
+    const m60 = (e60 === undefined ? null : e60);
+    const e61 = o["x-screen-name"];
+    const m61 = (e61 === undefined ? null : e61);
+    const e62 = o["x-stream-event"];
+    const m62 = (e62 === undefined ? null : e62);
+    const e63 = o["x-view-model"];
+    const m63 = (e63 === undefined ? null : e63);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "$ref":
+                out["$ref"] = m0;
+                break;
+            case "allOf":
+                out["allOf"] = m1;
+                break;
+            case "anyOf":
+                out["anyOf"] = m2;
+                break;
+            case "const":
+                out["const"] = m3;
+                break;
+            case "content":
+                out["content"] = m4;
+                break;
+            case "contentEncoding":
+                out["contentEncoding"] = m5;
+                break;
+            case "contentMediaType":
+                out["contentMediaType"] = m6;
+                break;
+            case "delete":
+                out["delete"] = m7;
+                break;
+            case "description":
+                out["description"] = m8;
+                break;
+            case "enum":
+                out["enum"] = m9;
+                break;
+            case "format":
+                out["format"] = m10;
+                break;
+            case "get":
+                out["get"] = m11;
+                break;
+            case "in":
+                out["in"] = m12;
+                break;
+            case "items":
+                out["items"] = m13;
+                break;
+            case "name":
+                out["name"] = m14;
+                break;
+            case "nullable":
+                out["nullable"] = m15;
+                break;
+            case "oneOf":
+                out["oneOf"] = m16;
+                break;
+            case "operationId":
+                out["operationId"] = m17;
+                break;
+            case "parameter":
+                out["parameter"] = m18;
+                break;
+            case "parameters":
+                out["parameters"] = m19;
+                break;
+            case "params":
+                out["params"] = m20;
+                break;
+            case "patch":
+                out["patch"] = m21;
+                break;
+            case "post":
+                out["post"] = m22;
+                break;
+            case "properties":
+                out["properties"] = m23;
+                break;
+            case "propertyName":
+                out["propertyName"] = m24;
+                break;
+            case "put":
+                out["put"] = m25;
+                break;
+            case "requestBody":
+                out["requestBody"] = m26;
+                break;
+            case "required":
+                out["required"] = m27;
+                break;
+            case "responses":
+                out["responses"] = m28;
+                break;
+            case "schema":
+                out["schema"] = m29;
+                break;
+            case "schemas":
+                out["schemas"] = m30;
+                break;
+            case "security":
+                out["security"] = m31;
+                break;
+            case "summary":
+                out["summary"] = m32;
+                break;
+            case "tags":
+                out["tags"] = m33;
+                break;
+            case "type":
+                out["type"] = m34;
+                break;
+            case "url":
+                out["url"] = m35;
+                break;
+            case "x-back-navigation":
+                out["x-back-navigation"] = m36;
+                break;
+            case "x-event":
+                out["x-event"] = m37;
+                break;
+            case "x-event-defs":
+                out["x-event-defs"] = m38;
+                break;
+            case "x-events":
+                out["x-events"] = m39;
+                break;
+            case "x-interactions":
+                out["x-interactions"] = m40;
+                break;
+            case "x-micro-contracts-depend-on":
+                out["x-micro-contracts-depend-on"] = m41;
+                break;
+            case "x-micro-contracts-method":
+                out["x-micro-contracts-method"] = m42;
+                break;
+            case "x-micro-contracts-node":
+                out["x-micro-contracts-node"] = m43;
+                break;
+            case "x-micro-contracts-node-at":
+                out["x-micro-contracts-node-at"] = m44;
+                break;
+            case "x-micro-contracts-node-component":
+                out["x-micro-contracts-node-component"] = m45;
+                break;
+            case "x-micro-contracts-node-file":
+                out["x-micro-contracts-node-file"] = m46;
+                break;
+            case "x-micro-contracts-node-index":
+                out["x-micro-contracts-node-index"] = m47;
+                break;
+            case "x-micro-contracts-node-media":
+                out["x-micro-contracts-node-media"] = m48;
+                break;
+            case "x-micro-contracts-node-method":
+                out["x-micro-contracts-node-method"] = m49;
+                break;
+            case "x-micro-contracts-node-path":
+                out["x-micro-contracts-node-path"] = m50;
+                break;
+            case "x-micro-contracts-node-property":
+                out["x-micro-contracts-node-property"] = m51;
+                break;
+            case "x-micro-contracts-node-rest":
+                out["x-micro-contracts-node-rest"] = m52;
+                break;
+            case "x-micro-contracts-node-root":
+                out["x-micro-contracts-node-root"] = m53;
+                break;
+            case "x-micro-contracts-node-status":
+                out["x-micro-contracts-node-status"] = m54;
+                break;
+            case "x-micro-contracts-non-exportable":
+                out["x-micro-contracts-non-exportable"] = m55;
+                break;
+            case "x-micro-contracts-published":
+                out["x-micro-contracts-published"] = m56;
+                break;
+            case "x-micro-contracts-service":
+                out["x-micro-contracts-service"] = m57;
+                break;
+            case "x-private":
+                out["x-private"] = m58;
+                break;
+            case "x-screen-const":
+                out["x-screen-const"] = m59;
+                break;
+            case "x-screen-id":
+                out["x-screen-id"] = m60;
+                break;
+            case "x-screen-name":
+                out["x-screen-name"] = m61;
+                break;
+            case "x-stream-event":
+                out["x-stream-event"] = m62;
+                break;
+            case "x-view-model":
+                out["x-view-model"] = m63;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "$ref"))
+        out["$ref"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "allOf"))
+        out["allOf"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "anyOf"))
+        out["anyOf"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "const"))
+        out["const"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "content"))
+        out["content"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "contentEncoding"))
+        out["contentEncoding"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "contentMediaType"))
+        out["contentMediaType"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "delete"))
+        out["delete"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "description"))
+        out["description"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "enum"))
+        out["enum"] = m9;
+    if (!Object.prototype.hasOwnProperty.call(o, "format"))
+        out["format"] = m10;
+    if (!Object.prototype.hasOwnProperty.call(o, "get"))
+        out["get"] = m11;
+    if (!Object.prototype.hasOwnProperty.call(o, "in"))
+        out["in"] = m12;
+    if (!Object.prototype.hasOwnProperty.call(o, "items"))
+        out["items"] = m13;
+    if (!Object.prototype.hasOwnProperty.call(o, "name"))
+        out["name"] = m14;
+    if (!Object.prototype.hasOwnProperty.call(o, "nullable"))
+        out["nullable"] = m15;
+    if (!Object.prototype.hasOwnProperty.call(o, "oneOf"))
+        out["oneOf"] = m16;
+    if (!Object.prototype.hasOwnProperty.call(o, "operationId"))
+        out["operationId"] = m17;
+    if (!Object.prototype.hasOwnProperty.call(o, "parameter"))
+        out["parameter"] = m18;
+    if (!Object.prototype.hasOwnProperty.call(o, "parameters"))
+        out["parameters"] = m19;
+    if (!Object.prototype.hasOwnProperty.call(o, "params"))
+        out["params"] = m20;
+    if (!Object.prototype.hasOwnProperty.call(o, "patch"))
+        out["patch"] = m21;
+    if (!Object.prototype.hasOwnProperty.call(o, "post"))
+        out["post"] = m22;
+    if (!Object.prototype.hasOwnProperty.call(o, "properties"))
+        out["properties"] = m23;
+    if (!Object.prototype.hasOwnProperty.call(o, "propertyName"))
+        out["propertyName"] = m24;
+    if (!Object.prototype.hasOwnProperty.call(o, "put"))
+        out["put"] = m25;
+    if (!Object.prototype.hasOwnProperty.call(o, "requestBody"))
+        out["requestBody"] = m26;
+    if (!Object.prototype.hasOwnProperty.call(o, "required"))
+        out["required"] = m27;
+    if (!Object.prototype.hasOwnProperty.call(o, "responses"))
+        out["responses"] = m28;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m29;
+    if (!Object.prototype.hasOwnProperty.call(o, "schemas"))
+        out["schemas"] = m30;
+    if (!Object.prototype.hasOwnProperty.call(o, "security"))
+        out["security"] = m31;
+    if (!Object.prototype.hasOwnProperty.call(o, "summary"))
+        out["summary"] = m32;
+    if (!Object.prototype.hasOwnProperty.call(o, "tags"))
+        out["tags"] = m33;
+    if (!Object.prototype.hasOwnProperty.call(o, "type"))
+        out["type"] = m34;
+    if (!Object.prototype.hasOwnProperty.call(o, "url"))
+        out["url"] = m35;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-back-navigation"))
+        out["x-back-navigation"] = m36;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-event"))
+        out["x-event"] = m37;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-event-defs"))
+        out["x-event-defs"] = m38;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-events"))
+        out["x-events"] = m39;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-interactions"))
+        out["x-interactions"] = m40;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-depend-on"))
+        out["x-micro-contracts-depend-on"] = m41;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-method"))
+        out["x-micro-contracts-method"] = m42;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node"))
+        out["x-micro-contracts-node"] = m43;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-at"))
+        out["x-micro-contracts-node-at"] = m44;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-component"))
+        out["x-micro-contracts-node-component"] = m45;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-file"))
+        out["x-micro-contracts-node-file"] = m46;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-index"))
+        out["x-micro-contracts-node-index"] = m47;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-media"))
+        out["x-micro-contracts-node-media"] = m48;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-method"))
+        out["x-micro-contracts-node-method"] = m49;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-path"))
+        out["x-micro-contracts-node-path"] = m50;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-property"))
+        out["x-micro-contracts-node-property"] = m51;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-rest"))
+        out["x-micro-contracts-node-rest"] = m52;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-root"))
+        out["x-micro-contracts-node-root"] = m53;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-status"))
+        out["x-micro-contracts-node-status"] = m54;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-non-exportable"))
+        out["x-micro-contracts-non-exportable"] = m55;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-published"))
+        out["x-micro-contracts-published"] = m56;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-service"))
+        out["x-micro-contracts-service"] = m57;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-private"))
+        out["x-private"] = m58;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-screen-const"))
+        out["x-screen-const"] = m59;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-screen-id"))
+        out["x-screen-id"] = m60;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-screen-name"))
+        out["x-screen-name"] = m61;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-stream-event"))
+        out["x-stream-event"] = m62;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-view-model"))
+        out["x-view-model"] = m63;
+    return out;
+}
+function wj$55(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$56(e)) : v;
+}
+function wj$56(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["reached"];
+    const m0 = wj$52(e0);
+    const e1 = o["tags"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["x-micro-contracts-node-at"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["x-micro-contracts-published"];
+    const m3 = (e3 === undefined ? null : e3);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "reached":
+                out["reached"] = m0;
+                break;
+            case "tags":
+                out["tags"] = m1;
+                break;
+            case "x-micro-contracts-node-at":
+                out["x-micro-contracts-node-at"] = m2;
+                break;
+            case "x-micro-contracts-published":
+                out["x-micro-contracts-published"] = m3;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "reached"))
+        out["reached"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "tags"))
+        out["tags"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-at"))
+        out["x-micro-contracts-node-at"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-published"))
+        out["x-micro-contracts-published"] = m3;
+    return out;
+}
+function wj$57(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["operations"];
+    const m0 = wj$58(e0);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "operations":
+                out["operations"] = m0;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "operations"))
+        out["operations"] = m0;
+    return out;
+}
+function wj$58(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$59(e)) : v;
+}
+function wj$59(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["body"];
+    const m0 = wj$60(e0);
+    const e1 = o["method"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["otherResponses"];
+    const m2 = wj$61(e2);
+    const e3 = o["parameters"];
+    const m3 = wj$63(e3);
+    const e4 = o["path"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["present"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["requestBody"];
+    const m6 = wj$52(e6);
+    const e7 = o["responses"];
+    const m7 = wj$64(e7);
+    const e8 = o["success"];
+    const m8 = wj$66(e8);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "body":
+                out["body"] = m0;
+                break;
+            case "method":
+                out["method"] = m1;
+                break;
+            case "otherResponses":
+                out["otherResponses"] = m2;
+                break;
+            case "parameters":
+                out["parameters"] = m3;
+                break;
+            case "path":
+                out["path"] = m4;
+                break;
+            case "present":
+                out["present"] = m5;
+                break;
+            case "requestBody":
+                out["requestBody"] = m6;
+                break;
+            case "responses":
+                out["responses"] = m7;
+                break;
+            case "success":
+                out["success"] = m8;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "body"))
+        out["body"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "method"))
+        out["method"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "otherResponses"))
+        out["otherResponses"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "parameters"))
+        out["parameters"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "path"))
+        out["path"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "present"))
+        out["present"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "requestBody"))
+        out["requestBody"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "responses"))
+        out["responses"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "success"))
+        out["success"] = m8;
+    return out;
+}
+function wj$60(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["kind"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["schema"];
+    const m1 = wj$52(e1);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "kind":
+                out["kind"] = m0;
+                break;
+            case "schema":
+                out["schema"] = m1;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "kind"))
+        out["kind"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m1;
+    return out;
+}
+function wj$61(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$62(e)) : v;
+}
+function wj$62(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["json"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["schema"];
+    const m1 = wj$52(e1);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "json":
+                out["json"] = m0;
+                break;
+            case "schema":
+                out["schema"] = m1;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "json"))
+        out["json"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m1;
+    return out;
+}
+function wj$63(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$52(e)) : v;
+}
+function wj$64(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$65(e)) : v;
+}
+function wj$65(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["at"];
+    const m0 = wj$52(e0);
+    const e1 = o["statusCode"];
+    const m1 = (e1 === undefined ? null : e1);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "at":
+                out["at"] = m0;
+                break;
+            case "statusCode":
+                out["statusCode"] = m1;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "at"))
+        out["at"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "statusCode"))
+        out["statusCode"] = m1;
+    return out;
+}
+function wj$66(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["body"];
+    const m0 = wj$67(e0);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "body":
+                out["body"] = m0;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "body"))
+        out["body"] = m0;
+    return out;
+}
+function wj$67(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["event"];
+    const m0 = wj$52(e0);
+    const e1 = o["kind"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["schema"];
+    const m2 = wj$52(e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "event":
+                out["event"] = m0;
+                break;
+            case "kind":
+                out["kind"] = m1;
+                break;
+            case "schema":
+                out["schema"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "event"))
+        out["event"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "kind"))
+        out["kind"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "schema"))
+        out["schema"] = m2;
+    return out;
+}
+function wj$68(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$69(e)) : v;
+}
+function wj$69(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["findings"];
+    const m0 = wj$70(e0);
+    const e1 = o["operations"];
+    const m1 = wj$58(e1);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "findings":
+                out["findings"] = m0;
+                break;
+            case "operations":
+                out["operations"] = m1;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "findings"))
+        out["findings"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "operations"))
+        out["operations"] = m1;
+    return out;
+}
+function wj$70(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$71(e)) : v;
+}
+function wj$71(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["code"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["path"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["reason"];
+    const m2 = (e2 === undefined ? null : e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "code":
+                out["code"] = m0;
+                break;
+            case "path":
+                out["path"] = m1;
+                break;
+            case "reason":
+                out["reason"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "code"))
+        out["code"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "path"))
+        out["path"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "reason"))
+        out["reason"] = m2;
+    return out;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_findings(h$jsonText, h$memberNames, input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "document"))
-        input = { ...input, "document": materializeAbsentOpt(input["document"], type$0) };
-    if (Object.prototype.hasOwnProperty.call(input, "nodes"))
-        input = { ...input, "nodes": materializeAbsentOpt(input["nodes"], type$1) };
-    if (Object.prototype.hasOwnProperty.call(input, "parts"))
-        input = { ...input, "parts": materializeAbsentOpt(input["parts"], type$2) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0, co$1, co$2, co$3, co$4, co$5, co$6, co$7, co$8, co$9, co$10, co$11, co$12, co$13, co$14, co$15, co$16, co$17, co$18, co$19, co$20, co$21, co$22, co$23, co$24, co$25, co$26, co$27, co$28, co$29, co$30, co$31, co$32, co$33, co$34, co$35, co$36, co$37, co$38, co$39, co$40, co$41, co$42, co$43, co$44, co$45, co$46, co$47, co$48, co$49, co$50, co$51, co$52, co$53, co$54, co$55, co$56, co$57, co$58, co$59, co$60, co$61, co$62, co$63, co$64, co$65, co$66, co$67, co$68, co$69, co$70, co$71, co$72, co$73, co$74, co$75, co$76, co$77, co$78, co$79, co$80, co$81, co$82, co$83, co$84, co$85, co$86, co$87, co$88, co$89, co$90, co$91, co$92, co$93, co$94, co$95, co$96, co$97, co$98, co$99, co$100, co$101, co$102, co$103, co$104, co$105, co$106, co$107, co$108, co$109, co$110, co$111, co$112;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "nodes");
@@ -117,7 +2439,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$4, true, true);
+    const r_n0 = cf$0("n0", collected_n0, "result");
     // ── op 'n21' (map undefined) ──
     const over_n21 = slBind(input, "nodes");
     if (!Array.isArray(over_n21))
@@ -129,7 +2451,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n21.push(el_n21);
     }
-    const r_n21 = conformResultToOutType("n21", collected_n21, type$4, true, true);
+    const r_n21 = cf$0("n21", collected_n21, "result");
     // ── op 'n32' (map undefined) ──
     const over_n32 = slBind(input, "nodes");
     if (!Array.isArray(over_n32))
@@ -141,7 +2463,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n32.push(el_n32);
     }
-    const r_n32 = conformResultToOutType("n32", collected_n32, type$4, true, true);
+    const r_n32 = cf$0("n32", collected_n32, "result");
     // ── op 'n42' (map undefined) ──
     const over_n42 = slBind(input, "nodes");
     if (!Array.isArray(over_n42))
@@ -153,7 +2475,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n42.push(el_n42);
     }
-    const r_n42 = conformResultToOutType("n42", collected_n42, type$4, true, true);
+    const r_n42 = cf$0("n42", collected_n42, "result");
     // ── op 'n50' (map undefined) ──
     const over_n50 = slBind(input, "nodes");
     if (!Array.isArray(over_n50))
@@ -165,7 +2487,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n50.push(el_n50);
     }
-    const r_n50 = conformResultToOutType("n50", collected_n50, type$4, true, true);
+    const r_n50 = cf$0("n50", collected_n50, "result");
     // ── op 'n52' (map memberNames) ──
     const over_n52 = slBind(input, "document");
     if (!Array.isArray(over_n52))
@@ -203,7 +2525,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             aug_n52.push({ ...oel_n52, ["names"]: null });
         }
     }
-    const r_n52 = conformResultToOutType("n52", aug_n52, type$5, true);
+    const r_n52 = cf$2("n52", aug_n52, "result");
     // ── op 'n58' (map undefined) ──
     const over_n58 = slBind(input, "nodes");
     if (!Array.isArray(over_n58))
@@ -215,7 +2537,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n58.push(el_n58);
     }
-    const r_n58 = conformResultToOutType("n58", collected_n58, type$4, true, true);
+    const r_n58 = cf$0("n58", collected_n58, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -225,7 +2547,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
         const el_n1 = over_n1[mi_n1];
         collected_n1.push((co$1 = ((co$0 = slField("ref", el_n1, "x-micro-contracts-node-path")) === null ? "" : co$0), (co$3 = ((co$2 = slField("ref", el_n1, "x-micro-contracts-node-method")) === null ? "" : co$2), ({ "at": cgp.concat(["/paths/", cgp.join(cgp.foldAppend([], cgp.chars(co$1), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[((__fe0 === "~") ? "~0" : ((__fe0 === "/") ? "~1" : __fe0))]]); }), ""), "/", co$3]), "event": slField("ref", el_n1, "x-event"), "events": slField("ref", el_n1, "x-events"), "hasEvents": (((((cgp.wireType(slField("ref", el_n1, "x-events")) === "object") || (cgp.wireType(slField("ref", el_n1, "x-events")) === "array")) || (cgp.wireBool(slField("ref", el_n1, "x-events")) === true)) || (((co$4 = cgp.wireFloat(slField("ref", el_n1, "x-events"))) === null ? (0) : co$4) !== (0))) || (((co$5 = cgp.wireStr(slField("ref", el_n1, "x-events"))) === null ? "" : co$5) !== "")), "hasInteractions": (((((cgp.wireType(slField("ref", el_n1, "x-interactions")) === "object") || (cgp.wireType(slField("ref", el_n1, "x-interactions")) === "array")) || (cgp.wireBool(slField("ref", el_n1, "x-interactions")) === true)) || (((co$6 = cgp.wireFloat(slField("ref", el_n1, "x-interactions"))) === null ? (0) : co$6) !== (0))) || (((co$7 = cgp.wireStr(slField("ref", el_n1, "x-interactions"))) === null ? "" : co$7) !== "")), "interactions": slField("ref", el_n1, "x-interactions"), "m": co$3, "method": slField("ref", el_n1, "x-micro-contracts-method"), "nonExportable": (((((cgp.wireType(slField("ref", el_n1, "x-micro-contracts-non-exportable")) === "object") || (cgp.wireType(slField("ref", el_n1, "x-micro-contracts-non-exportable")) === "array")) || (cgp.wireBool(slField("ref", el_n1, "x-micro-contracts-non-exportable")) === true)) || (((co$8 = cgp.wireFloat(slField("ref", el_n1, "x-micro-contracts-non-exportable"))) === null ? (0) : co$8) !== (0))) || (((co$9 = cgp.wireStr(slField("ref", el_n1, "x-micro-contracts-non-exportable"))) === null ? "" : co$9) !== "")), "operationId": (((((cgp.wireType(slField("ref", el_n1, "operationId")) === "object") || (cgp.wireType(slField("ref", el_n1, "operationId")) === "array")) || (cgp.wireBool(slField("ref", el_n1, "operationId")) === true)) || (((co$10 = cgp.wireFloat(slField("ref", el_n1, "operationId"))) === null ? (0) : co$10) !== (0))) || (((co$11 = cgp.wireStr(slField("ref", el_n1, "operationId"))) === null ? "" : co$11) !== "")), "p": co$1, "published": ((cgp.wireType(slField("ref", el_n1, "x-micro-contracts-published")) === "boolean") && (cgp.wireBool(slField("ref", el_n1, "x-micro-contracts-published")) === true)), "screenConst": (((((cgp.wireType(slField("ref", el_n1, "x-screen-const")) === "object") || (cgp.wireType(slField("ref", el_n1, "x-screen-const")) === "array")) || (cgp.wireBool(slField("ref", el_n1, "x-screen-const")) === true)) || (((co$12 = cgp.wireFloat(slField("ref", el_n1, "x-screen-const"))) === null ? (0) : co$12) !== (0))) || (((co$13 = cgp.wireStr(slField("ref", el_n1, "x-screen-const"))) === null ? "" : co$13) !== "")), "screenId": (((((cgp.wireType(slField("ref", el_n1, "x-screen-id")) === "object") || (cgp.wireType(slField("ref", el_n1, "x-screen-id")) === "array")) || (cgp.wireBool(slField("ref", el_n1, "x-screen-id")) === true)) || (((co$14 = cgp.wireFloat(slField("ref", el_n1, "x-screen-id"))) === null ? (0) : co$14) !== (0))) || (((co$15 = cgp.wireStr(slField("ref", el_n1, "x-screen-id"))) === null ? "" : co$15) !== "")), "screenName": (((((cgp.wireType(slField("ref", el_n1, "x-screen-name")) === "object") || (cgp.wireType(slField("ref", el_n1, "x-screen-name")) === "array")) || (cgp.wireBool(slField("ref", el_n1, "x-screen-name")) === true)) || (((co$16 = cgp.wireFloat(slField("ref", el_n1, "x-screen-name"))) === null ? (0) : co$16) !== (0))) || (((co$17 = cgp.wireStr(slField("ref", el_n1, "x-screen-name"))) === null ? "" : co$17) !== "")), "service": slField("ref", el_n1, "x-micro-contracts-service") }))));
     }
-    const r_n1 = conformResultToOutType("n1", collected_n1, type$6, true, true);
+    const r_n1 = cf$5("n1", collected_n1, "result");
     // ── op 'n22' (map undefined) ──
     const over_n22 = r_n21;
     if (!Array.isArray(over_n22))
@@ -275,7 +2597,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
         const el_n59 = over_n59[mi_n59];
         collected_n59.push(({ "composite": (((((((((((((((cgp.wireType(slField("ref", el_n59, "allOf")) === "object") || (cgp.wireType(slField("ref", el_n59, "allOf")) === "array")) || (cgp.wireBool(slField("ref", el_n59, "allOf")) === true)) || (((co$47 = cgp.wireFloat(slField("ref", el_n59, "allOf"))) === null ? (0) : co$47) !== (0))) || (((co$48 = cgp.wireStr(slField("ref", el_n59, "allOf"))) === null ? "" : co$48) !== "")) || (cgp.wireType(slField("ref", el_n59, "oneOf")) === "object")) || (cgp.wireType(slField("ref", el_n59, "oneOf")) === "array")) || (cgp.wireBool(slField("ref", el_n59, "oneOf")) === true)) || (((co$49 = cgp.wireFloat(slField("ref", el_n59, "oneOf"))) === null ? (0) : co$49) !== (0))) || (((co$50 = cgp.wireStr(slField("ref", el_n59, "oneOf"))) === null ? "" : co$50) !== "")) || (cgp.wireType(slField("ref", el_n59, "anyOf")) === "object")) || (cgp.wireType(slField("ref", el_n59, "anyOf")) === "array")) || (cgp.wireBool(slField("ref", el_n59, "anyOf")) === true)) || (((co$51 = cgp.wireFloat(slField("ref", el_n59, "anyOf"))) === null ? (0) : co$51) !== (0))) || (((co$52 = cgp.wireStr(slField("ref", el_n59, "anyOf"))) === null ? "" : co$52) !== "")), "hasProperties": (((((cgp.wireType(slField("ref", el_n59, "properties")) === "object") || (cgp.wireType(slField("ref", el_n59, "properties")) === "array")) || (cgp.wireBool(slField("ref", el_n59, "properties")) === true)) || (((co$53 = cgp.wireFloat(slField("ref", el_n59, "properties"))) === null ? (0) : co$53) !== (0))) || (((co$54 = cgp.wireStr(slField("ref", el_n59, "properties"))) === null ? "" : co$54) !== "")), "hasRequired": (((((cgp.wireType(slField("ref", el_n59, "required")) === "object") || (cgp.wireType(slField("ref", el_n59, "required")) === "array")) || (cgp.wireBool(slField("ref", el_n59, "required")) === true)) || (((co$55 = cgp.wireFloat(slField("ref", el_n59, "required"))) === null ? (0) : co$55) !== (0))) || (((co$56 = cgp.wireStr(slField("ref", el_n59, "required"))) === null ? "" : co$56) !== "")), "isRef": (cgp.wireType(slField("ref", el_n59, "$ref")) !== "null"), "keyword": ((((co$57 = slField("ref", el_n59, "x-micro-contracts-node-rest")) === null ? "" : co$57) === "") || cgp.reTestPrepared(((co$58 = slField("ref", el_n59, "x-micro-contracts-node-rest")) === null ? "" : co$58), re$0)), "nonExportable": ((cgp.wireType(slField("ref", el_n59, "x-micro-contracts-non-exportable")) === "boolean") && (cgp.wireBool(slField("ref", el_n59, "x-micro-contracts-non-exportable")) === true)), "private": (((((cgp.wireType(slField("ref", el_n59, "x-private")) === "object") || (cgp.wireType(slField("ref", el_n59, "x-private")) === "array")) || (cgp.wireBool(slField("ref", el_n59, "x-private")) === true)) || (((co$59 = cgp.wireFloat(slField("ref", el_n59, "x-private"))) === null ? (0) : co$59) !== (0))) || (((co$60 = cgp.wireStr(slField("ref", el_n59, "x-private"))) === null ? "" : co$60) !== "")), "ref": ((co$61 = cgp.wireStr(slField("ref", el_n59, "$ref"))) === null ? "" : co$61), "required": ((co$62 = cgp.wireArr(slField("ref", el_n59, "required"))) === null ? [] : co$62), "rest": ((co$63 = slField("ref", el_n59, "x-micro-contracts-node-rest")) === null ? "" : co$63), "root": ((co$64 = slField("ref", el_n59, "x-micro-contracts-node-root")) === null ? "" : co$64) }));
     }
-    const r_n59 = conformResultToOutType("n59", collected_n59, type$7, true, true);
+    const r_n59 = cf$7("n59", collected_n59, "result");
     // ── op 'n2' (map jsonText) ──
     const over_n2 = r_n1;
     if (!Array.isArray(over_n2))
@@ -313,7 +2635,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             aug_n2.push({ ...oel_n2, ["text"]: null });
         }
     }
-    const r_n2 = conformResultToOutType("n2", aug_n2, type$8, true, true);
+    const r_n2 = cf$10("n2", aug_n2, "result");
     // ── op 'n3' (map jsonText) ──
     const over_n3 = r_n1;
     if (!Array.isArray(over_n3))
@@ -351,7 +2673,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             aug_n3.push({ ...oel_n3, ["text"]: null });
         }
     }
-    const r_n3 = conformResultToOutType("n3", aug_n3, type$9, true, true);
+    const r_n3 = cf$12("n3", aug_n3, "result");
     // ── op 'n14' (map undefined) ──
     const over_n14 = r_n1;
     if (!Array.isArray(over_n14))
@@ -363,7 +2685,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n14.push(el_n14);
     }
-    const r_n14 = conformResultToOutType("n14", collected_n14, type$6, true, true);
+    const r_n14 = cf$5("n14", collected_n14, "result");
     // ── op 'n23' (map undefined) ──
     const over_n23 = r_n1;
     if (!Array.isArray(over_n23))
@@ -375,7 +2697,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n23.push(el_n23);
     }
-    const r_n23 = conformResultToOutType("n23", collected_n23, type$6, true, true);
+    const r_n23 = cf$5("n23", collected_n23, "result");
     // ── op 'n34' (map undefined) ──
     const over_n34 = r_n1;
     if (!Array.isArray(over_n34))
@@ -387,7 +2709,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n34.push(el_n34);
     }
-    const r_n34 = conformResultToOutType("n34", collected_n34, type$6, true, true);
+    const r_n34 = cf$5("n34", collected_n34, "result");
     // ── op 'n47' (map undefined) ──
     const over_n47 = r_n1;
     if (!Array.isArray(over_n47))
@@ -399,7 +2721,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n47.push(el_n47);
     }
-    const r_n47 = conformResultToOutType("n47", collected_n47, type$6, true, true);
+    const r_n47 = cf$5("n47", collected_n47, "result");
     // ── op 'n60' (map undefined) ──
     const over_n60 = r_n59;
     if (!Array.isArray(over_n60))
@@ -411,7 +2733,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n60.push(el_n60);
     }
-    const r_n60 = conformResultToOutType("n60", collected_n60, type$7, true, true);
+    const r_n60 = cf$7("n60", collected_n60, "result");
     // ── op 'n65' (map undefined) ──
     const over_n65 = r_n1;
     if (!Array.isArray(over_n65))
@@ -423,7 +2745,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n65.push(el_n65);
     }
-    const r_n65 = conformResultToOutType("n65", collected_n65, type$6, true, true);
+    const r_n65 = cf$5("n65", collected_n65, "result");
     // ── op 'n4' (map undefined) ──
     const over_n4 = r_n2;
     if (!Array.isArray(over_n4))
@@ -455,7 +2777,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n15.push(el_n15);
     }
-    const r_n15 = conformResultToOutType("n15", collected_n15, type$6, true, true);
+    const r_n15 = cf$5("n15", collected_n15, "result");
     // ── op 'n17' (map undefined) ──
     const over_n17 = r_n14;
     if (!Array.isArray(over_n17))
@@ -467,7 +2789,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n17.push(el_n17);
     }
-    const r_n17 = conformResultToOutType("n17", collected_n17, type$6, true, true);
+    const r_n17 = cf$5("n17", collected_n17, "result");
     // ── op 'n19' (map undefined) ──
     const over_n19 = r_n14;
     if (!Array.isArray(over_n19))
@@ -479,9 +2801,9 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n19.push(el_n19);
     }
-    const r_n19 = conformResultToOutType("n19", collected_n19, type$6, true, true);
+    const r_n19 = cf$5("n19", collected_n19, "result");
     // ── op 'n24' (expr) ──
-    const r_n24 = conformResultToOutType("n24", cgp.foldAppend([], r_n23, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.fold([], cgp.foldAppend([], ((co$73 = cgp.wireArr(slField("ref", __fe0, "events"))) === null ? [] : co$73), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.wireType(__fe2) === "object")]]); }), (__fa1, __fe1) => cgp.arrConcat([__fa1, [({ "at": slField("ref", __fe0, "at"), "i": cgp.intToStr(cgp.len(__fa1)), "m": slField("ref", __fe0, "m"), "object": __fe1, "p": slField("ref", __fe0, "p") })]]))]); }), type$10, false);
+    const r_n24 = cf$14("n24", cgp.foldAppend([], r_n23, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.fold([], cgp.foldAppend([], ((co$73 = cgp.wireArr(slField("ref", __fe0, "events"))) === null ? [] : co$73), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.wireType(__fe2) === "object")]]); }), (__fa1, __fe1) => cgp.arrConcat([__fa1, [({ "at": slField("ref", __fe0, "at"), "i": cgp.intToStr(cgp.len(__fa1)), "m": slField("ref", __fe0, "m"), "object": __fe1, "p": slField("ref", __fe0, "p") })]]))]); }), "result");
     // ── op 'n25' (map undefined) ──
     const over_n25 = r_n23;
     if (!Array.isArray(over_n25))
@@ -503,7 +2825,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n26.push(el_n26);
     }
-    const r_n26 = conformResultToOutType("n26", collected_n26, type$6, true, true);
+    const r_n26 = cf$5("n26", collected_n26, "result");
     // ── op 'n30' (map undefined) ──
     const over_n30 = r_n23;
     if (!Array.isArray(over_n30))
@@ -515,7 +2837,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n30.push(el_n30);
     }
-    const r_n30 = conformResultToOutType("n30", collected_n30, type$6, true, true);
+    const r_n30 = cf$5("n30", collected_n30, "result");
     // ── op 'n35' (map undefined) ──
     const over_n35 = r_n34;
     if (!Array.isArray(over_n35))
@@ -527,15 +2849,15 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n35.push(el_n35);
     }
-    const r_n35 = conformResultToOutType("n35", collected_n35, type$6, true, true);
+    const r_n35 = cf$5("n35", collected_n35, "result");
     // ── op 'n44' (expr) ──
-    const r_n44 = conformResultToOutType("n44", cgp.fold([], r_n34, (__fa0, __fe0) => (co$76 = ((co$74 = cgp.at(((co$75 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", slBind(input, "self"), "operations"), (__fa2, __fe2) => { if ((cgp.eq(slField("ref", __fe2, "path"), slField("ref", __fe0, "p")) && cgp.eq(slField("ref", __fe2, "method"), slField("ref", __fe0, "m"))) === true) {
+    const r_n44 = cf$16("n44", cgp.fold([], r_n34, (__fa0, __fe0) => (co$76 = ((co$74 = cgp.at(((co$75 = cgp.at(cgp.foldAppend([], cgp.foldAppend([], slField("ref", slBind(input, "self"), "operations"), (__fa2, __fe2) => { if ((cgp.eq(slField("ref", __fe2, "path"), slField("ref", __fe0, "p")) && cgp.eq(slField("ref", __fe2, "method"), slField("ref", __fe0, "m"))) === true) {
         cgp.arrAppend(__fa2, [[__fe2]]);
     } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[cgp.foldAppend([], cgp.foldAppend([], slField("ref", __fe1, "responses"), (__fa3, __fe3) => { if (cgp.eq(slField("ref", __fe3, "statusCode"), "200") === true) {
                 cgp.arrAppend(__fa3, [[__fe3]]);
             } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[slField("ref", __fe2, "at")]]); })]]); }), i64$0)) === null ? [] : co$75), i64$0)) === null ? [] : co$74), (co$79 = (((cgp.len(co$76) === i64$3) && cgp.eq(((co$77 = cgp.at(co$76, i64$0)) === null ? "" : co$77), "components")) ? ((co$78 = cgp.at(co$76, i64$2)) === null ? "" : co$78) : ""), (co$81 = ((cgp.len(co$76) === i64$5) && cgp.eq(((co$80 = cgp.at(co$76, i64$0)) === null ? "" : co$80), "paths")), cgp.arrConcat([__fa0, cgp.foldAppend([], cgp.foldAppend([], r_n43, (__fa2, __fe2) => { if (((slField("ref", __fe2, "eventType") !== "null") && (cgp.ne(co$79, "") ? cgp.eq(slField("ref", __fe2, "c"), co$79) : ((((co$81 && (slField("ref", __fe2, "c") === "")) && (slField("ref", __fe2, "p") === slField("ref", __fe0, "p"))) && (slField("ref", __fe2, "m") === slField("ref", __fe0, "m"))) && (slField("ref", __fe2, "s") === "200")))) === true) {
             cgp.arrAppend(__fa2, [[__fe2]]);
-        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": cgp.concat([slField("ref", __fe0, "at"), "/responses/200/links/", slField("ref", __fe1, "escaped")]), "c": slField("ref", __fe1, "c"), "eventType": slField("ref", __fe1, "eventType"), "f": slField("ref", __fe1, "f"), "m": slField("ref", __fe1, "m"), "p": slField("ref", __fe1, "p"), "s": slField("ref", __fe1, "s") })]]); })]))))), type$11, false);
+        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": cgp.concat([slField("ref", __fe0, "at"), "/responses/200/links/", slField("ref", __fe1, "escaped")]), "c": slField("ref", __fe1, "c"), "eventType": slField("ref", __fe1, "eventType"), "f": slField("ref", __fe1, "f"), "m": slField("ref", __fe1, "m"), "p": slField("ref", __fe1, "p"), "s": slField("ref", __fe1, "s") })]]); })]))))), "result");
     // ── op 'n48' (map undefined) ──
     const over_n48 = r_n47;
     if (!Array.isArray(over_n48))
@@ -557,7 +2879,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n61.push(el_n61);
     }
-    const r_n61 = conformResultToOutType("n61", collected_n61, type$7, true, true);
+    const r_n61 = cf$7("n61", collected_n61, "result");
     // ── op 'n66' (map undefined) ──
     const over_n66 = r_n59;
     if (!Array.isArray(over_n66))
@@ -569,7 +2891,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n66.push(el_n66);
     }
-    const r_n66 = conformResultToOutType("n66", collected_n66, type$7, true, true);
+    const r_n66 = cf$7("n66", collected_n66, "result");
     // ── op 'n81' (map undefined) ──
     const over_n81 = r_n60;
     if (!Array.isArray(over_n81))
@@ -581,13 +2903,13 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n81.push(el_n81);
     }
-    const r_n81 = conformResultToOutType("n81", collected_n81, type$7, true, true);
+    const r_n81 = cf$7("n81", collected_n81, "result");
     // ── op 'n83' (expr) ──
-    const r_n83 = conformResultToOutType("n83", cgp.fold([], r_n65, (__fa0, __fe0) => (co$82 = cgp.foldAppend([], slField("ref", slBind(input, "self"), "operations"), (__fa1, __fe1) => { if ((cgp.eq(slField("ref", __fe1, "path"), slField("ref", __fe0, "p")) && cgp.eq(slField("ref", __fe1, "method"), slField("ref", __fe0, "m"))) === true) {
+    const r_n83 = cf$18("n83", cgp.fold([], r_n65, (__fa0, __fe0) => (co$82 = cgp.foldAppend([], slField("ref", slBind(input, "self"), "operations"), (__fa1, __fe1) => { if ((cgp.eq(slField("ref", __fe1, "path"), slField("ref", __fe0, "p")) && cgp.eq(slField("ref", __fe1, "method"), slField("ref", __fe0, "m"))) === true) {
         cgp.arrAppend(__fa1, [[__fe1]]);
     } }), cgp.arrConcat([__fa0, cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], co$82, (__fa3, __fe3) => { if ((slField("ref", __fe3, "requestBody") !== null) === true) {
             cgp.arrAppend(__fa3, [[__fe3]]);
-        } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[cgp.join(((co$83 = slField("ref", __fe2, "requestBody")) === null ? [] : co$83), "\n")]]); }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": slField("ref", __fe0, "at"), "code": "PUBLIC_ENDPOINT_PRIVATE_REQUEST", "label": "request", "roots": [__fe1] })]]); }), [({ "at": slField("ref", __fe0, "at"), "code": "PUBLIC_ENDPOINT_PRIVATE_RESPONSE", "label": "response", "roots": ((co$84 = cgp.at(cgp.foldAppend([], co$82, (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[cgp.foldAppend([], slField("ref", __fe1, "responses"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[cgp.join(slField("ref", __fe2, "at"), "\n")]]); })]]); }), i64$0)) === null ? [] : co$84) })], [({ "at": slField("ref", __fe0, "at"), "code": "PUBLIC_ENDPOINT_PRIVATE_PARAMETER", "label": "parameter", "roots": cgp.foldAppend([], cgp.foldAppend([], co$82, (__fa2, __fe2) => { cgp.arrAppend(__fa2, [slField("ref", __fe2, "parameters")]); }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[cgp.join(__fe1, "\n")]]); }) })]]))), type$12, false);
+        } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[cgp.join(((co$83 = slField("ref", __fe2, "requestBody")) === null ? [] : co$83), "\n")]]); }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "at": slField("ref", __fe0, "at"), "code": "PUBLIC_ENDPOINT_PRIVATE_REQUEST", "label": "request", "roots": [__fe1] })]]); }), [({ "at": slField("ref", __fe0, "at"), "code": "PUBLIC_ENDPOINT_PRIVATE_RESPONSE", "label": "response", "roots": ((co$84 = cgp.at(cgp.foldAppend([], co$82, (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[cgp.foldAppend([], slField("ref", __fe1, "responses"), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[cgp.join(slField("ref", __fe2, "at"), "\n")]]); })]]); }), i64$0)) === null ? [] : co$84) })], [({ "at": slField("ref", __fe0, "at"), "code": "PUBLIC_ENDPOINT_PRIVATE_PARAMETER", "label": "parameter", "roots": cgp.foldAppend([], cgp.foldAppend([], co$82, (__fa2, __fe2) => { cgp.arrAppend(__fa2, [slField("ref", __fe2, "parameters")]); }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[cgp.join(__fe1, "\n")]]); }) })]]))), "result");
     // ── op 'n85' (map undefined) ──
     const over_n85 = r_n65;
     if (!Array.isArray(over_n85))
@@ -599,7 +2921,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n85.push(el_n85);
     }
-    const r_n85 = conformResultToOutType("n85", collected_n85, type$6, true, true);
+    const r_n85 = cf$5("n85", collected_n85, "result");
     // ── op 'n6' (map undefined) ──
     const over_n6 = r_n4;
     if (!Array.isArray(over_n6))
@@ -721,7 +3043,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n36.push(el_n36);
     }
-    const r_n36 = conformResultToOutType("n36", collected_n36, type$6, true, true);
+    const r_n36 = cf$5("n36", collected_n36, "result");
     // ── op 'n38' (map undefined) ──
     const over_n38 = r_n35;
     if (!Array.isArray(over_n38))
@@ -733,7 +3055,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n38.push(el_n38);
     }
-    const r_n38 = conformResultToOutType("n38", collected_n38, type$6, true, true);
+    const r_n38 = cf$5("n38", collected_n38, "result");
     // ── op 'n49' (map undefined) ──
     const over_n49 = r_n44;
     if (!Array.isArray(over_n49))
@@ -765,7 +3087,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n63.push(el_n63);
     }
-    const r_n63 = conformResultToOutType("n63", collected_n63, type$7, true, true);
+    const r_n63 = cf$7("n63", collected_n63, "result");
     // ── op 'n67' (map undefined) ──
     const over_n67 = r_n66;
     if (!Array.isArray(over_n67))
@@ -787,7 +3109,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n77.push(el_n77);
     }
-    const r_n77 = conformResultToOutType("n77", collected_n77, type$7, true, true);
+    const r_n77 = cf$7("n77", collected_n77, "result");
     // ── op 'n79' (map undefined) ──
     const over_n79 = r_n61;
     if (!Array.isArray(over_n79))
@@ -799,7 +3121,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n79.push(el_n79);
     }
-    const r_n79 = conformResultToOutType("n79", collected_n79, type$7, true, true);
+    const r_n79 = cf$7("n79", collected_n79, "result");
     // ── op 'n86' (map undefined) ──
     const over_n86 = r_n85;
     if (!Array.isArray(over_n86))
@@ -861,7 +3183,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
     }
     const r_n29 = collected_n29;
     // ── op 'n37' (expr) ──
-    const r_n37 = conformResultToOutType("n37", cgp.foldAppend([], r_n36, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.fold([], cgp.foldAppend([], ((co$85 = cgp.wireArr(slField("ref", __fe0, "interactions"))) === null ? [] : co$85), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.wireType(__fe2) === "object")]]); }), (__fa1, __fe1) => cgp.arrConcat([__fa1, [({ "at": slField("ref", __fe0, "at"), "i": cgp.intToStr(cgp.len(__fa1)), "m": slField("ref", __fe0, "m"), "object": __fe1, "p": slField("ref", __fe0, "p") })]]))]); }), type$10, false);
+    const r_n37 = cf$14("n37", cgp.foldAppend([], r_n36, (__fa0, __fe0) => { cgp.arrAppend(__fa0, [cgp.fold([], cgp.foldAppend([], ((co$85 = cgp.wireArr(slField("ref", __fe0, "interactions"))) === null ? [] : co$85), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[(cgp.wireType(__fe2) === "object")]]); }), (__fa1, __fe1) => cgp.arrConcat([__fa1, [({ "at": slField("ref", __fe0, "at"), "i": cgp.intToStr(cgp.len(__fa1)), "m": slField("ref", __fe0, "m"), "object": __fe1, "p": slField("ref", __fe0, "p") })]]))]); }), "result");
     // ── op 'n39' (map undefined) ──
     const over_n39 = r_n38;
     if (!Array.isArray(over_n39))
@@ -885,9 +3207,9 @@ function run_findings(h$jsonText, h$memberNames, input) {
     }
     const r_n45 = collected_n45;
     // ── op 'n64' (expr) ──
-    const r_n64 = conformResultToOutType("n64", cgp.fold([], r_n63, (__fa0, __fe0) => (co$86 = cgp.strSlice(slField("ref", __fe0, "root"), cgp.strLen("components\nschemas\n"), null), (co$87 = cgp.join(cgp.foldAppend([], cgp.chars(co$86), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((__fe1 === "~") ? "~0" : ((__fe1 === "/") ? "~1" : __fe1))]]); }), ""), cgp.arrConcat([__fa0, cgp.foldAppend([], cgp.foldAppend([], cgp.fold([], cgp.foldAppend([], slField("ref", __fe0, "required"), (__fa4, __fe4) => { cgp.arrAppend(__fa4, [[((cgp.wireType(__fe4) === "string") ? ((co$88 = cgp.wireStr(__fe4)) === null ? "" : co$88) : "\n")]]); }), (__fa3, __fe3) => cgp.arrConcat([__fa3, [({ "i": cgp.intToStr(cgp.len(__fa3)), "property": __fe3 })]])), (__fa2, __fe2) => { if (cgp.cond(() => cgp.fold(false, r_n59, (__fa3, __fe3) => cgp.or(() => ((((slField("ref", __fe3, "root") === slField("ref", __fe0, "root")) && (slField("ref", __fe3, "rest") === cgp.concat(["properties\n", slField("ref", __fe2, "property")]))) && (!slField("ref", __fe3, "isRef"))) && slField("ref", __fe3, "private")), () => __fa3)), () => true, () => false) === true) {
+    const r_n64 = cf$20("n64", cgp.fold([], r_n63, (__fa0, __fe0) => (co$86 = cgp.strSlice(slField("ref", __fe0, "root"), cgp.strLen("components\nschemas\n"), null), (co$87 = cgp.join(cgp.foldAppend([], cgp.chars(co$86), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[((__fe1 === "~") ? "~0" : ((__fe1 === "/") ? "~1" : __fe1))]]); }), ""), cgp.arrConcat([__fa0, cgp.foldAppend([], cgp.foldAppend([], cgp.fold([], cgp.foldAppend([], slField("ref", __fe0, "required"), (__fa4, __fe4) => { cgp.arrAppend(__fa4, [[((cgp.wireType(__fe4) === "string") ? ((co$88 = cgp.wireStr(__fe4)) === null ? "" : co$88) : "\n")]]); }), (__fa3, __fe3) => cgp.arrConcat([__fa3, [({ "i": cgp.intToStr(cgp.len(__fa3)), "property": __fe3 })]])), (__fa2, __fe2) => { if (cgp.cond(() => cgp.fold(false, r_n59, (__fa3, __fe3) => cgp.or(() => ((((slField("ref", __fe3, "root") === slField("ref", __fe0, "root")) && (slField("ref", __fe3, "rest") === cgp.concat(["properties\n", slField("ref", __fe2, "property")]))) && (!slField("ref", __fe3, "isRef"))) && slField("ref", __fe3, "private")), () => __fa3)), () => true, () => false) === true) {
             cgp.arrAppend(__fa2, [[__fe2]]);
-        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "code": "PRIVATE_IN_REQUIRED", "path": cgp.concat(["/components/schemas/", co$87, "/required/", slField("ref", __fe1, "i")]), "reason": cgp.concat(["Schema \"", co$86, "\" has x-private property \"", slField("ref", __fe1, "property"), "\" in required array (cannot be used in public endpoints)"]) })]]); })])))), type$13, false);
+        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "code": "PRIVATE_IN_REQUIRED", "path": cgp.concat(["/components/schemas/", co$87, "/required/", slField("ref", __fe1, "i")]), "reason": cgp.concat(["Schema \"", co$86, "\" has x-private property \"", slField("ref", __fe1, "property"), "\" in required array (cannot be used in public endpoints)"]) })]]); })])))), "result");
     // ── op 'n68' (map undefined) ──
     const over_n68 = r_n59;
     if (!Array.isArray(over_n68))
@@ -899,7 +3221,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             continue;
         collected_n68.push(el_n68);
     }
-    const r_n68 = conformResultToOutType("n68", collected_n68, type$7, true, true);
+    const r_n68 = cf$7("n68", collected_n68, "result");
     // ── op 'n78' (map undefined) ──
     const over_n78 = r_n77;
     if (!Array.isArray(over_n78))
@@ -975,7 +3297,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             cgp.arrAppend(__fa0, [[__fe0]]);
         } }), (co$94 = ((co$93 = cgp.getOpt(cgp.at(co$92, i64$0), "set")) === null ? false : co$93), (co$96 = ((co$95 = cgp.getOpt(cgp.at(co$92, i64$0), "ref")) === null ? "" : co$95), (co$97 = (cgp.startsWith(co$96, cgp.concat(["#/components/x-event-defs", "/"])) ? cgp.strSlice(co$96, cgp.add(cgp.strLen("#/components/x-event-defs"), i64$1), null) : ""), (co$98 = ((co$97 !== "") && cgp.reTestPrepared(co$97, re$2)), ({ "at": slField("ref", el_n53, "at"), "invalid": (cgp.eq(slField("ref", el_n53, "t"), "string") ? "" : ((cgp.ne(slField("ref", el_n53, "t"), "object") && cgp.ne(slField("ref", el_n53, "t"), "array")) ? "x-event must be a string, object with {name}, or {$ref}" : (cgp.not(co$94) ? "x-event object must have either $ref or name" : ""))), "unknown": (((cgp.and(() => cgp.and(() => cgp.eq(slField("ref", el_n53, "t"), "object"), () => co$94), () => ((co$99 = cgp.getOpt(cgp.at(co$92, i64$0), "isString")) === null ? false : co$99)) && (cgp.eq(co$96, "#/components/x-event-defs") || cgp.startsWith(co$96, cgp.concat(["#/components/x-event-defs", "/"])))) && (!(co$98 && cgp.includes(co$91, co$97)))) ? cgp.concat(["x-event references '", co$96, "' but components.x-event-defs has no ", (co$98 ? cgp.concat(["'", co$97, "'"]) : "entry by that reference"), " (defined: ", ((cgp.len(co$91) > i64$0) ? cgp.join(co$91, ", ") : "none"), ")"]) : "") }))))))));
     }
-    const r_n53 = conformResultToOutType("n53", collected_n53, type$14, true);
+    const r_n53 = cf$22("n53", collected_n53, "result");
     // ── op 'n70' (map undefined) ──
     const over_n70 = r_n69;
     if (!Array.isArray(over_n70))
@@ -1025,9 +3347,9 @@ function run_findings(h$jsonText, h$memberNames, input) {
     }
     const r_n56 = collected_n56;
     // ── op 'n71' (expr) ──
-    const r_n71 = conformResultToOutType("n71", cgp.fold([], r_n70, (__fa0, __fe0) => (co$100 = cgp.foldAppend([], r_n62, (__fa1, __fe1) => { if (((cgp.strLen(slField("ref", __fe0, "ref")) > cgp.strLen(__fe1)) && (cgp.strSlice(slField("ref", __fe0, "ref"), cgp.sub(cgp.sub(cgp.strLen(slField("ref", __fe0, "ref")), cgp.strLen(__fe1)), i64$1), null) === cgp.concat(["/", __fe1]))) === true) {
+    const r_n71 = cf$24("n71", cgp.fold([], r_n70, (__fa0, __fe0) => (co$100 = cgp.foldAppend([], r_n62, (__fa1, __fe1) => { if (((cgp.strLen(slField("ref", __fe0, "ref")) > cgp.strLen(__fe1)) && (cgp.strSlice(slField("ref", __fe0, "ref"), cgp.sub(cgp.sub(cgp.strLen(slField("ref", __fe0, "ref")), cgp.strLen(__fe1)), i64$1), null) === cgp.concat(["/", __fe1]))) === true) {
         cgp.arrAppend(__fa1, [[__fe1]]);
-    } }), cgp.arrConcat([__fa0, ((cgp.len(co$100) === i64$0) ? [] : [({ "root": slField("ref", __fe0, "root"), "target": ((co$101 = cgp.at(co$100, i64$0)) === null ? "" : co$101) })])]))), type$15, false);
+    } }), cgp.arrConcat([__fa0, ((cgp.len(co$100) === i64$0) ? [] : [({ "root": slField("ref", __fe0, "root"), "target": ((co$101 = cgp.at(co$100, i64$0)) === null ? "" : co$101) })])]))), "result");
     // ── op 'n55' (map undefined) ──
     const over_n55 = r_n54;
     if (!Array.isArray(over_n55))
@@ -1061,13 +3383,13 @@ function run_findings(h$jsonText, h$memberNames, input) {
     }
     const r_n72 = collected_n72;
     // ── op 'n73' (expr) ──
-    const r_n73 = conformResultToOutType("n73", cgp.foldAppend([], r_n72, (__fa0, __fe0) => { if (cgp.cond(() => cgp.fold(false, __fa0, (__fa1, __fe1) => cgp.or(() => (cgp.eq(slField("ref", __fe1, "from"), cgp.strSlice(slField("ref", __fe0, "root"), cgp.strLen("components\nschemas\n"), null)) && cgp.eq(slField("ref", __fe1, "to"), slField("ref", __fe0, "target"))), () => __fa1)), () => true, () => false) === false) {
+    const r_n73 = cf$26("n73", cgp.foldAppend([], r_n72, (__fa0, __fe0) => { if (cgp.cond(() => cgp.fold(false, __fa0, (__fa1, __fe1) => cgp.or(() => (cgp.eq(slField("ref", __fe1, "from"), cgp.strSlice(slField("ref", __fe0, "root"), cgp.strLen("components\nschemas\n"), null)) && cgp.eq(slField("ref", __fe1, "to"), slField("ref", __fe0, "target"))), () => __fa1)), () => true, () => false) === false) {
         cgp.arrAppend(__fa0, [[({ "from": cgp.strSlice(slField("ref", __fe0, "root"), cgp.strLen("components\nschemas\n"), null), "to": slField("ref", __fe0, "target") })]]);
-    } }), type$16, false);
+    } }), "result");
     // ── op 'n74' (expr) ──
-    const r_n74 = conformResultToOutType("n74", cgp.fold(({ "done": false, "pairs": r_n73 }), ((BigInt(r_n65.length) === i64$0) ? [] : cgp.arrConcat([[""], r_n62])), (__fa0, __fe0) => (co$102 = cgp.fold([], cgp.cond(() => slField("ref", __fa0, "done"), () => [], () => slField("ref", __fa0, "pairs")), (__fa1, __fe1) => cgp.arrConcat([__fa1, cgp.foldAppend([], cgp.foldAppend([], r_n73, (__fa3, __fe3) => { if (((cgp.eq(slField("ref", __fe3, "from"), slField("ref", __fe1, "to")) && cgp.not(cgp.fold(false, slField("ref", __fa0, "pairs"), (__fa4, __fe4) => cgp.or(() => (cgp.eq(slField("ref", __fe4, "from"), slField("ref", __fe1, "from")) && cgp.eq(slField("ref", __fe4, "to"), slField("ref", __fe3, "to"))), () => __fa4)))) && cgp.not(cgp.fold(false, __fa1, (__fa4, __fe4) => cgp.or(() => (cgp.eq(slField("ref", __fe4, "from"), slField("ref", __fe1, "from")) && cgp.eq(slField("ref", __fe4, "to"), slField("ref", __fe3, "to"))), () => __fa4)))) === true) {
+    const r_n74 = cf$28("n74", cgp.fold(({ "done": false, "pairs": r_n73 }), ((BigInt(r_n65.length) === i64$0) ? [] : cgp.arrConcat([[""], r_n62])), (__fa0, __fe0) => (co$102 = cgp.fold([], cgp.cond(() => slField("ref", __fa0, "done"), () => [], () => slField("ref", __fa0, "pairs")), (__fa1, __fe1) => cgp.arrConcat([__fa1, cgp.foldAppend([], cgp.foldAppend([], r_n73, (__fa3, __fe3) => { if (((cgp.eq(slField("ref", __fe3, "from"), slField("ref", __fe1, "to")) && cgp.not(cgp.fold(false, slField("ref", __fa0, "pairs"), (__fa4, __fe4) => cgp.or(() => (cgp.eq(slField("ref", __fe4, "from"), slField("ref", __fe1, "from")) && cgp.eq(slField("ref", __fe4, "to"), slField("ref", __fe3, "to"))), () => __fa4)))) && cgp.not(cgp.fold(false, __fa1, (__fa4, __fe4) => cgp.or(() => (cgp.eq(slField("ref", __fe4, "from"), slField("ref", __fe1, "from")) && cgp.eq(slField("ref", __fe4, "to"), slField("ref", __fe3, "to"))), () => __fa4)))) === true) {
             cgp.arrAppend(__fa3, [[__fe3]]);
-        } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "from": slField("ref", __fe1, "from"), "to": slField("ref", __fe2, "to") })]]); })])), cgp.cond(() => slField("ref", __fa0, "done"), () => __fa0, () => ({ "done": (cgp.len(co$102) === i64$0), "pairs": cgp.arrConcat([slField("ref", __fa0, "pairs"), co$102]) })))), type$17, false);
+        } }), (__fa2, __fe2) => { cgp.arrAppend(__fa2, [[({ "from": slField("ref", __fe1, "from"), "to": slField("ref", __fe2, "to") })]]); })])), cgp.cond(() => slField("ref", __fa0, "done"), () => __fa0, () => ({ "done": (cgp.len(co$102) === i64$0), "pairs": cgp.arrConcat([slField("ref", __fa0, "pairs"), co$102]) })))), "result");
     // ── op 'n76' (map undefined) ──
     const over_n76 = r_n62;
     if (!Array.isArray(over_n76))
@@ -1081,7 +3403,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
     }
     const r_n76 = collected_n76;
     // ── op 'n87' (expr) ──
-    const r_n87 = conformResultToOutType("n87", cgp.fold([], r_n65, (__fa0, __fe0) => (co$103 = cgp.foldAppend([], slField("ref", slBind(input, "self"), "operations"), (__fa1, __fe1) => { if ((cgp.eq(slField("ref", __fe1, "path"), slField("ref", __fe0, "p")) && cgp.eq(slField("ref", __fe1, "method"), slField("ref", __fe0, "m"))) === true) {
+    const r_n87 = cf$20("n87", cgp.fold([], r_n65, (__fa0, __fe0) => (co$103 = cgp.foldAppend([], slField("ref", slBind(input, "self"), "operations"), (__fa1, __fe1) => { if ((cgp.eq(slField("ref", __fe1, "path"), slField("ref", __fe0, "p")) && cgp.eq(slField("ref", __fe1, "method"), slField("ref", __fe0, "m"))) === true) {
         cgp.arrAppend(__fa1, [[__fe1]]);
     } }), (co$108 = cgp.arrConcat([cgp.foldAppend([], cgp.foldAppend([], co$103, (__fa2, __fe2) => { if ((cgp.ne(slField("ref", slField("ref", __fe2, "body"), "kind"), "") && (slField("ref", slField("ref", __fe2, "body"), "schema") !== null)) === true) {
             cgp.arrAppend(__fa2, [[__fe2]]);
@@ -1097,7 +3419,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
             cgp.arrAppend(__fa3, [[__fe3]]);
         } }), (__fa2, __fe2) => { if (cgp.includes(r_n80, __fe2) === true) {
             cgp.arrAppend(__fa2, [[__fe2]]);
-        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "code": "PUBLIC_ENDPOINT_COMPOSITION", "path": slField("ref", __fe0, "at"), "reason": cgp.concat(["Public endpoint uses schema \"", __fe1, "\" with allOf/oneOf/anyOf (may complicate compatibility)"]) })]]); })]))))), type$13, false);
+        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "code": "PUBLIC_ENDPOINT_COMPOSITION", "path": slField("ref", __fe0, "at"), "reason": cgp.concat(["Public endpoint uses schema \"", __fe1, "\" with allOf/oneOf/anyOf (may complicate compatibility)"]) })]]); })]))))), "result");
     // ── op 'n82' (map undefined) ──
     const over_n82 = r_n81;
     if (!Array.isArray(over_n82))
@@ -1109,7 +3431,7 @@ function run_findings(h$jsonText, h$memberNames, input) {
     }
     const r_n82 = collected_n82;
     // ── op 'n84' (expr) ──
-    const r_n84 = conformResultToOutType("n84", cgp.fold([], r_n83, (__fa0, __fe0) => (co$111 = cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], slBind(input, "parts"), (__fa5, __fe5) => { if (cgp.includes(slField("ref", __fe0, "roots"), ((co$110 = slField("ref", __fe5, "x-micro-contracts-node-at")) === null ? "" : co$110)) === true) {
+    const r_n84 = cf$20("n84", cgp.fold([], r_n83, (__fa0, __fe0) => (co$111 = cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], cgp.foldAppend([], slBind(input, "parts"), (__fa5, __fe5) => { if (cgp.includes(slField("ref", __fe0, "roots"), ((co$110 = slField("ref", __fe5, "x-micro-contracts-node-at")) === null ? "" : co$110)) === true) {
         cgp.arrAppend(__fa5, [[__fe5]]);
     } }), (__fa4, __fe4) => { cgp.arrAppend(__fa4, [slField("ref", __fe4, "reached")]); }), (__fa3, __fe3) => { if (cgp.startsWith(__fe3, "components\nschemas\n") === true) {
         cgp.arrAppend(__fa3, [[__fe3]]);
@@ -1121,19 +3443,10 @@ function run_findings(h$jsonText, h$memberNames, input) {
             cgp.arrAppend(__fa2, [[__fe2]]);
         } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "code": slField("ref", __fe0, "code"), "path": slField("ref", __fe0, "at"), "reason": cgp.concat(["Public endpoint references ", slField("ref", __fe0, "label"), " schema \"", __fe1, "\" with x-private properties"]) })]]); }), cgp.cond(() => cgp.fold(false, co$112, (__fa1, __fe1) => cgp.or(() => slField("ref", __fe1, "private"), () => __fa1)), () => [({ "code": slField("ref", __fe0, "code"), "path": slField("ref", __fe0, "at"), "reason": cgp.concat(["Public endpoint references ", slField("ref", __fe0, "label"), " schema \"inline schema\" with x-private properties"]) })], () => []), cgp.foldAppend([], cgp.foldAppend([], co$111, (__fa2, __fe2) => { if (cgp.includes(r_n78, __fe2) === true) {
             cgp.arrAppend(__fa2, [[__fe2]]);
-        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE", "path": slField("ref", __fe0, "at"), "reason": cgp.concat(["Public endpoint references ", slField("ref", __fe0, "label"), " schema \"", __fe1, "\" marked x-micro-contracts-non-exportable"]) })]]); }), cgp.cond(() => cgp.fold(false, co$112, (__fa1, __fe1) => cgp.or(() => slField("ref", __fe1, "nonExportable"), () => __fa1)), () => [({ "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE", "path": slField("ref", __fe0, "at"), "reason": cgp.concat(["Public endpoint references ", slField("ref", __fe0, "label"), " schema \"inline schema\" marked x-micro-contracts-non-exportable"]) })], () => [])])))), type$13, false);
+        } }), (__fa1, __fe1) => { cgp.arrAppend(__fa1, [[({ "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE", "path": slField("ref", __fe0, "at"), "reason": cgp.concat(["Public endpoint references ", slField("ref", __fe0, "label"), " schema \"", __fe1, "\" marked x-micro-contracts-non-exportable"]) })]]); }), cgp.cond(() => cgp.fold(false, co$112, (__fa1, __fe1) => cgp.or(() => slField("ref", __fe1, "nonExportable"), () => __fa1)), () => [({ "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE", "path": slField("ref", __fe0, "at"), "reason": cgp.concat(["Public endpoint references ", slField("ref", __fe0, "label"), " schema \"inline schema\" marked x-micro-contracts-non-exportable"]) })], () => [])])))), "result");
     return cgp.arrConcat([r_n7, r_n9, r_n11, r_n13, r_n16, r_n18, r_n20, r_n25, r_n27, r_n29, r_n31, r_n39, r_n41, r_n55, r_n57, r_n86, r_n84, r_n87, r_n64]);
 }
 async function run_findings_async(h$jsonText, h$memberNames, input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "document"))
-        input = { ...input, "document": materializeAbsentOpt(input["document"], type$0) };
-    if (Object.prototype.hasOwnProperty.call(input, "nodes"))
-        input = { ...input, "nodes": materializeAbsentOpt(input["nodes"], type$1) };
-    if (Object.prototype.hasOwnProperty.call(input, "parts"))
-        input = { ...input, "parts": materializeAbsentOpt(input["parts"], type$2) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     const ops = [
         { id: "n0", parent: null },
         { id: "n1", parent: 0 },
@@ -1226,95 +3539,95 @@ async function run_findings_async(h$jsonText, h$memberNames, input) {
     ];
     const results = {};
     const scope = () => ({ ...input, ...results });
-    const outTypes = {
-        "n0": { t: { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, m: true, p: true },
-        "n1": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n2": { t: { "obj": { "at": "string", "service": "value", "text": { "opt": "string" } } }, m: true, p: true },
-        "n3": { t: { "obj": { "at": "string", "method": "value", "text": { "opt": "string" } } }, m: true, p: true },
-        "n4": { t: { "obj": { "at": "string", "set": "bool", "text": "string" } }, m: true },
-        "n5": { t: { "obj": { "at": "string", "set": "bool", "text": "string" } }, m: true },
-        "n6": { t: { "obj": { "at": "string", "set": "bool", "text": "string" } }, m: true },
-        "n7": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n8": { t: { "obj": { "at": "string", "set": "bool", "text": "string" } }, m: true },
-        "n9": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n10": { t: { "obj": { "at": "string", "set": "bool", "text": "string" } }, m: true },
-        "n11": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n12": { t: { "obj": { "at": "string", "set": "bool", "text": "string" } }, m: true },
-        "n13": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n14": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n15": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n16": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n17": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n18": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n19": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n20": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n21": { t: { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, m: true, p: true },
-        "n22": { t: { "obj": { "i": "string", "m": "string", "ok": "bool", "p": "string" } }, m: true },
-        "n23": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n24": { t: { "arr": { "obj": { "at": "string", "i": "string", "m": "string", "object": "bool", "p": "string" } } }, m: false },
-        "n25": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n26": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n27": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n28": { t: { "obj": { "at": "string", "i": "string", "m": "string", "object": "bool", "p": "string" } }, m: true },
-        "n29": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n30": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n31": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n32": { t: { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, m: true, p: true },
-        "n33": { t: { "obj": { "eventType": "string", "i": "string", "m": "string", "named": "bool", "p": "string" } }, m: true },
-        "n34": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n35": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n36": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n37": { t: { "arr": { "obj": { "at": "string", "i": "string", "m": "string", "object": "bool", "p": "string" } } }, m: false },
-        "n38": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n39": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n40": { t: { "obj": { "at": "string", "i": "string", "m": "string", "object": "bool", "p": "string" } }, m: true },
-        "n41": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n42": { t: { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, m: true, p: true },
-        "n43": { t: { "obj": { "c": "string", "escaped": "string", "eventType": "string", "f": "string", "m": "string", "p": "string", "s": "string" } }, m: true },
-        "n44": { t: { "arr": { "obj": { "at": "string", "c": "string", "eventType": "string", "f": "string", "m": "string", "p": "string", "s": "string" } } }, m: false },
-        "n45": { t: { "obj": { "eventType": "string", "i": "string", "m": "string", "named": "bool", "p": "string" } }, m: true },
-        "n46": { t: { "obj": { "at": "string", "c": "string", "f": "string", "i": "string", "m": "string", "p": "string", "s": "string", "t": "string" } }, m: true },
-        "n47": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n48": { t: { "obj": { "at": "string", "c": "string", "f": "string", "i": "string", "m": "string", "p": "string", "s": "string", "t": "string" } }, m: true },
-        "n49": { t: { "obj": { "at": "string", "c": "string", "f": "string", "i": "string", "m": "string", "p": "string", "s": "string", "t": "string" } }, m: true },
-        "n50": { t: { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, m: true, p: true },
-        "n51": { t: { "obj": { "c": "string", "f": "string", "i": "string", "isString": "bool", "m": "string", "p": "string", "ref": "string", "s": "string", "set": "bool" } }, m: true },
-        "n52": { t: { "obj": { "names": { "opt": { "arr": "string" } } } }, m: true },
-        "n53": { t: { "obj": { "at": "string", "invalid": "string", "unknown": "string" } }, m: true },
-        "n54": { t: { "obj": { "at": "string", "invalid": "string", "unknown": "string" } }, m: true },
-        "n55": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n56": { t: { "obj": { "at": "string", "invalid": "string", "unknown": "string" } }, m: true },
-        "n57": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n58": { t: { "name": "OpenApiNode", "obj": { "$ref": { "opt": "value" }, "allOf": { "opt": "value" }, "anyOf": { "opt": "value" }, "const": { "opt": "value" }, "content": { "opt": "value" }, "contentEncoding": { "opt": "value" }, "contentMediaType": { "opt": "value" }, "delete": { "opt": "value" }, "description": { "opt": "value" }, "enum": { "opt": "value" }, "format": { "opt": "value" }, "get": { "opt": "value" }, "in": { "opt": "value" }, "items": { "opt": "value" }, "name": { "opt": "value" }, "nullable": { "opt": "value" }, "oneOf": { "opt": "value" }, "operationId": { "opt": "value" }, "parameter": { "opt": "value" }, "parameters": { "opt": "value" }, "params": { "opt": "value" }, "patch": { "opt": "value" }, "post": { "opt": "value" }, "properties": { "opt": "value" }, "propertyName": { "opt": "value" }, "put": { "opt": "value" }, "requestBody": { "opt": "value" }, "required": { "opt": "value" }, "responses": { "opt": "value" }, "schema": { "opt": "value" }, "schemas": { "opt": "value" }, "security": { "opt": "value" }, "summary": { "opt": "value" }, "tags": { "opt": "value" }, "type": { "opt": "value" }, "url": { "opt": "value" }, "x-back-navigation": { "opt": "value" }, "x-event": { "opt": "value" }, "x-event-defs": { "opt": "value" }, "x-events": { "opt": "value" }, "x-interactions": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": "value" }, "x-micro-contracts-method": { "opt": "value" }, "x-micro-contracts-node": "string", "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-node-component": { "opt": "string" }, "x-micro-contracts-node-file": { "opt": "string" }, "x-micro-contracts-node-index": { "opt": "string" }, "x-micro-contracts-node-media": { "opt": "string" }, "x-micro-contracts-node-method": { "opt": "string" }, "x-micro-contracts-node-path": { "opt": "string" }, "x-micro-contracts-node-property": { "opt": "string" }, "x-micro-contracts-node-rest": { "opt": "string" }, "x-micro-contracts-node-root": { "opt": "string" }, "x-micro-contracts-node-status": { "opt": "string" }, "x-micro-contracts-non-exportable": { "opt": "value" }, "x-micro-contracts-published": { "opt": "value" }, "x-micro-contracts-service": { "opt": "value" }, "x-private": { "opt": "value" }, "x-screen-const": { "opt": "value" }, "x-screen-id": { "opt": "value" }, "x-screen-name": { "opt": "value" }, "x-stream-event": { "opt": "value" }, "x-view-model": { "opt": "value" } } }, m: true, p: true },
-        "n59": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n60": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n61": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n62": { t: "string", m: true },
-        "n63": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n64": { t: { "arr": { "obj": { "code": "string", "path": "string", "reason": "string" } } }, m: false },
-        "n65": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n66": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n67": { t: { "obj": { "rest": "string", "root": "string" } }, m: true },
-        "n68": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n69": { t: { "obj": { "isRef": "bool", "private": "bool", "ref": "string", "rest": "string", "root": "string" } }, m: true },
-        "n70": { t: { "obj": { "isRef": "bool", "private": "bool", "ref": "string", "rest": "string", "root": "string" } }, m: true },
-        "n71": { t: { "arr": { "obj": { "root": "string", "target": "string" } } }, m: false },
-        "n72": { t: { "obj": { "root": "string", "target": "string" } }, m: true },
-        "n73": { t: { "arr": { "obj": { "from": "string", "to": "string" } } }, m: false },
-        "n74": { t: { "obj": { "done": "bool", "pairs": { "arr": { "obj": { "from": "string", "to": "string" } } } } }, m: false },
-        "n75": { t: "string", m: true },
-        "n76": { t: "string", m: true },
-        "n77": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n78": { t: "string", m: true },
-        "n79": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n80": { t: "string", m: true },
-        "n81": { t: { "obj": { "composite": "bool", "hasProperties": "bool", "hasRequired": "bool", "isRef": "bool", "keyword": "bool", "nonExportable": "bool", "private": "bool", "ref": "string", "required": { "arr": "value" }, "rest": "string", "root": "string" } }, m: true, p: true },
-        "n82": { t: { "obj": { "nonExportable": "bool", "private": "bool", "root": "string" } }, m: true },
-        "n83": { t: { "arr": { "obj": { "at": "string", "code": "string", "label": "string", "roots": { "arr": "string" } } } }, m: false },
-        "n84": { t: { "arr": { "obj": { "code": "string", "path": "string", "reason": "string" } } }, m: false },
-        "n85": { t: { "obj": { "at": "string", "event": { "opt": "value" }, "events": { "opt": "value" }, "hasEvents": "bool", "hasInteractions": "bool", "interactions": { "opt": "value" }, "m": "string", "method": { "opt": "value" }, "nonExportable": "bool", "operationId": "bool", "p": "string", "published": "bool", "screenConst": "bool", "screenId": "bool", "screenName": "bool", "service": { "opt": "value" } } }, m: true, p: true },
-        "n86": { t: { "obj": { "code": "string", "path": "string", "reason": "string" } }, m: true },
-        "n87": { t: { "arr": { "obj": { "code": "string", "path": "string", "reason": "string" } } }, m: false },
+    const conforms = {
+        "n0": (v) => cf$0("n0", v, "result"),
+        "n1": (v) => cf$5("n1", v, "result"),
+        "n2": (v) => cf$10("n2", v, "result"),
+        "n3": (v) => cf$12("n3", v, "result"),
+        "n4": (v) => cf$29("n4", v, "result"),
+        "n5": (v) => cf$29("n5", v, "result"),
+        "n6": (v) => cf$29("n6", v, "result"),
+        "n7": (v) => cf$20("n7", v, "result"),
+        "n8": (v) => cf$29("n8", v, "result"),
+        "n9": (v) => cf$20("n9", v, "result"),
+        "n10": (v) => cf$29("n10", v, "result"),
+        "n11": (v) => cf$20("n11", v, "result"),
+        "n12": (v) => cf$29("n12", v, "result"),
+        "n13": (v) => cf$20("n13", v, "result"),
+        "n14": (v) => cf$5("n14", v, "result"),
+        "n15": (v) => cf$5("n15", v, "result"),
+        "n16": (v) => cf$20("n16", v, "result"),
+        "n17": (v) => cf$5("n17", v, "result"),
+        "n18": (v) => cf$20("n18", v, "result"),
+        "n19": (v) => cf$5("n19", v, "result"),
+        "n20": (v) => cf$20("n20", v, "result"),
+        "n21": (v) => cf$0("n21", v, "result"),
+        "n22": (v) => cf$31("n22", v, "result"),
+        "n23": (v) => cf$5("n23", v, "result"),
+        "n24": (v) => cf$14("n24", v, "result"),
+        "n25": (v) => cf$20("n25", v, "result"),
+        "n26": (v) => cf$5("n26", v, "result"),
+        "n27": (v) => cf$20("n27", v, "result"),
+        "n28": (v) => cf$14("n28", v, "result"),
+        "n29": (v) => cf$20("n29", v, "result"),
+        "n30": (v) => cf$5("n30", v, "result"),
+        "n31": (v) => cf$20("n31", v, "result"),
+        "n32": (v) => cf$0("n32", v, "result"),
+        "n33": (v) => cf$33("n33", v, "result"),
+        "n34": (v) => cf$5("n34", v, "result"),
+        "n35": (v) => cf$5("n35", v, "result"),
+        "n36": (v) => cf$5("n36", v, "result"),
+        "n37": (v) => cf$14("n37", v, "result"),
+        "n38": (v) => cf$5("n38", v, "result"),
+        "n39": (v) => cf$20("n39", v, "result"),
+        "n40": (v) => cf$14("n40", v, "result"),
+        "n41": (v) => cf$20("n41", v, "result"),
+        "n42": (v) => cf$0("n42", v, "result"),
+        "n43": (v) => cf$35("n43", v, "result"),
+        "n44": (v) => cf$16("n44", v, "result"),
+        "n45": (v) => cf$33("n45", v, "result"),
+        "n46": (v) => cf$37("n46", v, "result"),
+        "n47": (v) => cf$5("n47", v, "result"),
+        "n48": (v) => cf$37("n48", v, "result"),
+        "n49": (v) => cf$37("n49", v, "result"),
+        "n50": (v) => cf$0("n50", v, "result"),
+        "n51": (v) => cf$39("n51", v, "result"),
+        "n52": (v) => cf$2("n52", v, "result"),
+        "n53": (v) => cf$22("n53", v, "result"),
+        "n54": (v) => cf$22("n54", v, "result"),
+        "n55": (v) => cf$20("n55", v, "result"),
+        "n56": (v) => cf$22("n56", v, "result"),
+        "n57": (v) => cf$20("n57", v, "result"),
+        "n58": (v) => cf$0("n58", v, "result"),
+        "n59": (v) => cf$7("n59", v, "result"),
+        "n60": (v) => cf$7("n60", v, "result"),
+        "n61": (v) => cf$7("n61", v, "result"),
+        "n62": (v) => cf$4("n62", v, "result"),
+        "n63": (v) => cf$7("n63", v, "result"),
+        "n64": (v) => cf$20("n64", v, "result"),
+        "n65": (v) => cf$5("n65", v, "result"),
+        "n66": (v) => cf$7("n66", v, "result"),
+        "n67": (v) => cf$41("n67", v, "result"),
+        "n68": (v) => cf$7("n68", v, "result"),
+        "n69": (v) => cf$43("n69", v, "result"),
+        "n70": (v) => cf$43("n70", v, "result"),
+        "n71": (v) => cf$24("n71", v, "result"),
+        "n72": (v) => cf$24("n72", v, "result"),
+        "n73": (v) => cf$26("n73", v, "result"),
+        "n74": (v) => cf$28("n74", v, "result"),
+        "n75": (v) => cf$4("n75", v, "result"),
+        "n76": (v) => cf$4("n76", v, "result"),
+        "n77": (v) => cf$7("n77", v, "result"),
+        "n78": (v) => cf$4("n78", v, "result"),
+        "n79": (v) => cf$7("n79", v, "result"),
+        "n80": (v) => cf$4("n80", v, "result"),
+        "n81": (v) => cf$7("n81", v, "result"),
+        "n82": (v) => cf$45("n82", v, "result"),
+        "n83": (v) => cf$18("n83", v, "result"),
+        "n84": (v) => cf$20("n84", v, "result"),
+        "n85": (v) => cf$5("n85", v, "result"),
+        "n86": (v) => cf$20("n86", v, "result"),
+        "n87": (v) => cf$20("n87", v, "result"),
     };
     // per-op exec は事前解決した関数表で引く（線形 ID 探索は無い — bc#75）。
     const execs = {
@@ -2741,8 +5054,8 @@ async function run_findings_async(h$jsonText, h$memberNames, input) {
             throw new BehaviorFailure("UNKNOWN_NODE_KIND", `op '${op.id}' has no generated exec arm (fail-closed)`);
         const outcome = await f();
         if ("ok" in outcome) {
-            const ot = outTypes[op.id];
-            results[op.id] = ot === undefined ? outcome.ok : conformResultToOutType(op.id, outcome.ok, ot.t, ot.m, ot.p === true);
+            const conform = conforms[op.id];
+            results[op.id] = conform === undefined ? outcome.ok : conform(outcome.ok);
         }
         return outcome;
     };
@@ -2875,11 +5188,6 @@ async function run_findings_async(h$jsonText, h$memberNames, input) {
     return cgp.arrConcat([cgp.ref(["n7"], scope()), cgp.ref(["n9"], scope()), cgp.ref(["n11"], scope()), cgp.ref(["n13"], scope()), cgp.ref(["n16"], scope()), cgp.ref(["n18"], scope()), cgp.ref(["n20"], scope()), cgp.ref(["n25"], scope()), cgp.ref(["n27"], scope()), cgp.ref(["n29"], scope()), cgp.ref(["n31"], scope()), cgp.ref(["n39"], scope()), cgp.ref(["n41"], scope()), cgp.ref(["n55"], scope()), cgp.ref(["n57"], scope()), cgp.ref(["n86"], scope()), cgp.ref(["n84"], scope()), cgp.ref(["n87"], scope()), cgp.ref(["n64"], scope())]);
 }
 function run_screenMissingConst(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -2892,7 +5200,7 @@ function run_screenMissingConst(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -2909,11 +5217,6 @@ async function run_screenMissingConst_async(input) {
     return run_screenMissingConst(input);
 }
 function run_screenMissingName(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -2926,7 +5229,7 @@ function run_screenMissingName(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -2943,11 +5246,6 @@ async function run_screenMissingName_async(input) {
     return run_screenMissingName(input);
 }
 function run_screenMissingOperationId(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -2960,7 +5258,7 @@ function run_screenMissingOperationId(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -2977,11 +5275,6 @@ async function run_screenMissingOperationId_async(input) {
     return run_screenMissingOperationId(input);
 }
 function run_screenDeprecatedEvents(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -2994,7 +5287,7 @@ function run_screenDeprecatedEvents(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3011,11 +5304,6 @@ async function run_screenDeprecatedEvents_async(input) {
     return run_screenDeprecatedEvents(input);
 }
 function run_screenInvalidEvents(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3028,7 +5316,7 @@ function run_screenInvalidEvents(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3045,11 +5333,6 @@ async function run_screenInvalidEvents_async(input) {
     return run_screenInvalidEvents(input);
 }
 function run_screenInvalidEvent(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3062,7 +5345,7 @@ function run_screenInvalidEvent(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3079,11 +5362,6 @@ async function run_screenInvalidEvent_async(input) {
     return run_screenInvalidEvent(input);
 }
 function run_screenConflictingEventDefs(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3096,7 +5374,7 @@ function run_screenConflictingEventDefs(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3113,11 +5391,6 @@ async function run_screenConflictingEventDefs_async(input) {
     return run_screenConflictingEventDefs(input);
 }
 function run_screenInvalidInteractions(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3130,7 +5403,7 @@ function run_screenInvalidInteractions(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3147,11 +5420,6 @@ async function run_screenInvalidInteractions_async(input) {
     return run_screenInvalidInteractions(input);
 }
 function run_screenInvalidInteraction(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3164,7 +5432,7 @@ function run_screenInvalidInteraction(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3181,11 +5449,6 @@ async function run_screenInvalidInteraction_async(input) {
     return run_screenInvalidInteraction(input);
 }
 function run_screenInvalidXEvent(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3198,7 +5461,7 @@ function run_screenInvalidXEvent(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3215,11 +5478,6 @@ async function run_screenInvalidXEvent_async(input) {
     return run_screenInvalidXEvent(input);
 }
 function run_screenUnknownEventRef(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3232,7 +5490,7 @@ function run_screenUnknownEventRef(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3249,11 +5507,6 @@ async function run_screenUnknownEventRef_async(input) {
     return run_screenUnknownEventRef(input);
 }
 function run_publicEndpointPrivateRequest(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3266,7 +5519,7 @@ function run_publicEndpointPrivateRequest(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3283,11 +5536,6 @@ async function run_publicEndpointPrivateRequest_async(input) {
     return run_publicEndpointPrivateRequest(input);
 }
 function run_publicEndpointPrivateResponse(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3300,7 +5548,7 @@ function run_publicEndpointPrivateResponse(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3317,11 +5565,6 @@ async function run_publicEndpointPrivateResponse_async(input) {
     return run_publicEndpointPrivateResponse(input);
 }
 function run_publicEndpointPrivateParameter(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3334,7 +5577,7 @@ function run_publicEndpointPrivateParameter(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3351,11 +5594,6 @@ async function run_publicEndpointPrivateParameter_async(input) {
     return run_publicEndpointPrivateParameter(input);
 }
 function run_publicEndpointNonExportable(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3368,7 +5606,7 @@ function run_publicEndpointNonExportable(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3385,11 +5623,6 @@ async function run_publicEndpointNonExportable_async(input) {
     return run_publicEndpointNonExportable(input);
 }
 function run_publicEndpointComposition(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3402,7 +5635,7 @@ function run_publicEndpointComposition(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3419,11 +5652,6 @@ async function run_publicEndpointComposition_async(input) {
     return run_publicEndpointComposition(input);
 }
 function run_privateInRequired(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "scan"))
-        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$18) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$3) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((co$0 = cgp.getOpt(cgp.at(slBind(input, "scan"), i64$0), "findings")) === null ? [] : co$0);
@@ -3436,7 +5664,7 @@ function run_privateInRequired(input) {
             continue;
         collected_n0.push(el_n0);
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$19, true);
+    const r_n0 = cf$20("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = r_n0;
     if (!Array.isArray(over_n1))
@@ -3452,135 +5680,761 @@ function run_privateInRequired(input) {
 async function run_privateInRequired_async(input) {
     return run_privateInRequired(input);
 }
+function in_findings(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "document"))
+        input = { ...input, "document": materializeAbsentOpt(input["document"], type$50) };
+    if (Object.prototype.hasOwnProperty.call(input, "nodes"))
+        input = { ...input, "nodes": materializeAbsentOpt(input["nodes"], type$0) };
+    if (Object.prototype.hasOwnProperty.call(input, "parts"))
+        input = { ...input, "parts": materializeAbsentOpt(input["parts"], type$51) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_findings(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "document":
+                input["document"] = wj$47(v);
+                break;
+            case "nodes":
+                input["nodes"] = wj$53(v);
+                break;
+            case "parts":
+                input["parts"] = wj$55(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
 function bind_findings(handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
     const h$jsonText = handlers["jsonText"];
     const h$memberNames = handlers["memberNames"];
-    return (input = {}) => run_findings(h$jsonText, h$memberNames, { ...input });
+    return (input = {}) => run_findings(h$jsonText, h$memberNames, in_findings({ ...input }));
 }
 function bindAsync_findings(handlers) {
     const h$jsonText = handlers["jsonText"];
     const h$memberNames = handlers["memberNames"];
-    return (input = {}) => run_findings_async(h$jsonText, h$memberNames, { ...input });
+    return (input = {}) => run_findings_async(h$jsonText, h$memberNames, in_findings({ ...input }));
+}
+function bindJson_findings(handlers) {
+    const h$jsonText = handlers["jsonText"];
+    const h$memberNames = handlers["memberNames"];
+    return (input = {}) => run_findings(h$jsonText, h$memberNames, inJson_findings(input));
+}
+function bindJsonAsync_findings(handlers) {
+    const h$jsonText = handlers["jsonText"];
+    const h$memberNames = handlers["memberNames"];
+    return (input = {}) => run_findings_async(h$jsonText, h$memberNames, inJson_findings(input));
+}
+function in_screenMissingConst(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenMissingConst(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenMissingConst(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenMissingConst({ ...input });
+    return (input = {}) => run_screenMissingConst(in_screenMissingConst({ ...input }));
 }
 function bindAsync_screenMissingConst(_handlers) {
-    return (input = {}) => run_screenMissingConst_async({ ...input });
+    return (input = {}) => run_screenMissingConst_async(in_screenMissingConst({ ...input }));
+}
+function bindJson_screenMissingConst(_handlers) {
+    return (input = {}) => run_screenMissingConst(inJson_screenMissingConst(input));
+}
+function bindJsonAsync_screenMissingConst(_handlers) {
+    return (input = {}) => run_screenMissingConst_async(inJson_screenMissingConst(input));
+}
+function in_screenMissingName(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenMissingName(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenMissingName(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenMissingName({ ...input });
+    return (input = {}) => run_screenMissingName(in_screenMissingName({ ...input }));
 }
 function bindAsync_screenMissingName(_handlers) {
-    return (input = {}) => run_screenMissingName_async({ ...input });
+    return (input = {}) => run_screenMissingName_async(in_screenMissingName({ ...input }));
+}
+function bindJson_screenMissingName(_handlers) {
+    return (input = {}) => run_screenMissingName(inJson_screenMissingName(input));
+}
+function bindJsonAsync_screenMissingName(_handlers) {
+    return (input = {}) => run_screenMissingName_async(inJson_screenMissingName(input));
+}
+function in_screenMissingOperationId(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenMissingOperationId(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenMissingOperationId(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenMissingOperationId({ ...input });
+    return (input = {}) => run_screenMissingOperationId(in_screenMissingOperationId({ ...input }));
 }
 function bindAsync_screenMissingOperationId(_handlers) {
-    return (input = {}) => run_screenMissingOperationId_async({ ...input });
+    return (input = {}) => run_screenMissingOperationId_async(in_screenMissingOperationId({ ...input }));
+}
+function bindJson_screenMissingOperationId(_handlers) {
+    return (input = {}) => run_screenMissingOperationId(inJson_screenMissingOperationId(input));
+}
+function bindJsonAsync_screenMissingOperationId(_handlers) {
+    return (input = {}) => run_screenMissingOperationId_async(inJson_screenMissingOperationId(input));
+}
+function in_screenDeprecatedEvents(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenDeprecatedEvents(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenDeprecatedEvents(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenDeprecatedEvents({ ...input });
+    return (input = {}) => run_screenDeprecatedEvents(in_screenDeprecatedEvents({ ...input }));
 }
 function bindAsync_screenDeprecatedEvents(_handlers) {
-    return (input = {}) => run_screenDeprecatedEvents_async({ ...input });
+    return (input = {}) => run_screenDeprecatedEvents_async(in_screenDeprecatedEvents({ ...input }));
+}
+function bindJson_screenDeprecatedEvents(_handlers) {
+    return (input = {}) => run_screenDeprecatedEvents(inJson_screenDeprecatedEvents(input));
+}
+function bindJsonAsync_screenDeprecatedEvents(_handlers) {
+    return (input = {}) => run_screenDeprecatedEvents_async(inJson_screenDeprecatedEvents(input));
+}
+function in_screenInvalidEvents(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenInvalidEvents(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenInvalidEvents(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenInvalidEvents({ ...input });
+    return (input = {}) => run_screenInvalidEvents(in_screenInvalidEvents({ ...input }));
 }
 function bindAsync_screenInvalidEvents(_handlers) {
-    return (input = {}) => run_screenInvalidEvents_async({ ...input });
+    return (input = {}) => run_screenInvalidEvents_async(in_screenInvalidEvents({ ...input }));
+}
+function bindJson_screenInvalidEvents(_handlers) {
+    return (input = {}) => run_screenInvalidEvents(inJson_screenInvalidEvents(input));
+}
+function bindJsonAsync_screenInvalidEvents(_handlers) {
+    return (input = {}) => run_screenInvalidEvents_async(inJson_screenInvalidEvents(input));
+}
+function in_screenInvalidEvent(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenInvalidEvent(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenInvalidEvent(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenInvalidEvent({ ...input });
+    return (input = {}) => run_screenInvalidEvent(in_screenInvalidEvent({ ...input }));
 }
 function bindAsync_screenInvalidEvent(_handlers) {
-    return (input = {}) => run_screenInvalidEvent_async({ ...input });
+    return (input = {}) => run_screenInvalidEvent_async(in_screenInvalidEvent({ ...input }));
+}
+function bindJson_screenInvalidEvent(_handlers) {
+    return (input = {}) => run_screenInvalidEvent(inJson_screenInvalidEvent(input));
+}
+function bindJsonAsync_screenInvalidEvent(_handlers) {
+    return (input = {}) => run_screenInvalidEvent_async(inJson_screenInvalidEvent(input));
+}
+function in_screenConflictingEventDefs(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenConflictingEventDefs(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenConflictingEventDefs(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenConflictingEventDefs({ ...input });
+    return (input = {}) => run_screenConflictingEventDefs(in_screenConflictingEventDefs({ ...input }));
 }
 function bindAsync_screenConflictingEventDefs(_handlers) {
-    return (input = {}) => run_screenConflictingEventDefs_async({ ...input });
+    return (input = {}) => run_screenConflictingEventDefs_async(in_screenConflictingEventDefs({ ...input }));
+}
+function bindJson_screenConflictingEventDefs(_handlers) {
+    return (input = {}) => run_screenConflictingEventDefs(inJson_screenConflictingEventDefs(input));
+}
+function bindJsonAsync_screenConflictingEventDefs(_handlers) {
+    return (input = {}) => run_screenConflictingEventDefs_async(inJson_screenConflictingEventDefs(input));
+}
+function in_screenInvalidInteractions(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenInvalidInteractions(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenInvalidInteractions(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenInvalidInteractions({ ...input });
+    return (input = {}) => run_screenInvalidInteractions(in_screenInvalidInteractions({ ...input }));
 }
 function bindAsync_screenInvalidInteractions(_handlers) {
-    return (input = {}) => run_screenInvalidInteractions_async({ ...input });
+    return (input = {}) => run_screenInvalidInteractions_async(in_screenInvalidInteractions({ ...input }));
+}
+function bindJson_screenInvalidInteractions(_handlers) {
+    return (input = {}) => run_screenInvalidInteractions(inJson_screenInvalidInteractions(input));
+}
+function bindJsonAsync_screenInvalidInteractions(_handlers) {
+    return (input = {}) => run_screenInvalidInteractions_async(inJson_screenInvalidInteractions(input));
+}
+function in_screenInvalidInteraction(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenInvalidInteraction(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenInvalidInteraction(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenInvalidInteraction({ ...input });
+    return (input = {}) => run_screenInvalidInteraction(in_screenInvalidInteraction({ ...input }));
 }
 function bindAsync_screenInvalidInteraction(_handlers) {
-    return (input = {}) => run_screenInvalidInteraction_async({ ...input });
+    return (input = {}) => run_screenInvalidInteraction_async(in_screenInvalidInteraction({ ...input }));
+}
+function bindJson_screenInvalidInteraction(_handlers) {
+    return (input = {}) => run_screenInvalidInteraction(inJson_screenInvalidInteraction(input));
+}
+function bindJsonAsync_screenInvalidInteraction(_handlers) {
+    return (input = {}) => run_screenInvalidInteraction_async(inJson_screenInvalidInteraction(input));
+}
+function in_screenInvalidXEvent(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenInvalidXEvent(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenInvalidXEvent(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenInvalidXEvent({ ...input });
+    return (input = {}) => run_screenInvalidXEvent(in_screenInvalidXEvent({ ...input }));
 }
 function bindAsync_screenInvalidXEvent(_handlers) {
-    return (input = {}) => run_screenInvalidXEvent_async({ ...input });
+    return (input = {}) => run_screenInvalidXEvent_async(in_screenInvalidXEvent({ ...input }));
+}
+function bindJson_screenInvalidXEvent(_handlers) {
+    return (input = {}) => run_screenInvalidXEvent(inJson_screenInvalidXEvent(input));
+}
+function bindJsonAsync_screenInvalidXEvent(_handlers) {
+    return (input = {}) => run_screenInvalidXEvent_async(inJson_screenInvalidXEvent(input));
+}
+function in_screenUnknownEventRef(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_screenUnknownEventRef(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_screenUnknownEventRef(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_screenUnknownEventRef({ ...input });
+    return (input = {}) => run_screenUnknownEventRef(in_screenUnknownEventRef({ ...input }));
 }
 function bindAsync_screenUnknownEventRef(_handlers) {
-    return (input = {}) => run_screenUnknownEventRef_async({ ...input });
+    return (input = {}) => run_screenUnknownEventRef_async(in_screenUnknownEventRef({ ...input }));
+}
+function bindJson_screenUnknownEventRef(_handlers) {
+    return (input = {}) => run_screenUnknownEventRef(inJson_screenUnknownEventRef(input));
+}
+function bindJsonAsync_screenUnknownEventRef(_handlers) {
+    return (input = {}) => run_screenUnknownEventRef_async(inJson_screenUnknownEventRef(input));
+}
+function in_publicEndpointPrivateRequest(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_publicEndpointPrivateRequest(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_publicEndpointPrivateRequest(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_publicEndpointPrivateRequest({ ...input });
+    return (input = {}) => run_publicEndpointPrivateRequest(in_publicEndpointPrivateRequest({ ...input }));
 }
 function bindAsync_publicEndpointPrivateRequest(_handlers) {
-    return (input = {}) => run_publicEndpointPrivateRequest_async({ ...input });
+    return (input = {}) => run_publicEndpointPrivateRequest_async(in_publicEndpointPrivateRequest({ ...input }));
+}
+function bindJson_publicEndpointPrivateRequest(_handlers) {
+    return (input = {}) => run_publicEndpointPrivateRequest(inJson_publicEndpointPrivateRequest(input));
+}
+function bindJsonAsync_publicEndpointPrivateRequest(_handlers) {
+    return (input = {}) => run_publicEndpointPrivateRequest_async(inJson_publicEndpointPrivateRequest(input));
+}
+function in_publicEndpointPrivateResponse(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_publicEndpointPrivateResponse(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_publicEndpointPrivateResponse(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_publicEndpointPrivateResponse({ ...input });
+    return (input = {}) => run_publicEndpointPrivateResponse(in_publicEndpointPrivateResponse({ ...input }));
 }
 function bindAsync_publicEndpointPrivateResponse(_handlers) {
-    return (input = {}) => run_publicEndpointPrivateResponse_async({ ...input });
+    return (input = {}) => run_publicEndpointPrivateResponse_async(in_publicEndpointPrivateResponse({ ...input }));
+}
+function bindJson_publicEndpointPrivateResponse(_handlers) {
+    return (input = {}) => run_publicEndpointPrivateResponse(inJson_publicEndpointPrivateResponse(input));
+}
+function bindJsonAsync_publicEndpointPrivateResponse(_handlers) {
+    return (input = {}) => run_publicEndpointPrivateResponse_async(inJson_publicEndpointPrivateResponse(input));
+}
+function in_publicEndpointPrivateParameter(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_publicEndpointPrivateParameter(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_publicEndpointPrivateParameter(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_publicEndpointPrivateParameter({ ...input });
+    return (input = {}) => run_publicEndpointPrivateParameter(in_publicEndpointPrivateParameter({ ...input }));
 }
 function bindAsync_publicEndpointPrivateParameter(_handlers) {
-    return (input = {}) => run_publicEndpointPrivateParameter_async({ ...input });
+    return (input = {}) => run_publicEndpointPrivateParameter_async(in_publicEndpointPrivateParameter({ ...input }));
+}
+function bindJson_publicEndpointPrivateParameter(_handlers) {
+    return (input = {}) => run_publicEndpointPrivateParameter(inJson_publicEndpointPrivateParameter(input));
+}
+function bindJsonAsync_publicEndpointPrivateParameter(_handlers) {
+    return (input = {}) => run_publicEndpointPrivateParameter_async(inJson_publicEndpointPrivateParameter(input));
+}
+function in_publicEndpointNonExportable(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_publicEndpointNonExportable(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_publicEndpointNonExportable(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_publicEndpointNonExportable({ ...input });
+    return (input = {}) => run_publicEndpointNonExportable(in_publicEndpointNonExportable({ ...input }));
 }
 function bindAsync_publicEndpointNonExportable(_handlers) {
-    return (input = {}) => run_publicEndpointNonExportable_async({ ...input });
+    return (input = {}) => run_publicEndpointNonExportable_async(in_publicEndpointNonExportable({ ...input }));
+}
+function bindJson_publicEndpointNonExportable(_handlers) {
+    return (input = {}) => run_publicEndpointNonExportable(inJson_publicEndpointNonExportable(input));
+}
+function bindJsonAsync_publicEndpointNonExportable(_handlers) {
+    return (input = {}) => run_publicEndpointNonExportable_async(inJson_publicEndpointNonExportable(input));
+}
+function in_publicEndpointComposition(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_publicEndpointComposition(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_publicEndpointComposition(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_publicEndpointComposition({ ...input });
+    return (input = {}) => run_publicEndpointComposition(in_publicEndpointComposition({ ...input }));
 }
 function bindAsync_publicEndpointComposition(_handlers) {
-    return (input = {}) => run_publicEndpointComposition_async({ ...input });
+    return (input = {}) => run_publicEndpointComposition_async(in_publicEndpointComposition({ ...input }));
+}
+function bindJson_publicEndpointComposition(_handlers) {
+    return (input = {}) => run_publicEndpointComposition(inJson_publicEndpointComposition(input));
+}
+function bindJsonAsync_publicEndpointComposition(_handlers) {
+    return (input = {}) => run_publicEndpointComposition_async(inJson_publicEndpointComposition(input));
+}
+function in_privateInRequired(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "scan"))
+        input = { ...input, "scan": materializeAbsentOpt(input["scan"], type$53) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$52) };
+    return input;
+}
+function inJson_privateInRequired(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "scan":
+                input["scan"] = wj$68(v);
+                break;
+            case "self":
+                input["self"] = wj$57(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_privateInRequired(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_privateInRequired({ ...input });
+    return (input = {}) => run_privateInRequired(in_privateInRequired({ ...input }));
 }
 function bindAsync_privateInRequired(_handlers) {
-    return (input = {}) => run_privateInRequired_async({ ...input });
+    return (input = {}) => run_privateInRequired_async(in_privateInRequired({ ...input }));
+}
+function bindJson_privateInRequired(_handlers) {
+    return (input = {}) => run_privateInRequired(inJson_privateInRequired(input));
+}
+function bindJsonAsync_privateInRequired(_handlers) {
+    return (input = {}) => run_privateInRequired_async(inJson_privateInRequired(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -3636,6 +6490,59 @@ export function bindAsync(handlers) {
         "publicEndpointNonExportable": bindAsync_publicEndpointNonExportable(handlers),
         "publicEndpointComposition": bindAsync_publicEndpointComposition(handlers),
         "privateInRequired": bindAsync_privateInRequired(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "findings": bindJson_findings(handlers),
+        "screenMissingConst": bindJson_screenMissingConst(handlers),
+        "screenMissingName": bindJson_screenMissingName(handlers),
+        "screenMissingOperationId": bindJson_screenMissingOperationId(handlers),
+        "screenDeprecatedEvents": bindJson_screenDeprecatedEvents(handlers),
+        "screenInvalidEvents": bindJson_screenInvalidEvents(handlers),
+        "screenInvalidEvent": bindJson_screenInvalidEvent(handlers),
+        "screenConflictingEventDefs": bindJson_screenConflictingEventDefs(handlers),
+        "screenInvalidInteractions": bindJson_screenInvalidInteractions(handlers),
+        "screenInvalidInteraction": bindJson_screenInvalidInteraction(handlers),
+        "screenInvalidXEvent": bindJson_screenInvalidXEvent(handlers),
+        "screenUnknownEventRef": bindJson_screenUnknownEventRef(handlers),
+        "publicEndpointPrivateRequest": bindJson_publicEndpointPrivateRequest(handlers),
+        "publicEndpointPrivateResponse": bindJson_publicEndpointPrivateResponse(handlers),
+        "publicEndpointPrivateParameter": bindJson_publicEndpointPrivateParameter(handlers),
+        "publicEndpointNonExportable": bindJson_publicEndpointNonExportable(handlers),
+        "publicEndpointComposition": bindJson_publicEndpointComposition(handlers),
+        "privateInRequired": bindJson_privateInRequired(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "findings": bindJsonAsync_findings(handlers),
+        "screenMissingConst": bindJsonAsync_screenMissingConst(handlers),
+        "screenMissingName": bindJsonAsync_screenMissingName(handlers),
+        "screenMissingOperationId": bindJsonAsync_screenMissingOperationId(handlers),
+        "screenDeprecatedEvents": bindJsonAsync_screenDeprecatedEvents(handlers),
+        "screenInvalidEvents": bindJsonAsync_screenInvalidEvents(handlers),
+        "screenInvalidEvent": bindJsonAsync_screenInvalidEvent(handlers),
+        "screenConflictingEventDefs": bindJsonAsync_screenConflictingEventDefs(handlers),
+        "screenInvalidInteractions": bindJsonAsync_screenInvalidInteractions(handlers),
+        "screenInvalidInteraction": bindJsonAsync_screenInvalidInteraction(handlers),
+        "screenInvalidXEvent": bindJsonAsync_screenInvalidXEvent(handlers),
+        "screenUnknownEventRef": bindJsonAsync_screenUnknownEventRef(handlers),
+        "publicEndpointPrivateRequest": bindJsonAsync_publicEndpointPrivateRequest(handlers),
+        "publicEndpointPrivateResponse": bindJsonAsync_publicEndpointPrivateResponse(handlers),
+        "publicEndpointPrivateParameter": bindJsonAsync_publicEndpointPrivateParameter(handlers),
+        "publicEndpointNonExportable": bindJsonAsync_publicEndpointNonExportable(handlers),
+        "publicEndpointComposition": bindJsonAsync_publicEndpointComposition(handlers),
+        "privateInRequired": bindJsonAsync_privateInRequired(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -3728,7 +6635,7 @@ export function typedView_privateInRequired(scope) {
     return __out;
 }
 
-export const digest = "sha256:e6abcdae714a07b91bb27f73ed407f5277068af3778a48c5c247275eff34fbe5";
+export const digest = "sha256:ed0f4e761eb8f2d658a1d42c8db76bfc469808082bf2669105964ae49939dcdc";
 export const className = "Lint";
 export const methods = [{"method":"findings","behavior":"findings","kind":"operation","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["document","nodes","parts"],"path":"contracts/micro-lint.contract.yaml#/behaviors/findings"},{"method":"screenMissingConst","behavior":"screenMissingConst","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenMissingConst"},{"method":"screenMissingName","behavior":"screenMissingName","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenMissingName"},{"method":"screenMissingOperationId","behavior":"screenMissingOperationId","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenMissingOperationId"},{"method":"screenDeprecatedEvents","behavior":"screenDeprecatedEvents","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenDeprecatedEvents"},{"method":"screenInvalidEvents","behavior":"screenInvalidEvents","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenInvalidEvents"},{"method":"screenInvalidEvent","behavior":"screenInvalidEvent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenInvalidEvent"},{"method":"screenConflictingEventDefs","behavior":"screenConflictingEventDefs","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenConflictingEventDefs"},{"method":"screenInvalidInteractions","behavior":"screenInvalidInteractions","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenInvalidInteractions"},{"method":"screenInvalidInteraction","behavior":"screenInvalidInteraction","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenInvalidInteraction"},{"method":"screenInvalidXEvent","behavior":"screenInvalidXEvent","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenInvalidXEvent"},{"method":"screenUnknownEventRef","behavior":"screenUnknownEventRef","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/screenUnknownEventRef"},{"method":"publicEndpointPrivateRequest","behavior":"publicEndpointPrivateRequest","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/publicEndpointPrivateRequest"},{"method":"publicEndpointPrivateResponse","behavior":"publicEndpointPrivateResponse","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/publicEndpointPrivateResponse"},{"method":"publicEndpointPrivateParameter","behavior":"publicEndpointPrivateParameter","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/publicEndpointPrivateParameter"},{"method":"publicEndpointNonExportable","behavior":"publicEndpointNonExportable","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/publicEndpointNonExportable"},{"method":"publicEndpointComposition","behavior":"publicEndpointComposition","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/publicEndpointComposition"},{"method":"privateInRequired","behavior":"privateInRequired","kind":"invariant","severity":"warning","effective":true,"definedIn":{"id":"micro.lint","version":"1.0.0","digest":"sha256:162b2d90e93b4eed1c7b922b4350d9022334ce2d51658d6c791f2cf8dfc394de"},"relations":["scan"],"path":"contracts/micro-lint.contract.yaml#/behaviors/privateInRequired"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Component",{"kind":"object","members":[["x-micro-contracts-node-at",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-published",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tags",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["Lint",{"kind":"object","members":[["operations",{"shape":{"kind":"array","element":{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["present",{"shape":{"kind":"value"},"optional":false}],["parameters",{"shape":{"kind":"array","element":{"kind":"array","element":{"kind":"value"}}},"optional":false}],["requestBody",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["responses",{"shape":{"kind":"array","element":{"kind":"object","members":[["statusCode",{"shape":{"kind":"value"},"optional":false}],["at",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}],["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}],["success",{"shape":{"kind":"object","members":[["body",{"shape":{"kind":"object","members":[["kind",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["event",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":false}]],"extends":[]},"optional":false}],["otherResponses",{"shape":{"kind":"array","element":{"kind":"object","members":[["json",{"shape":{"kind":"value"},"optional":false}],["schema",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}],["OpenApiDocument",{"kind":"object","members":[["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["info",{"shape":{"kind":"object","members":[["title",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["version",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["paths",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["responses",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["parameters",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["requestBodies",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}],["OpenApiNode",{"kind":"object","members":[["x-micro-contracts-node",{"shape":{"kind":"value"},"optional":false}],["x-micro-contracts-node-path",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-method",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-index",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-status",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-media",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-component",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-property",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-root",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-rest",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-file",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-node-at",{"shape":{"kind":"value"},"optional":true}],["get",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["post",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["put",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["patch",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["delete",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["parameters",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["parameter",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["requestBody",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["responses",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["$ref",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["in",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["content",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["schema",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-stream-event",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["propertyName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["format",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["contentEncoding",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["contentMediaType",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["nullable",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["properties",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["required",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["allOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["oneOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["anyOf",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["const",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["enum",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["items",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["operationId",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-service",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-method",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-published",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-non-exportable",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-private",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-id",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-const",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-screen-name",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-events",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-event",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-interactions",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["summary",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["description",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-back-navigation",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-view-model",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["security",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["params",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tags",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["schemas",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["url",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["Component$reached",{"kind":"object","members":[["reached",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":["Component"]}],["Lint$findings",{"kind":"object","members":[["findings",{"shape":{"kind":"array","element":{"kind":"object","members":[["code",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":["Lint"]}],["Self",{"kind":"ref","name":"Lint"}],["Edge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["CycleEdge",{"kind":"object","members":[["from",{"shape":{"kind":"value"},"optional":false}],["to",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}],["SchemaProblem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaLintFinding",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["code",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["SchemaProperty",{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["required",{"shape":{"kind":"value"},"optional":false}],["type",{"shape":{"kind":"ref","name":"WireValue"},"optional":false}],["enum",{"shape":{"kind":"array","element":{"kind":"ref","name":"WireValue"}},"optional":false}]],"extends":[]}]],"methods":[["Std.findCycle",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.cycleClosingEdges",{"params":[["edges",{"kind":"array","element":{"kind":"ref","name":"Edge"}}]],"result":{"kind":"array","element":{"kind":"ref","name":"CycleEdge"}}}],["Std.matches",{"params":[["value",{"kind":"value"}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.anyMatches",{"params":[["values",{"kind":"array","element":{"kind":"value"}}],["pattern",{"kind":"value"}]],"result":{"kind":"value"}}],["Std.schemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.metaSchemaProblems",{"params":[["schema",{"kind":"ref","name":"WireValue"}],["defaultDialect",{"kind":"value"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProblem"}}}],["Std.flattenAllOf",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"ref","name":"WireValue"}}],["Std.schemaLint",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaLintFinding"}}}],["Std.schemaProperties",{"params":[["schema",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"ref","name":"SchemaProperty"}}}],["Std.memberNames",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"array","element":{"kind":"value"}}}],["Std.jsonText",{"params":[["value",{"kind":"ref","name":"WireValue"}]],"result":{"kind":"value"}}],["Std.urlPathname",{"params":[["url",{"kind":"value"}]],"result":{"kind":"value"}}],["Lint.findings",{"params":[["self",{"kind":"ref","name":"Self"}],["document",{"kind":"array","element":{"kind":"ref","name":"OpenApiDocument"}}],["nodes",{"kind":"array","element":{"kind":"ref","name":"OpenApiNode"}}],["parts",{"kind":"array","element":{"kind":"ref","name":"Component$reached"}}]],"result":{"kind":"array","element":{"kind":"object","members":[["code",{"shape":{"kind":"value"},"optional":false}],["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}}],["Lint.screenMissingConst",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenMissingName",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenMissingOperationId",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenDeprecatedEvents",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenInvalidEvents",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenInvalidEvent",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenConflictingEventDefs",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenInvalidInteractions",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenInvalidInteraction",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenInvalidXEvent",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.screenUnknownEventRef",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.publicEndpointPrivateRequest",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.publicEndpointPrivateResponse",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.publicEndpointPrivateParameter",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.publicEndpointNonExportable",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.publicEndpointComposition",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}],["Lint.privateInRequired",{"params":[["self",{"kind":"ref","name":"Self"}],["scan",{"kind":"array","element":{"kind":"ref","name":"Lint$findings"}}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
@@ -3898,5 +6805,5 @@ __decorate([
 import { contractCheckValue, contractValidator } from "ssot-contracts/check";
 export const schema = {"type":"object","required":["operations"],"properties":{"operations":{"description":"The operations of the document, as the operation resolvedOperations of micro.openapi gives them.","type":"array","items":{"type":"object","required":["path","method","present","parameters","responses","body","success","otherResponses"],"properties":{"path":{"type":"string"},"method":{"type":"string"},"present":{"type":"boolean"},"parameters":{"type":"array","items":{"type":"array","items":{"type":"string"}}},"requestBody":{"type":["array","null"],"items":{"type":"string"}},"responses":{"type":"array","items":{"type":"object","required":["statusCode","at"],"properties":{"statusCode":{"type":"string"},"at":{"type":"array","items":{"type":"string"}}}}},"body":{"type":"object","required":["kind"],"properties":{"kind":{"type":"string"},"schema":{"type":["array","null"],"items":{"type":"string"}}}},"success":{"type":"object","required":["body"],"properties":{"body":{"type":"object","required":["kind"],"properties":{"kind":{"type":"string"},"schema":{"type":["array","null"],"items":{"type":"string"}},"event":{"type":["array","null"],"items":{"type":"string"}}}}}},"otherResponses":{"type":"array","items":{"type":"object","required":["json"],"properties":{"json":{"type":"boolean"},"schema":{"type":["array","null"],"items":{"type":"string"}}}}}}}}}};
 export const codes = {"screenMissingConst":"SCREEN_MISSING_CONST","screenMissingName":"SCREEN_MISSING_NAME","screenMissingOperationId":"SCREEN_MISSING_OPERATION_ID","screenDeprecatedEvents":"SCREEN_DEPRECATED_X_EVENTS","screenInvalidEvents":"SCREEN_INVALID_EVENTS","screenInvalidEvent":"SCREEN_INVALID_EVENT","screenConflictingEventDefs":"SCREEN_CONFLICTING_EVENT_DEFS","screenInvalidInteractions":"SCREEN_INVALID_INTERACTIONS","screenInvalidInteraction":"SCREEN_INVALID_INTERACTION","screenInvalidXEvent":"SCREEN_INVALID_X_EVENT","screenUnknownEventRef":"SCREEN_UNKNOWN_EVENT_REF","publicEndpointPrivateRequest":"PUBLIC_ENDPOINT_PRIVATE_REQUEST","publicEndpointPrivateResponse":"PUBLIC_ENDPOINT_PRIVATE_RESPONSE","publicEndpointPrivateParameter":"PUBLIC_ENDPOINT_PRIVATE_PARAMETER","publicEndpointNonExportable":"PUBLIC_ENDPOINT_NON_EXPORTABLE","publicEndpointComposition":"PUBLIC_ENDPOINT_COMPOSITION","privateInRequired":"PRIVATE_IN_REQUIRED"};
-export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
-export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
+export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bindJson }, codes });
+export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bindJson }, codes });

@@ -19,7 +19,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, conformResultToOutType, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -65,16 +65,55 @@ function slField(op, cur, seg) {
         throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
     return cur[seg];
 }
-const type$0 = { "arr": { "name": "Component", "obj": { "tags": { "opt": "value" }, "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-published": { "opt": "value" } } } };
-const type$1 = { "name": "Component", "obj": { "tags": { "opt": "value" }, "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-published": { "opt": "value" } } };
-const type$2 = "string";
+const type$0 = { "arr": "string" };
+const type$1 = { "arr": { "name": "Component", "obj": { "tags": { "opt": "value" }, "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-published": { "opt": "value" } } } };
+const type$2 = { "name": "Component", "obj": { "tags": { "opt": "value" }, "x-micro-contracts-node-at": { "opt": "string" }, "x-micro-contracts-published": { "opt": "value" } } };
+function cf$0(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$0, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i)));
+}
+function wj$1(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$2(e)) : v;
+}
+function wj$2(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["tags"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["x-micro-contracts-node-at"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["x-micro-contracts-published"];
+    const m2 = (e2 === undefined ? null : e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "tags":
+                out["tags"] = m0;
+                break;
+            case "x-micro-contracts-node-at":
+                out["x-micro-contracts-node-at"] = m1;
+                break;
+            case "x-micro-contracts-published":
+                out["x-micro-contracts-published"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "tags"))
+        out["tags"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-node-at"))
+        out["x-micro-contracts-node-at"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-published"))
+        out["x-micro-contracts-published"] = m2;
+    return out;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_reached(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "reaches"))
-        input = { ...input, "reaches": materializeAbsentOpt(input["reaches"], type$0) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$1) };
     let co$0;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "reaches");
@@ -85,18 +124,52 @@ function run_reached(input) {
         const el_n0 = over_n0[mi_n0];
         collected_n0.push(((co$0 = slField("ref", el_n0, "x-micro-contracts-node-at")) === null ? "" : co$0));
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$2, true);
+    const r_n0 = cf$0("n0", collected_n0, "result");
     return r_n0;
 }
 async function run_reached_async(input) {
     return run_reached(input);
 }
+function in_reached(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "reaches"))
+        input = { ...input, "reaches": materializeAbsentOpt(input["reaches"], type$1) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$2) };
+    return input;
+}
+function inJson_reached(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "reaches":
+                input["reaches"] = wj$1(v);
+                break;
+            case "self":
+                input["self"] = wj$2(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
 function bind_reached(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_reached({ ...input });
+    return (input = {}) => run_reached(in_reached({ ...input }));
 }
 function bindAsync_reached(_handlers) {
-    return (input = {}) => run_reached_async({ ...input });
+    return (input = {}) => run_reached_async(in_reached({ ...input }));
+}
+function bindJson_reached(_handlers) {
+    return (input = {}) => run_reached(inJson_reached(input));
+}
+function bindJsonAsync_reached(_handlers) {
+    return (input = {}) => run_reached_async(inJson_reached(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -118,6 +191,25 @@ export function bind(handlers) {
 export function bindAsync(handlers) {
     return {
         "reached": bindAsync_reached(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "reached": bindJson_reached(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "reached": bindJsonAsync_reached(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -142,7 +234,7 @@ export function typedView_reached(scope) {
     return __out;
 }
 
-export const digest = "sha256:ecb52d23bf3445b16e73e501d46a02850a4a5488b4db45b2d94997f1c191cf7e";
+export const digest = "sha256:6ed148fc15114e73eb0823ca099786242558210660a35f4f18c46b2b2a6b444c";
 export const className = "Component";
 export const methods = [{"method":"reached","behavior":"reached","kind":"operation","effective":true,"definedIn":{"id":"micro.component","version":"1.0.0","digest":"sha256:55246011437bd102bf6e59fc58aff49919eb7193822797baefadd9afd2ba1a28"},"relations":["reaches"],"path":"contracts/micro-component.contract.yaml#/behaviors/reached"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["Component",{"kind":"object","members":[["x-micro-contracts-node-at",{"shape":{"kind":"value"},"optional":true}],["x-micro-contracts-published",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["tags",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["Self",{"kind":"ref","name":"Component"}]],"methods":[["Component.reached",{"params":[["self",{"kind":"ref","name":"Self"}],["reaches",{"kind":"array","element":{"kind":"ref","name":"Component"}}]],"result":{"kind":"array","element":{"kind":"value"}}}]]};
@@ -154,5 +246,5 @@ export const leafClasses = (() => {
 import { contractCheckValue, contractValidator } from "ssot-contracts/check";
 export const schema = {"type":"object","properties":{"x-micro-contracts-node-at":{"type":"string","description":"The names of its position, joined by a line feed."},"x-micro-contracts-published":{},"tags":{}}};
 export const codes = {};
-export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
-export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
+export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bindJson }, codes });
+export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bindJson }, codes });

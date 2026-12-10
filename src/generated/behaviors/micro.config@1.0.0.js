@@ -19,7 +19,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -65,17 +65,1212 @@ function slField(op, cur, seg) {
         throw new ExprFailure("MISSING_PROP", `missing property .${seg}`);
     return cur[seg];
 }
-const type$0 = { "name": "MultiModuleConfig", "obj": { "defaults": { "opt": { "obj": { "contract": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "serviceTemplate": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "contractPublic": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "docs": { "opt": "value" }, "frontend": { "opt": { "obj": { "client": { "opt": "string" }, "docs": { "opt": "value" }, "output": { "opt": "string" }, "service": { "opt": "string" }, "shared": { "opt": "value" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } }, "outputs": { "opt": { "map": { "obj": { "condition": { "opt": "string" }, "config": { "opt": "value" }, "docs": { "opt": "value" }, "enabled": { "opt": "bool" }, "output": { "opt": "string" }, "overwrite": { "opt": "bool" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } } }, "overlays": { "opt": { "obj": { "collision": { "opt": "string" }, "docs": { "opt": "value" }, "shared": { "opt": { "arr": "string" } }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "server": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "routes": { "opt": "value" }, "servicesPath": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "docs": { "opt": "value" }, "modules": { "map": { "obj": { "contract": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "serviceTemplate": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "contractPublic": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "dependsOn": { "opt": { "arr": "string" } }, "docs": { "opt": "value" }, "frontend": { "opt": { "obj": { "client": { "opt": "string" }, "docs": { "opt": "value" }, "enabled": { "opt": "bool" }, "output": { "opt": "string" }, "service": { "opt": "string" }, "shared": { "opt": "value" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } }, "openapi": "string", "outputs": { "opt": { "map": { "obj": { "condition": { "opt": "string" }, "config": { "opt": "value" }, "docs": { "opt": "value" }, "enabled": { "opt": "bool" }, "output": { "opt": "string" }, "overwrite": { "opt": "bool" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } } }, "overlays": { "opt": { "arr": "string" } }, "screen": { "opt": "bool" }, "server": { "opt": { "obj": { "docs": { "opt": "value" }, "enabled": { "opt": "bool" }, "output": { "opt": "string" }, "routes": { "opt": "value" }, "servicesPath": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "sharedModuleName": { "opt": "value" }, "spec": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } };
+const type$0 = { "arr": { "obj": { "contractOutput": "string", "contractPublicOutput": "string", "dependsOn": { "opt": { "arr": "string" } }, "frontend": { "opt": { "obj": { "client": "string", "output": "string", "service": "string", "template": { "opt": "string" } } } }, "name": "string", "openapi": "string", "outputs": { "arr": { "obj": { "condition": "string", "config": { "opt": "value" }, "enabled": "bool", "id": "string", "output": "string", "overwrite": "bool", "template": "string" } } }, "overlayCollision": "string", "overlays": { "arr": "string" }, "screen": "bool", "server": { "opt": { "obj": { "output": "string", "servicesPath": "string", "template": { "opt": "string" } } } }, "serviceTemplate": { "opt": "string" } } } };
 const type$1 = { "obj": { "contractOutput": "string", "contractPublicOutput": "string", "dependsOn": { "opt": { "arr": "string" } }, "frontend": { "opt": { "obj": { "client": "string", "output": "string", "service": "string", "template": { "opt": "string" } } } }, "name": "string", "openapi": "string", "outputs": { "arr": { "obj": { "condition": "string", "config": { "opt": "value" }, "enabled": "bool", "id": "string", "output": "string", "overwrite": "bool", "template": "string" } } }, "overlayCollision": "string", "overlays": { "arr": "string" }, "screen": "bool", "server": { "opt": { "obj": { "output": "string", "servicesPath": "string", "template": { "opt": "string" } } } }, "serviceTemplate": { "opt": "string" } } };
-const type$2 = { "arr": { "obj": { "declared": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "dependsOn": { "opt": "value" }, "openapi": { "opt": "value" }, "x-micro-contracts-module": { "opt": "string" } } } };
-const type$3 = { "obj": { "dependencies": { "arr": "string" }, "name": "string", "named": { "arr": "string" }, "targets": { "arr": "string" } } };
-const type$4 = { "arr": "string" };
-const type$5 = { "obj": { "dependents": { "arr": "string" }, "ref": "string" } };
+const type$2 = "string";
+const type$3 = { "arr": "string" };
+const type$4 = { "obj": { "client": "string", "output": "string", "service": "string", "template": { "opt": "string" } } };
+const type$5 = { "arr": { "obj": { "condition": "string", "config": { "opt": "value" }, "enabled": "bool", "id": "string", "output": "string", "overwrite": "bool", "template": "string" } } };
+const type$6 = { "obj": { "condition": "string", "config": { "opt": "value" }, "enabled": "bool", "id": "string", "output": "string", "overwrite": "bool", "template": "string" } };
+const type$7 = "bool";
+const type$8 = { "obj": { "output": "string", "servicesPath": "string", "template": { "opt": "string" } } };
+const type$9 = { "arr": { "obj": { "dependencies": { "arr": "string" }, "name": "string", "named": { "arr": "string" }, "targets": { "arr": "string" } } } };
+const type$10 = { "obj": { "dependencies": { "arr": "string" }, "name": "string", "named": { "arr": "string" }, "targets": { "arr": "string" } } };
+const type$11 = { "arr": { "obj": { "dependents": { "arr": "string" }, "ref": "string" } } };
+const type$12 = { "obj": { "dependents": { "arr": "string" }, "ref": "string" } };
+const type$13 = { "name": "MultiModuleConfig", "obj": { "defaults": { "opt": { "obj": { "contract": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "serviceTemplate": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "contractPublic": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "docs": { "opt": "value" }, "frontend": { "opt": { "obj": { "client": { "opt": "string" }, "docs": { "opt": "value" }, "output": { "opt": "string" }, "service": { "opt": "string" }, "shared": { "opt": "value" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } }, "outputs": { "opt": { "map": { "obj": { "condition": { "opt": "string" }, "config": { "opt": "value" }, "docs": { "opt": "value" }, "enabled": { "opt": "bool" }, "output": { "opt": "string" }, "overwrite": { "opt": "bool" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } } }, "overlays": { "opt": { "obj": { "collision": { "opt": "string" }, "docs": { "opt": "value" }, "shared": { "opt": { "arr": "string" } }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "server": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "routes": { "opt": "value" }, "servicesPath": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "docs": { "opt": "value" }, "modules": { "map": { "obj": { "contract": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "serviceTemplate": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "contractPublic": { "opt": { "obj": { "docs": { "opt": "value" }, "output": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "dependsOn": { "opt": { "arr": "string" } }, "docs": { "opt": "value" }, "frontend": { "opt": { "obj": { "client": { "opt": "string" }, "docs": { "opt": "value" }, "enabled": { "opt": "bool" }, "output": { "opt": "string" }, "service": { "opt": "string" }, "shared": { "opt": "value" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } }, "openapi": "string", "outputs": { "opt": { "map": { "obj": { "condition": { "opt": "string" }, "config": { "opt": "value" }, "docs": { "opt": "value" }, "enabled": { "opt": "bool" }, "output": { "opt": "string" }, "overwrite": { "opt": "bool" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } } }, "overlays": { "opt": { "arr": "string" } }, "screen": { "opt": "bool" }, "server": { "opt": { "obj": { "docs": { "opt": "value" }, "enabled": { "opt": "bool" }, "output": { "opt": "string" }, "routes": { "opt": "value" }, "servicesPath": { "opt": "string" }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "template": { "opt": "string" }, "templates": { "opt": "value" } } } }, "sharedModuleName": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } } }, "sharedModuleName": { "opt": "value" }, "spec": { "opt": "value" }, "spectral": { "opt": "value" }, "templates": { "opt": "value" } } };
+const type$14 = { "arr": { "obj": { "declared": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "dependsOn": { "opt": "value" }, "openapi": { "opt": "value" }, "x-micro-contracts-module": { "opt": "string" } } } };
+function cf$0(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$0, v);
+    return v.map((e, i) => cf$1(n, e, f + "[" + i + "]"));
+}
+function cf$1(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$1, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11;
+    if (Object.prototype.hasOwnProperty.call(o, "contractOutput")) {
+        const e = o["contractOutput"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "contractOutput", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "contractOutput", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "contractPublicOutput")) {
+        const e = o["contractPublicOutput"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "contractPublicOutput", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "contractPublicOutput", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "dependsOn")) {
+        const e = o["dependsOn"];
+        m2 = (e === null ? null : cf$2(n, e, f + "." + "dependsOn"));
+    }
+    else
+        m2 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "frontend")) {
+        const e = o["frontend"];
+        m3 = (e === null ? null : cf$3(n, e, f + "." + "frontend"));
+    }
+    else
+        m3 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "name")) {
+        const e = o["name"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "name", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "name", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "openapi")) {
+        const e = o["openapi"];
+        m5 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "openapi", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "openapi", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "outputs")) {
+        const e = o["outputs"];
+        m6 = cf$4(n, e, f + "." + "outputs");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "outputs", type$5);
+    if (Object.prototype.hasOwnProperty.call(o, "overlayCollision")) {
+        const e = o["overlayCollision"];
+        m7 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "overlayCollision", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "overlayCollision", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "overlays")) {
+        const e = o["overlays"];
+        m8 = cf$2(n, e, f + "." + "overlays");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "overlays", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "screen")) {
+        const e = o["screen"];
+        m9 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "screen", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "screen", type$7);
+    if (Object.prototype.hasOwnProperty.call(o, "server")) {
+        const e = o["server"];
+        m10 = (e === null ? null : cf$6(n, e, f + "." + "server"));
+    }
+    else
+        m10 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "serviceTemplate")) {
+        const e = o["serviceTemplate"];
+        m11 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "serviceTemplate", true)));
+    }
+    else
+        m11 = null;
+    return { "contractOutput": m0, "contractPublicOutput": m1, "dependsOn": m2, "frontend": m3, "name": m4, "openapi": m5, "outputs": m6, "overlayCollision": m7, "overlays": m8, "screen": m9, "server": m10, "serviceTemplate": m11 };
+}
+function cf$2(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$3, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i, true)));
+}
+function cf$3(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$4, v);
+    const o = v;
+    let m0, m1, m2, m3;
+    if (Object.prototype.hasOwnProperty.call(o, "client")) {
+        const e = o["client"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "client", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "client", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "output")) {
+        const e = o["output"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "output", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "output", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "service")) {
+        const e = o["service"];
+        m2 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "service", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "service", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "template")) {
+        const e = o["template"];
+        m3 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "template", true)));
+    }
+    else
+        m3 = null;
+    return { "client": m0, "output": m1, "service": m2, "template": m3 };
+}
+function cf$4(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$5, v);
+    return v.map((e, i) => cf$5(n, e, f + "[" + i + "]"));
+}
+function cf$5(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$6, v);
+    const o = v;
+    let m0, m1, m2, m3, m4, m5, m6;
+    if (Object.prototype.hasOwnProperty.call(o, "condition")) {
+        const e = o["condition"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "condition", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "condition", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "config")) {
+        const e = o["config"];
+        m1 = e;
+    }
+    else
+        m1 = null;
+    if (Object.prototype.hasOwnProperty.call(o, "enabled")) {
+        const e = o["enabled"];
+        m2 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "enabled", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "enabled", type$7);
+    if (Object.prototype.hasOwnProperty.call(o, "id")) {
+        const e = o["id"];
+        m3 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "id", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "id", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "output")) {
+        const e = o["output"];
+        m4 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "output", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "output", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "overwrite")) {
+        const e = o["overwrite"];
+        m5 = (typeof e === "boolean" ? e : cgp.conformScalar(n, e, "bool", f, "overwrite", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "overwrite", type$7);
+    if (Object.prototype.hasOwnProperty.call(o, "template")) {
+        const e = o["template"];
+        m6 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "template", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "template", type$2);
+    return { "condition": m0, "config": m1, "enabled": m2, "id": m3, "output": m4, "overwrite": m5, "template": m6 };
+}
+function cf$6(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$8, v);
+    const o = v;
+    let m0, m1, m2;
+    if (Object.prototype.hasOwnProperty.call(o, "output")) {
+        const e = o["output"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "output", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "output", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "servicesPath")) {
+        const e = o["servicesPath"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "servicesPath", true));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "servicesPath", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "template")) {
+        const e = o["template"];
+        m2 = (e === null ? null : (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "template", true)));
+    }
+    else
+        m2 = null;
+    return { "output": m0, "servicesPath": m1, "template": m2 };
+}
+function cf$7(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$9, v);
+    return v.map((e, i) => cf$8(n, e, f + "[" + i + "]"));
+}
+function cf$8(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$10, v);
+    const o = v;
+    let m0, m1, m2, m3;
+    if (Object.prototype.hasOwnProperty.call(o, "dependencies")) {
+        const e = o["dependencies"];
+        m0 = cf$9(n, e, f + "." + "dependencies");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "dependencies", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "name")) {
+        const e = o["name"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "name"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "name", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "named")) {
+        const e = o["named"];
+        m2 = cf$9(n, e, f + "." + "named");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "named", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "targets")) {
+        const e = o["targets"];
+        m3 = cf$9(n, e, f + "." + "targets");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "targets", type$3);
+    return { "dependencies": m0, "name": m1, "named": m2, "targets": m3 };
+}
+function cf$9(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$3, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i)));
+}
+function cf$10(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$11, v);
+    return v.map((e, i) => cf$11(n, e, f + "[" + i + "]"));
+}
+function cf$11(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$12, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "dependents")) {
+        const e = o["dependents"];
+        m0 = cf$9(n, e, f + "." + "dependents");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "dependents", type$3);
+    if (Object.prototype.hasOwnProperty.call(o, "ref")) {
+        const e = o["ref"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "ref"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "ref", type$2);
+    return { "dependents": m0, "ref": m1 };
+}
+function wj$12(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["defaults"];
+    const m0 = wj$13(e0);
+    const e1 = o["docs"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["modules"];
+    const m2 = wj$22(e2);
+    const e3 = o["sharedModuleName"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["spec"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["spectral"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["templates"];
+    const m6 = (e6 === undefined ? null : e6);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "defaults":
+                out["defaults"] = m0;
+                break;
+            case "docs":
+                out["docs"] = m1;
+                break;
+            case "modules":
+                out["modules"] = m2;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m3;
+                break;
+            case "spec":
+                out["spec"] = m4;
+                break;
+            case "spectral":
+                out["spectral"] = m5;
+                break;
+            case "templates":
+                out["templates"] = m6;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "defaults"))
+        out["defaults"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "modules"))
+        out["modules"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "spec"))
+        out["spec"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m6;
+    return out;
+}
+function wj$13(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["contract"];
+    const m0 = wj$14(e0);
+    const e1 = o["contractPublic"];
+    const m1 = wj$15(e1);
+    const e2 = o["docs"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["frontend"];
+    const m3 = wj$16(e3);
+    const e4 = o["outputs"];
+    const m4 = wj$17(e4);
+    const e5 = o["overlays"];
+    const m5 = wj$19(e5);
+    const e6 = o["server"];
+    const m6 = wj$21(e6);
+    const e7 = o["sharedModuleName"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["spectral"];
+    const m8 = (e8 === undefined ? null : e8);
+    const e9 = o["templates"];
+    const m9 = (e9 === undefined ? null : e9);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "contract":
+                out["contract"] = m0;
+                break;
+            case "contractPublic":
+                out["contractPublic"] = m1;
+                break;
+            case "docs":
+                out["docs"] = m2;
+                break;
+            case "frontend":
+                out["frontend"] = m3;
+                break;
+            case "outputs":
+                out["outputs"] = m4;
+                break;
+            case "overlays":
+                out["overlays"] = m5;
+                break;
+            case "server":
+                out["server"] = m6;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m7;
+                break;
+            case "spectral":
+                out["spectral"] = m8;
+                break;
+            case "templates":
+                out["templates"] = m9;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "contract"))
+        out["contract"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "contractPublic"))
+        out["contractPublic"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "frontend"))
+        out["frontend"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "outputs"))
+        out["outputs"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "overlays"))
+        out["overlays"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "server"))
+        out["server"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m9;
+    return out;
+}
+function wj$14(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["docs"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["output"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["serviceTemplate"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["sharedModuleName"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["spectral"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["templates"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "docs":
+                out["docs"] = m0;
+                break;
+            case "output":
+                out["output"] = m1;
+                break;
+            case "serviceTemplate":
+                out["serviceTemplate"] = m2;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m3;
+                break;
+            case "spectral":
+                out["spectral"] = m4;
+                break;
+            case "templates":
+                out["templates"] = m5;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "output"))
+        out["output"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "serviceTemplate"))
+        out["serviceTemplate"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m5;
+    return out;
+}
+function wj$15(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["docs"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["output"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["sharedModuleName"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["spectral"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["templates"];
+    const m4 = (e4 === undefined ? null : e4);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "docs":
+                out["docs"] = m0;
+                break;
+            case "output":
+                out["output"] = m1;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m2;
+                break;
+            case "spectral":
+                out["spectral"] = m3;
+                break;
+            case "templates":
+                out["templates"] = m4;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "output"))
+        out["output"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m4;
+    return out;
+}
+function wj$16(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["client"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["docs"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["output"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["service"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["shared"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["sharedModuleName"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["spectral"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["template"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["templates"];
+    const m8 = (e8 === undefined ? null : e8);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "client":
+                out["client"] = m0;
+                break;
+            case "docs":
+                out["docs"] = m1;
+                break;
+            case "output":
+                out["output"] = m2;
+                break;
+            case "service":
+                out["service"] = m3;
+                break;
+            case "shared":
+                out["shared"] = m4;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m5;
+                break;
+            case "spectral":
+                out["spectral"] = m6;
+                break;
+            case "template":
+                out["template"] = m7;
+                break;
+            case "templates":
+                out["templates"] = m8;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "client"))
+        out["client"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "output"))
+        out["output"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "service"))
+        out["service"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "shared"))
+        out["shared"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "template"))
+        out["template"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m8;
+    return out;
+}
+function wj$17(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    for (const k of Object.keys(o)) {
+        const e = o[k];
+        const x = wj$18(e);
+        if (k === "__proto__")
+            Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+        else
+            out[k] = x;
+    }
+    return out;
+}
+function wj$18(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["condition"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["config"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["docs"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["enabled"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["output"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["overwrite"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["sharedModuleName"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["spectral"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["template"];
+    const m8 = (e8 === undefined ? null : e8);
+    const e9 = o["templates"];
+    const m9 = (e9 === undefined ? null : e9);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "condition":
+                out["condition"] = m0;
+                break;
+            case "config":
+                out["config"] = m1;
+                break;
+            case "docs":
+                out["docs"] = m2;
+                break;
+            case "enabled":
+                out["enabled"] = m3;
+                break;
+            case "output":
+                out["output"] = m4;
+                break;
+            case "overwrite":
+                out["overwrite"] = m5;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m6;
+                break;
+            case "spectral":
+                out["spectral"] = m7;
+                break;
+            case "template":
+                out["template"] = m8;
+                break;
+            case "templates":
+                out["templates"] = m9;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "condition"))
+        out["condition"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "config"))
+        out["config"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "enabled"))
+        out["enabled"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "output"))
+        out["output"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "overwrite"))
+        out["overwrite"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "template"))
+        out["template"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m9;
+    return out;
+}
+function wj$19(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["collision"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["docs"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["shared"];
+    const m2 = wj$20(e2);
+    const e3 = o["sharedModuleName"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["spectral"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["templates"];
+    const m5 = (e5 === undefined ? null : e5);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "collision":
+                out["collision"] = m0;
+                break;
+            case "docs":
+                out["docs"] = m1;
+                break;
+            case "shared":
+                out["shared"] = m2;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m3;
+                break;
+            case "spectral":
+                out["spectral"] = m4;
+                break;
+            case "templates":
+                out["templates"] = m5;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "collision"))
+        out["collision"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "shared"))
+        out["shared"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m5;
+    return out;
+}
+function wj$20(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
+}
+function wj$21(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["docs"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["output"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["routes"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["servicesPath"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["sharedModuleName"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["spectral"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["template"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["templates"];
+    const m7 = (e7 === undefined ? null : e7);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "docs":
+                out["docs"] = m0;
+                break;
+            case "output":
+                out["output"] = m1;
+                break;
+            case "routes":
+                out["routes"] = m2;
+                break;
+            case "servicesPath":
+                out["servicesPath"] = m3;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m4;
+                break;
+            case "spectral":
+                out["spectral"] = m5;
+                break;
+            case "template":
+                out["template"] = m6;
+                break;
+            case "templates":
+                out["templates"] = m7;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "output"))
+        out["output"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "routes"))
+        out["routes"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "servicesPath"))
+        out["servicesPath"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "template"))
+        out["template"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m7;
+    return out;
+}
+function wj$22(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    for (const k of Object.keys(o)) {
+        const e = o[k];
+        const x = wj$23(e);
+        if (k === "__proto__")
+            Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+        else
+            out[k] = x;
+    }
+    return out;
+}
+function wj$23(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["contract"];
+    const m0 = wj$14(e0);
+    const e1 = o["contractPublic"];
+    const m1 = wj$15(e1);
+    const e2 = o["dependsOn"];
+    const m2 = wj$20(e2);
+    const e3 = o["docs"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["frontend"];
+    const m4 = wj$24(e4);
+    const e5 = o["openapi"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["outputs"];
+    const m6 = wj$17(e6);
+    const e7 = o["overlays"];
+    const m7 = wj$20(e7);
+    const e8 = o["screen"];
+    const m8 = (e8 === undefined ? null : e8);
+    const e9 = o["server"];
+    const m9 = wj$25(e9);
+    const e10 = o["sharedModuleName"];
+    const m10 = (e10 === undefined ? null : e10);
+    const e11 = o["spectral"];
+    const m11 = (e11 === undefined ? null : e11);
+    const e12 = o["templates"];
+    const m12 = (e12 === undefined ? null : e12);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "contract":
+                out["contract"] = m0;
+                break;
+            case "contractPublic":
+                out["contractPublic"] = m1;
+                break;
+            case "dependsOn":
+                out["dependsOn"] = m2;
+                break;
+            case "docs":
+                out["docs"] = m3;
+                break;
+            case "frontend":
+                out["frontend"] = m4;
+                break;
+            case "openapi":
+                out["openapi"] = m5;
+                break;
+            case "outputs":
+                out["outputs"] = m6;
+                break;
+            case "overlays":
+                out["overlays"] = m7;
+                break;
+            case "screen":
+                out["screen"] = m8;
+                break;
+            case "server":
+                out["server"] = m9;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m10;
+                break;
+            case "spectral":
+                out["spectral"] = m11;
+                break;
+            case "templates":
+                out["templates"] = m12;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "contract"))
+        out["contract"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "contractPublic"))
+        out["contractPublic"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "dependsOn"))
+        out["dependsOn"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "frontend"))
+        out["frontend"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "openapi"))
+        out["openapi"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "outputs"))
+        out["outputs"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "overlays"))
+        out["overlays"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "screen"))
+        out["screen"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "server"))
+        out["server"] = m9;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m10;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m11;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m12;
+    return out;
+}
+function wj$24(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["client"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["docs"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["enabled"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["output"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["service"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["shared"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["sharedModuleName"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["spectral"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["template"];
+    const m8 = (e8 === undefined ? null : e8);
+    const e9 = o["templates"];
+    const m9 = (e9 === undefined ? null : e9);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "client":
+                out["client"] = m0;
+                break;
+            case "docs":
+                out["docs"] = m1;
+                break;
+            case "enabled":
+                out["enabled"] = m2;
+                break;
+            case "output":
+                out["output"] = m3;
+                break;
+            case "service":
+                out["service"] = m4;
+                break;
+            case "shared":
+                out["shared"] = m5;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m6;
+                break;
+            case "spectral":
+                out["spectral"] = m7;
+                break;
+            case "template":
+                out["template"] = m8;
+                break;
+            case "templates":
+                out["templates"] = m9;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "client"))
+        out["client"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "enabled"))
+        out["enabled"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "output"))
+        out["output"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "service"))
+        out["service"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "shared"))
+        out["shared"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "template"))
+        out["template"] = m8;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m9;
+    return out;
+}
+function wj$25(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["docs"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["enabled"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["output"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["routes"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["servicesPath"];
+    const m4 = (e4 === undefined ? null : e4);
+    const e5 = o["sharedModuleName"];
+    const m5 = (e5 === undefined ? null : e5);
+    const e6 = o["spectral"];
+    const m6 = (e6 === undefined ? null : e6);
+    const e7 = o["template"];
+    const m7 = (e7 === undefined ? null : e7);
+    const e8 = o["templates"];
+    const m8 = (e8 === undefined ? null : e8);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "docs":
+                out["docs"] = m0;
+                break;
+            case "enabled":
+                out["enabled"] = m1;
+                break;
+            case "output":
+                out["output"] = m2;
+                break;
+            case "routes":
+                out["routes"] = m3;
+                break;
+            case "servicesPath":
+                out["servicesPath"] = m4;
+                break;
+            case "sharedModuleName":
+                out["sharedModuleName"] = m5;
+                break;
+            case "spectral":
+                out["spectral"] = m6;
+                break;
+            case "template":
+                out["template"] = m7;
+                break;
+            case "templates":
+                out["templates"] = m8;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "docs"))
+        out["docs"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "enabled"))
+        out["enabled"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "output"))
+        out["output"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "routes"))
+        out["routes"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "servicesPath"))
+        out["servicesPath"] = m4;
+    if (!Object.prototype.hasOwnProperty.call(o, "sharedModuleName"))
+        out["sharedModuleName"] = m5;
+    if (!Object.prototype.hasOwnProperty.call(o, "spectral"))
+        out["spectral"] = m6;
+    if (!Object.prototype.hasOwnProperty.call(o, "template"))
+        out["template"] = m7;
+    if (!Object.prototype.hasOwnProperty.call(o, "templates"))
+        out["templates"] = m8;
+    return out;
+}
+function wj$26(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$27(e)) : v;
+}
+function wj$27(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["declared"];
+    const m0 = wj$28(e0);
+    const e1 = o["dependsOn"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["openapi"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["x-micro-contracts-module"];
+    const m3 = (e3 === undefined ? null : e3);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "declared":
+                out["declared"] = m0;
+                break;
+            case "dependsOn":
+                out["dependsOn"] = m1;
+                break;
+            case "openapi":
+                out["openapi"] = m2;
+                break;
+            case "x-micro-contracts-module":
+                out["x-micro-contracts-module"] = m3;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "declared"))
+        out["declared"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "dependsOn"))
+        out["dependsOn"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "openapi"))
+        out["openapi"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-module"))
+        out["x-micro-contracts-module"] = m3;
+    return out;
+}
+function wj$28(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$29(e)) : v;
+}
+function wj$29(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["method"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["module"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["raw"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["service"];
+    const m3 = (e3 === undefined ? null : e3);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "method":
+                out["method"] = m0;
+                break;
+            case "module":
+                out["module"] = m1;
+                break;
+            case "raw":
+                out["raw"] = m2;
+                break;
+            case "service":
+                out["service"] = m3;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "method"))
+        out["method"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "module"))
+        out["module"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "raw"))
+        out["raw"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "service"))
+        out["service"] = m3;
+    return out;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_resolvedModules(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0, co$1, co$2, co$3, co$4, co$5, co$6, co$7, co$8, co$9, co$10, co$11, co$12, co$13, co$14, co$15, co$16, co$17, co$18, co$19, co$20;
     // ── op 'n0' (map undefined) ──
     const over_n0 = cgp.keys(slField("ref", slBind(input, "self"), "modules"));
@@ -88,18 +1283,13 @@ function run_resolvedModules(input) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
             } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[({ "condition": ((co$10 = cgp.get(cgp.at(((co$11 = slField("ref", co$2, "outputs")) === null ? ({}) : co$11), __fe0), "condition")) === null ? "always" : co$10), "config": cgp.get(cgp.at(((co$12 = slField("ref", co$2, "outputs")) === null ? ({}) : co$12), __fe0), "config"), "enabled": true, "id": __fe0, "output": ((co$13 = cgp.get(cgp.at(((co$14 = slField("ref", co$2, "outputs")) === null ? ({}) : co$14), __fe0), "output")) === null ? "" : co$13), "overwrite": cgp.ne(cgp.get(cgp.at(((co$15 = slField("ref", co$2, "outputs")) === null ? ({}) : co$15), __fe0), "overwrite"), false), "template": ((co$16 = cgp.get(cgp.at(((co$17 = slField("ref", co$2, "outputs")) === null ? ({}) : co$17), __fe0), "template")) === null ? "" : co$16) })]]); }), "overlayCollision": co$1, "overlays": ((co$18 = slField("ref", co$2, "overlays")) === null ? [] : co$18), "screen": cgp.eq(slField("ref", co$2, "screen"), true), "server": (((slField("ref", co$2, "server") === null) || cgp.eq(slField("refOpt", slField("refOpt", co$2, "server"), "enabled"), false)) ? null : ({ "output": ((co$19 = slField("refOpt", slField("refOpt", co$2, "server"), "output")) === null ? "" : co$19), "servicesPath": ((co$20 = slField("refOpt", slField("refOpt", co$2, "server"), "servicesPath")) === null ? "" : co$20), "template": slField("refOpt", slField("refOpt", co$2, "server"), "template") })), "serviceTemplate": slField("refOpt", slField("refOpt", co$2, "contract"), "serviceTemplate") }))));
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$1, true, true);
+    const r_n0 = cf$0("n0", collected_n0, "result");
     return r_n0;
 }
 async function run_resolvedModules_async(input) {
     return run_resolvedModules(input);
 }
 function run_dependencies(input) {
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "dependencyModules"))
-        input = { ...input, "dependencyModules": materializeAbsentOpt(input["dependencyModules"], type$2) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$0) };
     let co$0, co$1, co$2;
     // ── op 'n0' (map undefined) ──
     const over_n0 = slBind(input, "dependencyModules");
@@ -112,11 +1302,11 @@ function run_dependencies(input) {
                 cgp.arrAppend(__fa0, [[slField("ref", __fe0, "module")]]);
             } }) })));
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$3, true);
+    const r_n0 = cf$7("n0", collected_n0, "result");
     // ── op 'n1' (expr) ──
-    const r_n1 = conformResultToOutType("n1", cgp.fold([], r_n0, (__fa0, __fe0) => cgp.foldAppend(__fa0, cgp.arrConcat([slField("ref", __fe0, "named"), slField("ref", __fe0, "dependencies")]), (__fa1, __fe1) => { if (cgp.includes(__fa1, __fe1) === false) {
+    const r_n1 = cf$9("n1", cgp.fold([], r_n0, (__fa0, __fe0) => cgp.foldAppend(__fa0, cgp.arrConcat([slField("ref", __fe0, "named"), slField("ref", __fe0, "dependencies")]), (__fa1, __fe1) => { if (cgp.includes(__fa1, __fe1) === false) {
         cgp.arrAppend(__fa1, [[__fe1]]);
-    } })), type$4, false);
+    } })), "result");
     // ── op 'n3' (map undefined) ──
     const over_n3 = r_n0;
     if (!Array.isArray(over_n3))
@@ -138,25 +1328,88 @@ function run_dependencies(input) {
                 cgp.arrAppend(__fa1, [[__fe1]]);
             } }), (__fa0, __fe0) => { cgp.arrAppend(__fa0, [[slField("ref", __fe0, "name")]]); }), "ref": el_n2 }));
     }
-    const r_n2 = conformResultToOutType("n2", collected_n2, type$5, true);
+    const r_n2 = cf$10("n2", collected_n2, "result");
     return ({ "modules": r_n3, "references": r_n2 });
 }
 async function run_dependencies_async(input) {
     return run_dependencies(input);
 }
+function in_resolvedModules(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$13) };
+    return input;
+}
+function inJson_resolvedModules(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "self":
+                input["self"] = wj$12(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
 function bind_resolvedModules(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_resolvedModules({ ...input });
+    return (input = {}) => run_resolvedModules(in_resolvedModules({ ...input }));
 }
 function bindAsync_resolvedModules(_handlers) {
-    return (input = {}) => run_resolvedModules_async({ ...input });
+    return (input = {}) => run_resolvedModules_async(in_resolvedModules({ ...input }));
+}
+function bindJson_resolvedModules(_handlers) {
+    return (input = {}) => run_resolvedModules(inJson_resolvedModules(input));
+}
+function bindJsonAsync_resolvedModules(_handlers) {
+    return (input = {}) => run_resolvedModules_async(inJson_resolvedModules(input));
+}
+function in_dependencies(input) {
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "dependencyModules"))
+        input = { ...input, "dependencyModules": materializeAbsentOpt(input["dependencyModules"], type$14) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$13) };
+    return input;
+}
+function inJson_dependencies(json) {
+    const input = {};
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "dependencyModules":
+                input["dependencyModules"] = wj$26(v);
+                break;
+            case "self":
+                input["self"] = wj$12(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_dependencies(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_dependencies({ ...input });
+    return (input = {}) => run_dependencies(in_dependencies({ ...input }));
 }
 function bindAsync_dependencies(_handlers) {
-    return (input = {}) => run_dependencies_async({ ...input });
+    return (input = {}) => run_dependencies_async(in_dependencies({ ...input }));
+}
+function bindJson_dependencies(_handlers) {
+    return (input = {}) => run_dependencies(inJson_dependencies(input));
+}
+function bindJsonAsync_dependencies(_handlers) {
+    return (input = {}) => run_dependencies_async(inJson_dependencies(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -180,6 +1433,27 @@ export function bindAsync(handlers) {
     return {
         "resolvedModules": bindAsync_resolvedModules(handlers),
         "dependencies": bindAsync_dependencies(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "resolvedModules": bindJson_resolvedModules(handlers),
+        "dependencies": bindJson_dependencies(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "resolvedModules": bindJsonAsync_resolvedModules(handlers),
+        "dependencies": bindJsonAsync_dependencies(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -208,7 +1482,7 @@ export function typedView_dependencies(scope) {
     return __out;
 }
 
-export const digest = "sha256:05b0147db909ca691a09f2d1b06bec550562173a49ae22f68a9891e0e39ab20d";
+export const digest = "sha256:76ec2ff70afba1c57bae114e5a634f0697d060a99bbe868f3daf86e156011380";
 export const className = "MultiModuleConfig";
 export const methods = [{"method":"resolvedModules","behavior":"resolvedModules","kind":"operation","effective":true,"definedIn":{"id":"micro.config","version":"1.0.0","digest":"sha256:0b66db85086eda76a187a3ebd23bb8cfa89c6ac098cbdb117b404d9838eb19b7"},"relations":[],"path":"contracts/micro-config.contract.yaml#/behaviors/resolvedModules"},{"method":"dependencies","behavior":"dependencies","kind":"operation","effective":true,"definedIn":{"id":"micro.config","version":"1.0.0","digest":"sha256:0b66db85086eda76a187a3ebd23bb8cfa89c6ac098cbdb117b404d9838eb19b7"},"relations":["dependencyModules"],"path":"contracts/micro-config.contract.yaml#/behaviors/dependencies"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ModuleDependencies",{"kind":"object","members":[["x-micro-contracts-module",{"shape":{"kind":"value"},"optional":true}],["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["dependsOn",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["MultiModuleConfig",{"kind":"object","members":[["defaults",{"shape":{"kind":"object","members":[["contract",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["serviceTemplate",{"shape":{"kind":"value"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["contractPublic",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["server",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["template",{"shape":{"kind":"value"},"optional":true}],["servicesPath",{"shape":{"kind":"value"},"optional":true}],["routes",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["frontend",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["template",{"shape":{"kind":"value"},"optional":true}],["client",{"shape":{"kind":"value"},"optional":true}],["service",{"shape":{"kind":"value"},"optional":true}],["shared",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["overlays",{"shape":{"kind":"object","members":[["shared",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["collision",{"shape":{"kind":"value"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["outputs",{"shape":{"kind":"record","value":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["template",{"shape":{"kind":"value"},"optional":true}],["overwrite",{"shape":{"kind":"value"},"optional":true}],["condition",{"shape":{"kind":"value"},"optional":true}],["enabled",{"shape":{"kind":"value"},"optional":true}],["config",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["modules",{"shape":{"kind":"record","value":{"kind":"object","members":[["openapi",{"shape":{"kind":"value"},"optional":false}],["screen",{"shape":{"kind":"value"},"optional":true}],["contract",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["serviceTemplate",{"shape":{"kind":"value"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["contractPublic",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["server",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["template",{"shape":{"kind":"value"},"optional":true}],["servicesPath",{"shape":{"kind":"value"},"optional":true}],["enabled",{"shape":{"kind":"value"},"optional":true}],["routes",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["frontend",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["template",{"shape":{"kind":"value"},"optional":true}],["client",{"shape":{"kind":"value"},"optional":true}],["service",{"shape":{"kind":"value"},"optional":true}],["enabled",{"shape":{"kind":"value"},"optional":true}],["shared",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}],["overlays",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["outputs",{"shape":{"kind":"record","value":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":true}],["template",{"shape":{"kind":"value"},"optional":true}],["overwrite",{"shape":{"kind":"value"},"optional":true}],["condition",{"shape":{"kind":"value"},"optional":true}],["enabled",{"shape":{"kind":"value"},"optional":true}],["config",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}},"optional":true}],["dependsOn",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}},"optional":false}],["spec",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["docs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["spectral",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["sharedModuleName",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["templates",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["ModuleDependencies$declared",{"kind":"object","members":[["declared",{"shape":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":["ModuleDependencies"]}],["Self",{"kind":"ref","name":"MultiModuleConfig"}]],"methods":[["MultiModuleConfig.resolvedModules",{"params":[["self",{"kind":"ref","name":"Self"}]],"result":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["openapi",{"shape":{"kind":"value"},"optional":false}],["screen",{"shape":{"kind":"value"},"optional":false}],["contractOutput",{"shape":{"kind":"value"},"optional":false}],["contractPublicOutput",{"shape":{"kind":"value"},"optional":false}],["serviceTemplate",{"shape":{"kind":"value"},"optional":true}],["server",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":false}],["servicesPath",{"shape":{"kind":"value"},"optional":false}],["template",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["frontend",{"shape":{"kind":"object","members":[["output",{"shape":{"kind":"value"},"optional":false}],["client",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["template",{"shape":{"kind":"value"},"optional":true}]],"extends":[]},"optional":false}],["overlays",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["overlayCollision",{"shape":{"kind":"value"},"optional":false}],["outputs",{"shape":{"kind":"array","element":{"kind":"object","members":[["id",{"shape":{"kind":"value"},"optional":false}],["output",{"shape":{"kind":"value"},"optional":false}],["template",{"shape":{"kind":"value"},"optional":false}],["overwrite",{"shape":{"kind":"value"},"optional":false}],["condition",{"shape":{"kind":"value"},"optional":false}],["enabled",{"shape":{"kind":"value"},"optional":false}],["config",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}},"optional":false}],["dependsOn",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]}}}],["MultiModuleConfig.dependencies",{"params":[["self",{"kind":"ref","name":"Self"}],["dependencyModules",{"kind":"array","element":{"kind":"ref","name":"ModuleDependencies$declared"}}]],"result":{"kind":"object","members":[["modules",{"shape":{"kind":"array","element":{"kind":"object","members":[["name",{"shape":{"kind":"value"},"optional":false}],["dependencies",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}],["targets",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}],["references",{"shape":{"kind":"array","element":{"kind":"object","members":[["ref",{"shape":{"kind":"value"},"optional":false}],["dependents",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}}]]};
@@ -220,5 +1494,5 @@ export const leafClasses = (() => {
 import { contractCheckValue, contractValidator } from "ssot-contracts/check";
 export const schema = {"type":"object","properties":{"defaults":{"type":"object","description":"Settings of every module; a module overrides them.","properties":{"contract":{"type":"object","properties":{"output":{"type":"string","default":"packages/contract/{module}","description":"Output directory of the contract package (supports {module})."},"serviceTemplate":{"type":"string","description":"Handlebars template of the service interfaces."},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}},"contractPublic":{"type":"object","properties":{"output":{"type":"string","default":"packages/contract-published/{module}","description":"Output directory of the public contract package (supports {module})."},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}},"server":{"type":"object","description":"Server routes generation (legacy) under defaults.","properties":{"output":{"type":"string","description":"Output file of the generated routes (supports {module})."},"template":{"type":"string","description":"Handlebars template of the routes file."},"servicesPath":{"type":"string","description":"Path to the services object in Fastify (supports {module})."},"routes":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"the file name is part of server.output (e.g. server/src/{{module}}/routes.generated.ts)"}},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}},"frontend":{"type":"object","description":"Frontend client generation (legacy) under defaults.","properties":{"output":{"type":"string","description":"Output directory of the client files (supports {module})."},"template":{"type":"string","description":"Handlebars template of the client file."},"client":{"type":"string","description":"Client file name."},"service":{"type":"string","description":"Service re-exports file name."},"shared":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"no longer generated; declare an entry under outputs instead"}},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}},"overlays":{"type":"object","description":"The overlays of every module.","properties":{"shared":{"type":"array","items":{"type":"string"},"description":"Overlay files applied to every module, before the module's own."},"collision":{"enum":["error","warn","last-wins"],"description":"What two overlays injecting the same parameter or response do."},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}},"outputs":{"type":"object","description":"The generated files by ID.","additionalProperties":{"type":"object","description":"A file generated from a template, for each module.","properties":{"output":{"type":"string","description":"Output file (supports {module})."},"template":{"type":"string","description":"Handlebars template."},"overwrite":{"type":"boolean","default":true,"description":"Whether an existing file is overwritten."},"condition":{"enum":["hasPublicEndpoints","hasOverlays","always"],"default":"always","description":"When the file is generated."},"enabled":{"type":"boolean","default":true,"description":"Whether the file is generated."},"config":{"type":"object","description":"Values the template reads; free-form.","default":{}},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}}},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}},"modules":{"type":"object","description":"The modules by name.","additionalProperties":{"type":"object","description":"A module, what it overrides of the defaults and its OpenAPI document.","properties":{"openapi":{"type":"string","description":"Path to the OpenAPI document of the module."},"screen":{"type":"boolean","description":"Whether the document is a screen spec (x-screen-* extensions)."},"contract":{"type":"object","properties":{"output":{"type":"string","default":"packages/contract/{module}","description":"Output directory of the contract package (supports {module})."},"serviceTemplate":{"type":"string","description":"Handlebars template of the service interfaces."},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"},"default":{}},"contractPublic":{"type":"object","properties":{"output":{"type":"string","default":"packages/contract-published/{module}","description":"Output directory of the public contract package (supports {module})."},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"},"default":{}},"server":{"type":"object","description":"Server routes generation (legacy) of a module; enabled false disables it.","properties":{"output":{"type":"string","default":"server/src/{module}/routes.generated.ts","description":"Output file of the generated routes (supports {module})."},"template":{"type":"string","description":"Handlebars template of the routes file."},"servicesPath":{"type":"string","default":"fastify.services.{module}","description":"Path to the services object in Fastify (supports {module})."},"enabled":{"type":"boolean","description":"Whether the module generates the routes."},"routes":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"the file name is part of server.output (e.g. server/src/{{module}}/routes.generated.ts)"}},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}},"frontend":{"type":"object","description":"Frontend client generation (legacy) of a module; enabled false disables it.","properties":{"output":{"type":"string","default":"frontend/src/{module}","description":"Output directory of the client files (supports {module})."},"template":{"type":"string","description":"Handlebars template of the client file."},"client":{"type":"string","default":"api.generated.ts","description":"Client file name."},"service":{"type":"string","default":"service.generated.ts","description":"Service re-exports file name."},"enabled":{"type":"boolean","description":"Whether the module generates the client."},"shared":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"no longer generated; declare an entry under outputs instead"}},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}},"overlays":{"default":[],"type":"array","items":{"type":"string"},"description":"Overlay files of the module, applied after the shared ones."},"outputs":{"type":"object","description":"The generated files by ID.","additionalProperties":{"type":"object","description":"A file generated from a template, for each module.","properties":{"output":{"type":"string","description":"Output file (supports {module})."},"template":{"type":"string","description":"Handlebars template."},"overwrite":{"type":"boolean","default":true,"description":"Whether an existing file is overwritten."},"condition":{"enum":["hasPublicEndpoints","hasOverlays","always"],"default":"always","description":"When the file is generated."},"enabled":{"type":"boolean","default":true,"description":"Whether the file is generated."},"config":{"type":"object","description":"Values the template reads; free-form.","default":{}},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}}},"dependsOn":{"type":"array","items":{"type":"string"},"description":"The operations of other modules the module depends on, as <module>.<service>.<method>."},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"required":["openapi"],"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}}},"spec":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect; module spec paths come from modules.<name>.openapi"}},"docs":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"documentation generation was removed; run @redocly/cli against the generated spec"}},"spectral":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"declare a lint command (e.g. npx @redocly/cli lint {{files}}) under checks in guardrails.yaml"}},"sharedModuleName":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"never had an effect"}},"templates":{"not":{},"x-ssot-violation":{"keyword":"not","code":"removed-key","message":"use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate"}}},"required":["modules"],"additionalProperties":false,"x-ssot-violation":{"keyword":"false","code":"unknown-key"}};
 export const codes = {};
-export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
-export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
+export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bindJson }, codes });
+export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bindJson }, codes });

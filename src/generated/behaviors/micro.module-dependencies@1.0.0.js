@@ -19,7 +19,7 @@
 // EXPECTED_SPEC_VERSIONS + COMPONENT_NAMES. The IR fingerprint is a BUILD-TIME return on
 // GenerateResult.fingerprint (NOT baked into the module, 0.5.0); the fail-closed skew gate
 // lives on the consumer/build side (compare it against the fingerprint of the live IR).
-import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, conformResultToOutType, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
+import { SPEC_VERSIONS, BehaviorFailure, ExprFailure, codegenPrimitives as cgp, materializeAbsentOpt } from "ssot-contracts/bc-runtime";
 /** Spec versions baked at generation time (fail-closed constant comparison at load). */
 export const EXPECTED_SPEC_VERSIONS = { behavior: 6, expression: 2, plan: 1 };
 /** Component names exposed by bind(), in IR declaration order. */
@@ -67,32 +67,368 @@ function slField(op, cur, seg) {
 }
 const i64$0 = BigInt("0");
 const i64$1 = BigInt("1");
-const type$0 = { "opt": { "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "declaredDependencies": { "obj": { "all": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "info": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "operations": { "arr": { "obj": { "dependencies": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "operationId": "string" } } } } }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } } } } };
-const type$1 = { "name": "ModuleDependencies", "obj": { "dependsOn": { "opt": "value" }, "openapi": { "opt": "value" }, "x-micro-contracts-module": { "opt": "string" } } };
-const type$2 = "string";
-const type$3 = { "obj": { "i": "int", "items": { "arr": { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } } } } };
+const type$0 = { "arr": "string" };
+const type$1 = { "obj": { "i": "int", "items": { "arr": { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } } } } };
+const type$2 = "int";
+const type$3 = { "arr": { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } } };
+const type$4 = { "name": "VerdictItem", "obj": { "path": "string", "reason": "string" } };
+const type$5 = "string";
+const type$6 = { "opt": { "obj": { "components": { "opt": { "obj": { "parameters": { "opt": { "map": "value" } }, "requestBodies": { "opt": { "map": "value" } }, "responses": { "opt": { "map": "value" } }, "schemas": { "opt": { "map": "value" } }, "x-event-defs": { "opt": "value" } } } }, "declaredDependencies": { "obj": { "all": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "info": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "operations": { "arr": { "obj": { "dependencies": { "arr": { "obj": { "method": "string", "module": "string", "raw": "string", "service": "string" } } }, "operationId": "string" } } } } }, "info": { "opt": { "obj": { "title": { "opt": "value" }, "version": { "opt": "value" }, "x-micro-contracts-depend-on": { "opt": { "arr": "string" } } } } }, "openapi": { "opt": "value" }, "paths": { "opt": { "map": "value" } } } } };
+const type$7 = { "name": "ModuleDependencies", "obj": { "dependsOn": { "opt": "value" }, "openapi": { "opt": "value" }, "x-micro-contracts-module": { "opt": "string" } } };
+function cf$0(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$0, v);
+    return v.map((e, i) => (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, i)));
+}
+function cf$1(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$1, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "i")) {
+        const e = o["i"];
+        m0 = cgp.conformScalar(n, e, "int", f, "i");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "i", type$2);
+    if (Object.prototype.hasOwnProperty.call(o, "items")) {
+        const e = o["items"];
+        m1 = cf$2(n, e, f + "." + "items");
+    }
+    else
+        return cgp.conformMissingProp(n, f, "items", type$3);
+    return { "i": m0, "items": m1 };
+}
+function cf$2(n, v, f) {
+    if (!Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$3, v);
+    return v.map((e, i) => cf$3(n, e, f + "[" + i + "]"));
+}
+function cf$3(n, v, f) {
+    if (v === null || typeof v !== "object" || Array.isArray(v))
+        return cgp.conformShapeFail(n, f, type$4, v);
+    const o = v;
+    let m0, m1;
+    if (Object.prototype.hasOwnProperty.call(o, "path")) {
+        const e = o["path"];
+        m0 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "path"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "path", type$5);
+    if (Object.prototype.hasOwnProperty.call(o, "reason")) {
+        const e = o["reason"];
+        m1 = (typeof e === "string" ? e : cgp.conformScalar(n, e, "string", f, "reason"));
+    }
+    else
+        return cgp.conformMissingProp(n, f, "reason", type$5);
+    return { "path": m0, "reason": m1 };
+}
+function wj$4(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["components"];
+    const m0 = wj$5(e0);
+    const e1 = o["declaredDependencies"];
+    const m1 = wj$7(e1);
+    const e2 = o["info"];
+    const m2 = wj$12(e2);
+    const e3 = o["openapi"];
+    const m3 = (e3 === undefined ? null : e3);
+    const e4 = o["paths"];
+    const m4 = wj$6(e4);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "components":
+                out["components"] = m0;
+                break;
+            case "declaredDependencies":
+                out["declaredDependencies"] = m1;
+                break;
+            case "info":
+                out["info"] = m2;
+                break;
+            case "openapi":
+                out["openapi"] = m3;
+                break;
+            case "paths":
+                out["paths"] = m4;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "components"))
+        out["components"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "declaredDependencies"))
+        out["declaredDependencies"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "info"))
+        out["info"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "openapi"))
+        out["openapi"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "paths"))
+        out["paths"] = m4;
+    return out;
+}
+function wj$5(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["parameters"];
+    const m0 = wj$6(e0);
+    const e1 = o["requestBodies"];
+    const m1 = wj$6(e1);
+    const e2 = o["responses"];
+    const m2 = wj$6(e2);
+    const e3 = o["schemas"];
+    const m3 = wj$6(e3);
+    const e4 = o["x-event-defs"];
+    const m4 = (e4 === undefined ? null : e4);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "parameters":
+                out["parameters"] = m0;
+                break;
+            case "requestBodies":
+                out["requestBodies"] = m1;
+                break;
+            case "responses":
+                out["responses"] = m2;
+                break;
+            case "schemas":
+                out["schemas"] = m3;
+                break;
+            case "x-event-defs":
+                out["x-event-defs"] = m4;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "parameters"))
+        out["parameters"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "requestBodies"))
+        out["requestBodies"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "responses"))
+        out["responses"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "schemas"))
+        out["schemas"] = m3;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-event-defs"))
+        out["x-event-defs"] = m4;
+    return out;
+}
+function wj$6(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    for (const k of Object.keys(o)) {
+        const e = o[k];
+        const x = (e === undefined ? null : e);
+        if (k === "__proto__")
+            Object.defineProperty(out, k, { value: x, writable: true, enumerable: true, configurable: true });
+        else
+            out[k] = x;
+    }
+    return out;
+}
+function wj$7(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["all"];
+    const m0 = wj$8(e0);
+    const e1 = o["info"];
+    const m1 = wj$8(e1);
+    const e2 = o["operations"];
+    const m2 = wj$10(e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "all":
+                out["all"] = m0;
+                break;
+            case "info":
+                out["info"] = m1;
+                break;
+            case "operations":
+                out["operations"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "all"))
+        out["all"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "info"))
+        out["info"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "operations"))
+        out["operations"] = m2;
+    return out;
+}
+function wj$8(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$9(e)) : v;
+}
+function wj$9(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["method"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["module"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["raw"];
+    const m2 = (e2 === undefined ? null : e2);
+    const e3 = o["service"];
+    const m3 = (e3 === undefined ? null : e3);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "method":
+                out["method"] = m0;
+                break;
+            case "module":
+                out["module"] = m1;
+                break;
+            case "raw":
+                out["raw"] = m2;
+                break;
+            case "service":
+                out["service"] = m3;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "method"))
+        out["method"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "module"))
+        out["module"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "raw"))
+        out["raw"] = m2;
+    if (!Object.prototype.hasOwnProperty.call(o, "service"))
+        out["service"] = m3;
+    return out;
+}
+function wj$10(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => wj$11(e)) : v;
+}
+function wj$11(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["dependencies"];
+    const m0 = wj$8(e0);
+    const e1 = o["operationId"];
+    const m1 = (e1 === undefined ? null : e1);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "dependencies":
+                out["dependencies"] = m0;
+                break;
+            case "operationId":
+                out["operationId"] = m1;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "dependencies"))
+        out["dependencies"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "operationId"))
+        out["operationId"] = m1;
+    return out;
+}
+function wj$12(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["title"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["version"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["x-micro-contracts-depend-on"];
+    const m2 = wj$13(e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "title":
+                out["title"] = m0;
+                break;
+            case "version":
+                out["version"] = m1;
+                break;
+            case "x-micro-contracts-depend-on":
+                out["x-micro-contracts-depend-on"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "title"))
+        out["title"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "version"))
+        out["version"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-depend-on"))
+        out["x-micro-contracts-depend-on"] = m2;
+    return out;
+}
+function wj$13(v) {
+    if (v === null || v === undefined)
+        return null;
+    return Array.isArray(v) ? v.map((e) => (e === undefined ? null : e)) : v;
+}
+function wj$14(v) {
+    if (v === null || v === undefined)
+        return null;
+    if (typeof v !== "object" || Array.isArray(v))
+        return v;
+    const o = v;
+    const out = {};
+    const e0 = o["dependsOn"];
+    const m0 = (e0 === undefined ? null : e0);
+    const e1 = o["openapi"];
+    const m1 = (e1 === undefined ? null : e1);
+    const e2 = o["x-micro-contracts-module"];
+    const m2 = (e2 === undefined ? null : e2);
+    for (const k of Object.keys(o)) {
+        switch (k) {
+            case "dependsOn":
+                out["dependsOn"] = m0;
+                break;
+            case "openapi":
+                out["openapi"] = m1;
+                break;
+            case "x-micro-contracts-module":
+                out["x-micro-contracts-module"] = m2;
+                break;
+        }
+    }
+    if (!Object.prototype.hasOwnProperty.call(o, "dependsOn"))
+        out["dependsOn"] = m0;
+    if (!Object.prototype.hasOwnProperty.call(o, "openapi"))
+        out["openapi"] = m1;
+    if (!Object.prototype.hasOwnProperty.call(o, "x-micro-contracts-module"))
+        out["x-micro-contracts-module"] = m2;
+    return out;
+}
 // ── straight-line component functions (no runBehavior tree-walk) ───────────────────
 function run_declared(input) {
-    // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
-    input = { "openapi": null, ...input };
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "openapi"))
-        input = { ...input, "openapi": materializeAbsentOpt(input["openapi"], type$0) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$1) };
     return ((slBind(input, "openapi") === null) ? [] : slField("ref", slField("ref", slBind(input, "openapi"), "declaredDependencies"), "all"));
 }
 async function run_declared_async(input) {
     return run_declared(input);
 }
 function run_dependsOnDeclared(input) {
-    // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
-    input = { "openapi": null, ...input };
-    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
-    if (Object.prototype.hasOwnProperty.call(input, "openapi"))
-        input = { ...input, "openapi": materializeAbsentOpt(input["openapi"], type$0) };
-    if (Object.prototype.hasOwnProperty.call(input, "self"))
-        input = { ...input, "self": materializeAbsentOpt(input["self"], type$1) };
     let co$0, co$1;
     // ── op 'n0' (map undefined) ──
     const over_n0 = ((slBind(input, "openapi") === null) ? [] : slField("ref", slField("ref", slBind(input, "openapi"), "declaredDependencies"), "all"));
@@ -103,7 +439,7 @@ function run_dependsOnDeclared(input) {
         const el_n0 = over_n0[mi_n0];
         collected_n0.push(slField("ref", el_n0, "raw"));
     }
-    const r_n0 = conformResultToOutType("n0", collected_n0, type$2, true);
+    const r_n0 = cf$0("n0", collected_n0, "result");
     // ── op 'n1' (map undefined) ──
     const over_n1 = ((co$0 = cgp.wireArr(slField("ref", slBind(input, "self"), "dependsOn"))) === null ? [] : co$0);
     if (!Array.isArray(over_n1))
@@ -115,25 +451,97 @@ function run_dependsOnDeclared(input) {
     }
     const r_n1 = collected_n1;
     // ── op 'n2' (expr) ──
-    const r_n2 = conformResultToOutType("n2", cgp.fold(({ "i": i64$0, "items": [] }), r_n1, (__fa0, __fe0) => ({ "i": cgp.add(slField("ref", __fa0, "i"), i64$1), "items": (((slBind(input, "openapi") === null) || cgp.includes(r_n0, __fe0)) ? slField("ref", __fa0, "items") : cgp.arrConcat([slField("ref", __fa0, "items"), [({ "path": cgp.concat(["/dependsOn/", cgp.intToStr(slField("ref", __fa0, "i"))]), "reason": __fe0 })]])) })), type$3, false);
+    const r_n2 = cf$1("n2", cgp.fold(({ "i": i64$0, "items": [] }), r_n1, (__fa0, __fe0) => ({ "i": cgp.add(slField("ref", __fa0, "i"), i64$1), "items": (((slBind(input, "openapi") === null) || cgp.includes(r_n0, __fe0)) ? slField("ref", __fa0, "items") : cgp.arrConcat([slField("ref", __fa0, "items"), [({ "path": cgp.concat(["/dependsOn/", cgp.intToStr(slField("ref", __fa0, "i"))]), "reason": __fe0 })]])) })), "result");
     return ({ "items": slField("ref", r_n2, "items"), "reason": "", "valid": (BigInt(slField("ref", r_n2, "items").length) === i64$0) });
 }
 async function run_dependsOnDeclared_async(input) {
     return run_dependsOnDeclared(input);
 }
+function in_declared(input) {
+    // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
+    input = { "openapi": null, ...input };
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "openapi"))
+        input = { ...input, "openapi": materializeAbsentOpt(input["openapi"], type$6) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$7) };
+    return input;
+}
+function inJson_declared(json) {
+    const input = { "openapi": null };
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "openapi":
+                input["openapi"] = wj$4(v);
+                break;
+            case "self":
+                input["self"] = wj$14(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
+}
 function bind_declared(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_declared({ ...input });
+    return (input = {}) => run_declared(in_declared({ ...input }));
 }
 function bindAsync_declared(_handlers) {
-    return (input = {}) => run_declared_async({ ...input });
+    return (input = {}) => run_declared_async(in_declared({ ...input }));
+}
+function bindJson_declared(_handlers) {
+    return (input = {}) => run_declared(inJson_declared(input));
+}
+function bindJsonAsync_declared(_handlers) {
+    return (input = {}) => run_declared_async(inJson_declared(input));
+}
+function in_dependsOnDeclared(input) {
+    // 省略された optional input port を null に束縛（宣言 inputPorts.required === false から静的確定）。
+    input = { "openapi": null, ...input };
+    // 入力の struct を宣言の形に束縛（省略された optional な member を null に、宣言に無い member を落とす。宣言 inputPorts の型から静的確定）。
+    if (Object.prototype.hasOwnProperty.call(input, "openapi"))
+        input = { ...input, "openapi": materializeAbsentOpt(input["openapi"], type$6) };
+    if (Object.prototype.hasOwnProperty.call(input, "self"))
+        input = { ...input, "self": materializeAbsentOpt(input["self"], type$7) };
+    return input;
+}
+function inJson_dependsOnDeclared(json) {
+    const input = { "openapi": null };
+    for (const k of Object.keys(json)) {
+        const v = json[k];
+        switch (k) {
+            case "openapi":
+                input["openapi"] = wj$4(v);
+                break;
+            case "self":
+                input["self"] = wj$14(v);
+                break;
+            default:
+                if (k === "__proto__")
+                    Object.defineProperty(input, k, { value: v === undefined ? null : v, writable: true, enumerable: true, configurable: true });
+                else
+                    input[k] = v === undefined ? null : v;
+        }
+    }
+    return input;
 }
 function bind_dependsOnDeclared(_handlers) {
     // handler 解決は bind 時に 1 回（catalog 名 → 実装）。呼び出しは解決済み参照の直呼び。
-    return (input = {}) => run_dependsOnDeclared({ ...input });
+    return (input = {}) => run_dependsOnDeclared(in_dependsOnDeclared({ ...input }));
 }
 function bindAsync_dependsOnDeclared(_handlers) {
-    return (input = {}) => run_dependsOnDeclared_async({ ...input });
+    return (input = {}) => run_dependsOnDeclared_async(in_dependsOnDeclared({ ...input }));
+}
+function bindJson_dependsOnDeclared(_handlers) {
+    return (input = {}) => run_dependsOnDeclared(inJson_dependsOnDeclared(input));
+}
+function bindJsonAsync_dependsOnDeclared(_handlers) {
+    return (input = {}) => run_dependsOnDeclared_async(inJson_dependsOnDeclared(input));
 }
 /**
  * bind — inject handlers (boundary injection; catalog name → implementation) and get one
@@ -157,6 +565,27 @@ export function bindAsync(handlers) {
     return {
         "declared": bindAsync_declared(handlers),
         "dependsOnDeclared": bindAsync_dependsOnDeclared(handlers),
+    };
+}
+/**
+ * bindJson — as bind, but each callable takes JSON values (an int is a JSON number, an absent optional member is
+ * absent): each input port is converted ONCE by a function generated for its declared type (an int position
+ * becomes a bigint — a number outside ±(2^53-1) or a non-number throws; an absent declared struct member and
+ * undefined become null; a member the type does not declare is dropped; a value of another shape is passed
+ * as it is), then the same straight-line function runs. Equal to bind applied to the BC values that the
+ * Wire conversion of the JSON values gives.
+ */
+export function bindJson(handlers) {
+    return {
+        "declared": bindJson_declared(handlers),
+        "dependsOnDeclared": bindJson_dependsOnDeclared(handlers),
+    };
+}
+/** bindJsonAsync — as bindJson, with async handlers (bindAsync over the converted input). */
+export function bindJsonAsync(handlers) {
+    return {
+        "declared": bindJsonAsync_declared(handlers),
+        "dependsOnDeclared": bindJsonAsync_dependsOnDeclared(handlers),
     };
 }
 // ── typed layer (bc#46 / Layer B2 — TS oracle) ─────────────────────────────────────
@@ -185,7 +614,7 @@ export function typedView_dependsOnDeclared(scope) {
     return __out;
 }
 
-export const digest = "sha256:84807ee48169b61b3e0e2d638b1061f2c663cb422fe43baafe70370a0fc772ad";
+export const digest = "sha256:b5ffb967a43287ba51f8d49d33801b712723ddcd41c0b2889e2532740d75adee";
 export const className = "ModuleDependencies";
 export const methods = [{"method":"declared","behavior":"declared","kind":"operation","effective":true,"definedIn":{"id":"micro.module-dependencies","version":"1.0.0","digest":"sha256:6488fad05dfd3423cac6e03c04b894b2e6e1ac80ed1b5336f6a9505c21d8000d"},"relations":["openapi"],"path":"contracts/micro-module-dependencies.contract.yaml#/behaviors/declared"},{"method":"dependsOnDeclared","behavior":"dependsOnDeclared","kind":"invariant","severity":"error","effective":true,"definedIn":{"id":"micro.module-dependencies","version":"1.0.0","digest":"sha256:6488fad05dfd3423cac6e03c04b894b2e6e1ac80ed1b5336f6a9505c21d8000d"},"relations":["openapi"],"path":"contracts/micro-module-dependencies.contract.yaml#/behaviors/dependsOnDeclared"}];
 export const wireTable = {"declared":[["VerdictItem",{"kind":"object","members":[["path",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["Verdict",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}],["VerdictWithItems",{"kind":"object","members":[["valid",{"shape":{"kind":"value"},"optional":false}],["reason",{"shape":{"kind":"value"},"optional":false}],["items",{"shape":{"kind":"array","element":{"kind":"ref","name":"VerdictItem"}},"optional":false}]],"extends":[]}],["ModuleDependencies",{"kind":"object","members":[["x-micro-contracts-module",{"shape":{"kind":"value"},"optional":true}],["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["dependsOn",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]}],["OpenApiDocument",{"kind":"object","members":[["openapi",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["info",{"shape":{"kind":"object","members":[["title",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["version",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}],["x-micro-contracts-depend-on",{"shape":{"kind":"array","element":{"kind":"value"}},"optional":true}]],"extends":[]},"optional":true}],["paths",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["components",{"shape":{"kind":"object","members":[["schemas",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["responses",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["parameters",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["requestBodies",{"shape":{"kind":"record","value":{"kind":"ref","name":"WireValue"}},"optional":true}],["x-event-defs",{"shape":{"kind":"ref","name":"WireValue"},"optional":true}]],"extends":[]},"optional":true}]],"extends":[]}],["OpenApiDocument$declaredDependencies",{"kind":"object","members":[["declaredDependencies",{"shape":{"kind":"object","members":[["info",{"shape":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}],["operations",{"shape":{"kind":"array","element":{"kind":"object","members":[["operationId",{"shape":{"kind":"value"},"optional":false}],["dependencies",{"shape":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]}},"optional":false}],["all",{"shape":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}},"optional":false}]],"extends":[]},"optional":false}]],"extends":["OpenApiDocument"]}],["Self",{"kind":"ref","name":"ModuleDependencies"}]],"methods":[["ModuleDependencies.declared",{"params":[["self",{"kind":"ref","name":"Self"}],["openapi",{"kind":"ref","name":"OpenApiDocument$declaredDependencies"}]],"result":{"kind":"array","element":{"kind":"object","members":[["module",{"shape":{"kind":"value"},"optional":false}],["service",{"shape":{"kind":"value"},"optional":false}],["method",{"shape":{"kind":"value"},"optional":false}],["raw",{"shape":{"kind":"value"},"optional":false}]],"extends":[]}}}],["ModuleDependencies.dependsOnDeclared",{"params":[["self",{"kind":"ref","name":"Self"}],["openapi",{"kind":"ref","name":"OpenApiDocument$declaredDependencies"}]],"result":{"kind":"ref","name":"VerdictWithItems"}}]]};
@@ -197,5 +626,5 @@ export const leafClasses = (() => {
 import { contractCheckValue, contractValidator } from "ssot-contracts/check";
 export const schema = {"type":"object","properties":{"x-micro-contracts-module":{"type":"string","description":"The name of the module."},"openapi":{"description":"The OpenAPI document of the module."},"dependsOn":{"description":"The operations of other modules the module depends on, as <module>.<service>.<method>."}}};
 export const codes = {"dependsOnDeclared":"DEPENDS_ON_UNDECLARED"};
-export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
-export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bind }, codes });
+export const validate = contractValidator({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bindJson }, codes });
+export const checkValue = contractCheckValue({ schema, behaviors: { digest, className, methods, wireTable, leafMethods, leafClasses, bindJson }, codes });
