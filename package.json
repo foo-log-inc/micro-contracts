@@ -77,7 +77,7 @@
   },
   "dependencies": {
     "handlebars": "^4.7.10",
-    "ssot-contracts": "0.21.10"
+    "ssot-contracts": "0.21.11"
   },
   "devDependencies": {
     "@fastify/multipart": "^10.1.8",

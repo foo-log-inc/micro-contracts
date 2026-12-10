@@ -17,15 +17,15 @@ import * as module14 from "./foo.log.contracts.micro.service-lint@1.0.0.js";
 import * as module15 from "./foo.log.contracts.micro.template@1.0.0.js";
 
 export const compiledBehaviors = {
-  "foo.log.contracts.micro.component@1.0.0": module0,
-  "foo.log.contracts.micro.config@1.0.0": module1,
-  "foo.log.contracts.micro.lint@1.0.0": module3,
-  "foo.log.contracts.micro.module@1.0.0": module5,
-  "foo.log.contracts.micro.module-dependencies@1.0.0": module6,
-  "foo.log.contracts.micro.openapi@1.0.0": module8,
-  "foo.log.contracts.micro.reach@1.0.0": module12,
-  "foo.log.contracts.micro.service-lint@1.0.0": module14,
-  "foo.log.contracts.micro.template@1.0.0": module15,
+  "foo.log.contracts.micro.component@1.0.0": { digest: "sha256:a52ff4f713812b77d9a7d933469a4daeb0bc01d23dea0e41421d3de31a3be2da", load: () => import("./foo.log.contracts.micro.component@1.0.0.js") },
+  "foo.log.contracts.micro.config@1.0.0": { digest: "sha256:496c1842e9a5556775ed61fa6ec7afba67573a389c40ef0dbe68593d3a01be4d", load: () => import("./foo.log.contracts.micro.config@1.0.0.js") },
+  "foo.log.contracts.micro.lint@1.0.0": { digest: "sha256:d499d2ba311ebd35b73697f0f01a7cb26bd878057d408c7b3f36e0541080280b", load: () => import("./foo.log.contracts.micro.lint@1.0.0.js") },
+  "foo.log.contracts.micro.module@1.0.0": { digest: "sha256:98591d168dcf6dce44f460928209577e47a7c92def6dea250610127def966bbd", load: () => import("./foo.log.contracts.micro.module@1.0.0.js") },
+  "foo.log.contracts.micro.module-dependencies@1.0.0": { digest: "sha256:c44e72f0be6b58817b4f09424968b3eeefb32fba629d5eee0747a549a3e21264", load: () => import("./foo.log.contracts.micro.module-dependencies@1.0.0.js") },
+  "foo.log.contracts.micro.openapi@1.0.0": { digest: "sha256:c5e78b5af06f6b4ca8a4e08cecd0fc3e7bc57c4afba9ae68dd4073aef6999dbc", load: () => import("./foo.log.contracts.micro.openapi@1.0.0.js") },
+  "foo.log.contracts.micro.reach@1.0.0": { digest: "sha256:3de4340137b6ccdf4205502e660348f7bd287a65fd2a5f3d8560b3981dc79dc8", load: () => import("./foo.log.contracts.micro.reach@1.0.0.js") },
+  "foo.log.contracts.micro.service-lint@1.0.0": { digest: "sha256:d04eb6c4b204f1374b60247d70a60dff9f74316367407624830f96f1eaa84390", load: () => import("./foo.log.contracts.micro.service-lint@1.0.0.js") },
+  "foo.log.contracts.micro.template@1.0.0": { digest: "sha256:6e97a77f5945790fa2d77efa5cee320f07409e9a9ac644007b0571c635197687", load: () => import("./foo.log.contracts.micro.template@1.0.0.js") },
 };
 
 export const validators = {
