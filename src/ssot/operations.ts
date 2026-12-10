@@ -58,7 +58,7 @@ export interface ResolvedOperations {
 }
 
 /** The outputs of resolvedOperations of the documents read last, by the JSON text of the document. */
-const outputs = new KeptByText<Output>(8);
+const outputs = new KeptByText<Promise<Output>>(8);
 
 /** The output of resolvedOperations for the document whose JSON text is `text`. */
 function outputOf(text: string): Promise<Output> {

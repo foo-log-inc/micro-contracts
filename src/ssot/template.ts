@@ -23,7 +23,7 @@ export interface TemplateOverlay {
  * templates of the outputs of a module and its service interfaces read the same document in turn. The text is parsed
  * for each caller, so that a caller that changes the value it is given changes no other.
  */
-const contents = new KeptByText<string>(8);
+const contents = new KeptByText<Promise<string>>(8);
 
 /**
  * What the templates read of the operations of the OpenAPI document `spec` (already composed), with the overlays

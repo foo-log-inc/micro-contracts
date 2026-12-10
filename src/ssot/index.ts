@@ -9,6 +9,7 @@ import path from 'path';
 import { generate, loadInstances, resolve, resolveInstance, validate, type ResolvedContract, type ValidateReport } from 'ssot-contracts';
 import { parseYaml, type CheckViolation } from 'ssot-contracts/check';
 import { compiledBehaviors, validators } from '../generated/behaviors/index.js';
+import { KeptByText } from './kept.js';
 import { NOTHING_FILE, YAML_RULES, overlayRules, overlayTarget, overlayValue, sourcePath, type BindingOptions, type DocumentKind, type OverlayTarget } from './config.js';
 import {
   CONFIG_VALUE_FILE,
@@ -79,11 +80,17 @@ function checkDocument(kind: keyof typeof CHECKED, value: unknown): CheckViolati
 /**
  * The document of the YAML (or JSON) file `file`, read by the parser of ssot-contracts under the YAML rules of
  * contracts/ssot.config.yaml (YAML_RULES). A file of no document is `null`; a file of more than one document is an
- * error, as a project file is one document.
+ * error, as a project file is one document. The commands of a run read the same file in turn (the configuration, the
+ * guardrails configuration, an overlay of several modules): a file of the same path and text is parsed once in a
+ * process, and each read gets a copy of its document of its own (a reader may change it).
  */
 export function readYamlFile(file: string): unknown {
-  return oneDocument(file, parseYaml(fs.readFileSync(file, 'utf-8'), file, YAML_RULES));
+  const text = fs.readFileSync(file, 'utf-8');
+  return structuredClone(readFiles.of(`${path.resolve(file)}\n${text}`, () => oneDocument(file, parseYaml(text, file, YAML_RULES))));
 }
+
+/** The documents of the files readYamlFile read, by the path and the text of the file. */
+const readFiles = new KeptByText<unknown>(64);
 
 /** The one document of the file `file` of `documents`: `null` for none, an error for more than one. */
 function oneDocument(file: string, documents: unknown[]): unknown {
