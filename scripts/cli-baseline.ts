@@ -259,8 +259,13 @@ function materialize(manifest: Manifest, input: Input, target: string, env: Node
   mkdirSync(target, { recursive: true });
   if (input.git) {
     const gitEnv = { ...env, ...manifest.git.env };
-    if (input.git.head) copyTree(join(FIXTURE_DIR, input.git.head), target);
-    else copyInput(input, target);
+    if (input.git.head) {
+      // git keeps no empty directory: a committed tree that is empty is absent from a checkout of the repository.
+      const head = join(FIXTURE_DIR, input.git.head);
+      if (existsSync(head)) copyTree(head, target);
+    } else {
+      copyInput(input, target);
+    }
     git(target, gitEnv, ['init', '-q', '-b', manifest.git.branch]);
     git(target, gitEnv, ['add', '-A']);
     git(target, gitEnv, ['commit', '-q', '--allow-empty', '-m', 'baseline']);
