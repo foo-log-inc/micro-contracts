@@ -41,6 +41,20 @@ function sourceConfig(instances: Config['instances'], generate?: Config['generat
   return { contracts: [CONTRACTS_MOUNT], yaml: YAML_RULES, leaves: { ...LEAVES }, instances, ...(generate === undefined ? {} : { generate }) };
 }
 
+/** The configurations of the sources whose bindings do not depend on the input (sharedConfig), by what they bind. */
+const sharedConfigs = new Map<string, Config>();
+
+/**
+ * The configuration `key` names, made by `make` once in a process: the sources of the same bindings take the same
+ * object, so that ssot-contracts checks their bindings once and shares the graph of the same document
+ * (ssot-contracts docs/api.md, "1 つの process の中で 1 回だけ行う処理").
+ */
+function sharedConfig(key: string, make: () => Config): Config {
+  let config = sharedConfigs.get(key);
+  if (config === undefined) sharedConfigs.set(key, (config = make()));
+  return config;
+}
+
 /**
  * The embedded files `files` (by their path in the repository) below the directory `directory`, by their path below it,
  * as a mount holds them: a document parsed at build time, or a text.
@@ -113,7 +127,7 @@ export function documentSource(
 /** A source with the embedded Contracts and no document, for questions about the Contracts themselves. */
 export function contractsSource(): SpecSource {
   return runSource({
-    config: sourceConfig([]),
+    config: sharedConfig('contracts', () => sourceConfig([])),
     mounts: CONTRACT_MOUNTS,
   });
 }
@@ -131,7 +145,9 @@ export const CONFIG_VALUE_FILE = `${EMBEDDED}/micro-contracts.config.yaml`;
  */
 export function configValueSource(config: unknown): SpecSource {
   return runSource({
-    config: sourceConfig(bindingsOf('config', CONFIG_VALUE_FILE), generateBindings('foo.log.contracts.micro.config@1.0.0', 'resolvedModules', EMBEDDED)),
+    config: sharedConfig('config resolvedModules', () =>
+      sourceConfig(bindingsOf('config', CONFIG_VALUE_FILE), generateBindings('foo.log.contracts.micro.config@1.0.0', 'resolvedModules', EMBEDDED)),
+    ),
     mounts: {
       ...GENERATE_MOUNTS,
       [CONFIG_VALUE_FILE]: { file: jsonValue(config) },
@@ -145,7 +161,7 @@ export function configValueSource(config: unknown): SpecSource {
  * contracts/ssot.config.yaml that runs it.
  */
 export function operationsSource(spec: unknown): SpecSource {
-  return openapiValueSource(spec, operationBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.openapi@1.0.0', 'resolvedOperations');
+  return openapiValueSource(spec, () => operationBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.openapi@1.0.0', 'resolvedOperations');
 }
 
 /**
@@ -153,9 +169,9 @@ export function operationsSource(spec: unknown): SpecSource {
  * composed) placed at OPENAPI_VALUE_FILE, bound by `instances`, with the generate binding of
  * contracts/ssot.config.yaml whose input is the operation `operation` of the Contract `contract`.
  */
-function openapiValueSource(spec: unknown, instances: ReturnType<typeof operationBindings>, contract: string, operation: string): SpecSource {
+function openapiValueSource(spec: unknown, instances: () => Config['instances'], contract: string, operation: string): SpecSource {
   return runSource({
-    config: sourceConfig(instances, generateBindings(contract, operation, EMBEDDED)),
+    config: sharedConfig(`${contract} ${operation}`, () => sourceConfig(instances(), generateBindings(contract, operation, EMBEDDED))),
     mounts: {
       ...GENERATE_MOUNTS,
       [OPENAPI_VALUE_FILE]: { file: spec },
@@ -168,7 +184,7 @@ function openapiValueSource(spec: unknown, instances: ReturnType<typeof operatio
  * dependencies it declares are read, and by the generate binding that runs the operation declaredDependencies.
  */
 export function declarationsSource(spec: unknown): SpecSource {
-  return openapiValueSource(jsonValue(spec), declarationBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.openapi@1.0.0', 'declaredDependencies');
+  return openapiValueSource(jsonValue(spec), () => declarationBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.openapi@1.0.0', 'declaredDependencies');
 }
 
 /**
@@ -176,7 +192,7 @@ export function declarationsSource(spec: unknown): SpecSource {
  * parts reach through $ref is read (foo.log.contracts.micro.reach), and by the generate binding that runs the operation reached.
  */
 export function reachSource(spec: unknown): SpecSource {
-  return openapiValueSource(jsonValue(spec), reachBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.reach@1.0.0', 'reached');
+  return openapiValueSource(jsonValue(spec), () => reachBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.reach@1.0.0', 'reached');
 }
 
 /**
@@ -185,7 +201,7 @@ export function reachSource(spec: unknown): SpecSource {
  * (foo.log.contracts.micro.template), and by the generate binding that runs the operation templateContext.
  */
 export function templateSource(document: unknown): SpecSource {
-  return openapiValueSource(jsonValue(document), templateBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.template@1.0.0', 'templateContext');
+  return openapiValueSource(jsonValue(document), () => templateBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.template@1.0.0', 'templateContext');
 }
 
 /**
@@ -194,7 +210,7 @@ export function templateSource(document: unknown): SpecSource {
  * runs the operation publicDocument.
  */
 export function publicSource(spec: unknown): SpecSource {
-  return openapiValueSource(jsonValue(spec), publicBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.reach@1.0.0', 'publicDocument');
+  return openapiValueSource(jsonValue(spec), () => publicBindings(OPENAPI_VALUE_FILE), 'foo.log.contracts.micro.reach@1.0.0', 'publicDocument');
 }
 
 /**

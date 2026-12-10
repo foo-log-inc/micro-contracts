@@ -26,6 +26,9 @@
 - 依存の ssot-contracts を 0.21.6 から 0.21.10（完全固定。behavior-contracts は ssot-contracts が固定する 0.13.18）に上げた。YAML のファイルの読み込みは、contracts/ssot.config.yaml の `yaml.mergeKeys` により、従来（js-yaml）と同じく YAML 1.1 の merge key（`<<`）を合成する。
 - contracts/ の Contract と renderers/ の Renderer Contract、実行の時に作る Renderer Contract（設定のテンプレートの描画）の id を、名前空間 `foo.log.contracts` の名前（`foo.log.contracts.micro.<名前>`。例: `foo.log.contracts.micro.openapi`）にした（foo-log-inc/ssot-contracts#141「foolog の側の Contract の id を名前空間 foo.log.contracts.<名前> に揃える（全リポの対応表と各リポの版・期日）」）。
 - 埋め込みの Contract・contracts/ssot.config.yaml・Renderer Contract を、ssot-contracts の `compile-behaviors --documents --embed` が build の時に解析した文書（src/generated/behaviors/documents.js）で読み、記録した Contract の解決の結果（`resolutions`）と precompile したテンプレート（`templates`）を実行に渡す。実行の時にこれらの YAML の解析・Contract の解決・テンプレートの compile をしない。テンプレートと Leaf の source は従来どおり本文を埋め込む（src/generated/contracts/index.ts）。出力・終了コードは変わらない。
+- CLI の 1 回の実行の所要を減らした（出力・終了コードは変わらない）: 入力に依らない binding の source は同じ設定のオブジェクトを使い回す（ssot-contracts が binding の宣言の検査を 1 回にし、同じ文書の graph を共有する）。1 回の実行の中で、同じパス・同じ本文のプロジェクトのファイル（設定・guardrails の設定・overlay）を 1 回だけ解析する。`--version`・`--help` は command の処理の module（ssot-contracts・Behavior・yaml・handlebars・agent）を読み込まない。
+- bin（dist/micro-contracts.bundle.mjs）は Node.js の compile cache を有効にしてから、CLI（dist/bundle/ の main.mjs と chunk。command の処理を分割した bundle）を読み込む。cache は `NODE_COMPILE_CACHE`、無ければ一時のディレクトリの下の node-compile-cache に書く（利用者の disk に新しく書く物）。書けない場合は cache なしで同じ出力になり、`NODE_DISABLE_COMPILE_CACHE=1` で無効にできる。GitHub Release の asset は、bin と dist/bundle/ の tar.gz（micro-contracts-bundle.tar.gz）になる（従来は 1 ファイルの bundle）。
+- 公開の前の所要の比較 `npm run perf:compare` を加えた（README の Releasing）。
 - 開発の依存の cli-contracts を 0.37.7（完全固定）に上げ、生成した program の runtime の import を `ssot-contracts/bc-runtime` にした（devDependencies の behavior-contracts を除いた）。
 
 ### 修正
