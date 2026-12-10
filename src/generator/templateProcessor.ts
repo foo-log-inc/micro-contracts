@@ -6,12 +6,13 @@
  * Supports custom templates for server routes, frontend clients, etc.
  */
 
-import type { OpenAPISpec, ParameterObject, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
-import { operationKey } from './overlayProcessor.js';
+import type { OpenAPISpec, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
 import { isReference, getRefName, parseComponentRef } from '../types.js';
 import { resolveOperations, type ResolvedOperations } from '../ssot/index.js';
-import { operationTypeNames, parameterTsType, serviceKey as serviceKeyOf } from '../ssot/naming.js';
+import { parameterTsType } from '../ssot/naming.js';
+import { operationOfKey } from './overlayProcessor.js';
+import { templateOperations, type TemplateOverlay } from '../ssot/template.js';
 import { renderTemplateFile } from '../ssot/write.js';
 
 // =============================================================================
@@ -230,14 +231,6 @@ interface ExtensionParameterContext {
   required: boolean;
 }
 
-/** The request property each OpenAPI parameter location (`in`) is read from. */
-const REQUEST_LOCATIONS: Record<ParameterObject['in'], ExtensionParameterContext['location']> = {
-  header: 'headers',
-  query: 'query',
-  path: 'params',
-  cookie: 'cookies',
-};
-
 interface ParameterContext {
   name: string;
   required: boolean;
@@ -282,117 +275,40 @@ export async function buildTemplateContext(
     : [];
   const appliedOverlays = options.appliedOverlays || [];
   
-  const operations = resolveOperations(spec);
-  const routes = await extractRoutes(spec, extensionInfo, operations);
-  const services = extractServices(routes);
-  const schemaNames = Object.keys(spec.components?.schemas || {});
-  
-  // Extract base URL from OpenAPI servers
-  const baseUrl = extractBaseUrl(spec);
-  
-  // Extract service types for imports (e.g., 'UserServiceApi')
-  const serviceTypes = services.map(s => `${s.name}ServiceApi`);
-  
-  // Extract schema types needed for imports
-  const schemaTypes = extractSchemaTypes(routes);
-
-  // Extract unique overlays with their parameters (deduplicated)
-  const uniqueOverlays = extractUniqueOverlays(routes);
+  // What the templates read of the operations: the operation templateContext of micro.template (src/ssot/template.ts),
+  // with the overlays laid over the document, each injected parameter with the TypeScript type of its value.
+  const overlays: TemplateOverlay[] = extensionInfo.map((info) => ({
+    name: info.name,
+    ...(info.marker === undefined ? {} : { marker: info.marker }),
+    appliesTo: [...info.appliesTo].map(operationOfKey),
+    parameters: info.injectedParameters.map((param) => ({ name: param.name, in: param.in, tsType: parameterTsType(param), required: Boolean(param.required) })),
+  }));
+  const context = await templateOperations<Pick<TemplateContext, 'routes' | 'services' | 'serviceTypes' | 'schemaTypes' | 'schemaNames' | 'uniqueOverlays' | 'readsCookies' | 'streams' | 'forms' | 'baseUrl'>>(spec, overlays);
 
   // Extract screen contexts when screen mode is enabled
-  const screens = options.screen ? await extractScreens(spec, operations) : [];
+  const screens = options.screen ? await extractScreens(spec, resolveOperations(spec)) : [];
 
   return {
     moduleName,
     spec,
     title: spec.info.title,
     version: spec.info.version,
-    baseUrl,
+    baseUrl: context.baseUrl,
     extensionInfo,
     appliedOverlays,
     servicesPath,
     contractPackage,
-    routes,
-    services,
-    serviceTypes,
-    schemaTypes,
-    schemaNames,
-    uniqueOverlays,
-    readsCookies: routes.some(r => r.cookieParams.length > 0 || r.extensions.length > 0),
-    streams: routes.some(r => r.stream),
-    forms: routes.some(r => r.form),
+    routes: context.routes,
+    services: context.services,
+    serviceTypes: context.serviceTypes,
+    schemaTypes: context.schemaTypes,
+    schemaNames: context.schemaNames,
+    uniqueOverlays: context.uniqueOverlays,
+    readsCookies: context.readsCookies,
+    streams: context.streams,
+    forms: context.forms,
     screens,
   };
-}
-
-/**
- * Extract unique overlays from routes (deduplicated by overlay name)
- */
-function extractUniqueOverlays(routes: RouteContext[]): UniqueOverlayContext[] {
-  const overlayMap = new Map<string, ExtensionParameterContext[]>();
-
-  for (const route of routes) {
-    for (const ext of route.extensions) {
-      if (!overlayMap.has(ext.value)) {
-        // Find params for this overlay
-        const params = route.extensionParams.filter(p => p.extensionName === ext.value);
-        overlayMap.set(ext.value, params);
-      }
-    }
-  }
-
-  return Array.from(overlayMap.entries()).map(([name, params]) => ({ name, params }));
-}
-
-/**
- * Extract base URL from OpenAPI servers field
- * Returns path portion only (e.g., '/api' from 'http://localhost:3000/api')
- */
-function extractBaseUrl(spec: OpenAPISpec): string {
-  const servers = spec.servers;
-  if (!servers || servers.length === 0) {
-    return '';
-  }
-  
-  const serverUrl = servers[0].url;
-  try {
-    // Try to parse as full URL
-    const url = new URL(serverUrl);
-    // Return pathname, removing trailing slash
-    return url.pathname.replace(/\/$/, '');
-  } catch {
-    // If not a valid URL, assume it's already a path
-    return serverUrl.replace(/\/$/, '');
-  }
-}
-
-/**
- * Extract all schema types needed for client imports
- */
-function extractSchemaTypes(routes: RouteContext[]): string[] {
-  const types = new Set<string>();
-  types.add('ProblemDetails'); // Always needed for error handling
-  
-  for (const route of routes) {
-    if (route.requestBody?.schemaName) {
-      types.add(route.requestBody.schemaName);
-    }
-    for (const resp of route.responses) {
-      if (resp.schemaName) {
-        types.add(resp.schemaName);
-      }
-    }
-    // Add params type (path + query parameters) for templates that need it
-    if (route.paramsType) {
-      types.add(route.paramsType);
-    }
-    // Add unified input type (for service-aligned templates), and the client's
-    types.add(route.inputType);
-    types.add(route.clientInputType);
-    if (route.stream) types.add(route.stream.eventType);
-  }
-  
-  return Array.from(types).sort();
 }
 
 /**
@@ -416,196 +332,6 @@ export async function renderTemplate(
   return content!;
 }
 
-// =============================================================================
-// Route Extraction
-// =============================================================================
-
-async function extractRoutes(
-  spec: OpenAPISpec,
-  extensionInfo: ExtensionInfo[],
-  operations: ResolvedOperations
-): Promise<RouteContext[]> {
-  const routes: RouteContext[] = [];
-  const methods = ['get', 'post', 'put', 'patch', 'delete'] as const;
-
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    for (const method of methods) {
-      const operation = pathItem[method];
-      if (!operation) continue;
-
-      // Canonical extension names only
-      const service = operation['x-micro-contracts-service'];
-      const serviceMethod = operation['x-micro-contracts-method'];
-      
-      if (!service || !serviceMethod) continue;
-
-      const operationId = operation.operationId || `${method}${apiPath.replace(/[^a-zA-Z0-9]/g, '')}`;
-      const resolved = await operations.get(apiPath, method);
-      const typeNames = operationTypeNames(operation, resolved);
-      const typeNameBase = typeNames.base;
-      const fastifyPath = apiPath.replace(/\{([^}]+)\}/g, ':$1');
-      const serviceKey = serviceKeyOf(service);
-
-      // Extract extensions and their parameters
-      const extensions: RouteExtension[] = [];
-      const extensionParams: ExtensionParameterContext[] = [];
-      
-      const opKey = operationKey(apiPath, method);
-
-      for (const info of extensionInfo) {
-        // The overlay target already selected the operations this overlay covers.
-        // Reading that back beats re-deriving it from the operation's marker,
-        // which saw nothing whenever the overlay's name was not the marker's
-        // value — and nothing at all for `$.paths[*][*]`, which has no marker.
-        if (!info.appliesTo.has(opKey)) continue;
-
-        extensions.push({
-          marker: info.marker,
-          value: info.name,
-        });
-
-        // Add parameters injected by this extension
-        for (const param of info.injectedParameters) {
-          // A parameter is read from where it is declared, or not at all:
-          // reading it from anywhere else lets a client supply it there.
-          if (!Object.hasOwn(REQUEST_LOCATIONS, param.in)) {
-            throw new Error(
-              `Overlay '${info.name}' injects parameter '${param.name}' in '${param.in}', ` +
-              `which is not a request location (${Object.keys(REQUEST_LOCATIONS).join(', ')}).`
-            );
-          }
-          extensionParams.push({
-            extensionName: info.name,
-            name: param.name,
-            location: REQUEST_LOCATIONS[param.in],
-            tsType: parameterTsType(param),
-            required: param.required || false,
-          });
-        }
-      }
-
-      // Extract parameters
-      const queryParams = resolved.parameters
-        .filter(p => p.in === 'query')
-        .map(p => ({ name: p.name, required: p.required || false }));
-      const pathParams = resolved.parameters
-        .filter(p => p.in === 'path')
-        .map(p => ({ name: p.name, required: true }));
-      const cookieParams = resolved.parameters
-        .filter(p => p.in === 'cookie')
-        .map(p => ({ name: p.name, required: p.required || false }));
-
-      // Extract request body, under the names types.ts and validators.ts give it
-      let requestBody: RouteContext['requestBody'];
-      let form: RouteContext['form'];
-      if (resolved.requestBody && resolved.body && typeNames.body) {
-        const required = resolved.requestBody.required || false;
-        if (resolved.body.kind === 'form') {
-          form = {
-            schemaName: typeNames.body,
-            type: typeNames.form ?? typeNames.body,
-            required,
-            files: resolved.body.files.map(({ name, many }) => ({ name, many })),
-          };
-        } else {
-          requestBody = { schemaName: typeNames.body, required };
-        }
-      }
-
-      // Extract responses, each body under the name types.ts gives it
-      const bodyTypes = new Map(typeNames.otherResponses.map(r => [r.statusCode, r.type]));
-      if (typeNames.response) bodyTypes.set(resolved.success.statusCode, typeNames.response);
-      const responses: ResponseContext[] = Object.keys(resolved.responses).map(statusCode => {
-        const schemaName = bodyTypes.get(statusCode);
-        return schemaName ? { statusCode, schemaName } : { statusCode };
-      });
-      const responseSchemas = responses.flatMap(({ statusCode, schemaName }) => schemaName
-        ? [{
-            status: statusCode === resolved.success.statusCode
-              ? String(resolved.success.status)
-              : statusCode.toLowerCase(),
-            schemaName,
-          }]
-        : []);
-
-      // Client URL pattern: /users/{id} -> /users/${params.id}
-      const clientUrlPattern = apiPath.replace(/\{([^}]+)\}/g, '${params.$1}');
-      // Client URL pattern using input object: /users/{id} -> /users/${input.id}
-      const clientUrlPatternInput = apiPath.replace(/\{([^}]+)\}/g, '${input.$1}');
-      
-      // Calculate type names
-      const responseType = typeNames.response ?? 'void';
-      const requestType = requestBody?.schemaName;
-      // Params type combines both path and query parameters
-      const paramsType = typeNames.params;
-      // Unified input type name (matches contract service API)
-      const inputType = typeNames.input;
-      
-      routes.push({
-        path: apiPath,
-        fastifyPath,
-        clientUrlPattern,
-        clientUrlPatternInput,
-        method,
-        httpMethod: method.toUpperCase(),
-        operationId,
-        service,
-        serviceKey,
-        serviceMethod,
-        summary: operation.summary,
-        tags: operation.tags || [],
-        isPublished: operation['x-micro-contracts-published'] === true,
-        extensions,
-        extensionParams,
-        queryParams,
-        pathParams,
-        cookieParams,
-        parameterSchemas: typeNames.parameterSchemas,
-        requestBody,
-        form,
-        responses,
-        responseSchemas,
-        typeNameBase,
-        successStatus: resolved.success.status,
-        stream: resolved.success.body?.kind === 'stream' && typeNames.event
-          ? {
-              format: resolved.success.body.format,
-              mediaType: resolved.success.body.mediaType,
-              eventType: typeNames.event,
-              discriminator: resolved.success.body.discriminator,
-            }
-          : undefined,
-        responseType,
-        requestType,
-        paramsType,
-        inputType,
-        clientInputType: typeNames.clientInput?.name ?? typeNames.input,
-      });
-    }
-  }
-
-  return routes;
-}
-
-function extractServices(routes: RouteContext[]): ServiceContext[] {
-  const serviceMap = new Map<string, ServiceContext>();
-
-  for (const route of routes) {
-    if (!serviceMap.has(route.service)) {
-      serviceMap.set(route.service, {
-        name: route.service,
-        key: route.serviceKey,
-        methods: [],
-      });
-    }
-    const service = serviceMap.get(route.service)!;
-    if (!service.methods.includes(route.serviceMethod)) {
-      service.methods.push(route.serviceMethod);
-    }
-  }
-
-  return Array.from(serviceMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-}
 
 
 

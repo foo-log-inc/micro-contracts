@@ -18,6 +18,7 @@ export declare const validators: {
   readonly "micro.reach@1.0.0": ContractValidate;
   readonly "micro.screen-operation@1.0.0": ContractValidate;
   readonly "micro.service-lint@1.0.0": ContractValidate;
+  readonly "micro.template@1.0.0": ContractValidate;
 };
 export declare const valueCheckers: {
   readonly "micro.component@1.0.0": ContractCheckValue;
@@ -34,4 +35,5 @@ export declare const valueCheckers: {
   readonly "micro.reach@1.0.0": ContractCheckValue;
   readonly "micro.screen-operation@1.0.0": ContractCheckValue;
   readonly "micro.service-lint@1.0.0": ContractCheckValue;
+  readonly "micro.template@1.0.0": ContractCheckValue;
 };

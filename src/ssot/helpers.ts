@@ -7,8 +7,7 @@
  */
 import type { Helper } from 'ssot-contracts/render';
 import { standardHelpers } from 'ssot-contracts/render';
-import { getRefName } from '../types.js';
-import { commentText, overlayTypeName } from './naming.js';
+import { commentText, getRefName, overlayTypeName } from './naming.js';
 
 /** An event as the template context gives it (screenEvent, and the event of a link, an action or an interaction). */
 interface ContextEvent {

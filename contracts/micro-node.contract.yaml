@@ -8,7 +8,9 @@ authority: |
   reference, and a parameter listed under x-micro-contracts-parameters (the bindings of openapi.yaml). The lint
   (micro.lint) reads an operation, an element of its x-events and x-interactions, an x-event object, a link of
   a response, and every object below the position of a schema (the bindings of openapi-lint.yaml). The
-  bindings of contracts/ssot.config.yaml select each one at its position and add the members
+  operation templateContext of micro.template reads the objects resolvedOperations reads, the schema of a body
+  (x-micro-contracts-node-at names its position), the components and the first server (the bindings of
+  openapi.template.yaml). The bindings of contracts/ssot.config.yaml select each one at its position and add the members
   x-micro-contracts-node (what it is) and the names of its position (x-micro-contracts-node-path, -method,
   -index, -status, -media, -component and -property; for an object below a schema, -root, the position of the
   schema, and -rest, the position below it, their names joined by a line feed). Every member it reads is of
@@ -31,6 +33,7 @@ schema:
     x-micro-contracts-node-root: { type: string, description: The position of the schema it is below. }
     x-micro-contracts-node-rest: { type: string, description: Its position below that schema. }
     x-micro-contracts-node-file: { type: string, description: The file of the document it is in. }
+    x-micro-contracts-node-at: { type: string, description: "Its position, its names joined by a line feed." }
     get: {}
     post: {}
     put: {}
@@ -73,6 +76,10 @@ schema:
     x-event: {}
     x-interactions: {}
     x-micro-contracts-depend-on: {}
+    summary: {}
+    tags: {}
+    schemas: {}
+    url: {}
 relations:
   # The document it is in, by its file: where the dependencies of a module are read, the document is named by its file.
   document: { target: micro.openapi, via: /x-micro-contracts-node-file, cardinality: one, optional: true }

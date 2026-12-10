@@ -39,8 +39,14 @@ export interface ExtensionInfo {
  * whose name differs from the marker value — or one selected by `$.paths[*][*]`,
  * which has no marker at all.
  */
-export function operationKey(apiPath: string, method: string): string {
+function operationKey(apiPath: string, method: string): string {
   return `${method} ${apiPath}`;
+}
+
+/** The operation the key `key` of {@link ExtensionInfo.appliesTo} names ({@link operationKey}). */
+export function operationOfKey(key: string): { path: string; method: string } {
+  const at = key.indexOf(' ');
+  return { method: key.slice(0, at), path: key.slice(at + 1) };
 }
 
 export interface OverlayResult {

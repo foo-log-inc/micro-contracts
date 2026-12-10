@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 /**
  * Embeds the Contracts (contracts/*.yaml: the *.contract.yaml files, the definitions they share and the bindings
- * of ssot.config.yaml), the Renderer Contracts (renderers/*.yaml) and the templates they read and the files written
- * as they are (templates/, every file below it) into src/generated/contracts/index.ts, so that the single-file
- * bundle carries them and a run reads no file of the package.
+ * of ssot.config.yaml), the Leaf sources they call (the leaves of ssot.config.yaml, src/ssot/naming.ts), the Renderer
+ * Contracts (renderers/*.yaml) and the templates they read and the files written as they are (templates/, every file
+ * below it) into src/generated/contracts/index.ts, so that the single-file bundle carries them and a run reads no file
+ * of the package.
  *
  * Usage: node scripts/embed-contracts.mjs [--check]
  *   (no option)  write src/generated/contracts/index.ts
- *   --check      write nothing; exit 1 when the committed module differs from contracts/, renderers/ and templates/
+ *   --check      write nothing; exit 1 when the committed module differs from contracts/, the Leaf sources, renderers/ and templates/
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseYaml } from 'ssot-contracts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const target = join(root, 'src', 'generated', 'contracts', 'index.ts');
@@ -23,7 +25,12 @@ function filesOf(directory, suffix = '') {
     .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1).split('\\').join('/'));
 }
 
-const entries = [...filesOf('contracts', '.yaml'), ...filesOf('renderers', '.yaml'), ...filesOf('templates')]
+// The Leaf sources the Contracts call (the member leaves of contracts/ssot.config.yaml), by their path in the repository.
+const configFile = join(root, 'contracts', 'ssot.config.yaml');
+const [config] = parseYaml(readFileSync(configFile, 'utf8'), configFile);
+const leaves = Object.values(config.leaves ?? {});
+
+const entries = [...filesOf('contracts', '.yaml'), ...filesOf('renderers', '.yaml'), ...filesOf('templates'), ...leaves]
   .sort()
   .map((file) => `  ${JSON.stringify(file)}: ${JSON.stringify(readFileSync(join(root, file), 'utf8'))},`);
 

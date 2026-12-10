@@ -55,6 +55,7 @@ describe('Contracts', () => {
       'micro.reach',
       'micro.screen-operation',
       'micro.service-lint',
+      'micro.template',
     ]);
     for (const id of CONTRACT_IDS) {
       expect(resolveContract(id).id).toBe(id);

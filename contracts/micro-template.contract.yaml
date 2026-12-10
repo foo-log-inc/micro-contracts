@@ -1,0 +1,274 @@
+id: micro.template
+version: 1.0.0
+typeName: TemplateInput
+authority: |
+  What the templates of a module read besides its OpenAPI document: the overlays laid over the document, each with
+  the operations it was laid over and the parameters it injects (src/generator/templateProcessor.ts places it at
+  x-micro-contracts-template of the document, the overlays laid). The operation templateContext is what the
+  templates read of the operations of the document (the routes, the services and the types they name), from the
+  operations as the generators read them (resolvedOperations of micro.openapi) and the objects of the document at
+  their positions (micro.node), each type named by the naming rules of src/ssot/naming.ts (the Leaf MicroNaming).
+schema:
+  type: object
+  required: [overlays]
+  properties:
+    overlays:
+      type: array
+      description: The overlays laid over the document, in the order first laid.
+      items:
+        type: object
+        required: [name, appliesTo, parameters]
+        properties:
+          name: { type: string, description: The name of the overlay. }
+          marker: { type: string, description: "The marker its target selects on; absent for $.paths[*][*]." }
+          appliesTo:
+            type: array
+            description: The operations it was laid over.
+            items: { type: object, required: [path, method], properties: { path: { type: string }, method: { type: string } } }
+          parameters:
+            type: array
+            description: The parameters it injects, as they resolve.
+            items:
+              type: object
+              required: [tsType, required]
+              properties:
+                name: { description: The name of the parameter (read as written). }
+                in: { description: The location of the parameter (read as written). }
+                tsType: { type: string, description: The TypeScript type of its value (src/ssot/naming.ts). }
+                required: { type: boolean }
+relations:
+  document: { target: micro.openapi, all: true, cardinality: many, severity: none, with: [resolvedOperations] }
+  nodes: { target: micro.node, all: true, cardinality: many, severity: none }
+behaviors:
+  templateContext:
+    kind: operation
+    description: >-
+      What the templates read of the operations of the document: each operation that names a service and a method
+      (x-micro-contracts-service, x-micro-contracts-method), in the order of the paths of the document and the
+      methods get, post, put, patch and delete, as a route (its paths for Fastify and a client, the service and
+      method, the overlays laid over it and the parameters they inject, its parameters by location, its request
+      body or form, its responses and the schemas they are serialized with, the type names of src/ssot/naming.ts,
+      its success status and stream); the services (each with its methods, by name in code point order); the
+      service and schema types the routes name; the names of the schemas of the document in its order; each
+      overlay once with the parameters it injects into the route it is first laid over; whether a route reads
+      cookies, streams or takes a form; and the path of the first server URL. An operation that cannot be read
+      (resolvedOperations), and an overlay parameter that is not in a request location, is the error, the first in
+      the order of the routes.
+    source: |
+      @behavior static templateContext(self: Self, document: OpenApiDocument$resolvedOperations[], nodes: OpenApiNode[]): { error: string; routes: { path: string; fastifyPath: string; clientUrlPattern: string; clientUrlPatternInput: string; method: string; httpMethod: string; operationId: string; service: string; serviceKey: string; serviceMethod: string; summary?: WireValue; tags: WireValue[]; isPublished: boolean; extensions: { marker?: string | null; value: string }[]; extensionParams: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[]; queryParams: { name?: WireValue; required: boolean }[]; pathParams: { name?: WireValue; required: boolean }[]; cookieParams: { name?: WireValue; required: boolean }[]; parameterSchemas: { path?: string | null; query?: string | null; header?: string | null; cookie?: string | null }; requestBody?: { schemaName: string; required: boolean } | null; form?: { schemaName: string; type: string; required: boolean; files: { name: string; many: boolean }[] } | null; responses: { statusCode: string; schemaName?: string | null }[]; responseSchemas: { status: string; schemaName: string }[]; typeNameBase: string; successStatus: Int; stream?: { format: string; mediaType: string; eventType: string; discriminator: string } | null; responseType: string; requestType?: string | null; paramsType?: string | null; inputType: string; clientInputType: string }[]; services: { name: string; key: string; methods: string[] }[]; serviceTypes: string[]; schemaTypes: string[]; schemaNames: string[]; uniqueOverlays: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[]; readsCookies: boolean; streams: boolean; forms: boolean; baseUrl: string } {
+        const operations = document.length > 0 ? (document[0]?.resolvedOperations.operations ?? []) : [];
+        // Each object at its position: the position of a parameter, a request body, the schema of a body and the event
+        // of a stream, the names of its position joined by a line feed (as resolvedOperations names a position).
+        const ns = nodes.map((n) => ({
+          k: n["x-micro-contracts-node"],
+          p: n["x-micro-contracts-node-path"] ?? "",
+          m: n["x-micro-contracts-node-method"] ?? "",
+          i: n["x-micro-contracts-node-index"] ?? "",
+          s: n["x-micro-contracts-node-status"] ?? "",
+          t: n["x-micro-contracts-node-media"] ?? "",
+          c: n["x-micro-contracts-node-component"] ?? "",
+          at: n["x-micro-contracts-node-at"] ?? "",
+          n: n,
+        }));
+        const parameterNodes = ns.filter((x) => x.k === "parameter").map((x) => ({
+          at: x.c !== "" ? "components\nparameters\n" + x.c : x.m !== "" ? "paths\n" + x.p + "\n" + x.m + "\nparameters\n" + x.i : "paths\n" + x.p + "\nparameters\n" + x.i,
+          name: x.n.name,
+          location: Wire.asString(x.n["in"]) ?? "",
+          locationIs: Wire.typeOf(x.n["in"]) === "string",
+          required: Wire.typeOf(x.n.required) === "object" || Wire.typeOf(x.n.required) === "array" || Wire.asBool(x.n.required) === true || (Wire.asFloat(x.n.required) ?? 0.0) !== 0.0 || (Wire.asString(x.n.required) ?? "") !== "",
+        }));
+        const requestNodes = ns.filter((x) => x.k === "request").map((x) => ({
+          at: x.c !== "" ? "components\nrequestBodies\n" + x.c : "paths\n" + x.p + "\n" + x.m + "\nrequestBody",
+          required: Wire.typeOf(x.n.required) === "object" || Wire.typeOf(x.n.required) === "array" || Wire.asBool(x.n.required) === true || (Wire.asFloat(x.n.required) ?? 0.0) !== 0.0 || (Wire.asString(x.n.required) ?? "") !== "",
+        }));
+        // A schema: the reference it is (its $ref), or null for an inline schema.
+        const schemaNodes = [
+          ...ns.filter((x) => x.k === "body-schema").map((x) => ({ at: x.at, isRef: Wire.typeOf(x.n["$ref"]) !== "null", ref: Wire.asString(x.n["$ref"]) ?? "" })),
+          ...ns.filter((x) => x.k === "event").map((x) => ({
+            at: x.c !== "" ? "components\nresponses\n" + x.c + "\ncontent\n" + x.t + "\nx-stream-event" : "paths\n" + x.p + "\n" + x.m + "\nresponses\n" + x.s + "\ncontent\n" + x.t + "\nx-stream-event",
+            isRef: Wire.typeOf(x.n["$ref"]) !== "null",
+            ref: Wire.asString(x.n["$ref"]) ?? "",
+          })),
+        ];
+        const operationNodes = ns.filter((x) => x.k === "operation");
+
+        // The operations that name a service and a method, each with what its type names are made from.
+        const named = operations.filter((o) => o.present).map((o) => {
+          const node = operationNodes.filter((x) => x.p === o.path && x.m === o.method);
+          const service = Wire.asString(node[0]?.n["x-micro-contracts-service"]) ?? "";
+          const method = Wire.asString(node[0]?.n["x-micro-contracts-method"]) ?? "";
+          const params = o.parameters.map((at) => {
+            const key = at.join("\n");
+            const found = parameterNodes.filter((q) => q.at === key);
+            return { name: found[0]?.name ?? null, location: found[0]?.location ?? "", locationIs: found[0]?.locationIs ?? false, required: found[0]?.required ?? false, nameText: Wire.asString(found[0]?.name) ?? "" };
+          });
+          const bodySchema = (o.body.schema ?? ([] as string[])).join("\n");
+          const responseSchema = o.success.body.kind === "json" ? (o.success.body.schema ?? ([] as string[])).join("\n") : "";
+          const eventSchema = o.success.body.kind === "stream" ? (o.success.body.event ?? ([] as string[])).join("\n") : "";
+          const bodyNode = schemaNodes.filter((x) => bodySchema !== "" && x.at === bodySchema);
+          const responseNode = schemaNodes.filter((x) => responseSchema !== "" && x.at === responseSchema);
+          const eventNode = schemaNodes.filter((x) => eventSchema !== "" && x.at === eventSchema);
+          const others = o.otherResponses.filter((r) => r.json).map((r) => {
+            const at = (r.schema ?? ([] as string[])).join("\n");
+            const found = schemaNodes.filter((x) => at !== "" && x.at === at);
+            return { statusCode: r.statusCode, ref: (found[0]?.isRef ?? false) ? (found[0]?.ref ?? "") : null };
+          });
+          const request = requestNodes.filter((x) => o.requestBody !== null && x.at === (o.requestBody ?? ([] as string[])).join("\n"));
+          return {
+            o: o,
+            node: node,
+            service: service,
+            method: method,
+            params: params,
+            requestRequired: request[0]?.required ?? false,
+            shape: {
+              service: service,
+              method: method,
+              operationId: Wire.asString(node[0]?.n.operationId) ?? null,
+              parameters: params.map((q) => ({ in: q.location, name: q.nameText })),
+              body: o.body.kind === "" ? null : { ref: (bodyNode[0]?.isRef ?? false) ? (bodyNode[0]?.ref ?? "") : null, formWithFiles: o.body.kind === "form" && o.body.files.length > 0 },
+              response: o.success.body.kind === "json" ? { ref: (responseNode[0]?.isRef ?? false) ? (responseNode[0]?.ref ?? "") : null } : null,
+              event: o.success.body.kind === "stream" ? { ref: (eventNode[0]?.isRef ?? false) ? (eventNode[0]?.ref ?? "") : null } : null,
+              otherResponses: others,
+            },
+          };
+        }).filter((x) => x.service !== "" && x.method !== "");
+        // The first route that cannot be read, in the order of the routes.
+        const unreadable = named.filter((x) => x.o.error !== "");
+        // The type names, the paths and the service key of each route (the Leaf MicroNaming, src/ssot/naming.ts).
+        const shapes = named.map((x) => ({ p: x.o.path, m: x.o.method, service: x.service, shape: x.shape }));
+        const withNames: { p: string; m: string; names: { base: string; input: string; params: string | null; parameterSchemas: { path: string | null; query: string | null; header: string | null; cookie: string | null }; clientInput: string | null; cookies: string[]; body: string | null; form: string | null; response: string | null; event: string | null; otherTypes: { [statusCode: string]: string } } | null }[] = shapes.map((x) => MicroNaming.typeNames(x.shape), { into: "names" });
+        const withPatterns: { p: string; m: string; patterns: { fastifyPath: string; clientUrlPattern: string; clientUrlPatternInput: string; defaultOperationId: string } | null }[] = shapes.map((x) => MicroNaming.routePatterns(x.p, x.m), { into: "patterns" });
+        const withKeys: { service: string; key: string | null }[] = shapes.map((x) => MicroNaming.serviceKey(x.service), { into: "key" });
+        // The status of each response as Fastify reads a range (4xx).
+        const statuses: { statusCode: string }[] = named.reduce((acc: { statusCode: string }[], x): { statusCode: string }[] => [...acc, ...x.o.responses.filter((r) => !acc.some((s) => s.statusCode === r.statusCode)).map((r) => ({ statusCode: r.statusCode }))], [] as { statusCode: string }[]);
+        const statusKeys: { statusCode: string; key: string | null }[] = statuses.map((s) => MicroNaming.statusKey(s.statusCode), { into: "key" });
+
+        const routes = named.map((x) => {
+          const o = x.o;
+          const names = withNames.filter((y) => y.p === o.path && y.m === o.method)[0]?.names ?? null;
+          const patterns = withPatterns.filter((y) => y.p === o.path && y.m === o.method)[0]?.patterns ?? null;
+          const keys = withKeys.filter((y) => y.service === x.service);
+          const base = names?.base ?? "";
+          const applied = self.overlays.filter((v) => v.appliesTo.some((a) => a.path === o.path && a.method === o.method));
+          const extensions: { marker?: string | null; value: string }[] = applied.map((v) => ({ marker: v.marker ?? null, value: v.name }));
+          const extensionParams = applied.map((v) => v.parameters.map((q) => {
+            const location = Wire.asString(q["in"]) ?? "";
+            const known = location === "header" || location === "query" || location === "path" || location === "cookie";
+            return {
+              extensionName: v.name,
+              name: q.name,
+              location: location === "header" ? "headers" : location === "query" ? "query" : location === "path" ? "params" : location === "cookie" ? "cookies" : "",
+              tsType: q.tsType,
+              required: q.required,
+              error: known ? "" : "Overlay '" + v.name + "' injects parameter '" + (Wire.asString(q.name) ?? "") + "' in '" + location + "', which is not a request location (header, query, path, cookie).",
+            };
+          })).flat();
+          const queryParams: { name?: WireValue; required: boolean }[] = x.params.filter((q) => q.locationIs && q.location === "query").map((q) => ({ name: q.name, required: q.required }));
+          const pathParams: { name?: WireValue; required: boolean }[] = x.params.filter((q) => q.locationIs && q.location === "path").map((q) => ({ name: q.name, required: true }));
+          const cookieParams: { name?: WireValue; required: boolean }[] = x.params.filter((q) => q.locationIs && q.location === "cookie").map((q) => ({ name: q.name, required: q.required }));
+          const bodyName = names?.body ?? null;
+          const isForm = o.body.kind === "form" && bodyName !== null;
+          const isJson = o.body.kind !== "" && o.body.kind !== "form" && bodyName !== null;
+          const otherTypes: { [statusCode: string]: string } = names?.otherTypes ?? ({} as { [statusCode: string]: string });
+          const successType = names?.response ?? null;
+          const responses: { statusCode: string; schemaName?: string | null }[] = o.responses.map((r) => ({
+            statusCode: r.statusCode,
+            schemaName: r.statusCode === o.success.statusCode && successType !== null ? successType : (otherTypes[r.statusCode] ?? null),
+          }));
+          const responseSchemas: { status: string; schemaName: string }[] = responses.filter((r) => (r.schemaName ?? "") !== "").map((r) => ({
+            status: r.statusCode === o.success.statusCode ? `${o.success.status}` : (statusKeys.filter((k) => k.statusCode === r.statusCode)[0]?.key ?? ""),
+            schemaName: r.schemaName ?? "",
+          }));
+          const eventType = names?.event ?? null;
+          return {
+            error: x.o.error !== "" ? x.o.error : (extensionParams.filter((e) => e.error !== "")[0]?.error ?? ""),
+            path: o.path,
+            fastifyPath: patterns?.fastifyPath ?? "",
+            clientUrlPattern: patterns?.clientUrlPattern ?? "",
+            clientUrlPatternInput: patterns?.clientUrlPatternInput ?? "",
+            method: o.method,
+            httpMethod: o.method === "get" ? "GET" : o.method === "post" ? "POST" : o.method === "put" ? "PUT" : o.method === "patch" ? "PATCH" : "DELETE",
+            operationId: x.shape.operationId !== null && x.shape.operationId !== "" ? x.shape.operationId : (patterns?.defaultOperationId ?? ""),
+            service: x.service,
+            serviceKey: keys[0]?.key ?? "",
+            serviceMethod: x.method,
+            summary: x.node[0]?.n.summary,
+            tags: Wire.asArray(x.node[0]?.n.tags) ?? ([] as WireValue[]),
+            isPublished: Wire.asBool(x.node[0]?.n["x-micro-contracts-published"]) === true,
+            extensions: extensions,
+            extensionParams: extensionParams.map((e) => ({ extensionName: e.extensionName, name: e.name, location: e.location, tsType: e.tsType, required: e.required })),
+            queryParams: queryParams,
+            pathParams: pathParams,
+            cookieParams: cookieParams,
+            parameterSchemas: { path: names?.parameterSchemas.path ?? null, query: names?.parameterSchemas.query ?? null, header: names?.parameterSchemas.header ?? null, cookie: names?.parameterSchemas.cookie ?? null },
+            requestBody: isJson ? { schemaName: bodyName ?? "", required: x.requestRequired } : null,
+            form: isForm ? { schemaName: bodyName ?? "", type: names?.form ?? (bodyName ?? ""), required: x.requestRequired, files: o.body.files } : null,
+            responses: responses,
+            responseSchemas: responseSchemas,
+            typeNameBase: base,
+            successStatus: o.success.status,
+            stream: o.success.body.kind === "stream" && eventType !== null ? { format: o.success.body.format, mediaType: o.success.body.mediaType, eventType: eventType, discriminator: o.success.body.discriminator } : null,
+            responseType: successType ?? "void",
+            requestType: isJson ? bodyName : null,
+            paramsType: names?.params ?? null,
+            inputType: names?.input ?? "",
+            clientInputType: names?.clientInput ?? (names?.input ?? ""),
+          };
+        });
+        const error = (routes.filter((r) => r.error !== "")[0]?.error ?? "");
+
+        // The services the routes name, each with its methods once, by name.
+        const serviceNames: string[] = routes.reduce((acc: string[], r): string[] => acc.includes(r.service) ? acc : [...acc, r.service], [] as string[]);
+        const services = serviceNames.toSorted().map((s) => ({
+          name: s,
+          key: routes.filter((r) => r.service === s)[0]?.serviceKey ?? "",
+          methods: routes.filter((r) => r.service === s).reduce((acc: string[], r): string[] => acc.includes(r.serviceMethod) ? acc : [...acc, r.serviceMethod], [] as string[]),
+        }));
+        // The schema types the routes name, sorted, ProblemDetails always.
+        const schemaTypes: string[] = routes.reduce((acc: string[], r): string[] => {
+          const own: string[] = [
+            ...(r.requestBody !== null ? [r.requestBody?.schemaName ?? ""] : ([] as string[])),
+            ...r.responses.filter((x) => (x.schemaName ?? "") !== "").map((x) => x.schemaName ?? ""),
+            ...(r.paramsType !== null ? [r.paramsType ?? ""] : ([] as string[])),
+            r.inputType,
+            r.clientInputType,
+            ...(r.stream !== null ? [r.stream?.eventType ?? ""] : ([] as string[])),
+          ];
+          return [...acc, ...own.filter((t) => !acc.includes(t))];
+        }, ["ProblemDetails"]).reduce((acc: string[], t): string[] => acc.includes(t) ? acc : [...acc, t], [] as string[]).toSorted();
+        // Each overlay once, with the parameters it injects into the first route it is laid over.
+        const uniqueOverlays = routes.reduce((acc: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[], r): { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[] => {
+          const added: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[] = r.extensions.filter((e) => !acc.some((u) => u.name === e.value)).map((e) => ({ name: e.value, params: r.extensionParams.filter((q) => q.extensionName === e.value) }));
+          const firsts: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[] = added.reduce((own: { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[], u): { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[] => own.some((v) => v.name === u.name) ? own : [...own, u], [] as { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[]);
+          return [...acc, ...firsts];
+        }, [] as { name: string; params: { extensionName: string; name?: WireValue; location: string; tsType: string; required: boolean }[] }[]);
+        // The schemas of the document, in its order, and the path of its first server URL.
+        const componentNodes = ns.filter((x) => x.k === "components");
+        const schemaRows: { k: string; names: string[] | null }[] = componentNodes.map((x) => Std.memberNames(x.n.schemas), { into: "names" });
+        const servers = ns.filter((x) => x.k === "server");
+        const url = Wire.asString(servers[0]?.n.url) ?? "";
+        const urlRows: { k: string; pathname: string | null }[] = servers.map((x) => Std.urlPathname(url), { into: "pathname" });
+        const pathname = servers.length === 0 ? "" : (urlRows[0]?.pathname ?? url);
+        return {
+          error: error,
+          routes: routes.map((r) => ({
+            path: r.path, fastifyPath: r.fastifyPath, clientUrlPattern: r.clientUrlPattern, clientUrlPatternInput: r.clientUrlPatternInput,
+            method: r.method, httpMethod: r.httpMethod, operationId: r.operationId, service: r.service, serviceKey: r.serviceKey, serviceMethod: r.serviceMethod,
+            summary: r.summary, tags: r.tags, isPublished: r.isPublished, extensions: r.extensions, extensionParams: r.extensionParams,
+            queryParams: r.queryParams, pathParams: r.pathParams, cookieParams: r.cookieParams, parameterSchemas: r.parameterSchemas,
+            requestBody: r.requestBody, form: r.form, responses: r.responses, responseSchemas: r.responseSchemas, typeNameBase: r.typeNameBase,
+            successStatus: r.successStatus, stream: r.stream, responseType: r.responseType, requestType: r.requestType, paramsType: r.paramsType,
+            inputType: r.inputType, clientInputType: r.clientInputType,
+          })),
+          services: services,
+          serviceTypes: services.map((s) => s.name + "ServiceApi"),
+          schemaTypes: schemaTypes,
+          schemaNames: schemaRows[0]?.names ?? ([] as string[]),
+          uniqueOverlays: uniqueOverlays,
+          readsCookies: routes.some((r) => r.cookieParams.length > 0 || r.extensions.length > 0),
+          streams: routes.some((r) => r.stream !== null),
+          forms: routes.some((r) => r.form !== null),
+          baseUrl: pathname.length > 0 && pathname.slice(pathname.length - 1) === "/" ? pathname.slice(0, pathname.length - 1) : pathname,
+        };
+      }

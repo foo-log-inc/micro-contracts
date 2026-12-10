@@ -9,6 +9,7 @@ import { CONTRACTS } from '../generated/contracts/index.js';
 import {
   EMBEDDED,
   ROOT,
+  LEAVES,
   YAML_RULES,
   bindingsOf,
   sourcePath,
@@ -19,6 +20,7 @@ import {
   outputBinding,
   outputBindings,
   publicBindings,
+  templateBindings,
   reachBindings,
   type BindingOptions,
   type OutputPlan,
@@ -33,7 +35,7 @@ const CONTRACTS_MOUNT = `${EMBEDDED}/contracts`;
  * bindings `instances` and the generate bindings `generate`.
  */
 function sourceConfig(instances: Config['instances'], generate?: Config['generate']): Config {
-  return { contracts: [CONTRACTS_MOUNT], yaml: YAML_RULES, instances, ...(generate === undefined ? {} : { generate }) };
+  return { contracts: [CONTRACTS_MOUNT], yaml: YAML_RULES, leaves: { ...LEAVES }, instances, ...(generate === undefined ? {} : { generate }) };
 }
 
 /** The embedded files below the directory `directory` of the repository, by their path below it, as a mount holds them. */
@@ -49,11 +51,22 @@ function embeddedBelow(directory: string): Record<string, string> {
 const CONTRACT_FILES: Readonly<Record<string, string>> = embeddedBelow('contracts');
 
 /**
+ * The Leaf sources (LEAVES, embedded), each mounted at its path below the root (the path contracts/ssot.config.yaml
+ * names it by, below the repository).
+ */
+const LEAF_MOUNTS: Readonly<Record<string, Mount>> = Object.fromEntries(
+  Object.values(LEAVES).map((file) => [path.join(ROOT, file).split(path.sep).join('/'), { file: CONTRACTS[file]! }]),
+);
+
+/** The embedded Contracts and the Leaf sources, mounted where every source reads them. */
+const CONTRACT_MOUNTS: Readonly<Record<string, Mount>> = { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES }, ...LEAF_MOUNTS };
+
+/**
  * The embedded Contracts, and the Renderer Contracts (renderers/) of the generate bindings of a source, each mounted
  * where it is in the repository below EMBEDDED (a generate binding names its Renderer Contract so: generateBindings).
  */
 const GENERATE_MOUNTS: Readonly<Record<string, Mount>> = {
-  [CONTRACTS_MOUNT]: { files: CONTRACT_FILES },
+  ...CONTRACT_MOUNTS,
   [`${EMBEDDED}/renderers`]: { files: embeddedBelow('renderers') },
 };
 
@@ -74,7 +87,7 @@ export function documentSource(
   values: { file: string; value: unknown }[] = [],
 ): SpecSource {
   const file = sourcePath(input.file);
-  const mounts: Record<string, Mount> = { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES } };
+  const mounts: Record<string, Mount> = { ...CONTRACT_MOUNTS };
   for (const other of values) mounts[sourcePath(other.file)] = { file: jsonValue(other.value) };
   if ('value' in input) mounts[file] = { file: jsonValue(input.value) };
   return directorySource(ROOT, {
@@ -87,7 +100,7 @@ export function documentSource(
 export function contractsSource(): SpecSource {
   return directorySource(ROOT, {
     config: sourceConfig([]),
-    mounts: { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES } },
+    mounts: CONTRACT_MOUNTS,
   });
 }
 
@@ -150,6 +163,15 @@ export function declarationsSource(spec: unknown): SpecSource {
  */
 export function reachSource(spec: unknown): SpecSource {
   return openapiValueSource(jsonValue(spec), reachBindings(OPENAPI_VALUE_FILE), 'micro.reach@1.0.0', 'reached');
+}
+
+/**
+ * A source with the embedded Contracts and the OpenAPI document `document` (a value, already composed, with the input
+ * of the templates at x-micro-contracts-template): bound as what the templates read of its operations is made
+ * (micro.template), and by the generate binding that runs the operation templateContext.
+ */
+export function templateSource(document: unknown): SpecSource {
+  return openapiValueSource(jsonValue(document), templateBindings(OPENAPI_VALUE_FILE), 'micro.template@1.0.0', 'templateContext');
 }
 
 /**

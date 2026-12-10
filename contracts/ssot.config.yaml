@@ -6,6 +6,9 @@ contracts: [contracts]
 # mapping it names. Every source of a run (src/ssot/source.ts) and the reading of a project file
 # (src/ssot/index.ts: readYamlFile) take this rule.
 yaml: { mergeKeys: true }
+# The naming rules of the generated code (src/ssot/naming.ts), which the operations call as the Leaf MicroNaming. A run
+# mounts the same file at the same path of its sources (src/ssot/source.ts).
+leaves: { MicroNaming: src/ssot/naming.ts }
 instances:
   # The project configuration: the document, and each module by its name. A module inherits the defaults, takes the
   # built-in defaults of the Schema and has its name in place of {module} in the paths of its output files.
@@ -176,6 +179,17 @@ instances:
   - { files: [openapi.public.yaml], contract: micro.node@1.0.0, select: /paths/*, when: { type: object }, members: { x-micro-contracts-node: public-path, x-micro-contracts-node-path: "{1}" }, scope: document }
   - { files: [openapi.public.yaml], contract: micro.output@1.0.0, select: /paths/*/parameters, id: "public-parameters\n{1}", scope: document }
   - { files: [openapi.public.yaml], contract: micro.node@1.0.0, select: /tags/*, when: { type: object }, id: "public-tag\n{1}", members: { x-micro-contracts-node: public-tag, x-micro-contracts-node-index: "{1}" }, scope: document }
+  # What the templates read of the operations of an OpenAPI document (src/generator/templateProcessor.ts): the input
+  # placed at x-micro-contracts-template (micro.template), with the bindings that resolvedOperations reads
+  # (src/ssot/config.ts: templateBindings), the schema of each body at its position, the components and the first
+  # server (micro.node).
+  - { files: [openapi.template.yaml], contract: micro.template@1.0.0, select: /x-micro-contracts-template, id: template, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /paths/*/*/requestBody/content/*/schema, when: { type: object }, members: { x-micro-contracts-node: body-schema, x-micro-contracts-node-at: "paths\n{1}\n{2}\nrequestBody\ncontent\n{3}\nschema" }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /paths/*/*/responses/*/content/*/schema, when: { type: object }, members: { x-micro-contracts-node: body-schema, x-micro-contracts-node-at: "paths\n{1}\n{2}\nresponses\n{3}\ncontent\n{4}\nschema" }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /components/requestBodies/*/content/*/schema, when: { type: object }, members: { x-micro-contracts-node: body-schema, x-micro-contracts-node-at: "components\nrequestBodies\n{1}\ncontent\n{2}\nschema" }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /components/responses/*/content/*/schema, when: { type: object }, members: { x-micro-contracts-node: body-schema, x-micro-contracts-node-at: "components\nresponses\n{1}\ncontent\n{2}\nschema" }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /components, when: { type: object }, members: { x-micro-contracts-node: components }, scope: document }
+  - { files: [openapi.template.yaml], contract: micro.node@1.0.0, select: /servers/0, when: { type: object }, members: { x-micro-contracts-node: server }, scope: document }
   # The inputs of the files a run writes (generate, init), one member each (src/ssot/write.ts). Each file is written
   # by a generate binding of its own, made by the run (src/ssot/config.ts: outputBindings): its Renderer Contract
   # (renderers/), the member that is its input, its path and whether a file that exists is kept.
@@ -183,8 +197,8 @@ instances:
 # What the generator reads of a project: the output of the operation resolvedModules of the configuration (the
 # modules), of the operation resolvedOperations of an OpenAPI document (its operations), of the operation
 # dependencies of the configuration (the dependencies of its modules), of the operation declaredDependencies of an
-# OpenAPI document (what it declares) and of the operations reached (what its parts reach) and publicDocument (the
-# published document) of micro.reach.
+# OpenAPI document (what it declares), of the operations reached (what its parts reach) and publicDocument (the
+# published document) of micro.reach, and of the operation templateContext of micro.template (what the templates read).
 generate:
   - renderer: renderers/json.renderer.yaml
     input: { contract: micro.config@1.0.0, operation: resolvedModules }
@@ -204,3 +218,6 @@ generate:
   - renderer: renderers/json.renderer.yaml
     input: { contract: micro.reach@1.0.0, operation: publicDocument }
     output: public-document.json
+  - renderer: renderers/json.renderer.yaml
+    input: { contract: micro.template@1.0.0, operation: templateContext }
+    output: template-context.json

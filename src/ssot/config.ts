@@ -23,6 +23,13 @@ const [STATIC] = parseYaml(CONTRACTS[CONFIG_FILE]!, CONFIG_FILE) as [Config];
 export const YAML_RULES: YamlOptions = STATIC.yaml ?? {};
 
 /**
+ * The Leaf sources the operations call (the member leaves of contracts/ssot.config.yaml: the class name, and the file
+ * below the repository). compile-behaviors reads them below the repository, and a run mounts the embedded file at the
+ * same path below the root of its sources (src/ssot/source.ts), so that both read the same Leaf.
+ */
+export const LEAVES: Readonly<Record<string, string>> = STATIC.leaves ?? {};
+
+/**
  * The file each kind of document is bound under in contracts/ssot.config.yaml: the bindings of one document name
  * the same file, so the file tells which bindings belong to a kind.
  */
@@ -328,6 +335,15 @@ function boundUnder(bound: string, file: string): Binding[] {
 /** The bindings that read the dependencies the OpenAPI document at `file` (a path of a source) declares. */
 export function declarationBindings(file: string): Binding[] {
   return boundUnder(DEPENDENCIES_DOCUMENT, file);
+}
+
+/**
+ * The bindings that read what the templates read of the operations of the OpenAPI document at `file` (a path of a
+ * source): the bindings resolvedOperations reads (operationBindings), and the input of the templates, the schema of
+ * each body, the components and the first server.
+ */
+export function templateBindings(file: string): Binding[] {
+  return [...operationBindings(file), ...boundUnder('openapi.template.yaml', file)];
 }
 
 /** The bindings that read what the parts of the OpenAPI document at `file` (a path of a source) reach through $ref. */

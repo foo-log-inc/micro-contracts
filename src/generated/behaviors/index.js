@@ -13,6 +13,7 @@ import * as module10 from "./micro.overlay@1.0.0.js";
 import * as module11 from "./micro.reach@1.0.0.js";
 import * as module12 from "./micro.screen-operation@1.0.0.js";
 import * as module13 from "./micro.service-lint@1.0.0.js";
+import * as module14 from "./micro.template@1.0.0.js";
 
 export const compiledBehaviors = {
   "micro.component@1.0.0": module0,
@@ -23,6 +24,7 @@ export const compiledBehaviors = {
   "micro.openapi@1.0.0": module7,
   "micro.reach@1.0.0": module11,
   "micro.service-lint@1.0.0": module13,
+  "micro.template@1.0.0": module14,
 };
 
 export const validators = {
@@ -40,6 +42,7 @@ export const validators = {
   "micro.reach@1.0.0": module11.validate,
   "micro.screen-operation@1.0.0": module12.validate,
   "micro.service-lint@1.0.0": module13.validate,
+  "micro.template@1.0.0": module14.validate,
 };
 
 export const valueCheckers = {
@@ -57,4 +60,5 @@ export const valueCheckers = {
   "micro.reach@1.0.0": module11.checkValue,
   "micro.screen-operation@1.0.0": module12.checkValue,
   "micro.service-lint@1.0.0": module13.checkValue,
+  "micro.template@1.0.0": module14.checkValue,
 };

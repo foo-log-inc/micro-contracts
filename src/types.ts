@@ -465,65 +465,8 @@ export interface LintError {
   location?: string;
 }
 
-// Helper to check if object is a reference
-export function isReference(obj: unknown): obj is ReferenceObject {
-  return typeof obj === 'object' && obj !== null && '$ref' in obj;
-}
-
-/**
- * True when `name` can be emitted verbatim as a TypeScript identifier.
- * Names that fail this must be quoted (property keys) or rejected (type names).
- */
-export function isTsIdentifier(name: string): boolean {
-  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name);
-}
-
-/**
- * The component name a local reference points at:
- * "#/components/schemas/EntryListResponse" -> "EntryListResponse".
- *
- * Anything else has no such name. A reference into another file is resolved
- * when the spec is loaded (see loadOpenAPISpec); reading the name off its end
- * would bind it to whatever this spec defines under that name.
- */
-export function getRefName(ref: string): string {
-  const parsed = parseComponentRef(ref);
-  if (parsed?.name === undefined) {
-    throw new Error(
-      `$ref '${ref}' does not point at a component of this spec ('#/components/<section>/<name>').`
-    );
-  }
-  return parsed.name;
-}
-
-/** The sections of the Components Object (OpenAPI 3.0, and pathItems from 3.1) */
-const COMPONENT_SECTIONS: ReadonlySet<string> = new Set([
-  'schemas', 'responses', 'parameters', 'examples', 'requestBodies',
-  'headers', 'securitySchemes', 'links', 'callbacks', 'pathItems',
-]);
-
-/**
- * Parse a reference to a component of this spec, "#/components/<section>/<name>",
- * into its parts: the single reading of a component reference, whatever the
- * section (schemas, responses, headers, examples, links and the rest).
- *
- * A reference into a section that does not go on to one name (".../homeView/",
- * ".../homeView/extra", or nothing after the section) names no component: it
- * comes back with its section and no `name`, so that a reader of that section
- * rejects it rather than taking it for a reference somewhere else.
- *
- * The section is one the Components Object defines, or an extension (`x-`).
- * Any other key is no section, and names no component: every reader indexes
- * `components` by the section it reads here, and a key such as `__proto__`
- * would index the object's prototype instead.
- */
-export function parseComponentRef(ref: string): { section: string; name?: string } | null {
-  const match = ref.match(/^#\/components\/([^/]+)(?:\/(.*))?$/);
-  if (!match) return null;
-  const [, section, rest] = match;
-  if (!COMPONENT_SECTIONS.has(section) && !section.startsWith('x-')) return null;
-  return rest && !rest.includes('/') ? { section, name: rest } : { section };
-}
+// The reading of a reference and of a TypeScript identifier: the naming rules (src/ssot/naming.ts).
+export { getRefName, isReference, isTsIdentifier, parseComponentRef } from './ssot/naming.js';
 
 /** How a stream response frames its events: server-sent events, or one JSON value per line. */
 export type StreamFormat = 'sse' | 'ndjson';
