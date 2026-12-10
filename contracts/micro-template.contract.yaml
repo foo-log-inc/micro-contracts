@@ -272,17 +272,21 @@ behaviors:
           return { p: o.path, at: at };
         });
         const linkNodes = ns.filter((x) => x.k === "link").map((x) => ({ root: x.n["x-micro-contracts-node-root"] ?? "", name: x.n["x-micro-contracts-node-property"] ?? "", at: x.at, operationId: Wire.asString(x.n.operationId) ?? "", raw: x.n["x-event"] }));
-        // The elements of the x-interactions of each GET operation that are objects, each with the index of its Instance
-        // of micro.members (the first binding of micro.members: in the order of the paths and of the elements).
-        const interactionElements = operationNodes.filter((x) => x.m === "get").reduce((acc: { k: Int; list: { p: string; i: string; at: Int }[] }, x): { k: Int; list: { p: string; i: string; at: Int }[] } => {
-          const own = (Wire.asArray(x.n["x-interactions"]) ?? ([] as WireValue[])).reduce((inner: { i: Int; k: Int; list: { p: string; i: string; at: Int }[] }, v): { i: Int; k: Int; list: { p: string; i: string; at: Int }[] } => {
-            const object = Wire.typeOf(v) === "object";
-            const item: { p: string; i: string; at: Int }[] = object ? [{ p: x.p, i: `${inner.i}`, at: inner.k }] : ([] as { p: string; i: string; at: Int }[]);
-            return { i: inner.i + 1, k: object ? inner.k + 1 : inner.k, list: [...inner.list, ...item] };
-          }, { i: 0 as Int, k: acc.k, list: [] as { p: string; i: string; at: Int }[] });
-          return { k: own.k, list: [...acc.list, ...own.list] };
-        }, { k: 0 as Int, list: [] as { p: string; i: string; at: Int }[] });
-        const interactionRecords = interactionElements.list.map((e) => ({ p: e.p, i: e.i, r: members[e.at] ?? ({} as { [k: string]: WireValue }) }));
+        // The objects read as their members (micro.members), each at its position (the member x-micro-contracts-node-at
+        // that its binding adds, as micro.node names a position).
+        const memberRecords: { at: string; r: { [k: string]: WireValue } }[] = members.map((m) => ({ at: Wire.asString(m["x-micro-contracts-node-at"]) ?? "", r: m }));
+        // The elements of the x-interactions of each GET operation that are objects, each with its members.
+        const interactionElements: { p: string; i: string }[] = operationNodes.filter((x) => x.m === "get").reduce((acc: { p: string; i: string }[], x): { p: string; i: string }[] => {
+          const own = (Wire.asArray(x.n["x-interactions"]) ?? ([] as WireValue[])).reduce((inner: { i: Int; list: { p: string; i: string }[] }, v): { i: Int; list: { p: string; i: string }[] } => {
+            const item: { p: string; i: string }[] = Wire.typeOf(v) === "object" ? [{ p: x.p, i: `${inner.i}` }] : ([] as { p: string; i: string }[]);
+            return { i: inner.i + 1, list: [...inner.list, ...item] };
+          }, { i: 0 as Int, list: [] as { p: string; i: string }[] });
+          return [...acc, ...own.list];
+        }, [] as { p: string; i: string }[]);
+        const interactionRecords = interactionElements.map((e) => {
+          const record: { [k: string]: WireValue }[] = memberRecords.filter((m) => m.at === "paths\n" + e.p + "\nget\nx-interactions\n" + e.i).map((m) => m.r);
+          return { p: e.p, i: e.i, r: record[0] ?? ({} as { [k: string]: WireValue }) };
+        });
         // The links of the responses, the mutations of each path (post, put, patch, then delete) and the elements of
         // x-interactions, each as a screen reads it.
         const linkRows: { root: string; name: string; at: string; kind: string; text: string | null; targetOperationId: string; targetRoute: string }[] = linkNodes.filter((l) => l.operationId !== "").map((l) => ({ root: l.root, name: l.name, at: l.at + "\nx-event", kind: Wire.typeOf(l.raw), text: Wire.asString(l.raw), targetOperationId: l.operationId, targetRoute: idOps.filter((o) => o.id === l.operationId).reduce((acc: string, o): string => o.p, "") }));
@@ -326,19 +330,6 @@ behaviors:
         }, [] as { at: string; kind: string; text: string | null; fallback: string; route: string }[]);
         const eventNodes = ns.filter((x) => x.k === "x-event").map((x) => ({ at: x.at, isRef: Wire.typeOf(x.n["$ref"]) === "string", ref: Wire.asString(x.n["$ref"]) ?? "", name: Wire.asString(x.n.name) ?? "", type: Wire.asString(x.n.type), hasParams: Wire.typeOf(x.n.params) === "object" || Wire.typeOf(x.n.params) === "array" || Wire.asBool(x.n.params) === true || (Wire.asFloat(x.n.params) ?? 0.0) !== 0.0 || (Wire.asString(x.n.params) ?? "") !== "", params: x.n.params }));
         const defNodes = ns.filter((x) => x.k === "event-def").map((x) => ({ c: x.c, name: Wire.asString(x.n.name), type: Wire.asString(x.n.type), hasParams: Wire.typeOf(x.n.params) === "object" || Wire.typeOf(x.n.params) === "array" || Wire.asBool(x.n.params) === true || (Wire.asFloat(x.n.params) ?? 0.0) !== 0.0 || (Wire.asString(x.n.params) ?? "") !== "", params: x.n.params }));
-        // The params of each x-event and entry that are objects, each with the index of its Instance of micro.members (the
-        // bindings after that of x-interactions: in the order of the bindings of x-event, then of the entries).
-        const eventParamIndex = eventNodes.reduce((acc: { k: Int; list: { at: string; index: Int }[] }, x): { k: Int; list: { at: string; index: Int }[] } => {
-          const object = Wire.typeOf(x.params) === "object";
-          const item: { at: string; index: Int }[] = object ? [{ at: x.at + "\nparams", index: acc.k }] : ([] as { at: string; index: Int }[]);
-          return { k: object ? acc.k + 1 : acc.k, list: [...acc.list, ...item] };
-        }, { k: interactionElements.k, list: [] as { at: string; index: Int }[] });
-        const defParamIndex = defNodes.reduce((acc: { k: Int; list: { at: string; index: Int }[] }, x): { k: Int; list: { at: string; index: Int }[] } => {
-          const object = Wire.typeOf(x.params) === "object";
-          const item: { at: string; index: Int }[] = object ? [{ at: "components\nx-event-defs\n" + x.c + "\nparams", index: acc.k }] : ([] as { at: string; index: Int }[]);
-          return { k: object ? acc.k + 1 : acc.k, list: [...acc.list, ...item] };
-        }, { k: eventParamIndex.k, list: [] as { at: string; index: Int }[] });
-        const paramIndex: { at: string; index: Int }[] = [...eventParamIndex.list, ...defParamIndex.list];
         const defRows: { k: string; names: string[] | null }[] = componentNodes.map((x) => Std.memberNames(x.n["x-event-defs"]), { into: "names" });
         const defNames: string[] = defRows[0]?.names ?? ([] as string[]);
         const defPrefix = "#/components/x-event-defs";
@@ -376,7 +367,7 @@ behaviors:
         }, [] as { route: string }[]);
         const routeParams: { route: string; params: string[] | null }[] = routeList.map((r) => MicroNaming.pathParams(r.route), { into: "params" });
         const events: { at: string; present: boolean; error: string; event: { name: string; type: string; params?: { [k: string]: string } | null } }[] = resolvedEvents.map((e) => {
-          const record: { [k: string]: WireValue }[] = paramIndex.filter((r) => e.paramsAt !== "" && r.at === e.paramsAt).map((r) => members[r.index] ?? ({} as { [k: string]: WireValue }));
+          const record: { [k: string]: WireValue }[] = memberRecords.filter((m) => e.paramsAt !== "" && m.at === e.paramsAt).map((m) => m.r);
           const declared: string[] = paramNames.filter((n) => e.paramsAt !== "" && n.at === e.paramsAt)[0]?.names ?? ([] as string[]);
           const fromRoute: string[] = routeParams.filter((r) => r.route === e.route)[0]?.params ?? ([] as string[]);
           const recordValues: { [k: string]: WireValue } = record[0] ?? ({} as { [k: string]: WireValue });
@@ -453,15 +444,8 @@ behaviors:
         });
         // The service interfaces: each service the operations name (the published operations only, for the published
         // contract: self.publicOnly), by its name in code point order, each method in the order of the operations, with
-        // its parameters (the Instances of micro.node, by their position) and its x-* members (the Instances of
-        // micro.members of the operations: the bindings after those of the params, by method and the order of the paths).
-        const opRecordIndex = ["get", "post", "put", "patch", "delete"].reduce((acc: { k: Int; list: { p: string; m: string; index: Int }[] }, m): { k: Int; list: { p: string; m: string; index: Int }[] } => {
-          const own = operationNodes.filter((x) => x.m === m).reduce((inner: { k: Int; list: { p: string; m: string; index: Int }[] }, x): { k: Int; list: { p: string; m: string; index: Int }[] } => {
-            const item: { p: string; m: string; index: Int }[] = [{ p: x.p, m: m, index: inner.k }];
-            return { k: inner.k + 1, list: [...inner.list, ...item] };
-          }, { k: acc.k, list: [] as { p: string; m: string; index: Int }[] });
-          return { k: own.k, list: [...acc.list, ...own.list] };
-        }, { k: defParamIndex.k, list: [] as { p: string; m: string; index: Int }[] });
+        // its parameters (the Instances of micro.node, by their position) and its x-* members (the Instance of
+        // micro.members of the operation, by its position).
         const pathNodes = ns.filter((x) => x.k === "path");
         const getValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "get", v: x.n.get }));
         const postValues: { p: string; m: string; v: WireValue }[] = pathNodes.map((x) => ({ p: x.p, m: "post", v: x.n.post }));
@@ -474,7 +458,7 @@ behaviors:
           const names = withNames.filter((y) => y.p === r.path && y.m === r.method)[0]?.names ?? null;
           const event = names?.event ?? null;
           const response = names?.response ?? null;
-          const record: { [k: string]: WireValue }[] = opRecordIndex.list.filter((y) => y.p === r.path && y.m === r.method).map((y) => members[y.index] ?? ({} as { [k: string]: WireValue }));
+          const record: { [k: string]: WireValue }[] = memberRecords.filter((m) => m.at === "paths\n" + r.path + "\n" + r.method).map((m) => m.r);
           const values: { [k: string]: WireValue } = record[0] ?? ({} as { [k: string]: WireValue });
           const memberList: string[] = operationNames.filter((y) => y.p === r.path && y.m === r.method)[0]?.names ?? ([] as string[]);
           const extensionNames: string[] = memberList.filter((k) => k.startsWith("x-"));
