@@ -395,8 +395,11 @@ generated:
     });
 
     it('init writes a spec that generate reads as it reads the one init was given', () => {
-      // generate reads specs with js-yaml's default schema: a quoted date stays
-      // text, an unquoted one is a date, and a merge key merges.
+      // A spec is JSON data: a date, quoted or not, is the string the author wrote
+      // (foo-log-inc/micro-contracts#229), and a merge key merges. The spec init
+      // writes keeps that string for a reader of YAML 1.1 too (js-yaml's default
+      // schema, which reads an unquoted date as a timestamp).
+      const jsonWithMergeKeys = yaml.CORE_SCHEMA.extend({ implicit: [yaml.types.merge] });
       const source = [
         'openapi: 3.0.0',
         'info: {title: T, version: 1.0.0}',
@@ -421,7 +424,14 @@ generated:
       expect(runCli('init core --openapi my-spec.yaml').exitCode).toBe(0);
 
       const written = fs.readFileSync(path.join(tempDir, 'spec/core/openapi/core.yaml'), 'utf-8');
-      expect(yaml.load(written)).toEqual(yaml.load(source));
+      const expected = yaml.load(source, { schema: jsonWithMergeKeys });
+      expect(yaml.load(written, { schema: jsonWithMergeKeys })).toEqual(expected);
+      expect(yaml.load(written)).toEqual(expected);
+      const properties = (yaml.load(written) as {
+        paths: Record<string, { get: { responses: Record<string, { content: Record<string, { schema: { properties: Record<string, { example: unknown }> } }> }> } }>;
+      }).paths['/a'].get.responses['200'].content['application/json'].schema.properties;
+      expect(properties.d.example).toBe('2024-01-01');
+      expect(properties.t.example).toBe('2024-01-01');
     });
 
     it('runs the quick start with --lambda end to end, generating the Lambda handler as the server', () => {
