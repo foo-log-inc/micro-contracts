@@ -7,11 +7,15 @@ authority: |
   reaches. Each part and component is an Instance of micro.component (bound where the generator asks: the
   components, each operation, the parameters of each path item and operation, each request body and response), and
   what it reaches is the closure of its Relation reaches, the one following of $ref of micro-contracts (the lint
-  reads the same Relation). The Schema accepts every object: the document is checked by micro.openapi.
+  reads the same Relation). The Schema accepts every object: the document is checked by micro.openapi. Where the
+  published document is made (the operation publicDocument), each path item and tag is also an Instance
+  of micro.node, and the parameters of each path item an Instance of micro.output.
 schema:
   type: object
 relations:
   parts: { target: micro.component, all: true, cardinality: many, severity: none, with: [reached] }
+  # The path items and tags of the document, each at its position: read only by publicDocument.
+  nodes: { target: micro.node, all: true, cardinality: many, severity: none }
 behaviors:
   reached:
     kind: operation
@@ -21,4 +25,71 @@ behaviors:
     source: |
       @behavior static reached(self: Self, parts: Component$reached[]): { at: string; reached: string[] }[] {
         return parts.map((p) => ({ at: p["x-micro-contracts-node-at"] ?? "", reached: p.reached }));
+      }
+  publicDocument:
+    kind: operation
+    description: >-
+      The published document (the document of contract-published): the document with its paths, tags and
+      components replaced, each other member kept in its place. The paths are the path items that have a published
+      operation (x-micro-contracts-published: true), in the order of the document, each with its published
+      operations (get, post, put, patch and delete, in that order) and the parameters of the path item when it has
+      them (a value that is not false, 0, "" or null); the tags are the tags of the document that a published
+      operation names, in the order of the document, and none when no tag is named; the components are the
+      components that the published operations and the parameters of their path items reach through $ref, in the
+      order of the document, each section that keeps none left out, and none when no component is reached.
+    output:
+      /spec: { document: true, override: true }
+      /spec/paths: { entries: true }
+      /spec/paths/*/value/get: { instance: micro.component }
+      /spec/paths/*/value/post: { instance: micro.component }
+      /spec/paths/*/value/put: { instance: micro.component }
+      /spec/paths/*/value/patch: { instance: micro.component }
+      /spec/paths/*/value/delete: { instance: micro.component }
+      /spec/paths/*/value/parameters: { instance: micro.output }
+      /spec/tags/*: { instance: micro.node }
+      /spec/components/*/*: { instance: micro.component }
+    source: |
+      @behavior static publicDocument(self: Self, parts: Component$reached[], nodes: OpenApiNode[]): { spec: { paths: { key: string; value: { get?: string | null; post?: string | null; put?: string | null; patch?: string | null; delete?: string | null; parameters?: string | null } }[]; tags: string[] | null; components: { [k: string]: { [k: string]: string } } | null } } {
+        // The published operations (the parts at paths/<path>/<method>), each with the tags it names.
+        const published = parts.filter((r) => Wire.asBool(r["x-micro-contracts-published"]) === true).map((r) => ({
+          at: r["x-micro-contracts-node-at"] ?? "",
+          tags: (Wire.asArray(r.tags) ?? ([] as WireValue[])).filter((t) => Wire.typeOf(t) === "string").map((t) => Wire.asString(t) ?? ""),
+        }));
+        // The path items with a published operation, in the order of the document: the published methods, in the
+        // order get, post, put, patch, delete, and whether the path item has parameters.
+        const items = nodes.filter((n) => n["x-micro-contracts-node"] === "public-path").map((n) => {
+          const p = n["x-micro-contracts-node-path"] ?? "";
+          const v = n.parameters;
+          return {
+            p: p,
+            methods: ["get", "post", "put", "patch", "delete"].filter((m) => published.some((o) => o.at === "paths\n" + p + "\n" + m)),
+            parameters: Wire.typeOf(v) === "object" || Wire.typeOf(v) === "array" || Wire.asBool(v) === true || (Wire.asFloat(v) ?? 0.0) !== 0.0 || (Wire.asString(v) ?? "") !== "",
+          };
+        }).filter((x) => x.methods.length > 0);
+        const paths = items.map((x) => ({
+          key: x.p,
+          value: {
+            get: x.methods.includes("get") ? "paths\n" + x.p + "\nget" : null,
+            post: x.methods.includes("post") ? "paths\n" + x.p + "\npost" : null,
+            put: x.methods.includes("put") ? "paths\n" + x.p + "\nput" : null,
+            patch: x.methods.includes("patch") ? "paths\n" + x.p + "\npatch" : null,
+            delete: x.methods.includes("delete") ? "paths\n" + x.p + "\ndelete" : null,
+            parameters: x.parameters ? "public-parameters\n" + x.p : null,
+          },
+        }));
+        // What the published operations and the parameters of their path items reach.
+        const roots: string[] = items.reduce((acc: string[], x): string[] => [...acc, ...x.methods.map((m) => "paths\n" + x.p + "\n" + m)], [] as string[]);
+        const reached: string[] = parts.filter((r) => roots.includes(r["x-micro-contracts-node-at"] ?? "") || items.some((x) => x.parameters && (r["x-micro-contracts-node-at"] ?? "").startsWith("paths\n" + x.p + "\nparameters\n"))).reduce((acc: string[], r): string[] => [...acc, ...r.reached], [] as string[]);
+        // The components reached, in the order of the document (the order the components are bound), by section.
+        const kept = parts.map((r) => r["x-micro-contracts-node-at"] ?? "").filter((at) => at.startsWith("components\n") && reached.includes(at)).map((at) => {
+          const rest = at.slice(11);
+          const i = rest.indexOf("\n");
+          return { s: rest.slice(0, i), n: rest.slice(i + 1) };
+        });
+        const sections: string[] = kept.reduce((acc: string[], c): string[] => acc.includes(c.s) ? acc : [...acc, c.s], [] as string[]);
+        const components: { [k: string]: { [k: string]: string } } = Object.fromEntries(sections.map((s) => [s, Object.fromEntries(kept.filter((c) => c.s === s).map((c) => [c.n, "#/components/" + s + "/" + c.n]))]));
+        // The tags of the document that a published operation names.
+        const used: string[] = published.filter((o) => roots.includes(o.at)).reduce((acc: string[], o): string[] => [...acc, ...o.tags], [] as string[]);
+        const tags = nodes.filter((n) => n["x-micro-contracts-node"] === "public-tag" && Wire.typeOf(n.name) === "string" && used.includes(Wire.asString(n.name) ?? "")).map((n) => "public-tag\n" + (n["x-micro-contracts-node-index"] ?? ""));
+        return { spec: { paths: paths, tags: tags.length > 0 ? tags : null, components: sections.length > 0 ? components : null } };
       }

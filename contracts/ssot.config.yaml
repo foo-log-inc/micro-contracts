@@ -2,6 +2,10 @@
 # The files named here are the default names: a run binds the files it reads (src/ssot/config.ts) and keeps the
 # rest of each binding. Every Instance has the scope of its document.
 contracts: [contracts]
+# A document of a project is read as micro-contracts has always read it: a merge key of YAML 1.1 (<<) merges the
+# mapping it names. Every source of a run (src/ssot/source.ts) and the reading of a project file
+# (src/ssot/index.ts: readYamlFile) take this rule.
+yaml: { mergeKeys: true }
 instances:
   # The project configuration: the document, and each module by its name. A module inherits the defaults, takes the
   # built-in defaults of the Schema and has its name in place of {module} in the paths of its output files.
@@ -164,6 +168,14 @@ instances:
   - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/parameters/*, when: { type: object }, id: "paths\n{1}\n{2}\nparameters\n{3}", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nparameters\n{3}" }, scope: document }
   - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/requestBody, when: { type: object }, id: "paths\n{1}\n{2}\nrequestBody", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nrequestBody" }, scope: document }
   - { files: [openapi.reach.yaml], contract: micro.component@1.0.0, select: /paths/*/*/responses/*, when: { type: object }, id: "paths\n{1}\n{2}\nresponses\n{3}", members: { x-micro-contracts-node-at: "paths\n{1}\n{2}\nresponses\n{3}" }, scope: document }
+  # Where the published document is made (src/ssot/reach.ts: publicDocument), with the bindings of openapi.reach.yaml
+  # (whose operations and components it names): each path item and tag (micro.node: x-micro-contracts-node says what
+  # it is, the other x-micro-contracts-node-* members its position) and the parameters of each path item
+  # (micro.output), each named by its position so that the operation publicDocument of micro.reach names them in its
+  # output.
+  - { files: [openapi.public.yaml], contract: micro.node@1.0.0, select: /paths/*, when: { type: object }, members: { x-micro-contracts-node: public-path, x-micro-contracts-node-path: "{1}" }, scope: document }
+  - { files: [openapi.public.yaml], contract: micro.output@1.0.0, select: /paths/*/parameters, id: "public-parameters\n{1}", scope: document }
+  - { files: [openapi.public.yaml], contract: micro.node@1.0.0, select: /tags/*, when: { type: object }, id: "public-tag\n{1}", members: { x-micro-contracts-node: public-tag, x-micro-contracts-node-index: "{1}" }, scope: document }
   # The inputs of the files a run writes (generate, init), one member each (src/ssot/write.ts). Each file is written
   # by a generate binding of its own, made by the run (src/ssot/config.ts: outputBindings): its Renderer Contract
   # (renderers/), the member that is its input, its path and whether a file that exists is kept.
@@ -171,7 +183,8 @@ instances:
 # What the generator reads of a project: the output of the operation resolvedModules of the configuration (the
 # modules), of the operation resolvedOperations of an OpenAPI document (its operations), of the operation
 # dependencies of the configuration (the dependencies of its modules), of the operation declaredDependencies of an
-# OpenAPI document (what it declares) and of the operation reached of micro.reach (what its parts reach).
+# OpenAPI document (what it declares) and of the operations reached (what its parts reach) and publicDocument (the
+# published document) of micro.reach.
 generate:
   - renderer: renderers/json.renderer.yaml
     input: { contract: micro.config@1.0.0, operation: resolvedModules }
@@ -188,3 +201,6 @@ generate:
   - renderer: renderers/json.renderer.yaml
     input: { contract: micro.reach@1.0.0, operation: reached }
     output: reached.json
+  - renderer: renderers/json.renderer.yaml
+    input: { contract: micro.reach@1.0.0, operation: publicDocument }
+    output: public-document.json

@@ -2,9 +2,12 @@
 apiVersion: render-contracts/v1
 kind: Renderer
 id: micro.yaml
-description: Serializes a value as YAML, no line folded.
+description: >-
+  Serializes a value as YAML, no line folded, with a string that a reader of YAML 1.1 reads as another type quoted,
+  so that a reader of YAML 1.1 and of YAML 1.2 reads the same value.
 input: true
 renderer:
   engine: yaml
+  yaml11Compatible: true
 output:
   mediaType: application/yaml

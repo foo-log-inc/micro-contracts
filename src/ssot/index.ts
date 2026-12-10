@@ -9,7 +9,7 @@ import path from 'path';
 import { generate, loadInstances, resolve, resolveInstance, validate, type ResolvedContract, type ValidateReport } from 'ssot-contracts';
 import { parseYaml, type CheckViolation } from 'ssot-contracts/check';
 import { compiledBehaviors, validators } from '../generated/behaviors/index.js';
-import { NOTHING_FILE, overlayRules, overlayTarget, overlayValue, sourcePath, type BindingOptions, type DocumentKind, type OverlayTarget } from './config.js';
+import { NOTHING_FILE, YAML_RULES, overlayRules, overlayTarget, overlayValue, sourcePath, type BindingOptions, type DocumentKind, type OverlayTarget } from './config.js';
 import {
   CONFIG_VALUE_FILE,
   OPENAPI_VALUE_FILE,
@@ -77,11 +77,12 @@ function checkDocument(kind: keyof typeof CHECKED, value: unknown): CheckViolati
 }
 
 /**
- * The document of the YAML (or JSON) file `file`, read by the parser of ssot-contracts. A file of no document is
- * `null`; a file of more than one document is an error, as a project file is one document.
+ * The document of the YAML (or JSON) file `file`, read by the parser of ssot-contracts under the YAML rules of
+ * contracts/ssot.config.yaml (YAML_RULES). A file of no document is `null`; a file of more than one document is an
+ * error, as a project file is one document.
  */
 export function readYamlFile(file: string): unknown {
-  return oneDocument(file, parseYaml(fs.readFileSync(file, 'utf-8'), file));
+  return oneDocument(file, parseYaml(fs.readFileSync(file, 'utf-8'), file, YAML_RULES));
 }
 
 /** The one document of the file `file` of `documents`: `null` for none, an error for more than one. */

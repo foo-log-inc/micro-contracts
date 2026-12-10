@@ -11,6 +11,9 @@ schema:
   type: object
   properties:
     x-micro-contracts-node-at: { type: string, description: "The names of its position, joined by a line feed." }
+    # What the published document reads of an operation (micro.reach: publicDocument), of any value.
+    x-micro-contracts-published: {}
+    tags: {}
 relations:
   reaches:
     target: micro.component

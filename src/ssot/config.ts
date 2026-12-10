@@ -4,7 +4,7 @@
  * into bindings of ssot-contracts; src/ssot/source.ts mounts them with the Contracts.
  */
 import path from 'path';
-import { parseYaml, type Config } from 'ssot-contracts';
+import { parseYaml, type Config, type YamlOptions } from 'ssot-contracts';
 import { CONTRACTS } from '../generated/contracts/index.js';
 
 /** A binding of the configuration of ssot-contracts. */
@@ -15,6 +15,12 @@ export type DocumentKind = 'config' | 'guardrails' | 'overlay' | 'openapi' | 'li
 
 const CONFIG_FILE = 'contracts/ssot.config.yaml';
 const [STATIC] = parseYaml(CONTRACTS[CONFIG_FILE]!, CONFIG_FILE) as [Config];
+
+/**
+ * How a YAML file of a project is read (the member yaml of contracts/ssot.config.yaml): every source of a run and the
+ * reading of a project file outside a source (readYamlFile) take it.
+ */
+export const YAML_RULES: YamlOptions = STATIC.yaml ?? {};
 
 /**
  * The file each kind of document is bound under in contracts/ssot.config.yaml: the bindings of one document name
@@ -303,6 +309,14 @@ export function declarationBindings(file: string): Binding[] {
 /** The bindings that read what the parts of the OpenAPI document at `file` (a path of a source) reach through $ref. */
 export function reachBindings(file: string): Binding[] {
   return boundUnder('openapi.reach.yaml', file);
+}
+
+/**
+ * The bindings that make the published document of the OpenAPI document at `file` (a path of a source): what its parts
+ * reach (reachBindings), and its path items, operations, tags and the parameters of its path items.
+ */
+export function publicBindings(file: string): Binding[] {
+  return [...reachBindings(file), ...boundUnder('openapi.public.yaml', file)];
 }
 
 /**

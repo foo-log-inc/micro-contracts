@@ -1,11 +1,11 @@
 /**
  * What the parts of an OpenAPI document reach through $ref, as the operation reached of micro.reach gives it: the
  * closure of the Relation reaches of micro.component (contracts/micro-component.contract.yaml), the one following of
- * $ref of micro-contracts.
+ * $ref of micro-contracts; and the published document, made from what its published operations reach.
  */
 import { generate } from 'ssot-contracts';
 import { compiledBehaviors } from '../generated/behaviors/index.js';
-import { reachSource } from './source.js';
+import { publicSource, reachSource } from './source.js';
 
 /** The components reached by each part and component of a document, by its position (the JSON Pointer tokens). */
 interface Reached {
@@ -35,4 +35,15 @@ export async function reachedComponents(spec: unknown): Promise<Reached> {
       return reached;
     },
   };
+}
+
+/**
+ * The published document of the OpenAPI document `spec` (a document already composed), as the operation
+ * publicDocument of micro.reach makes it: its published operations, the tags they name and the components they reach,
+ * every other member of the document kept in its place.
+ */
+export async function publicDocument<T>(spec: T): Promise<T> {
+  const report = await generate(publicSource(spec), { content: true }, { behaviors: compiledBehaviors });
+  const [output] = JSON.parse(report.files[0]!.content!) as { spec: T }[];
+  return output!.spec;
 }

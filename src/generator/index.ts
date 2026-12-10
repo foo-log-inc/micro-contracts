@@ -38,7 +38,7 @@ import {
 import { undeclaredDependencies } from '../ssot/dependencies.js';
 import { matchGlob } from '../glob.js';
 import { extractDependencies } from '../ssot/dependencies.js';
-import { reachedComponents } from '../ssot/reach.js';
+import { publicDocument, reachedComponents } from '../ssot/reach.js';
 import { operationsOutput } from '../ssot/operations.js';
 import { WritePlan, renderOutputs, templateText } from '../ssot/write.js';
 
@@ -393,7 +393,7 @@ async function generateContractPackage(
   plan.line(`\nGenerating ${label} package...`);
 
   // For public contract, use filtered spec
-  const targetSpec = publicOnly ? await filterPublicSpec(spec) : spec;
+  const targetSpec = publicOnly ? await publicDocument(spec) : spec;
 
   // Note: We no longer delete files before generating to enable change detection.
   // Orphaned files from removed services/schemas should be manually cleaned up.
@@ -535,7 +535,7 @@ async function generateFromOutputs(
 
     // An output under hasPublicEndpoints exists for the published contract, and
     // is rendered over what that contract carries: its operations and schemas.
-    const renderedSpec = output.condition === 'hasPublicEndpoints' ? await filterPublicSpec(spec) : spec;
+    const renderedSpec = output.condition === 'hasPublicEndpoints' ? await publicDocument(spec) : spec;
     const templateContext = await buildTemplateContext(renderedSpec, config.name, {
       servicesPath: expandPlaceholder(output.config?.servicesPath as string | undefined, `fastify.services.${config.name}`),
       contractPackage: expandPlaceholder(output.config?.contractPackage as string | undefined, `@project/contract/${config.name}`),
@@ -788,89 +788,5 @@ async function generateFrontendClient(
 
   // Generate service re-exports
   planFile(plan, path.join(outputDir, config.frontend.service), 'renderers/frontend-services.renderer.yaml', { module: config.name }, '  ');
-}
-
-/**
- * Filter OpenAPI spec for public endpoints only
- */
-async function filterPublicSpec(spec: OpenAPISpec): Promise<OpenAPISpec> {
-  const filtered: OpenAPISpec = {
-    ...spec,
-    paths: {},
-    tags: [],
-    components: {},
-  };
-
-  // What the public operations reach from: themselves, and the parameters
-  // their path items declare for every operation under them.
-  const publicRoots: string[][] = [];
-  const usedTags = new Set<string>();
-
-  // Filter paths to only include x-micro-contracts-published: true
-  for (const [pathKey, pathItem] of Object.entries(spec.paths)) {
-    const filteredPathItem: typeof pathItem = {};
-    let hasPublicOperation = false;
-
-    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
-      const operation = pathItem[method];
-      if (operation?.['x-micro-contracts-published'] === true) {
-        filteredPathItem[method] = operation;
-        hasPublicOperation = true;
-        publicRoots.push(['paths', pathKey, method]);
-
-        for (const tag of operation.tags ?? []) {
-          usedTags.add(tag);
-        }
-      }
-    }
-
-    if (hasPublicOperation) {
-      if (pathItem.parameters) {
-        filteredPathItem.parameters = pathItem.parameters;
-        publicRoots.push(...pathItem.parameters.map((_, index) => ['paths', pathKey, 'parameters', String(index)]));
-      }
-      filtered.paths[pathKey] = filteredPathItem;
-    }
-  }
-
-  // Keep exactly the components the public operations reach, in every section.
-  // Copying a section wholesale left components that only private endpoints
-  // used, referring to schemas this filter had dropped: a dangling $ref.
-  const reachable = (await reachedComponents(spec)).from(publicRoots);
-  const sourceComponents = spec.components as Record<string, Record<string, unknown>> | undefined;
-  const targetComponents = filtered.components as Record<string, Record<string, unknown>>;
-
-  // Iterate the spec's own order, not the traversal order, so the published
-  // document keeps the declaration order of its source.
-  for (const [section, entries] of Object.entries(sourceComponents ?? {})) {
-    if (!entries || typeof entries !== 'object') continue;
-
-    for (const [name, component] of Object.entries(entries)) {
-      if (!reachable.has(`${section}/${name}`)) continue;
-      targetComponents[section] = targetComponents[section] ?? {};
-      targetComponents[section][name] = component;
-    }
-  }
-
-  // Filter tags to only include used ones
-  if (spec.tags) {
-    filtered.tags = spec.tags.filter(tag => usedTags.has(tag.name));
-  }
-
-  // Clean up empty sections
-  for (const [section, entries] of Object.entries(filtered.components ?? {})) {
-    if (entries && typeof entries === 'object' && Object.keys(entries).length === 0) {
-      delete (filtered.components as Record<string, unknown>)[section];
-    }
-  }
-  if (Object.keys(filtered.components ?? {}).length === 0) {
-    delete filtered.components;
-  }
-
-  if (filtered.tags?.length === 0) {
-    delete filtered.tags;
-  }
-
-  return filtered;
 }
 

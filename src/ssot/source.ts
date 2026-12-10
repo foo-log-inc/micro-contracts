@@ -4,11 +4,12 @@
  * that builds a source; everything that asks ssot-contracts about a document goes through src/ssot/index.ts.
  */
 import path from 'path';
-import { directorySource, type Mount, type SpecSource } from 'ssot-contracts';
+import { directorySource, type Config, type Mount, type SpecSource } from 'ssot-contracts';
 import { CONTRACTS } from '../generated/contracts/index.js';
 import {
   EMBEDDED,
   ROOT,
+  YAML_RULES,
   bindingsOf,
   sourcePath,
   declarationBindings,
@@ -17,6 +18,7 @@ import {
   operationBindings,
   outputBinding,
   outputBindings,
+  publicBindings,
   reachBindings,
   type BindingOptions,
   type OutputPlan,
@@ -25,6 +27,14 @@ import {
 
 /** Where the embedded Contracts are mounted. */
 const CONTRACTS_MOUNT = `${EMBEDDED}/contracts`;
+
+/**
+ * The configuration of a source of a run: the embedded Contracts, the YAML rules of contracts/ssot.config.yaml, the
+ * bindings `instances` and the generate bindings `generate`.
+ */
+function sourceConfig(instances: Config['instances'], generate?: Config['generate']): Config {
+  return { contracts: [CONTRACTS_MOUNT], yaml: YAML_RULES, instances, ...(generate === undefined ? {} : { generate }) };
+}
 
 /** The embedded files below the directory `directory` of the repository, by their path below it, as a mount holds them. */
 function embeddedBelow(directory: string): Record<string, string> {
@@ -68,7 +78,7 @@ export function documentSource(
   for (const other of values) mounts[sourcePath(other.file)] = { file: jsonValue(other.value) };
   if ('value' in input) mounts[file] = { file: jsonValue(input.value) };
   return directorySource(ROOT, {
-    config: { contracts: [CONTRACTS_MOUNT], instances: bindingsOf(kind, file, options) },
+    config: sourceConfig(bindingsOf(kind, file, options)),
     mounts,
   });
 }
@@ -76,7 +86,7 @@ export function documentSource(
 /** A source with the embedded Contracts and no document, for questions about the Contracts themselves. */
 export function contractsSource(): SpecSource {
   return directorySource(ROOT, {
-    config: { contracts: [CONTRACTS_MOUNT], instances: [] },
+    config: sourceConfig([]),
     mounts: { [CONTRACTS_MOUNT]: { files: CONTRACT_FILES } },
   });
 }
@@ -94,11 +104,7 @@ export const CONFIG_VALUE_FILE = `${EMBEDDED}/micro-contracts.config.yaml`;
  */
 export function configValueSource(config: unknown): SpecSource {
   return directorySource(ROOT, {
-    config: {
-      contracts: [CONTRACTS_MOUNT],
-      instances: bindingsOf('config', CONFIG_VALUE_FILE),
-      generate: generateBindings('micro.config@1.0.0', 'resolvedModules', EMBEDDED),
-    },
+    config: sourceConfig(bindingsOf('config', CONFIG_VALUE_FILE), generateBindings('micro.config@1.0.0', 'resolvedModules', EMBEDDED)),
     mounts: {
       ...GENERATE_MOUNTS,
       [CONFIG_VALUE_FILE]: { file: jsonValue(config) },
@@ -122,11 +128,7 @@ export function operationsSource(spec: unknown): SpecSource {
  */
 function openapiValueSource(spec: unknown, instances: ReturnType<typeof operationBindings>, contract: string, operation: string): SpecSource {
   return directorySource(ROOT, {
-    config: {
-      contracts: [CONTRACTS_MOUNT],
-      instances,
-      generate: generateBindings(contract, operation, EMBEDDED),
-    },
+    config: sourceConfig(instances, generateBindings(contract, operation, EMBEDDED)),
     mounts: {
       ...GENERATE_MOUNTS,
       [OPENAPI_VALUE_FILE]: { file: spec },
@@ -151,6 +153,15 @@ export function reachSource(spec: unknown): SpecSource {
 }
 
 /**
+ * A source with the embedded Contracts and the OpenAPI document `spec` (a value, already composed): bound as its
+ * published document is made (micro.reach, with its path items, operations and tags), and by the generate binding that
+ * runs the operation publicDocument.
+ */
+export function publicSource(spec: unknown): SpecSource {
+  return openapiValueSource(jsonValue(spec), publicBindings(OPENAPI_VALUE_FILE), 'micro.reach@1.0.0', 'publicDocument');
+}
+
+/**
  * `value` in the JSON data model that ssot-contracts reads: a member whose value is `undefined` (a JavaScript value a
  * caller of the library may pass) is absent, as in a document read from a file.
  */
@@ -169,11 +180,7 @@ export function dependenciesSource(config: unknown, documents: { file: string; v
   const mounts: Record<string, Mount> = { ...GENERATE_MOUNTS, [configFile]: { file: jsonValue(config) } };
   for (const document of documents) mounts[sourcePath(document.file)] = { file: jsonValue(document.value) };
   return directorySource(ROOT, {
-    config: {
-      contracts: [CONTRACTS_MOUNT],
-      instances: dependencyBindings(configFile, documents.map((d) => sourcePath(d.file)), module),
-      generate: generateBindings('micro.config@1.0.0', 'dependencies', EMBEDDED),
-    },
+    config: sourceConfig(dependencyBindings(configFile, documents.map((d) => sourcePath(d.file)), module), generateBindings('micro.config@1.0.0', 'dependencies', EMBEDDED)),
     mounts,
   });
 }
@@ -188,11 +195,7 @@ const OUTPUTS_VALUE_FILE = `${EMBEDDED}/micro-contracts.outputs.yaml`;
  */
 export function outputsSource(files: (OutputPlan & { input: unknown })[]): SpecSource {
   return directorySource(ROOT, {
-    config: {
-      contracts: [CONTRACTS_MOUNT],
-      instances: outputBindings(OUTPUTS_VALUE_FILE),
-      generate: files.map((file, index) => outputBinding(file, String(index), EMBEDDED)),
-    },
+    config: sourceConfig(outputBindings(OUTPUTS_VALUE_FILE), files.map((file, index) => outputBinding(file, String(index), EMBEDDED))),
     mounts: {
       ...GENERATE_MOUNTS,
       [`${EMBEDDED}/templates`]: { files: TEMPLATE_FILES },

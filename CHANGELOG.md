@@ -16,7 +16,9 @@
 - `extractDependencies`（公開の API）、insight-provider の module と operation の依存の辺、`generate` の deps/ の再 export の依存の読み取りを、同じ micro.openapi の operation `declaredDependencies` に置き換えた。宣言の読み取りは Contract の 1 か所である。
 - `$ref` の到達（公開の契約〔contract-published〕に残す部品と、deps/ の再 export が公開する Schema）を、micro.component の Relation `reaches` の閉包（contracts/ の micro.reach）に置き換えた。lint の到達と同じ Relation である。
 - `generate` と `init` が書く全てのファイルを、ssot-contracts の `generate` の binding で書くようにした（src/ssot/write.ts）。契約のパッケージの固定のファイル（errors・http・streams・forms・schemas/index・index）、deps/ の再 export、frontend の service の再 export、docs/openapi.generated.yaml の見出し、`init` の雛形（starter templates・設定・container など）は、renderers/ の Renderer Contract と templates/ のファイルにした（src/cli/templates.ts を削除）。型・validator・service の interface・利用者のテンプレートの出力は、生成器が作った内容を raw の Renderer Contract で書く。内容が同じファイルは書かない（`Unchanged`）。`init` と outputs の `overwrite: false` は、既にあるファイルを残す指定（`ifExists: keep`）で書く。
-- docs/openapi.generated.yaml と `init --openapi` が書く OpenAPI の文書の YAML を、js-yaml から ssot-contracts の yaml の Engine（renderers/yaml.renderer.yaml）で書くようにした。`init --openapi` と guardrails の OpenAPI の文書の探索は、文書を ssot-contracts の YAML の解析で読む。js-yaml を dependencies から除いた（試験だけが使うため devDependencies に置く）。
+- docs/openapi.generated.yaml と `init --openapi` が書く OpenAPI の文書の YAML を、js-yaml から ssot-contracts の yaml の Engine（renderers/yaml.renderer.yaml）で書くようにした。YAML 1.1 の読み手が別の型に読む文字列（`n`・`y`・日付の形など）は、従来と同じく引用符で書く（Engine の `yaml11Compatible`）。`init --openapi` と guardrails の OpenAPI の文書の探索は、文書を ssot-contracts の YAML の解析で読む。js-yaml を dependencies から除いた（試験だけが使うため devDependencies に置く）。
+- 公開の契約（contract-published）の文書と、`hasPublicEndpoints` の出力が読む文書の組み立て（公開の operation・その tag・到達する部品の選び出し）を、Contract の operation（contracts/ の micro.reach の `publicDocument`。出力の参照の `document` の `override`）に置き換えた。文書の他の member の位置と順は従来と同じである。
+- 依存の ssot-contracts を 0.21.6 から 0.21.8（完全固定）に上げた。YAML のファイルの読み込みは、contracts/ssot.config.yaml の `yaml.mergeKeys` により、従来（js-yaml）と同じく YAML 1.1 の merge key（`<<`）を合成する。
 - 開発の依存の cli-contracts を 0.37.7（完全固定）に上げ、生成した program の runtime の import を `ssot-contracts/bc-runtime` にした（devDependencies の behavior-contracts を除いた）。
 
 ### 修正
@@ -49,7 +51,7 @@
 - 設定の値の型の誤り（例: `modules.<名前>.openapi` が文字列でない、`modules` が mapping でない、`outputs.<ID>.condition` が `hasPublicEndpoints`・`hasOverlays`・`always` のいずれでもない）を、`Invalid configuration value(s):` の誤りとして拒否する。従来は検査せず、後の処理で失敗するか、値を無視していた。`validateConfigKeys` も同じ検査を行う。
 - guardrails の設定の値の型の誤り（例: `allowed` が文字列の配列でない、`checks.<名前>.command` が無い、`gate` が 1〜5 でない）と、mapping でない設定（配列など）を `Invalid guardrails config: <path>` として拒否する。従来は mapping でない値（配列を除く）だけを拒否していた。
 - overlay の文書・action の値の型の誤り（例: `target` が文字列でない）を `Overlay '<file>' is invalid at <位置>: <理由>` として拒否する。
-- YAML の解析が厳格になる。重複したキー、文字列でないキー、JSON に無い値、複数の document を持つファイルは誤りである。空のファイルは `null` として読む。
+- YAML の解析が厳格になる。重複したキー、文字列でないキー、JSON に無い値、複数の document を持つファイルは誤りである。空のファイルは `null` として読む。引用符の無い日付（`2024-01-01`）は文字列として読む（従来は js-yaml の日時の値として読み、`init --openapi` は `2024-01-01T00:00:00.000Z` と書いていた）。merge key（`<<`）は従来と同じく合成する。
 - 外部の `$ref` の誤りの文言が、ssot-contracts の code と文言になる（例: `ref-unresolved: $ref #/components/schemas/Missing: not found in <path>`、`ref-conflict: …`、fragment の無い参照は `ref-format: …`、component でない位置への参照は `ref-outside-targets: …`）。誤りになる参照と終了コードは従来と同じである。
 - 外部の `$ref` が指すファイルは、拡張子によらず YAML（JSON を含む）として読む。従来は `.yaml`・`.yml`・`.json` の外の拡張子のファイルを `Unsupported file format` として拒否していた。module の `openapi` のファイル自体の拡張子の検査は従来と同じである。
 - overlay の衝突の文言が `Overlay collision: the overlay "<file>#/actions/<n>" lays at <operation と member の JSON Pointer> a value different from the one <先の overlay のパス> laid` になる（方針 `warn` の警告は先頭に `Warning: ` を付ける）。衝突の箇所と終了コードは従来と同じである。member の順だけが異なる 2 つの値は等しい値として扱い、衝突にしない（従来は JSON の文字列の比較で衝突にしていた）。
