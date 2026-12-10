@@ -1,11 +1,11 @@
 /**
- * The bindings of a run: the static bindings of contracts/ssot.config.yaml (embedded), with the file each binds
- * replaced by the file the run reads. This is the one place that turns a document of a micro-contracts project
+ * The bindings of a run: the static bindings of contracts/ssot.config.yaml (the document parsed at build time:
+ * src/generated/behaviors/documents.js), with the file each binds replaced by the file the run reads. This is the one place that turns a document of a micro-contracts project
  * into bindings of ssot-contracts; src/ssot/source.ts mounts them with the Contracts.
  */
 import path from 'path';
-import { parseYaml, type Config, type YamlOptions } from 'ssot-contracts';
-import { CONTRACTS } from '../generated/contracts/index.js';
+import type { Config, YamlOptions } from 'ssot-contracts';
+import { documents } from '../generated/behaviors/documents.js';
 
 /** A binding of the configuration of ssot-contracts. */
 type Binding = Config['instances'][number];
@@ -14,7 +14,7 @@ type Binding = Config['instances'][number];
 export type DocumentKind = 'config' | 'guardrails' | 'overlay' | 'openapi' | 'lint';
 
 const CONFIG_FILE = 'contracts/ssot.config.yaml';
-const [STATIC] = parseYaml(CONTRACTS[CONFIG_FILE]!, CONFIG_FILE) as [Config];
+const STATIC = documents[CONFIG_FILE] as Config;
 
 /**
  * How a YAML file of a project is read (the member yaml of contracts/ssot.config.yaml): every source of a run and the

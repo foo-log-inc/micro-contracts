@@ -25,6 +25,7 @@
 - tsconfig.json に `experimentalDecorators` を加えた（src/ssot/naming.ts の Leaf の decorator を、試験の変換〔vitest〕が下げるため）。
 - 依存の ssot-contracts を 0.21.6 から 0.21.10（完全固定。behavior-contracts は ssot-contracts が固定する 0.13.18）に上げた。YAML のファイルの読み込みは、contracts/ssot.config.yaml の `yaml.mergeKeys` により、従来（js-yaml）と同じく YAML 1.1 の merge key（`<<`）を合成する。
 - contracts/ の Contract と renderers/ の Renderer Contract、実行の時に作る Renderer Contract（設定のテンプレートの描画）の id を、名前空間 `foo.log.contracts` の名前（`foo.log.contracts.micro.<名前>`。例: `foo.log.contracts.micro.openapi`）にした（foo-log-inc/ssot-contracts#141「foolog の側の Contract の id を名前空間 foo.log.contracts.<名前> に揃える（全リポの対応表と各リポの版・期日）」）。
+- 埋め込みの Contract・contracts/ssot.config.yaml・Renderer Contract を、ssot-contracts の `compile-behaviors --documents --embed` が build の時に解析した文書（src/generated/behaviors/documents.js）で読み、記録した Contract の解決の結果（`resolutions`）と precompile したテンプレート（`templates`）を実行に渡す。実行の時にこれらの YAML の解析・Contract の解決・テンプレートの compile をしない。テンプレートと Leaf の source は従来どおり本文を埋め込む（src/generated/contracts/index.ts）。出力・終了コードは変わらない。
 - 開発の依存の cli-contracts を 0.37.7（完全固定）に上げ、生成した program の runtime の import を `ssot-contracts/bc-runtime` にした（devDependencies の behavior-contracts を除いた）。
 
 ### 修正

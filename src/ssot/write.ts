@@ -5,6 +5,7 @@
  */
 import { generate } from 'ssot-contracts';
 import { compiledBehaviors } from '../generated/behaviors/index.js';
+import { templates } from '../generated/behaviors/documents.js';
 import path from 'path';
 import { EMBEDDED, PROJECT_RENDERER, projectRenderer, sourcePath, type OutputPlan } from './config.js';
 import { templateError, type TemplateWording } from './diagnostics.js';
@@ -13,8 +14,11 @@ import { outputsSource } from './source.js';
 
 export { templateText } from './source.js';
 
-/** What a run of generate is given: the compiled Behaviors, and the helpers of the templates (src/ssot/helpers.ts). */
-const RUNTIME = { behaviors: compiledBehaviors, helpers: TEMPLATE_HELPERS };
+/**
+ * What a run of generate is given: the compiled Behaviors, the helpers of the templates (src/ssot/helpers.ts) and the
+ * templates of the embedded Renderer Contracts precompiled at build time (documents.js).
+ */
+const RUNTIME = { behaviors: compiledBehaviors, helpers: TEMPLATE_HELPERS, templates };
 
 /** A file a run writes: where, its Renderer Contract (a file of renderers/) and its input, and whether a file that exists is kept. */
 interface OutputFile extends OutputPlan {

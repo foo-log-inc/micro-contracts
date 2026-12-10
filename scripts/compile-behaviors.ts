@@ -20,7 +20,16 @@ const out = 'src/generated/behaviors';
 // `self` and of the referenced values of the Behaviors, and a part of the summary of their inputs, as in a run.
 const configFile = join(root, 'contracts', 'ssot.config.yaml');
 const [config] = parseYaml(readFileSync(configFile, 'utf8'), configFile) as [Config];
-const { files } = await compileBehaviors(directorySource(root, { config }), { out, check, validators: true });
+// documents.js: the Contracts, the definitions they share, contracts/ssot.config.yaml and the Renderer Contracts parsed at
+// build time, with the resolutions of the Contracts and the precompiled templates (src/ssot/source.ts mounts them, so that
+// a run neither parses them nor resolves the Contracts again).
+const { files } = await compileBehaviors(directorySource(root, { config }), {
+  out,
+  check,
+  validators: true,
+  documents: true,
+  embed: ['contracts/ssot.config.yaml', 'renderers/*.yaml'],
+});
 
 const drift = files.filter((f) => f.status === 'drift');
 if (check) {

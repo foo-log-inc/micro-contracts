@@ -14,8 +14,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { parseYaml } from 'ssot-contracts';
-import { CONTRACTS } from '../src/generated/contracts/index.js';
+import { documents } from '../src/generated/behaviors/documents.js';
 import { resolveContract, readDocuments, validateDocument, type DocumentKind } from '../src/ssot/index.js';
 
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -33,10 +32,10 @@ const RECORDED = JSON.parse(
   fs.readFileSync(path.join(REPO_ROOT, 'test', 'fixtures', 'contracts', 'acceptance.json'), 'utf-8'),
 ) as Recorded[];
 
-/** The Contracts of contracts/, by id: every *.contract.yaml file declares one. */
-const CONTRACT_IDS = Object.entries(CONTRACTS)
+/** The Contracts of contracts/ (the documents parsed at build time), by id: every *.contract.yaml file declares one. */
+const CONTRACT_IDS = Object.entries(documents)
   .filter(([file]) => file.endsWith('.contract.yaml'))
-  .map(([file, text]) => (parseYaml(text, file)[0] as { id: string }).id);
+  .map(([, document]) => (document as { id: string }).id);
 
 describe('Contracts', () => {
   it('every contract resolves', () => {
@@ -63,9 +62,7 @@ describe('Contracts', () => {
     }
 
     // contracts/ssot.config.yaml binds every Contract.
-    const [config] = parseYaml(CONTRACTS['contracts/ssot.config.yaml']!, 'contracts/ssot.config.yaml') as [
-      { instances: { contract: string }[] },
-    ];
+    const config = documents['contracts/ssot.config.yaml'] as { instances: { contract: string }[] };
     const bound = new Set(config.instances.map((b) => b.contract.split('@')[0]));
     // A screen module binds its operations to foo.log.contracts.micro.screen-operation instead of foo.log.contracts.micro.operation, and its lint to
     // foo.log.contracts.micro.lint instead of foo.log.contracts.micro.service-lint (src/ssot/config.ts).
@@ -151,9 +148,9 @@ describe('Lint rules', () => {
 
     // The invariant exists in the Contract, with the code and the severity of the row.
     const declared = new Map(
-      Object.entries(CONTRACTS)
+      Object.entries(documents)
         .filter(([file]) => file.endsWith('.contract.yaml'))
-        .map(([file, text]) => parseYaml(text, file)[0] as { id: string; behaviors?: Record<string, { code?: string }> })
+        .map(([, document]) => document as { id: string; behaviors?: Record<string, { code?: string }> })
         .map((contract) => [contract.id, contract.behaviors ?? {}] as const),
     );
     const missing: string[] = [];
