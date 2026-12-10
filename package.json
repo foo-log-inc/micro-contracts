@@ -51,7 +51,8 @@
     "compile:behaviors:check": "tsx scripts/compile-behaviors.ts --check",
     "types": "tsx scripts/contract-types.ts",
     "types:check": "tsx scripts/contract-types.ts --check",
-    "audit:signatures": "npx --yes npm@11.19.1 audit signatures"
+    "audit:signatures": "npx --yes npm@11.19.1 audit signatures",
+    "perf:compare": "npm run bundle:min && node scripts/perf-compare.mjs"
   },
   "keywords": [
     "openapi",

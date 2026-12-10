@@ -881,6 +881,17 @@ events at once, when the stream ends.
 
 ---
 
+## Releasing
+
+The pull request that releases a version (the one that changes the version in `package.json`) carries, in its body, the table that `npm run perf:compare` writes. The script builds the bundle (`npm run bundle:min`), fetches published versions of micro-contracts from the npm registry (by default the latest one and 0.20.8, the last one before the checks moved to ssot-contracts and behavior-contracts), and runs `--version`, `lint spec/core/openapi/core.yaml` and `generate` of each and of the bundle in copies of `examples/`, in turns. The table holds the median CPU time (user + system) of one run of each, with the bundle measured with and without the compile cache of Node.js, and the ratio of the bundle to each published version. The script does not fail on the times; it fails only when it cannot run, such as when the registry cannot be reached.
+
+```bash
+npm run perf:compare                       # the latest published version and 0.20.8, 11 runs each
+npm run perf:compare -- --runs 15 0.20.7   # the versions given, 15 runs each
+```
+
+---
+
 ## License
 
 MIT
