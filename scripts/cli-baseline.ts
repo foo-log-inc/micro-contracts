@@ -381,11 +381,14 @@ export async function runAll(options: RunOptions): Promise<Recording> {
   if (readdirSync(work).length > 0) throw new Error(`The work directory is not empty: ${work}`);
 
   // The bundle is run from <work>/cli/dist/, beside the package.json it reads its version from and the
-  // node_modules holding only the LLM stand-in.
+  // node_modules holding only the LLM stand-in. A bundle split into the command and the CLI it loads
+  // (dist/bundle/, esbuild.bundle.mjs) is copied with it; the bundle before the replacement is one file.
   const cliDir = join(work, 'cli');
   mkdirSync(join(cliDir, 'dist'), { recursive: true });
   const cli = join(cliDir, 'dist', 'micro-contracts.bundle.mjs');
   copyFileSync(resolve(options.cli), cli);
+  const split = join(dirname(resolve(options.cli)), 'bundle');
+  if (existsSync(split)) cpSync(split, join(cliDir, 'dist', 'bundle'), { recursive: true });
   const packageJson = join(dirname(resolve(options.cli)), '..', 'package.json');
   copyFileSync(packageJson, join(cliDir, 'package.json'));
   cpSync(join(FIXTURE_DIR, 'llm', 'openai-agents'), join(cliDir, 'node_modules', '@openai', 'agents'), { recursive: true });
@@ -399,6 +402,8 @@ export async function runAll(options: RunOptions): Promise<Recording> {
     GIT_CONFIG_NOSYSTEM: '1',
     TZ: 'UTC',
     NO_COLOR: '1',
+    // The compile cache of Node.js that the command turns on (src/launcher.ts) is kept in the work directory.
+    NODE_COMPILE_CACHE: join(work, 'compile-cache'),
   };
 
   const counts: Record<string, number> = Object.fromEntries(manifest.normalization.map((rule) => [rule.id, 0]));

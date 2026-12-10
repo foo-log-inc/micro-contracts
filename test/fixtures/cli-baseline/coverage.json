@@ -5,7 +5,7 @@
     { "command": "review-published", "exitCode": 3, "reason": "Defect: as audit-openapi" },
     { "command": "propose-overlays", "exitCode": 3, "reason": "Defect: as audit-openapi" },
     { "command": "audit-guardrails", "exitCode": 3, "reason": "Defect: as audit-openapi" },
-    { "command": "audit-openapi", "exitCode": 11, "reason": "agent-contracts-runtime is bundled into dist/micro-contracts.bundle.mjs, so the import that reports it missing cannot fail" },
+    { "command": "audit-openapi", "exitCode": 11, "reason": "agent-contracts-runtime is bundled into the CLI (dist/bundle/), so the import that reports it missing cannot fail" },
     { "command": "review-published", "exitCode": 11, "reason": "As audit-openapi" },
     { "command": "propose-overlays", "exitCode": 11, "reason": "As audit-openapi" },
     { "command": "audit-guardrails", "exitCode": 11, "reason": "As audit-openapi" }

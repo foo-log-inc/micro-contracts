@@ -1,7 +1,8 @@
 /**
  * Bundle tests
  *
- * The published CLI is the single-file bundle, and it only ever runs from
+ * The published CLI is the bundle (the command dist/micro-contracts.bundle.mjs and
+ * the CLI it loads, dist/bundle/), and it only ever runs from
  * node_modules/micro-contracts/dist/. These tests execute it from exactly that
  * layout: relative runtime lookups that happen to resolve inside this monorepo
  * (or a syntax error masked by minification) fail here instead of on install.
@@ -55,6 +56,8 @@ describe('published bundle', () => {
   function runInstalledBundle(): string {
     const installedBundle = path.join(packageDir, 'dist', 'micro-contracts.bundle.mjs');
     fs.copyFileSync(BUNDLE, installedBundle);
+    fs.rmSync(path.join(packageDir, 'dist', 'bundle'), { recursive: true, force: true });
+    fs.cpSync(path.join(REPO_ROOT, 'dist', 'bundle'), path.join(packageDir, 'dist', 'bundle'), { recursive: true });
     return execFileSync(process.execPath, [installedBundle, '--version'], {
       cwd: installDir,
       encoding: 'utf-8',

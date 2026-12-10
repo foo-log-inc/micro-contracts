@@ -70,4 +70,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v$(node -p "require('./package.json').version")"
-          gh release upload "$TAG" dist/micro-contracts.bundle.mjs --clobber
+          # The command and the CLI it loads (dist/bundle/, split into chunks by esbuild.bundle.mjs).
+          tar -czf micro-contracts-bundle.tar.gz -C dist micro-contracts.bundle.mjs bundle
+          gh release upload "$TAG" micro-contracts-bundle.tar.gz --clobber

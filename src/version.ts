@@ -4,7 +4,7 @@
  * Resolved by walking up from this module's own location to the nearest
  * package.json. Hard-coded relative paths cannot be used here: this module is
  * shipped both as `dist/*.js` (tsc), `dist/external/*.js` (tsc) and inlined
- * into `dist/micro-contracts.bundle.mjs` (esbuild), each at a different depth.
+ * into a module of `dist/bundle/` (esbuild), each at a different depth.
  */
 
 import fs from 'fs';
