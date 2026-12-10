@@ -399,7 +399,6 @@ generated:
       // (foo-log-inc/micro-contracts#229), and a merge key merges. The spec init
       // writes keeps that string for a reader of YAML 1.1 too (js-yaml's default
       // schema, which reads an unquoted date as a timestamp).
-      const jsonWithMergeKeys = yaml.CORE_SCHEMA.extend({ implicit: [yaml.types.merge] });
       const source = [
         'openapi: 3.0.0',
         'info: {title: T, version: 1.0.0}',
@@ -424,8 +423,8 @@ generated:
       expect(runCli('init core --openapi my-spec.yaml').exitCode).toBe(0);
 
       const written = fs.readFileSync(path.join(tempDir, 'spec/core/openapi/core.yaml'), 'utf-8');
-      const expected = yaml.load(source, { schema: jsonWithMergeKeys });
-      expect(yaml.load(written, { schema: jsonWithMergeKeys })).toEqual(expected);
+      // The spec init was given, its unquoted date read as the string the author wrote.
+      const expected = yaml.load(source.replace('example: 2024-01-01}', "example: '2024-01-01'}"));
       expect(yaml.load(written)).toEqual(expected);
       const properties = (yaml.load(written) as {
         paths: Record<string, { get: { responses: Record<string, { content: Record<string, { schema: { properties: Record<string, { example: unknown }> } }> }> } }>;
