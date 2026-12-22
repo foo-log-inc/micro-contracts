@@ -192,20 +192,22 @@ class ExternalRefBundler {
  * leave `components`: an operation, with its operationId, is held once.
  */
 function resolvePathItems(spec: OpenAPISpec): void {
-  const reachedBefore = collectReachableComponents(spec.paths, spec);
+  const reachedBefore = collectReachableComponents([spec.paths, spec.webhooks], spec);
 
-  for (const [apiPath, declared] of Object.entries(spec.paths ?? {})) {
-    if (!isReference(declared)) continue;
-    const { $ref, ...beside } = declared as { $ref: string } & PathItem;
-    const target = resolveComponent<PathItem>({ $ref }, 'pathItems', spec, apiPath);
-    const twice = Object.keys(beside).filter(key => key in target);
-    if (twice.length > 0) {
-      throw new Error(
-        `${apiPath} declares ${twice.join(', ')} beside its $ref '${$ref}', which declares ` +
-        `${twice.length === 1 ? 'it' : 'them'} too. Keep one of the declarations.`
-      );
+  for (const items of [spec.paths, spec.webhooks]) {
+    for (const [apiPath, declared] of Object.entries(items ?? {})) {
+      if (!isReference(declared)) continue;
+      const { $ref, ...beside } = declared as { $ref: string } & PathItem;
+      const target = resolveComponent<PathItem>({ $ref }, 'pathItems', spec, apiPath);
+      const twice = Object.keys(beside).filter(key => key in target);
+      if (twice.length > 0) {
+        throw new Error(
+          `${apiPath} declares ${twice.join(', ')} beside its $ref '${$ref}', which declares ` +
+          `${twice.length === 1 ? 'it' : 'them'} too. Keep one of the declarations.`
+        );
+      }
+      items![apiPath] = { ...structuredClone(target), ...beside };
     }
-    spec.paths[apiPath] = { ...structuredClone(target), ...beside };
   }
 
   const { pathItems, ...components } = spec.components ?? {};

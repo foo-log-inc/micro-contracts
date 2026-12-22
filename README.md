@@ -224,8 +224,9 @@ under, a `$ref` target, and what is written beside a `$ref` — and every part o
 that reaches a schema: request bodies, parameters, callbacks and responses of any status
 code, including through `components.requestBodies`, `components.parameters` and
 `components.responses`. `contract-published` contains exactly what that same reachability
-finds, and the security schemes its operations name, so nothing can ship unchecked. The same
-reachability enforces `x-micro-contracts-non-exportable`.
+finds, and the security schemes its operations name, so nothing can ship unchecked. A webhook
+(OpenAPI 3.1) is published, and checked, when its operation is marked `x-micro-contracts-published`
+as any other. The same reachability enforces `x-micro-contracts-non-exportable`.
 
 Once a module has no published operation left, `generate` removes the files it had generated in
 the module's `contract-published` directory; files of your own there stay. An output under
@@ -759,7 +760,8 @@ bytes as a file — in a `FormData` body.
 
 `init` writes the starter templates to `spec/default/templates/` once and never overwrites them:
 they are yours to change. A new version's fixes to them reach a project when it takes the new
-templates — run `init` in an empty directory and merge what changed into your copies — while
+templates — run `init` in an empty directory, with the `--lambda` or `--screens` you use, and
+merge what changed into your copies — while
 fixes to the values a template is given come with the version.
 
 In a template, `{{value}}` writes the value as it is, except in an output named `.html`, `.htm`,
@@ -776,7 +778,8 @@ A route's `fastifyPath` is the path in the syntax of Fastify's router. The route
 parameter name such as `user-id`: a path with one names its parameters by their place, and
 `pathParamAliases` tells the names a route gives `req.params` back. A route's `clientUrlPattern`
 and `clientUrlPatternInput` are URLs to place in a template literal, each parameter encoded from
-`params` or `input`. A query parameter's `explode` tells whether a list is sent as one entry per
+`params` or `input`. A path value of only `.` or `..` cannot be sent: the URL standard reads it as a step
+in the path, encoded or not. A query parameter's `explode` tells whether a list is sent as one entry per
 item (`ids=a&ids=b`), as the generated servers read one, or as one value.
 
 ### Validators

@@ -43,7 +43,7 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
   // Check each operation
   for (const [path, pathItem] of Object.entries(spec.paths)) {
     for (const method of ['head', 'options', 'trace']) {
-      if (!(method in pathItem)) continue;
+      if (!(pathItem as Record<string, unknown>)[method]) continue;
       errors.push({
         type: 'error',
         code: 'UNSUPPORTED_METHOD',
@@ -255,6 +255,17 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
     }
   }
   
+  // A published webhook is part of the published contract as an operation is
+  for (const [name, item] of Object.entries(spec.webhooks ?? {})) {
+    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+      if (item[method]?.['x-micro-contracts-published'] !== true) continue;
+      errors.push(...unpublishableSchemas(
+        [item[method], item.parameters], spec, 'PUBLIC_ENDPOINT_PRIVATE_WEBHOOK', 'webhook',
+        { path: name, location: `${method.toUpperCase()} webhook ${name}` }
+      ));
+    }
+  }
+
   // Check schemas for x-private in required (warning - may indicate design issue)
   if (spec.components?.schemas) {
     for (const [schemaName, schema] of Object.entries(spec.components.schemas)) {
@@ -315,22 +326,31 @@ function checkPublicEndpointForPrivate(
   ];
 
   for (const { code, label, root } of sections) {
-    const messages = new Set<string>();
-    collectReachableComponents(root, spec, (node, component) => {
-      for (const [marker, wording] of UNPUBLISHABLE_MARKERS) {
-        // A marker is a flag; an object under its name is a property that is only named like it.
-        if (!node[marker] || typeof node[marker] === 'object') continue;
-        const schema = component?.startsWith('schemas/') ? component.slice('schemas/'.length) : 'inline schema';
-        const reported = marker === 'x-private' ? code : 'PUBLIC_ENDPOINT_NON_EXPORTABLE';
-        const message = `Public endpoint references ${label} schema "${schema}" ${wording}`;
-        if (messages.has(message)) continue;
-        messages.add(message);
-        errors.push({ type: 'error', code: reported, message, path, location });
-      }
-    });
+    errors.push(...unpublishableSchemas(root, spec, code, label, { path, location }));
   }
 
   return errors;
+}
+
+/** An error for each schema `root` reaches that a marker keeps out of the published contract. */
+function unpublishableSchemas(
+  root: unknown,
+  spec: OpenAPISpec,
+  code: string,
+  label: string,
+  at: { path: string; location: string }
+): LintError[] {
+  const errors = new Map<string, LintError>();
+  collectReachableComponents(root, spec, (node, component) => {
+    for (const [marker, wording] of UNPUBLISHABLE_MARKERS) {
+      // A marker is a flag; an object under its name is a property that is only named like it.
+      if (!node[marker] || typeof node[marker] === 'object') continue;
+      const schema = component?.startsWith('schemas/') ? component.slice('schemas/'.length) : 'inline schema';
+      const message = `Public endpoint references ${label} schema "${schema}" ${wording}`;
+      errors.set(message, { type: 'error', code: marker === 'x-private' ? code : 'PUBLIC_ENDPOINT_NON_EXPORTABLE', message, ...at });
+    }
+  });
+  return [...errors.values()];
 }
 /**
  * Check for allOf/oneOf/anyOf in public endpoint schemas (warning)

@@ -8,6 +8,7 @@ import yaml from 'js-yaml';
 import type {
   OpenAPISpec,
   OperationObject,
+  PathItem,
   HttpMethod,
   GeneratorConfig,
   MultiModuleConfig,
@@ -1161,16 +1162,16 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
   const usedTags = new Set<string>();
   const publicSecurity = [...(spec.security ?? [])];
 
-  // Filter paths to only include x-micro-contracts-published: true
-  for (const [pathKey, pathItem] of Object.entries(spec.paths)) {
-    const filteredPathItem: typeof pathItem = {};
-    let hasPublicOperation = false;
+  // Keep the operations marked x-micro-contracts-published: true, of the paths and of the webhooks alike
+  const publishedOf = (items: Record<string, PathItem>): Record<string, PathItem> => {
+    const kept: Record<string, PathItem> = {};
+    for (const [key, pathItem] of Object.entries(items)) {
+      const filteredPathItem: PathItem = {};
 
-    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
-      const operation = pathItem[method];
-      if (operation?.['x-micro-contracts-published'] === true) {
+      for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+        const operation = pathItem[method];
+        if (operation?.['x-micro-contracts-published'] !== true) continue;
         filteredPathItem[method] = operation;
-        hasPublicOperation = true;
         publicRoots.push(operation);
         publicSecurity.push(...(operation.security ?? []));
 
@@ -1178,16 +1179,19 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
           usedTags.add(tag);
         }
       }
-    }
+      if (Object.keys(filteredPathItem).length === 0) continue;
 
-    if (hasPublicOperation) {
       if (pathItem.parameters) {
         filteredPathItem.parameters = pathItem.parameters;
         publicRoots.push(pathItem.parameters);
       }
-      filtered.paths[pathKey] = filteredPathItem;
+      kept[key] = filteredPathItem;
     }
-  }
+    return kept;
+  };
+  filtered.paths = publishedOf(spec.paths);
+  filtered.webhooks = publishedOf(spec.webhooks ?? {});
+  if (Object.keys(filtered.webhooks).length === 0) delete filtered.webhooks;
 
   // Keep exactly the components the public operations reach, in every section.
   // Copying a section wholesale left components that only private endpoints

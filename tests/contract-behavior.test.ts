@@ -320,6 +320,18 @@ describe('paths', () => {
     expect(output).toContain('/refd declares get');
   });
 
+  it('leaves an extension beside the paths as the contract writes it', () => {
+    generated(
+      spec(`  x-note: hello\n  /p:\n    get: { ${op('Pub', 'pub')}, ${OK} }`),
+      {
+        'micro-contracts.config.yaml': CONFIG.replace('modules:', '    note: { output: note.txt, template: note.hbs }\nmodules:'),
+        'note.hbs': '{{lookup spec.paths "x-note"}}',
+      },
+    );
+    expect(read('note.txt')).toBe('hello');
+    expect(cli('lint', 'spec.yaml').status).toBe(0);
+  });
+
   it('refuses an operation of a method no route is generated for', () => {
     write({
       'spec.yaml': spec(`  /ping:\n    head: { ${op('Ping', 'ping')}, ${DONE} }`),
@@ -631,6 +643,25 @@ describe('the published contract', () => {
     const { status, output } = cli('lint', 'spec.yaml');
     expect(status, output).toBe(1);
     expect(output).toContain('schema "A" with x-private properties');
+  });
+
+  it('holds the webhooks that are published, checked as its operations are', () => {
+    const body = (schema: string) => `requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/${schema}' } } } }, ${DONE}`;
+    const withWebhooks = (webhooks: string) => spec(
+      `  /p:\n    get: ${published('Pub', 'pub', true, inline('{ type: object }'))}`,
+      `webhooks:\n${webhooks}\ncomponents:\n  schemas:\n    Told: { type: object, properties: { a: { type: string } } }\n` +
+      '    Internal: { type: object, properties: { b: { type: string, x-private: true } } }',
+      '3.1.0',
+    );
+    const told = `  told:\n    post: { x-micro-contracts-published: true, ${body('Told')} }`;
+    generated(withWebhooks(`${told}\n  internal:\n    post: { ${body('Internal')} }`));
+    const document = yaml.load(read('contract-published/m/docs/openapi.generated.yaml')) as { webhooks: object; components: { schemas: object } };
+    expect(Object.keys(document.webhooks)).toEqual(['told']);
+    expect(Object.keys(document.components.schemas)).toEqual(['Told']);
+
+    const { status, output } = generate(withWebhooks(told.replace("schemas/Told'", "schemas/Internal'")));
+    expect(status, output).toBe(1);
+    expect(output).toContain('POST webhook told');
   });
 
   it('holds the security schemes its operations name', () => {

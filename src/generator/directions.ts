@@ -42,15 +42,15 @@ export function splitDirections(spec: OpenAPISpec): OpenAPISpec {
     Object.fromEntries(Object.entries(declared).map(([status, body]) => [status, convertContent(body, response.convert)])) as T;
 
   const paths = Object.fromEntries(Object.entries(spec.paths).map(([apiPath, pathItem]) => {
-    const converted: PathItem = { ...pathItem };
+    const operations: PathItem = {};
     for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
       const operation = pathItem[method];
       if (!operation) continue;
       const form: OperationObject = { ...operation, responses: responses(operation.responses ?? {}) };
       if (operation.requestBody) form.requestBody = requestBody(operation.requestBody);
-      converted[method] = form;
+      operations[method] = form;
     }
-    return [apiPath, converted];
+    return [apiPath, Object.keys(operations).length > 0 ? { ...pathItem, ...operations } : pathItem];
   }));
 
   const components = { ...spec.components };

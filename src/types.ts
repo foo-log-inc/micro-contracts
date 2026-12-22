@@ -15,6 +15,8 @@ export interface OpenAPISpec {
     description?: string;
   }>;
   paths: Record<string, PathItem>;
+  /** Requests the API itself sends (OpenAPI 3.1): no code is generated for them */
+  webhooks?: Record<string, PathItem>;
   /** What an operation that declares no security of its own requires */
   security?: Array<Record<string, string[]>>;
   components?: {

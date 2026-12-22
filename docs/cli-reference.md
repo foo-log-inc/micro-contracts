@@ -103,7 +103,7 @@ x-agent:
 
 Lint OpenAPI specification.
 
-Validates an OpenAPI specification against micro-contracts' own rules: the x-micro-contracts-* extensions every operation needs, a generated name of its own and a method code is generated for, screen spec consistency, and what a published endpoint may reach (x-private, x-micro-contracts-non-exportable).
+Validates an OpenAPI specification against micro-contracts' own rules: the x-micro-contracts-* extensions every operation needs, a unique generated name for each operation, HTTP methods that code is generated for, screen spec consistency, and what a published endpoint may reach (x-private, x-micro-contracts-non-exportable).
 
 **Usage:**
 
