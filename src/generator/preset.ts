@@ -1,0 +1,104 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { load } from 'js-yaml';
+import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
+import type { ResolvedOutputConfig } from '../types.js';
+import { presetHelpers } from './presetHelpers.js';
+import { renderTemplate } from './templateProcessor.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, path.basename(here) === 'generator' ? '../..' : '..');
+const inputs = path.join(root, 'src/generated/input');
+const leaf = { go: 'http.go', python: 'http.py', php: 'Http.php', rust: 'http.rs', ts: 'http.ts' };
+
+function parameterSchema(params: ParameterV1[]) {
+  const groups = Array.from(new Set(params.map(p => p.in)), location => {
+    const fields = params.filter(p => p.in === location);
+    const required = fields.filter(p => p.required).map(p => p.name);
+    return [location, {
+      type: 'object', properties: Object.fromEntries(fields.map(p => [p.name, p.schema])),
+      ...(required.length ? { required } : {}),
+    }] as const;
+  });
+  const required = groups.filter(([, group]) => group.required).map(([location]) => location);
+  return { type: 'object', properties: Object.fromEntries(groups), ...(required.length ? { required } : {}) };
+}
+
+function validationPlan(context: ContextV1, helpers: ReturnType<typeof presetHelpers>) {
+  const files: Record<string, string> = {};
+  const ids = new Map<string, string>();
+  function add(schema: object) {
+    const defs: Record<string, unknown> = Object.create(null);
+    function serialize(value: object): string {
+      return JSON.stringify(value, (key, item) => {
+        if (key !== '$ref' || typeof item !== 'string' || !item.startsWith('#/components/schemas/')) return item;
+        const ref = item.slice('#/components/schemas/'.length);
+        const name = ref.split('/')[0].replaceAll('~1', '/').replaceAll('~0', '~');
+        if (!Object.hasOwn(defs, name)) {
+          defs[name] = null;
+          defs[name] = JSON.parse(serialize(context.schemas[name]));
+        }
+        return '#/$defs/' + ref;
+      });
+    }
+    const resolved = JSON.parse(serialize(schema));
+    if (Object.keys(defs).length) resolved.$defs = { ...resolved.$defs, ...defs };
+    const key = JSON.stringify(resolved);
+    const known = ids.get(key);
+    if (known) return known;
+    const id = 'check' + ids.size;
+    files['contracts/' + id + '.contract.yaml'] = JSON.stringify({
+      id, version: '1.0.0', typeName: 'Check' + ids.size, authority: 'HTTP 入力', schema: resolved,
+    });
+    const ref = id + '@1.0.0';
+    ids.set(key, ref);
+    return ref;
+  }
+  const handlers = context.overlays.map(o => ({ key: o.key, check: add(parameterSchema(o.parameters)) }));
+  const requests = context.routes.map(r => ({
+    op: r.operationId, check: add(parameterSchema(helpers.remainingParameters(r, context.overlays))),
+    required: r.body?.required ?? false,
+    bodies: r.body?.content.map(c => ({ media: c.mediaType, check: add(c.schema ?? {}) })) ?? [],
+  }));
+  return { files, handlers, requests };
+}
+
+export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
+  write: (file: string, content: string) => void) {
+  const lang = output.preset!;
+  const dir = path.dirname(output.output);
+  const reserved = load(fs.readFileSync(path.join(root, 'tables', lang, 'reserved.yaml'), 'utf8')) as string[];
+  const helpers = presetHelpers(reserved);
+  const template = output.template ? path.resolve(inputDir, output.template)
+    : path.join(root, 'templates', lang, output.part + '.hbs');
+  const modulePath = String(output.config.modulePath ?? context.moduleName);
+  if (output.part !== 'validators') {
+    write(output.output, renderTemplate(template, { ...context, modulePath }, output.id, output.output, reserved));
+    if (output.part === 'routes') {
+      const names = [leaf[lang]];
+      if (lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
+      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, name), 'utf8'));
+    }
+    return;
+  }
+  const { files, ...plan } = validationPlan(context, helpers);
+  const { compileBehaviors, memorySource } = await import('ssot-contracts');
+  const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
+  const packages = { go: 'checks', rust: 'crate::validators::checks', php: 'Checks', ts: undefined, python: undefined };
+  const result = await compileBehaviors(source, { out: 'checks', lang: lang === 'ts' ? 'javascript' : lang,
+    validators: true, package: packages[lang] });
+  function emit(name: string, text: string) {
+    if (lang === 'go') text = text.replace(/"(input|checks)\//g, '"' + modulePath + '/$1/');
+    write(path.join(dir, name), text);
+  }
+  for (const f of result.files) emit(f.path, source.readText(f.path));
+  const base = path.join(inputs, lang);
+  for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    const name = path.relative(base, file);
+    emit(lang === 'go' || lang === 'rust' ? path.join('input', name) : name, fs.readFileSync(file, 'utf8'));
+  }
+  write(output.output, renderTemplate(template, { ...context, ...plan, modulePath }, output.id, output.output, reserved));
+}

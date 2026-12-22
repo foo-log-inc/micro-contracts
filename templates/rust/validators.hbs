@@ -1,0 +1,39 @@
+#[path = "checks/mod.rs"]
+pub mod checks;
+use serde_json::Value;
+
+fn check(key: &str, value: &Value) -> Result<(), String> {
+    let doc = checks::ssotcheck::parse_json(&value.to_string()).map_err(|_| key.to_owned())?;
+    let (_, contract) = checks::CONTRACTS.iter().find(|(id, _)| *id == key).unwrap();
+    let result = (contract.validate)(&doc).map_err(|_| key.to_owned())?;
+    if result.valid() { Ok(()) } else { Err(key.to_owned()) }
+}
+
+pub fn validate_overlay(_op: &str, key: &str, params: &Value) -> Result<(), String> {
+    match key {
+{{#each handlers}}
+        {{json key}} => check({{json check}}, params),
+{{/each}}
+        _ => Err(key.to_owned()),
+    }
+}
+
+pub fn validate_request(op: &str, params: &Value, body: Option<&Value>, media: Option<&str>) -> Result<(), String> {
+    match op {
+{{#each requests}}
+        {{json op}} => {
+            check({{json check}}, params)?;
+            match (body, media) {
+{{#each bodies}}
+                (Some(value), Some({{json media}})) => check({{json check}}, value),
+{{/each}}
+{{#unless required}}
+                (None, _) => Ok(()),
+{{/unless}}
+                _ => Err(op.to_owned()),
+            }
+        }
+{{/each}}
+        _ => Err(op.to_owned()),
+    }
+}

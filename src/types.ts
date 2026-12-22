@@ -1,3 +1,4 @@
+import { configKeys as CONFIG_KEYS } from "./generated/composition/tables.js";
 /**
  * OpenAPI specification types for code generation
  */
@@ -327,10 +328,11 @@ export interface OverlayConfig {
  * Output configuration for flexible template-based generation
  */
 export interface OutputConfig {
+  preset?: Preset;
   /** Output file/directory path (supports {module} placeholder) */
   output: string;
   /** Template file path (relative to spec/) */
-  template: string;
+  template?: string;
   /** Don't overwrite if file exists */
   overwrite?: boolean;
   /** Condition for generating this output */
@@ -451,6 +453,8 @@ export interface FrontendConfig {
  * Resolved output configuration
  */
 export interface ResolvedOutputConfig {
+  preset?: Preset;
+  part?: "routes" | "overlay" | "validators";
   /** Output ID */
   id: string;
   /** Output file/directory path (placeholders expanded) */
@@ -617,37 +621,6 @@ export function selectModules(config: MultiModuleConfig, names?: string[] | null
  */
 type KeySpec = { [key: string]: KeySpec | null };
 
-const SERVER_KEYS: KeySpec = { output: null, template: null, servicesPath: null };
-const FRONTEND_KEYS: KeySpec = { output: null, template: null, client: null, service: null };
-const OUTPUT_KEYS: KeySpec = {
-  output: null, template: null, overwrite: null, condition: null, enabled: null, config: null,
-};
-const CONTRACT_KEYS: KeySpec = { output: null, serviceTemplate: null };
-
-const MODULE_KEYS: KeySpec = {
-  openapi: null,
-  screen: null,
-  contract: CONTRACT_KEYS,
-  contractPublic: { output: null },
-  server: { ...SERVER_KEYS, enabled: null },
-  frontend: { ...FRONTEND_KEYS, enabled: null },
-  overlays: null,
-  outputs: { '*': OUTPUT_KEYS },
-  dependsOn: null,
-};
-
-const CONFIG_KEYS: KeySpec = {
-  defaults: {
-    contract: CONTRACT_KEYS,
-    contractPublic: { output: null },
-    server: SERVER_KEYS,
-    frontend: FRONTEND_KEYS,
-    overlays: { shared: null, collision: null },
-    outputs: { '*': OUTPUT_KEYS },
-  },
-  modules: { '*': MODULE_KEYS },
-};
-
 /** Keys removed from the config format, with the replacement to use instead. */
 const REMOVED_KEYS: Record<string, string> = {
   'defaults.docs': 'documentation generation was removed; run @redocly/cli against the generated spec',
@@ -718,6 +691,9 @@ export function expandPlaceholders(template: string, moduleName: string): string
 /**
  * Resolve outputs configuration
  */
+type Preset = "go" | "python" | "php" | "rust" | "ts";
+const extensions = { go: "go", python: "py", php: "php", rust: "rs", ts: "ts" };
+
 function resolveOutputs(
   moduleName: string,
   moduleConfig: ModuleConfig,
@@ -735,7 +711,14 @@ function resolveOutputs(
     ...Object.keys(moduleOutputs),
   ]);
   
+  const children = new Set<string>();
   for (const id of allOutputIds) {
+    if (moduleOutputs[id]?.preset ?? defaultOutputs[id]?.preset) {
+      for (const part of ["routes", "overlay", "validators"]) children.add(id + "." + part);
+    }
+  }
+  for (const id of allOutputIds) {
+    if (children.has(id)) continue;
     const defaultConfig = defaultOutputs[id];
     const moduleOverride = moduleOutputs[id];
     
@@ -743,6 +726,25 @@ function resolveOutputs(
     if (moduleOverride?.enabled === false) continue;
 
     const output = expand(moduleOverride?.output ?? defaultConfig?.output ?? '');
+    const preset = moduleOverride?.preset ?? defaultConfig?.preset;
+    if (preset) {
+      if (!Object.hasOwn(extensions, preset) || !output) throw new Error("Invalid preset or output for " + id);
+      for (const part of ["routes", "overlay", "validators"] as const) {
+        const key = id + "." + part;
+        const base = { ...defaultConfig, ...moduleOverride };
+        const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
+        const name = preset === "php" && part === "validators" ? "Validators" : part;
+        resolvedOutputs.push({
+          id: key, preset, part, template: child.template ?? "",
+          output: child.output ? expand(child.output) : output + "/" + name + "." + extensions[preset],
+          overwrite: child.overwrite ?? base.overwrite ?? true,
+          condition: child.condition ?? base.condition ?? "always",
+          enabled: child.enabled ?? base.enabled ?? true,
+          config: { ...base.config, ...child.config },
+        });
+      }
+      continue;
+    }
     const template = moduleOverride?.template ?? defaultConfig?.template ?? '';
 
     // An output that resolves to no file or no template generates nothing:

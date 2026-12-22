@@ -20,6 +20,11 @@
   },
   "files": [
     "dist",
+    "templates",
+    "tables",
+    "leaves",
+    "!leaves/**/*_test.go",
+    "src/generated/input",
     "!dist/**/*.map",
     "docs",
     "cli-contract.yaml",

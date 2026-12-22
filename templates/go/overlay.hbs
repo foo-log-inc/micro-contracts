@@ -5,7 +5,7 @@ package generated
 
 import (
 	"net/http"
-	"{{moduleName}}/input"
+	"{{#if modulePath}}{{modulePath}}{{else}}{{moduleName}}{{/if}}/input"
 )
 
 type Response struct {

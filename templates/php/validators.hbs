@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+
+namespace MicroContracts;
+
+final class Validators
+{
+    private static function check(string $key, mixed $value): void
+    {
+        static $checks;
+        $checks ??= require __DIR__ . '/checks/autoload.php';
+        if (!$checks[$key]::validate($value)->valid()) {
+            throw new \InvalidArgumentException($key);
+        }
+    }
+
+    public static function validateOverlay(string $operation, string $key, array $params): void
+    {
+{{#each handlers}}
+        if ($key === {{phpString key}}) {
+            self::check({{phpString check}}, (object)array_map(static fn($v) => (object)$v, $params));
+            return;
+        }
+{{/each}}
+        throw new \InvalidArgumentException($key);
+    }
+
+    public static function validateRequest(string $operation, array $params, mixed $body, ?string $mediaType): void
+    {
+{{#each requests}}
+        if ($operation === {{phpString op}}) {
+            self::check({{phpString check}}, (object)array_map(static fn($v) => (object)$v, $params));
+{{#each bodies}}
+            if ($mediaType === {{phpString media}}) {
+                self::check({{phpString check}}, $body);
+                return;
+            }
+{{/each}}
+{{#unless required}}
+            if ($mediaType === null) return;
+{{/unless}}
+            throw new \InvalidArgumentException($operation);
+        }
+{{/each}}
+        throw new \InvalidArgumentException($operation);
+    }
+}

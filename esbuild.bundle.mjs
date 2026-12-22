@@ -15,6 +15,7 @@ const externalSdks = [
 const stripShebang = {
   name: "strip-shebang",
   setup(build) {
+    build.onResolve({ filter: /^ssot-contracts$/ }, args => args.kind === "dynamic-import" ? { path: args.path, external: true } : undefined);
     build.onLoad({ filter: /src[\\/]cli\.ts$/ }, async (args) => {
       const contents = readFileSync(args.path, "utf8").replace(/^#!.*\n/, "");
       return { contents, loader: "ts" };
