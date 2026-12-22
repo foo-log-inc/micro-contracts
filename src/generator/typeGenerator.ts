@@ -473,8 +473,8 @@ export function namedOperations(spec: OpenAPISpec): NamedOperation[] {
 
 /**
  * The operations types.ts and validators.ts are generated from. Operations
- * sharing a type name are an error: a type holding one of them would describe,
- * and its schema validate, the other's requests by it.
+ * sharing a type name are an error: one of them would be typed, and its requests
+ * validated, by what the other declares.
  */
 export function generatedOperations(spec: OpenAPISpec): NamedOperation[] {
   const operations = namedOperations(spec);
@@ -546,9 +546,9 @@ function generateOperationTypes(spec: OpenAPISpec): string {
  */
 function generateInputType(
   name: string,
-  paramsType?: string,
-  bodyType?: string,
-  bodyRequired = true
+  paramsType: string | undefined,
+  bodyType: string | undefined,
+  bodyRequired: boolean
 ): string {
   const parts: string[] = [];
   
