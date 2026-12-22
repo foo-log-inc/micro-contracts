@@ -1,6 +1,6 @@
 /**
  * Auto-generated Overlay Adapter
- * Generated from: {{spec.info.title}} v{{spec.info.version}}
+ * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}
  * DO NOT EDIT MANUALLY
  */
 
@@ -41,9 +41,9 @@ const getCookie = (req: HttpRequest, name: string): string | undefined => req.co
 /** Overlay parameter extractors - each overlay defined once */
 const extractors: Record<string, ParamExtractor> = {
 {{#each uniqueOverlays}}
-  '{{name}}': (req) => ({
+  {{literal name}}: (req) => ({
 {{#each params}}
-    '{{name}}': {{#if (eq location "headers")}}getHeader(req, '{{name}}'){{else if (eq location "query")}}getQuery(req, '{{name}}'){{else if (eq location "params")}}getParam(req, '{{name}}'){{else if (eq location "cookies")}}getCookie(req, '{{name}}'){{/if}},
+    {{literal name}}: {{#if (eq location "headers")}}getHeader(req, {{literal name}}){{else if (eq location "query")}}getQuery(req, {{literal name}}){{else if (eq location "params")}}getParam(req, {{literal name}}){{else if (eq location "cookies")}}getCookie(req, {{literal name}}){{/if}},
 {{/each}}
   }),
 {{/each}}
@@ -52,20 +52,7 @@ const extractors: Record<string, ParamExtractor> = {
 /** The parameters each overlay requires: a request without one is refused before the overlay runs */
 const requiredParams: Record<string, string[]> = {
 {{#each uniqueOverlays}}
-  '{{name}}': [{{#each params}}{{#if required}}'{{name}}', {{/if}}{{/each~}} ],
-{{/each}}
-};
-
-// ==========================================================================
-// Endpoint → Overlay Mapping
-// ==========================================================================
-
-/** Which overlays apply to each endpoint */
-export const endpointOverlays: Record<string, string[]> = {
-{{#each routes}}
-{{#if extensions.length}}
-  '{{operationId}}': [{{#each extensions}}'{{value}}'{{#unless @last}}, {{/unless}}{{/each}}],
-{{/if}}
+  {{literal name}}: [{{#each params}}{{#if required}}{{literal name}}, {{/if}}{{/each~}} ],
 {{/each}}
 };
 
@@ -74,14 +61,14 @@ export const endpointOverlays: Record<string, string[]> = {
 // ==========================================================================
 
 /**
- * Execute overlays for an endpoint
+ * Execute the overlays of an operation, by name in the order they apply
  */
 export async function runOverlays(
   operationId: string,
+  overlayNames: string[],
   handlers: OverlayRegistry,
   req: HttpRequest
 ): Promise<{ success: true; context: Record<string, unknown> } | { success: false; error: ProblemDetails }> {
-  const overlayNames = endpointOverlays[operationId] || [];
   const context: Record<string, unknown> = {};
 
   for (const name of overlayNames) {

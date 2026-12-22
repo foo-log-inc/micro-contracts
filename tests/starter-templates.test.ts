@@ -417,7 +417,7 @@ actions:
 
       // The adapter refuses it as well, for a route that hands it a request unvalidated
       const { runOverlays } = await import(path.join(tmpDir, 'server/overlayAdapter.generated.ts'));
-      const outcome = await runOverlays('getUser', { requireAuth }, {
+      const outcome = await runOverlays('getUser', ['requireAuth'], { requireAuth }, {
         headers: {}, params: { id: 'ab' }, query: {}, cookies: new Map(), body: undefined,
       });
       expect(outcome).toMatchObject({ success: false, error: { status: 400, title: expect.stringContaining('session') } });

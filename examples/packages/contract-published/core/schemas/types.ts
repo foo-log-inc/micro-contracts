@@ -47,7 +47,6 @@ export interface User {
   status?: ('active' | 'suspended');
   createdAt: string;
   updatedAt?: string;
-  internalNotes?: string;
 }
 
 export interface UserListResponse {

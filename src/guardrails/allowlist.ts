@@ -10,6 +10,7 @@ import { matchWithNegation } from '../glob.js';
 import { execSync } from 'child_process';
 import type { GuardrailsConfig, AllowlistResult, AllowlistViolation, CheckResult, CheckOptions } from './types.js';
 import { loadGuardrailsConfigWithPath } from './config.js';
+import { changedFiles, gitRoot } from './git.js';
 import { isGeneratedFile } from './manifest.js';
 
 
@@ -40,17 +41,9 @@ export function getChangedFiles(options: {
       .trim()
       .split('\n')
       .filter(Boolean);
-  } else if (baseRef && baseRef !== 'HEAD') {
-    // What the pull request adds to its base.
-    files = runGit(`git diff --name-only ${baseRef}...HEAD`);
   } else {
-    // Everything not yet committed. Taking staged files and only falling back to
-    // unstaged ones left a partly staged change half inspected: an edit to a
-    // protected path went unseen as long as something else was staged.
-    files = [...new Set([
-      ...runGit('git diff --name-only HEAD'),
-      ...runGit('git ls-files --others --exclude-standard'),
-    ])];
+    // What the pull request adds to its base, or in a working copy everything not yet committed.
+    files = changedFiles(baseRef === 'HEAD' ? undefined : baseRef);
   }
   
   // Filter and convert paths relative to baseDir
@@ -62,13 +55,13 @@ export function getChangedFiles(options: {
     //
     // Guessing process.cwd() when git cannot name its root did the same from the other
     // side, and could not happen anyway — the diff above already asked git and threw.
-    const gitRoot = runGit('git rev-parse --show-toplevel')[0];
+    const root = gitRoot();
     
     const absoluteBaseDir = fs.realpathSync(path.resolve(baseDir));
     
     // Filter to only files under baseDir and convert to relative paths
     files = files
-      .map(f => path.resolve(gitRoot, f))  // Convert to absolute
+      .map(f => path.resolve(root, f))  // Convert to absolute
       .filter(f => f.startsWith(absoluteBaseDir + path.sep) || f === absoluteBaseDir)  // Filter to baseDir
       .map(f => path.relative(absoluteBaseDir, f));  // Convert to relative from baseDir
   }
@@ -176,26 +169,6 @@ function pullRequestApproval(): string | undefined {
   return typeof number === 'number'
     ? `the ${APPROVAL_LABEL} label on pull request #${number}`
     : `the ${APPROVAL_LABEL} label`;
-}
-
-/**
- * Run a git command, returning its output lines.
- *
- * Failures propagate: returning no files would report "nothing changed" when the
- * truth is that nothing could be inspected.
- */
-function runGit(command: string): string[] {
-  try {
-    return execSync(command, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
-      .trim()
-      .split('\n')
-      .filter(Boolean);
-  } catch (error) {
-    throw new Error(
-      `Cannot determine changed files (${command}): ` +
-      (error instanceof Error ? error.message.split('\n')[0] : String(error))
-    );
-  }
 }
 
 /**

@@ -1,6 +1,6 @@
 /**
  * Auto-generated Fastify routes
- * Generated from: {{spec.info.title}} v{{spec.info.version}}
+ * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}
  * DO NOT EDIT MANUALLY
  */
 
@@ -43,6 +43,18 @@ async function* formParts(parts: AsyncIterable<Multipart>): AsyncGenerator<FormP
       yield { name: part.fieldname, value: part.value };
     }
   }
+}
+{{/if}}
+{{#if validatesInRoute}}
+
+/** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */
+function validatePart(req: FastifyRequest, schema: { $ref: string }, data: unknown, part: 'body' | 'cookies'): void {
+  const check = req.compileValidationSchema(schema);
+  if (check(data)) return;
+  throw Object.assign(
+    new Error((check.errors ?? []).map(e => `${part}${e.instancePath} ${e.message}`).join(', ')),
+    { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: check.errors, validationContext: part },
+  );
 }
 {{/if}}
 {{#if extensionInfo.length}}
@@ -98,11 +110,24 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   {{!-- Events are serialized as a JSON response is: by the schema of one event --}}
   const {{typeNameBase}}EventSchema = { $ref: '{{stream.eventType}}#' };
 {{/if}}
+{{#if requestBody}}
+{{#unless requestBody.required}}
+  {{!-- Fastify validates a missing body as null: the route validates a body the contract does not require, when there is one --}}
+  const {{typeNameBase}}BodySchema = { $ref: '{{requestBody.schemaName}}#' };
+{{/unless}}
+{{/if}}
 {{#if form}}
   {{!-- Fastify parses no form: the route reads it, and validates it with the validator Fastify validates the rest with --}}
   const {{typeNameBase}}FormSchema = { $ref: '{{form.schemaName}}#' };
 {{/if}}
-  fastify.{{method}}('{{fastifyPath}}', {
+  fastify.{{method}}({{literal fastifyPath}}, {
+{{#if pathParamAliases}}
+    {{!-- The router cannot read these names in a path: they are given back before anything reads the parameters --}}
+    onRequest: async (req: FastifyRequest) => {
+      const params = req.params as Record<string, string>;
+      req.params = { {{#each pathParamAliases}}{{literal name}}: params.{{alias}}{{#unless @last}}, {{/unless}}{{/each}} };
+    },
+{{/if}}
     schema: {
 {{#if parameterSchemas.path}}
       params: { $ref: '{{parameterSchemas.path}}#' },
@@ -113,7 +138,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 {{#if parameterSchemas.header}}
       headers: {{parameterSchemas.header}},
 {{/if}}
-{{#if requestBody}}
+{{#if requestBody.required}}
       body: { $ref: '{{requestBody.schemaName}}#' },
 {{/if}}
 {{#if responseSchemas.length}}
@@ -121,38 +146,28 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 {{/if}}
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
+{{#if requestBody}}
+{{#unless requestBody.required}}
+    if (req.body !== undefined) validatePart(req, {{typeNameBase}}BodySchema, req.body, 'body');
+{{/unless}}
+{{/if}}
 {{#if (or cookieParams.length extensions.length)}}
     const cookies = parseCookies(req.headers.cookie);
 {{/if}}
 {{#if parameterSchemas.cookie}}
     const cookieParams: Record<string, unknown> = {};
-    for (const name of [{{#each cookieParams}}'{{name}}', {{/each~}} ]) {
+    for (const name of [{{#each cookieParams}}{{literal name}}, {{/each~}} ]) {
       const value = cookies.get(name);
       if (value !== undefined) cookieParams[name] = value;
     }
-    const validateCookies = req.compileValidationSchema({{parameterSchemas.cookie}});
-    if (!validateCookies(cookieParams)) {
-      {{!-- The error Fastify itself raises for a schema it validates --}}
-      throw Object.assign(
-        new Error((validateCookies.errors ?? []).map(e => `cookies${e.instancePath} ${e.message}`).join(', ')),
-        { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: validateCookies.errors, validationContext: 'cookies' },
-      );
-    }
+    validatePart(req, {{parameterSchemas.cookie}}, cookieParams, 'cookies');
 {{/if}}
 {{#if extensions.length}}
-    const result = await runOverlays('{{operationId}}', handlers, toHttpRequest(req, cookies));
+    const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], handlers, toHttpRequest(req, cookies));
     if (!result.success) return sendError(reply, result.error);
 {{/if}}
 {{#if form}}
-    const validateForm = req.compileValidationSchema({{typeNameBase}}FormSchema);
-    const form = await readForm(formParts(req.parts()), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => {
-      if (!validateForm(body)) {
-        throw Object.assign(
-          new Error((validateForm.errors ?? []).map(e => `body${e.instancePath} ${e.message}`).join(', ')),
-          { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: validateForm.errors, validationContext: 'body' },
-        );
-      }
-    });
+    const form = {{#unless form.required}}req.headers['content-type'] === undefined ? undefined : {{/unless}}await readForm(formParts(req.parts()), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => validatePart(req, {{typeNameBase}}FormSchema, body, 'body'));
 {{/if}}
     // Build input object (always required, even if empty)
     {{!-- Each parameter from where it is declared: a query key of another parameter's name would replace that parameter --}}
@@ -161,7 +176,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(req.params as types.{{typeNameBase}}Params),
 {{/if}}
 {{#if queryParams.length}}
-      ...(Object.fromEntries([{{#each queryParams}}'{{name}}', {{/each~}} ].flatMap(name => {
+      ...(Object.fromEntries([{{#each queryParams}}{{literal name}}, {{/each~}} ].flatMap(name => {
         const query = req.query as Record<string, unknown>;
         return Object.hasOwn(query, name) ? [[name, query[name]]] : [];
       })) as unknown as types.{{typeNameBase}}Params),
@@ -170,10 +185,10 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(cookieParams as unknown as types.{{typeNameBase}}Params),
 {{/if}}
 {{#if requestBody}}
-      data: req.body as types.{{requestBody.schemaName}},
+      data: req.body as types.{{requestBody.schemaName}}{{#unless requestBody.required}} | undefined{{/unless}},
 {{/if}}
 {{#if form}}
-      data: form as types.{{form.type}},
+      data: form as types.{{form.type}}{{#unless form.required}} | undefined{{/unless}},
 {{/if}}
     };
 {{!-- The success status is set once the service has returned: an error it throws keeps its own status. --}}
@@ -183,7 +198,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     const first = await events.next();
     const serialize = reply.compileSerializationSchema({{typeNameBase}}EventSchema);
     reply.code({{successStatus}}).header('content-type', '{{stream.mediaType}}').header('cache-control', 'no-cache');
-    return reply.send(Readable.from(encodeStream('{{stream.format}}', first, events, serialize, '{{stream.discriminator}}')));
+    return reply.send(Readable.from(encodeStream('{{stream.format}}', first, events, serialize, {{literal stream.discriminator}})));
 {{else if (eq responseType "void")}}
     await {{serviceKey}}.{{serviceMethod}}(input);
     return reply.code({{successStatus}}).send();

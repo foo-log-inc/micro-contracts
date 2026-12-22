@@ -16,15 +16,29 @@ import fs from 'fs';
 import path from 'path';
 import { isDeepStrictEqual } from 'util';
 import yaml from 'js-yaml';
-import type { OpenAPISpec } from '../types.js';
-import { parseComponentRef } from '../types.js';
+import type { OpenAPISpec, PathItem } from '../types.js';
+import { collectReachableComponents, isReference, parseComponentRef, resolveComponent } from '../types.js';
+
+/**
+ * How the contract's YAML is read: as js-yaml reads YAML by default, except
+ * that a value written like a date is the string it is written as. An OpenAPI
+ * document holds JSON values, and JSON has no dates.
+ */
+const CONTRACT_SCHEMA = yaml.DEFAULT_SCHEMA.extend({
+  implicit: [new yaml.Type('tag:yaml.org,2002:timestamp', { kind: 'scalar', resolve: () => false })],
+});
+
+/** Parse the YAML of a spec or an overlay. */
+export function parseYaml(content: string): unknown {
+  return yaml.load(content, { schema: CONTRACT_SCHEMA });
+}
 
 /** Parse a YAML or JSON document. */
 function readDocument(filePath: string): unknown {
   const content = fs.readFileSync(filePath, 'utf-8');
 
   if (filePath.endsWith('.yaml') || filePath.endsWith('.yml')) {
-    return yaml.load(content);
+    return parseYaml(content);
   } else if (filePath.endsWith('.json')) {
     return JSON.parse(content);
   }
@@ -172,14 +186,50 @@ class ExternalRefBundler {
 }
 
 /**
+ * Replace every path item that is a reference with the path item it stands
+ * for, together with what is declared beside the reference, so that every
+ * reader finds a path's operations under the path. The path items brought in
+ * leave `components`: an operation, with its operationId, is held once.
+ */
+function resolvePathItems(spec: OpenAPISpec): void {
+  const reachedBefore = collectReachableComponents([spec.paths, spec.webhooks], spec);
+
+  for (const items of [spec.paths, spec.webhooks]) {
+    for (const [apiPath, declared] of Object.entries(items ?? {})) {
+      if (!isReference(declared)) continue;
+      const { $ref, ...beside } = declared as { $ref: string } & PathItem;
+      const target = resolveComponent<PathItem>({ $ref }, 'pathItems', spec, apiPath);
+      const twice = Object.keys(beside).filter(key => key in target);
+      if (twice.length > 0) {
+        throw new Error(
+          `${apiPath} declares ${twice.join(', ')} beside its $ref '${$ref}', which declares ` +
+          `${twice.length === 1 ? 'it' : 'them'} too. Keep one of the declarations.`
+        );
+      }
+      items![apiPath] = { ...structuredClone(target), ...beside };
+    }
+  }
+
+  const { pathItems, ...components } = spec.components ?? {};
+  const reachedAfter = collectReachableComponents([{ ...spec, components: undefined }, components], spec);
+  for (const name of Object.keys(pathItems ?? {})) {
+    const pointer = `pathItems/${name}`;
+    if (reachedBefore.has(pointer) && !reachedAfter.has(pointer)) delete pathItems![name];
+  }
+  if (pathItems && Object.keys(pathItems).length === 0) delete spec.components!.pathItems;
+}
+
+/**
  * Load an OpenAPI spec, with every component it references in another file
- * brought into its own `components`.
+ * brought into its own `components`, and every path item in place under its path.
  */
 export function loadOpenAPISpec(filePath: string): OpenAPISpec {
   const file = path.resolve(filePath);
+  if (!fs.existsSync(file)) throw new Error(`OpenAPI spec not found: ${file}`);
   const bundler = new ExternalRefBundler();
   const spec = bundler.bundle(readDocument(file), file, true) as OpenAPISpec;
   bundler.mergeInto(spec);
+  resolvePathItems(spec);
   return spec;
 }
 

@@ -152,7 +152,8 @@ asking it what changed locally reads no file at all. In a working copy the check
 inspects everything not yet committed — staged, unstaged and untracked alike.
 `--changed-files` supplies the list instead. The check fails rather than reporting no
 changes when it cannot ask git at all, and when the base branch is absent from the
-checkout — clone with `fetch-depth: 0`.
+checkout — clone with `fetch-depth: 0`. A moved file counts as two changes, the file removed
+and the file added, so moving a file out of a protected path is a change of that path.
 
 Files are categorized into three groups:
 
@@ -248,7 +249,7 @@ Ensures generated code matches spec and hasn't been tampered.
 **Drift check** — After running `generate`, the generated files (those the `generated:`
 patterns match, and the manifest) in the manifest's directory must match committed state:
 ```bash
-git diff --name-only HEAD -- <dir> && git ls-files --others --exclude-standard <dir>
+git diff --name-only --no-renames HEAD -- <dir> && git ls-files --others --exclude-standard <dir>
 ```
 Comparing against `HEAD` rather than the index matters: a pre-commit run stages
 its changes first, and comparing the worktree to the index would report a

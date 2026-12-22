@@ -6,8 +6,8 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
 import type { DriftResult, CheckResult, CheckOptions } from './types.js';
+import { changedFiles, gitRoot } from './git.js';
 import { generatedFilesRule, isGeneratedFile, resolveManifestDir, type GeneratedFilesRule } from './manifest.js';
 
 /**
@@ -16,27 +16,15 @@ import { generatedFilesRule, isGeneratedFile, resolveManifestDir, type Generated
  * hold hand-written files as well.
  */
 export function checkUncommittedChanges(generatedDir: string, rule: GeneratedFilesRule): DriftResult {
-  const git = (command: string) => execSync(command, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
-
   try {
-    // Against HEAD, not the index: `git diff <dir>` compares the worktree to the
-    // index, so staging a hand-edited generated file hides it — which is exactly
-    // what a pre-commit run does before invoking this check.
-    const modifiedOutput = git(`git diff --name-only HEAD -- "${generatedDir}"`);
-
-    // Check for untracked files (named from the repository root, as git diff names them)
-    const untrackedOutput = git(`git ls-files --others --exclude-standard --full-name "${generatedDir}"`);
-
     // git names files from the repository root by their real path; the rule's
     // directory is resolved the same way before the two are compared.
-    const gitRoot = git('git rev-parse --show-toplevel').trim();
+    const root = gitRoot();
     const ruleBase = fs.realpathSync(path.resolve(rule.baseDir));
     const generated = (file: string) =>
-      isGeneratedFile(rule.patterns, path.relative(ruleBase, path.resolve(gitRoot, file)).split(path.sep).join('/'));
+      isGeneratedFile(rule.patterns, path.relative(ruleBase, path.resolve(root, file)).split(path.sep).join('/'));
 
-    const modifiedFiles = modifiedOutput.trim().split('\n').filter(Boolean);
-    const untrackedFiles = untrackedOutput.trim().split('\n').filter(Boolean);
-    const allChangedFiles = [...new Set([...modifiedFiles, ...untrackedFiles])].filter(generated);
+    const allChangedFiles = changedFiles(undefined, generatedDir).filter(generated);
     
     return {
       valid: allChangedFiles.length === 0,

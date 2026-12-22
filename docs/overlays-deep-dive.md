@@ -288,6 +288,9 @@ operations get a handler:
 | `$.paths[*][*]` with `x-micro-contracts-overlay-name: auth` | every operation | yes, named `auth` |
 | `$.paths[*][*]` | every operation | no — spec injection only |
 
+`update` is optional: a named action without one injects nothing, and its handler runs on the
+operations it selects all the same.
+
 A named action gets an `OverlayRegistry` entry, a handler type, an extractor in the overlay
 adapter, and a `runOverlays` call on every operation its target selected — through a marker or
 through `$.paths[*][*]`. The registry entry is keyed by the name as written; the types are named

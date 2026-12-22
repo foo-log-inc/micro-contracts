@@ -204,6 +204,12 @@ project/
 | `x-micro-contracts-service` | string | Service class name (e.g., `User`, `Order`) |
 | `x-micro-contracts-method` | string | Method name to call (should match `operationId`) |
 
+Every operation of a contract is generated, or is an error naming the operation: two operations
+whose service and method are the same pair (their types would share a name), a `head`, `options`
+or `trace` operation, and an operation declaring one parameter name in two of path, query and
+cookie (the service's input holds one value under a name) all fail `lint` and `generate`.
+A path item may be a `$ref` to `#/components/pathItems/<name>`.
+
 ### Optional Extensions
 
 | Extension | Type | Description |
@@ -213,13 +219,18 @@ project/
 | `x-micro-contracts-depend-on` | string[] | Explicit dependencies on other modules' published APIs |
 | `x-private` | boolean | Schema-level. A published endpoint that can reach it fails linting (`PUBLIC_ENDPOINT_PRIVATE_RESPONSE`) |
 
-"Can reach it" covers every way one schema refers to another (properties, array
-items, `additionalProperties`, `allOf`/`oneOf`/`anyOf`, `$ref` targets) and every
-part of an operation that reaches a schema: request bodies, parameters and
-responses of any status code, including through `components.requestBodies`,
-`components.parameters` and `components.responses`. `contract-published` contains
-exactly what that same reachability finds, so nothing can ship unchecked. The same
-reachability enforces `x-micro-contracts-non-exportable`.
+"Can reach it" covers every way one schema refers to another — whatever the keyword it is
+under, a `$ref` target, and what is written beside a `$ref` — and every part of an operation
+that reaches a schema: request bodies, parameters, callbacks and responses of any status
+code, including through `components.requestBodies`, `components.parameters` and
+`components.responses`. `contract-published` contains exactly what that same reachability
+finds, and the security schemes its operations name, so nothing can ship unchecked. A webhook
+(OpenAPI 3.1) is published, and checked, when its operation is marked `x-micro-contracts-published`
+as any other. The same reachability enforces `x-micro-contracts-non-exportable`.
+
+Once a module has no published operation left, `generate` removes the files it had generated in
+the module's `contract-published` directory; files of your own there stay. An output under
+`condition: hasPublicEndpoints` is no longer generated, and its last file is yours to delete.
 
 ### Screen Spec Extensions
 
@@ -611,6 +622,37 @@ export class UserService implements UserServiceApi {
 }
 ```
 
+### Request and Response Bodies
+
+A request body is required only when its `required` is `true` (OpenAPI's default is `false`).
+Otherwise the operation's input holds it as `data?`, a request without a body reaches the
+service without `data`, and one with a body is validated as any other.
+
+OpenAPI 3.0 reads `readOnly` and `writeOnly` by direction, and so does the generated code: a
+`readOnly` property is required of a response only, and a `writeOnly` one of a request only and
+is not sent in a response. A component that reads differently in a body — or references one that
+does — is generated in the form for it beside the component itself, as `<Name>InRequest` or
+`<Name>InResponse`, and the operation's types name that form:
+
+```yaml
+User:
+  type: object
+  required: [id, name, password]
+  properties:
+    id: { type: string, readOnly: true }
+    name: { type: string }
+    password: { type: string, writeOnly: true }
+```
+
+```typescript
+export type User_createInput = { data: UserInRequest };  // { id?: string; name: string; password: string }
+create(input: User_createInput): Promise<UserInResponse>;  // { id: string; name: string }
+```
+
+A schema whose `additionalProperties` is `true` or a schema admits properties it does not
+declare, so a `writeOnly` property the service returns under one is sent: leave it out in the
+service. In OpenAPI 3.1 both keywords are annotations, and validation is alike in both directions.
+
 ### Stream Responses
 
 An operation whose success response is `text/event-stream` (server-sent events) or
@@ -713,6 +755,32 @@ await registerRoutes(fastify);
 
 The starter fetch client sends each property as a part — a list as one part per item, a file's
 bytes as a file — in a `FormData` body.
+
+### Templates
+
+`init` writes the starter templates to `spec/default/templates/` once and never overwrites them:
+they are yours to change. A new version's fixes to them reach a project when it takes the new
+templates — run `init` in an empty directory, with the `--lambda` or `--screens` you use, and
+merge what changed into your copies — while
+fixes to the values a template is given come with the version.
+
+In a template, `{{value}}` writes the value as it is, except in an output named `.html`, `.htm`,
+`.xhtml`, `.xml` or `.svg`, where it is escaped as HTML. A value of the contract may
+hold a quote, a line break or a `*/`; these helpers write it so that it stays a value:
+
+| Helper | Writes |
+|--------|--------|
+| `{{literal path}}` | A TypeScript literal, quotes included: `'/users/{id}'` |
+| `{{property "input" name}}` | A property, whatever its name: `input.id`, `input['page-size']` |
+| `{{comment summary}}` | Text inside a `/* … */` comment |
+
+A route's `fastifyPath` is the path in the syntax of Fastify's router. The router cannot read a
+parameter name such as `user-id`: a path with one names its parameters by their place, and
+`pathParamAliases` tells the names a route gives `req.params` back. A route's `clientUrlPattern`
+and `clientUrlPatternInput` are URLs to place in a template literal, each parameter encoded from
+`params` or `input`. A path value of only `.` or `..` cannot be sent: the URL standard reads it as a step
+in the path, encoded or not. A query parameter's `explode` tells whether a list is sent as one entry per
+item (`ids=a&ids=b`), as the generated servers read one, or as one value.
 
 ### Validators
 

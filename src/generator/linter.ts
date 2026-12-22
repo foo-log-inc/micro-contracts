@@ -9,9 +9,11 @@ import type {
   OperationObject,
   SchemaObject,
   LintError,
+  PathItem,
   ResolvedOperation,
 } from '../types.js';
-import { isReference, hasPrivateProperties, collectReferencedSchemas, collectReachableComponents, isTsIdentifier, parseComponentRef, resolveOperation } from '../types.js';
+import { isReference, collectReferencedSchemas, collectReachableComponents, isTsIdentifier, parseComponentRef, resolveOperation } from '../types.js';
+import { duplicateOperationTypes, namedOperations } from './typeGenerator.js';
 
 export interface LintOptions {
   /** Treat warnings as errors */
@@ -34,8 +36,25 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
   const warnings: LintError[] = [];
   const eventDefs = spec.components?.['x-event-defs'] ?? {};
   
+  for (const message of duplicateOperationTypes(namedOperations(spec))) {
+    errors.push({ type: 'error', code: 'DUPLICATE_OPERATION_TYPE', message });
+  }
+
   // Check each operation
   for (const [path, pathItem] of Object.entries(spec.paths)) {
+    for (const method of ['head', 'options', 'trace']) {
+      if (!(pathItem as Record<string, unknown>)[method]) continue;
+      errors.push({
+        type: 'error',
+        code: 'UNSUPPORTED_METHOD',
+        message:
+          `No route, service method or type is generated for a ${method.toUpperCase()} operation. ` +
+          `Remove it from the contract, and answer it in the server itself if it has to be answered.`,
+        path,
+        location: `${method.toUpperCase()} ${path}`,
+      });
+    }
+
     for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
       const operation = pathItem[method];
       if (!operation) continue;
@@ -226,7 +245,7 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
 
       // Check public endpoints for private schema references
       if (operation['x-micro-contracts-published'] === true) {
-        const privateErrors = checkPublicEndpointForPrivate(path, method, operation, resolved, spec);
+        const privateErrors = checkPublicEndpointForPrivate(path, method, pathItem, operation, resolved, spec);
         errors.push(...privateErrors);
         
         // Check for allOf/oneOf/anyOf in public endpoint schemas
@@ -236,6 +255,17 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
     }
   }
   
+  // A published webhook is part of the published contract as an operation is
+  for (const [name, item] of Object.entries(spec.webhooks ?? {})) {
+    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+      if (item[method]?.['x-micro-contracts-published'] !== true) continue;
+      errors.push(...unpublishableSchemas(
+        [item[method], item.parameters], spec, 'PUBLIC_ENDPOINT_PRIVATE_WEBHOOK', 'webhook',
+        { path: name, location: `${method.toUpperCase()} webhook ${name}` }
+      ));
+    }
+  }
+
   // Check schemas for x-private in required (warning - may indicate design issue)
   if (spec.components?.schemas) {
     for (const [schemaName, schema] of Object.entries(spec.components.schemas)) {
@@ -251,27 +281,30 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
   return { errors, warnings, valid };
 }
 
+/** The markers that keep a schema out of the published contract, and how each is worded in an error. */
+const UNPUBLISHABLE_MARKERS = [
+  ['x-private', 'with x-private properties'],
+  ['x-micro-contracts-non-exportable', 'marked x-micro-contracts-non-exportable'],
+] as const;
+
 /**
- * Check if a public endpoint references schemas with x-private properties
+ * Check if a public endpoint reaches anything marked x-private or
+ * x-micro-contracts-non-exportable.
+ *
+ * Every part of the operation that reaches a schema is checked, through $ref
+ * into any component section, and for every status code: whatever the published
+ * contract pulls in must be visible here, so both read the same reachability.
  */
 function checkPublicEndpointForPrivate(
   path: string,
   method: string,
+  pathItem: PathItem,
   operation: OperationObject,
   resolved: ResolvedOperation,
   spec: OpenAPISpec
 ): LintError[] {
   const errors: LintError[] = [];
   const location = `${method.toUpperCase()} ${path}`;
-
-  // Every part of the operation that reaches a schema is checked, through
-  // $ref into any component section, and for every status code: whatever the
-  // published contract pulls in must be visible here.
-  const sections: Array<{ code: string; label: string; root: unknown }> = [
-    { code: 'PUBLIC_ENDPOINT_PRIVATE_REQUEST', label: 'request', root: resolved.requestBody },
-    { code: 'PUBLIC_ENDPOINT_PRIVATE_RESPONSE', label: 'response', root: resolved.responses },
-    { code: 'PUBLIC_ENDPOINT_PRIVATE_PARAMETER', label: 'parameter', root: resolved.parameters },
-  ];
 
   // An operation cannot be both published and non-exportable.
   if (operation['x-micro-contracts-non-exportable']) {
@@ -284,96 +317,41 @@ function checkPublicEndpointForPrivate(
     });
   }
 
-  for (const section of sections) {
-    if (!section.root) continue;
+  const { callbacks } = operation as unknown as Record<string, unknown>;
+  const sections: Array<{ code: string; label: string; root: unknown }> = [
+    { code: 'PUBLIC_ENDPOINT_PRIVATE_REQUEST', label: 'request', root: resolved.requestBody },
+    { code: 'PUBLIC_ENDPOINT_PRIVATE_RESPONSE', label: 'response', root: resolved.responses },
+    { code: 'PUBLIC_ENDPOINT_PRIVATE_PARAMETER', label: 'parameter', root: [resolved.parameters, pathItem.parameters] },
+    { code: 'PUBLIC_ENDPOINT_PRIVATE_CALLBACK', label: 'callback', root: callbacks },
+  ];
 
-    for (const schemaRef of findReachableSchemas(section.root, spec, s => hasPrivateProperties(s, spec))) {
-      errors.push({
-        type: 'error',
-        code: section.code,
-        message: `Public endpoint references ${section.label} schema "${schemaRef}" with x-private properties`,
-        path,
-        location,
-      });
-    }
-
-    for (const schemaRef of findReachableSchemas(
-      section.root,
-      spec,
-      s => s['x-micro-contracts-non-exportable'] === true
-    )) {
-      errors.push({
-        type: 'error',
-        code: 'PUBLIC_ENDPOINT_NON_EXPORTABLE',
-        message: `Public endpoint references ${section.label} schema "${schemaRef}" marked x-micro-contracts-non-exportable`,
-        path,
-        location,
-      });
-    }
+  for (const { code, label, root } of sections) {
+    errors.push(...unpublishableSchemas(root, spec, code, label, { path, location }));
   }
 
   return errors;
 }
 
-/**
- * Names of schemas reachable from `root` (part of an operation) that `matches`
- * accepts. Every rule about "what the public surface pulls in" asks this same
- * question, over the same reachability, so no rule can see a narrower graph.
- *
- * Inline schemas are reported as "inline schema"; named ones by component name.
- */
-function findReachableSchemas(
+/** An error for each schema `root` reaches that a marker keeps out of the published contract. */
+function unpublishableSchemas(
   root: unknown,
   spec: OpenAPISpec,
-  matches: (schema: SchemaObject) => boolean
-): string[] {
-  const found: string[] = [];
-
-  // Named components reachable from here, including across responses,
-  // requestBodies and parameters.
-  for (const pointer of collectReachableComponents(root, spec)) {
-    const [section, name] = [pointer.slice(0, pointer.indexOf('/')), pointer.slice(pointer.indexOf('/') + 1)];
-    if (section !== 'schemas') continue;
-    const schema = spec.components?.schemas?.[name];
-    if (schema && matches(schema)) {
-      found.push(name);
+  code: string,
+  label: string,
+  at: { path: string; location: string }
+): LintError[] {
+  const errors = new Map<string, LintError>();
+  collectReachableComponents(root, spec, (node, component) => {
+    for (const [marker, wording] of UNPUBLISHABLE_MARKERS) {
+      // A marker is a flag; an object under its name is a property that is only named like it.
+      if (!node[marker] || typeof node[marker] === 'object') continue;
+      const schema = component?.startsWith('schemas/') ? component.slice('schemas/'.length) : 'inline schema';
+      const message = `Public endpoint references ${label} schema "${schema}" ${wording}`;
+      errors.set(message, { type: 'error', code: marker === 'x-private' ? code : 'PUBLIC_ENDPOINT_NON_EXPORTABLE', message, ...at });
     }
-  }
-
-  // Inline schemas: reachable but unnamed, so they carry no component pointer.
-  for (const schema of collectInlineSchemas(root)) {
-    if (matches(schema)) {
-      found.push('inline schema');
-    }
-  }
-
-  return [...new Set(found)];
+  });
+  return [...errors.values()];
 }
-
-/** Inline (non-$ref) schemas anywhere under `root`: values of `schema`, and of `x-stream-event` (a stream's event). */
-function collectInlineSchemas(root: unknown): SchemaObject[] {
-  const schemas: SchemaObject[] = [];
-  const pending: unknown[] = [root];
-
-  while (pending.length > 0) {
-    const node = pending.pop();
-    if (!node || typeof node !== 'object') continue;
-    if (Array.isArray(node)) {
-      pending.push(...node);
-      continue;
-    }
-    const record = node as Record<string, unknown>;
-    for (const schema of [record.schema, record['x-stream-event']]) {
-      if (schema && typeof schema === 'object' && !isReference(schema)) {
-        schemas.push(schema as SchemaObject);
-      }
-    }
-    pending.push(...Object.values(record));
-  }
-
-  return schemas;
-}
-
 /**
  * Check for allOf/oneOf/anyOf in public endpoint schemas (warning)
  */
