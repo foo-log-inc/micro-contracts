@@ -2,7 +2,7 @@
 
 Contract-first OpenAPI toolchain for TypeScript Web/API systems. Generates contract packages, server routes, and frontend clients from OpenAPI specifications with enforceable guardrails.
 
-**Version:** 0.20.9
+**Version:** 0.20.10
 
 ## Table of Contents
 
@@ -589,7 +589,7 @@ micro-contracts audit-openapi --show-prompt
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
 | `--module` | -m | No |  | Module name to audit (default is all modules). A name the config does not define is an error. |
-| `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
+| `--adapter` | -a | No |  | SDK adapter (claude or openai), required unless --show-prompt is set. |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
@@ -658,7 +658,7 @@ micro-contracts review-published --adapter claude --report-format json
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
 | `--module` | -m | No |  | Module name to review (default is all modules). A name the config does not define is an error. |
-| `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
+| `--adapter` | -a | No |  | SDK adapter (claude or openai), required unless --show-prompt is set. |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
@@ -727,7 +727,7 @@ micro-contracts propose-overlays --adapter openai --report-format json
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
 | `--module` | -m | No |  | Module name to analyze (default is all modules). A name the config does not define is an error. |
-| `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
+| `--adapter` | -a | No |  | SDK adapter (claude or openai), required unless --show-prompt is set. |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |
@@ -784,7 +784,7 @@ Checks that micro-contracts.guardrails.yaml configuration covers all generated o
 micro-contracts audit-guardrails
 ```
 ```
-micro-contracts audit-guardrails --adapter mock --report-format json
+micro-contracts audit-guardrails --adapter claude --report-format json
 ```
 
 #### Options
@@ -793,7 +793,7 @@ micro-contracts audit-guardrails --adapter mock --report-format json
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
 | `--guardrails` | -g | No |  | Path to micro-contracts.guardrails.yaml. |
-| `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
+| `--adapter` | -a | No |  | SDK adapter (claude or openai), required unless --show-prompt is set. |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
 | `--output` | -o | No |  | Write result to a file instead of stdout. |

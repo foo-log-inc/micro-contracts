@@ -270,12 +270,15 @@ export async function buildAuditGuardrailsContext(
   }
 
   const config = loadConfig(resolved);
+  if (!isMultiModuleConfig(config)) {
+    throw Object.assign(new Error("Config must define modules."), { exitCode: 3 });
+  }
   const sections: string[] = [];
 
   sections.push("# Guardrails Coverage Audit Request");
 
   const loaded = loadGuardrailsConfigWithPath(guardrailsPath);
-  if (!loaded.config) {
+  if (guardrailsPath !== undefined && !loaded.configPath) {
     throw Object.assign(
       new Error(`guardrails.yaml not found${guardrailsPath ? `: ${guardrailsPath}` : ""}`),
       { exitCode: 3 },
@@ -330,4 +333,21 @@ export async function buildAuditGuardrailsContext(
   }
 
   return sections.join("\n\n");
+}
+
+/** 入力エラーは実行環境のエラーと区別する。 */
+export async function commandContext(
+  input: Promise<string>,
+  options: { adapter?: string; showPrompt?: boolean },
+): Promise<string> {
+  const context = await input.catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(3);
+  });
+  const { adapter, showPrompt } = options;
+  if (adapter === undefined ? !showPrompt : adapter !== 'claude' && adapter !== 'openai') {
+    console.error('Specify --adapter claude or openai, or use --show-prompt.');
+    process.exit(1);
+  }
+  return context;
 }

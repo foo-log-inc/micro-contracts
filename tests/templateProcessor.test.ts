@@ -272,6 +272,11 @@ describe('templateProcessor', () => {
       expect(template({ method: 'get' })).toBe('GET');
     });
 
+    it('先頭と区切りを変換し、joinの区切りを省略できる', () => {
+      const render = Handlebars.compile('{{camelCase "UserProfile"}} {{camelCase "user.Name"}} {{pascalCase "user_Name"}} {{join items}}');
+      expect(render({ items: ['one', 'two'] })).toBe('userProfile userName UserName one, two');
+    });
+
     it('should have camelCase helper', () => {
       const template = Handlebars.compile('{{camelCase name}}');
       expect(template({ name: 'x-middleware' })).toBe('xMiddleware');
@@ -340,4 +345,3 @@ describe('templateProcessor', () => {
     });
   });
 });
-

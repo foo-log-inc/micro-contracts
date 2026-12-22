@@ -371,6 +371,23 @@ describe('manifest', () => {
   /** A rule calling every file in the directory generated. */
   const everyFile = () => ({ patterns: ['**'], baseDir: tempDir });
 
+  it('無視された生成物を保持し、ビルドの副産物は一覧に加えない', async () => {
+    const { execFileSync } = await import('node:child_process');
+    execFileSync('git', ['init', '-q'], { cwd: tempDir });
+    fs.writeFileSync(path.join(tempDir, '.gitignore'), 'generated/\n*.tsbuildinfo\n');
+    fs.mkdirSync(path.join(tempDir, 'generated'));
+    fs.writeFileSync(path.join(tempDir, 'generated/model.ts'), 'export {}');
+    const rule = { baseDir: tempDir, patterns: ['generated/**'] };
+    const first = await generateManifest(tempDir, rule);
+    expect(Object.keys(first.manifest.files)).toEqual(['generated/model.ts']);
+    writeManifest(first.manifest, tempDir);
+    fs.writeFileSync(path.join(tempDir, 'generated/cache.tsbuildinfo'), '');
+    expect((await generateManifest(tempDir, rule)).changed).toBe(false);
+    expect((await verifyManifest(tempDir, rule)).valid).toBe(true);
+    fs.writeFileSync(path.join(tempDir, 'generated/model.ts'), 'changed');
+    expect((await verifyManifest(tempDir, rule)).valid).toBe(false);
+  });
+
   it('should generate and verify manifest', async () => {
     // Create some test files
     fs.writeFileSync(path.join(tempDir, 'file1.ts'), 'const a = 1;');
@@ -1098,4 +1115,3 @@ describe('runAllChecks', () => {
     expect(manifestResult?.message).toBe('Skipped by filter');
   });
 });
-

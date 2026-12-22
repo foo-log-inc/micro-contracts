@@ -257,7 +257,7 @@ generated:
           '',
         ].join('\n'),
       );
-      const configFor = (dir: string) => [
+      const configFor = (dir: string, spec: string) => [
         'defaults:',
         '  contract:',
         `    output: ${dir}/contract/{module}`,
@@ -265,12 +265,12 @@ generated:
         `    output: ${dir}/published/{module}`,
         'modules:',
         '  core:',
-        '    openapi: api/core.yaml',
+        `    openapi: ${spec}`,
         '',
       ].join('\n');
       // The working directory's own config generates elsewhere.
-      fs.writeFileSync(path.join(tempDir, 'micro-contracts.config.yaml'), configFor('other'));
-      fs.writeFileSync(path.join(tempDir, 'conf/real.yaml'), configFor('gen'));
+      fs.writeFileSync(path.join(tempDir, 'micro-contracts.config.yaml'), configFor('other', 'api/core.yaml'));
+      fs.writeFileSync(path.join(tempDir, 'conf/real.yaml'), configFor('gen', '../api/core.yaml'));
       fs.writeFileSync(
         path.join(tempDir, 'micro-contracts.guardrails.yaml'),
         'generated:\n  - "gen/**"\n  - "other/**"\n',

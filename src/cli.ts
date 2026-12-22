@@ -6,7 +6,8 @@ import yaml from 'js-yaml';
 import { createProgram, type CommandHandlers } from './generated/program.js';
 import { generate, loadConfig, findConfigFile, findSpecModule, loadOpenAPISpec, lintSpec, formatLintResults } from './generator/index.js';
 import type { GeneratorConfig, MultiModuleConfig, OpenAPISpec } from './types.js';
-import { parseComponentRef, selectModules } from './types.js';
+import { extractDependencies, parseComponentRef, selectModules } from './types.js';
+import { validateDependsOn } from './generator/dependencyGenerator.js';
 import { parseYaml } from './generator/specLoader.js';
 import { getStarterTemplates, getScreenStarterTemplates, getLambdaStarterTemplates } from './cli/templates.js';
 import {
@@ -58,7 +59,10 @@ const handlers: CommandHandlers = {
       console.log(`Using config: ${configPath}`);
       config = loadConfig(configPath);
 
+      const generated = new Set<string>();
       await generate(config, {
+        generated,
+        inputDir: path.dirname(configPath),
         contractsOnly: opts.contractsOnly,
         serverOnly: opts.serverOnly,
         frontendOnly: opts.frontendOnly,
@@ -75,7 +79,7 @@ const handlers: CommandHandlers = {
           const manifestDir = resolveManifestDir(opts.manifestDir, rule, configPath);
           if (fs.existsSync(manifestDir)) {
             const { manifest, changed } = await generateManifest(manifestDir, rule, {
-              generatorVersion: VERSION,
+              generatorVersion: VERSION, generated,
             });
             const fileCount = Object.keys(manifest.files).length;
 
@@ -440,7 +444,10 @@ const handlers: CommandHandlers = {
           if (!verbose) console.log = () => {};
 
           try {
+            const generated = new Set<string>();
             await generate(config, {
+              generated,
+              inputDir: path.dirname(configPath),
               skipLint: opts.skipLint,
               contractsOnly: opts.contractsOnly,
               serverOnly: opts.serverOnly,
@@ -454,7 +461,7 @@ const handlers: CommandHandlers = {
                 const manifestDir = resolveManifestDir(opts.generatedDir, rule, configPath);
                 if (fs.existsSync(manifestDir)) {
                   const { manifest, changed } = await generateManifest(manifestDir, rule, {
-                    generatorVersion: VERSION,
+                    generatorVersion: VERSION, generated,
                   });
                   if (verbose) {
                     const fileCount = Object.keys(manifest.files).length;
@@ -614,7 +621,7 @@ const handlers: CommandHandlers = {
         }
 
         const spec = loadOpenAPISpec(openapiPath);
-        const openApiDeps = spec.info['x-micro-contracts-depend-on'] || [];
+        const openApiDeps = extractDependencies(spec).allDeps.map(dep => dep.raw);
         const configDeps = moduleConfig.dependsOn || [];
 
         moduleDeps.set(moduleName, { deps: openApiDeps, openApiDeps, configDeps });
@@ -1287,12 +1294,9 @@ function outputWhoDependsOn(moduleDeps: Map<string, { deps: string[] }>, ref: st
 function validateDependencies(moduleDeps: Map<string, { openApiDeps: string[]; configDeps: string[] }>): void {
   let hasErrors = false;
   for (const [moduleName, { openApiDeps, configDeps }] of moduleDeps) {
-    for (const dep of configDeps) {
-      if (!openApiDeps.includes(dep)) {
-        console.error(`ERROR: ${moduleName}.dependsOn includes '${dep}'`);
-        console.error(`       but it's not declared in OpenAPI x-micro-contracts-depend-on`);
-        hasErrors = true;
-      }
+    for (const message of validateDependsOn(openApiDeps, configDeps, moduleName).errors) {
+      console.error(`ERROR: ${message}`);
+      hasErrors = true;
     }
   }
   if (!hasErrors) {

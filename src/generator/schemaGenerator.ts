@@ -187,6 +187,11 @@ function operationSchemas(spec: OpenAPISpec): Array<{ name: string; schema: Sche
   return schemas;
 }
 
+/** 各 overlay に渡す引数だけを、通常の route と同じ規則で検証する。 */
+export function overlaySchema(params: ParameterObject[], spec: OpenAPISpec): object {
+  return convertSchemaValue(parametersSchema(params), spec);
+}
+
 /** The object schema the parameters of one request location form. */
 function parametersSchema(params: ParameterObject[]): SchemaObject {
   const required = params.filter(p => p.required).map(p => p.name);

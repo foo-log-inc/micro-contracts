@@ -30,7 +30,7 @@ export async function runAgentTask(
   try {
     result = await executeTask(taskId, {
       request: userRequest,
-      adapter: auditConfig.adapter ?? "mock",
+      adapter: auditConfig.adapter,
       model: auditConfig.model,
       dsl: resolvedDsl,
       logFile: options.logFile,

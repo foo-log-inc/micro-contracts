@@ -540,7 +540,7 @@ Run LLM-based OpenAPI design quality audit. Evaluates path design, module bounda
 |--------|-------------|
 | `-c, --config <path>` | Path to config file |
 | `-m, --module <name>` | Module name to audit (default: all) |
-| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, `gemini`, `mock`) |
+| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, required unless `--show-prompt` is set) |
 | `--model <name>` | LLM model override |
 | `--show-prompt` | Output the constructed prompt without calling LLM |
 | `--fail-on <level>` | Minimum severity for non-zero exit (`warning`, `error`, `critical`) |
@@ -555,7 +555,7 @@ Review published API surface for internal type leakage and backward compatibilit
 |--------|-------------|
 | `-c, --config <path>` | Path to config file |
 | `-m, --module <name>` | Module name to review (default: all) |
-| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, `gemini`, `mock`) |
+| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, required unless `--show-prompt` is set) |
 | `--model <name>` | LLM model override |
 | `--show-prompt` | Output the constructed prompt without calling LLM |
 | `--fail-on <level>` | Minimum severity for non-zero exit |
@@ -570,7 +570,7 @@ Propose cross-cutting overlay candidates for authentication, tenancy, rate limit
 |--------|-------------|
 | `-c, --config <path>` | Path to config file |
 | `-m, --module <name>` | Module name to analyze (default: all) |
-| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, `gemini`, `mock`) |
+| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, required unless `--show-prompt` is set) |
 | `--model <name>` | LLM model override |
 | `--show-prompt` | Output the constructed prompt without calling LLM |
 | `--fail-on <level>` | Minimum severity for non-zero exit |
@@ -585,7 +585,7 @@ Audit guardrails configuration for drift detection and lint rule coverage. File 
 |--------|-------------|
 | `-c, --config <path>` | Path to config file |
 | `-g, --guardrails <path>` | Path to micro-contracts.guardrails.yaml |
-| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, `gemini`, `mock`) |
+| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, required unless `--show-prompt` is set) |
 | `--model <name>` | LLM model override |
 | `--show-prompt` | Output the constructed prompt without calling LLM |
 | `--fail-on <level>` | Minimum severity for non-zero exit |
@@ -778,7 +778,7 @@ A route's `fastifyPath` is the path in the syntax of Fastify's router. The route
 parameter name such as `user-id`: a path with one names its parameters by their place, and
 `pathParamAliases` tells the names a route gives `req.params` back. A route's `clientUrlPattern`
 and `clientUrlPatternInput` are URLs to place in a template literal, each parameter encoded from
-`params` or `input`. A path value of only `.` or `..` cannot be sent: the URL standard reads it as a step
+`params` or `input`. A path segment that evaluates to `.` or `..` raises an error before fetch because the URL standard reads it as a step
 in the path, encoded or not. A query parameter's `explode` tells whether a list is sent as one entry per
 item (`ids=a&ids=b`), as the generated servers read one, or as one value.
 

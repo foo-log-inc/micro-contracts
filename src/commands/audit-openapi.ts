@@ -1,5 +1,5 @@
 import { styleText } from "node:util";
-import { buildAuditOpenapiContext } from "../agents/context-builder.js";
+import { commandContext, buildAuditOpenapiContext } from "../agents/context-builder.js";
 import {
   runAgentTask,
   TASK_IDS,
@@ -24,7 +24,7 @@ interface CommandAuditOpenapiOptions {
 }
 
 export async function commandAuditOpenapi(opts: CommandAuditOpenapiOptions): Promise<void | string> {
-  const context = await buildAuditOpenapiContext(opts.config, opts.module);
+  const context = await commandContext(buildAuditOpenapiContext(opts.config, opts.module), opts);
 
   if (opts.showPrompt) return context;
 

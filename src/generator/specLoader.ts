@@ -136,6 +136,7 @@ export function readSpec(filePath: string, source: ReturnType<typeof documentSou
   const file = path.resolve(filePath);
   if (!fs.existsSync(file)) throw new Error(`OpenAPI spec not found: ${file}`);
   const { spec } = composed(composeDocuments([0], file, source.readDocuments(file), source));
+  if (spec.paths === undefined && spec.webhooks && spec.openapi?.startsWith('3.1.')) spec.paths = {};
   resolvePathItems(spec);
   return spec;
 }
