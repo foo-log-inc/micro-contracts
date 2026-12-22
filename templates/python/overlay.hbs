@@ -1,0 +1,30 @@
+"""操作ごとに合成済みの順で overlay を実行する。"""
+
+from json import loads
+
+from starlette.responses import Response
+
+from .http import overlay_input
+
+
+OVERLAYS = {
+{{#each overlays}}
+    {{json key}}: ({{json name}}, loads({{json (json parameters)}})),
+{{/each}}
+}
+
+
+def bind_overlays(keys, handlers):
+    return [(key, handlers[OVERLAYS[key][0]], OVERLAYS[key][1]) for key in keys]
+
+
+async def run_overlays(request, operation_id, chain):
+    for key, handler, specs in chain:
+        try:
+            params = overlay_input(request, operation_id, key, specs)
+        except ValueError:
+            return Response(status_code=400)
+        refusal = await handler(request, params)
+        if refusal is not None:
+            return refusal
+    return None

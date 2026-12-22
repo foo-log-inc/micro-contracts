@@ -1,0 +1,44 @@
+"""共通の経路判定が返した優先順を Starlette の登録順にする。"""
+
+from json import loads
+
+from starlette.responses import Response
+from starlette.routing import Route
+
+from .http import request_input, response
+from .overlay import bind_overlays, run_overlays
+
+
+def _endpoint(operation_id, service, chain, parameters, has_body):
+    injected = {(p["in"], p["name"]) for _, _, specs in chain for p in specs}
+    remaining = [p for p in parameters if (p["in"], p["name"]) not in injected]
+
+    async def endpoint(request):
+        refusal = await run_overlays(request, operation_id, chain)
+        if refusal is not None:
+            return refusal
+        try:
+            params, body = await request_input(request, operation_id, remaining, has_body)
+        except ValueError:
+            return Response(status_code=400)
+        return response(await service(request, params, body))
+
+    return endpoint
+
+
+def routes(services, handlers):
+    return [
+{{#each (planRoutes routes)}}
+        Route(
+            {{json route.path}},
+            _endpoint(
+                {{json route.operationId}},
+                services[{{json route.service}}][{{json route.serviceMethod}}],
+                bind_overlays({{json route.overlays}}, handlers),
+                loads({{json (json route.parameters)}}),
+                {{#if route.body}}True{{else}}False{{/if}},
+            ),
+            methods=[{{json route.method}}], name={{json route.operationId}},
+        ),
+{{/each}}
+    ]
