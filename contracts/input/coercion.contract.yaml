@@ -23,19 +23,25 @@ behaviors:
         const type = Wire.typeOf(value);
         const text = Wire.asString(value) ?? "";
         const numeric = kind === "integer" || kind === "number";
-        const integer = numeric && /^\s*[+-]?[0-9]+\s*$/.test(text);
+        const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
         const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
         const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
         const s = Array.from(integer || hex || floating ? text : "").filter(c => !/\s/.test(c)).join("");
-        const n = Array.from(integer || hex ? s : "").map((c): Int => c.codePointAt(0)!)
-          .filter(c => c >= 48 && c <= 102 && c !== 88)
-          .reduce<Int>((a,c) => a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+        const digits = Array.from(integer || hex ? s : "").map((c): Int => c.codePointAt(0)!);
+        // 小数部がゼロだけの表記も整数にする。小数点以降は負の値で桁の加算を止める。
+        const parsed = digits.reduce<Int>((a,c) => a < 0 ? a : c === 46 ? -a - 1
+          : c < 48 || c === 120 || c === 88 ? a
+          : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+        const n = parsed < 0 ? -parsed - 1 : parsed;
         const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true)
           : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
         const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0)
           : Wire.asBool(value) === true ? Wire.of(1)
           : integer || hex ? Wire.of(s.startsWith("-") ? -n : n) : value;
-        return { value: numeric ? number : kind === "boolean" ? boolean : value, decimal: floating ? s : "" };
+        const whole = Wire.asInt(value);
+        const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false")
+          : whole != null ? Wire.of((whole ?? 0).toString()) : value;
+        return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal: floating ? s : "" };
       }
   coerce:
     kind: operation

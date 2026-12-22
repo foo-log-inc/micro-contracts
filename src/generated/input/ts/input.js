@@ -1,0 +1,140 @@
+// node_modules/behavior-contracts/dist/expr-eval.js
+var I64_MIN = -(2n ** 63n);
+var I64_MAX = 2n ** 63n - 1n;
+var WIDEN_EXACT = 2n ** 53n;
+function wireTypeCore(v) {
+  if (v === null)
+    return "null";
+  if (typeof v === "boolean")
+    return "boolean";
+  if (typeof v === "bigint" || typeof v === "number")
+    return "number";
+  if (typeof v === "string")
+    return "string";
+  return Array.isArray(v) ? "array" : "object";
+}
+function wireOfCore(v) {
+  return v;
+}
+function wireStrCore(v) {
+  return typeof v === "string" ? v : null;
+}
+function wireBoolCore(v) {
+  return typeof v === "boolean" ? v : null;
+}
+function wireIntCore(v) {
+  if (typeof v === "bigint")
+    return v;
+  if (typeof v === "number" && Number.isInteger(v) && v >= -(2 ** 63) && v < 2 ** 63)
+    return BigInt(v);
+  return null;
+}
+function wireFloatCore(v) {
+  if (typeof v === "number")
+    return v;
+  if (typeof v === "bigint")
+    return Number(v);
+  return null;
+}
+function wireArrCore(v) {
+  return Array.isArray(v) ? v : null;
+}
+
+// node_modules/behavior-contracts/dist/authoring.js
+var Wire = {
+  /** JSON の型の名前。 */
+  typeOf(v) {
+    return wireTypeCore(v ?? null);
+  },
+  /** 文字列ならその値、他は `null`。 */
+  asString(v) {
+    return wireStrCore(v ?? null);
+  },
+  /** 真偽値ならその値、他は `null`。 */
+  asBool(v) {
+    return wireBoolCore(v ?? null);
+  },
+  /** 小数部の無い数で i64 の範囲ならその整数、他は `null`。 */
+  asInt(v) {
+    return wireIntCore(v ?? null);
+  },
+  /** 数なら float、他は `null`。 */
+  asFloat(v) {
+    return wireFloatCore(v ?? null);
+  },
+  /** 配列ならその値（要素は不透明な値のまま）、他は `null`。 */
+  asArray(v) {
+    return wireArrCore(v ?? null);
+  },
+  /** 値（文字列・数・真偽値・null・配列・object・`WireValue`）から `WireValue` を作る（値はそのまま）。宣言型が `WireValue` の位置に
+   * 文書の値と既定の値を同じように置く（`d.name ?? Wire.of("screen_view")`）。 */
+  of(v) {
+    return wireOfCore(v ?? null);
+  }
+};
+
+// input:./micro.input@1.0.0.js
+var Pure$Direct = class {
+  static scalar(self) {
+    const kind = self.kind;
+    const value = self.value;
+    const type = Wire.typeOf(value);
+    const text = Wire.asString(value) ?? "";
+    const numeric = kind === "integer" || kind === "number";
+    const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
+    const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
+    const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+    const s = Array.from(integer || hex || floating ? text : "").filter((c) => !/\s/.test(c)).join("");
+    const digits = Array.from(integer || hex ? s : "").map((c) => c.codePointAt(0));
+    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c === 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+    const n = parsed < 0 ? -parsed - 1 : parsed;
+    const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
+    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(s.startsWith("-") ? -n : n) : value;
+    const whole = Wire.asInt(value);
+    const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false") : whole != null ? Wire.of((whole ?? 0).toString()) : value;
+    return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal: floating ? s : "" };
+  }
+  static coerce(self) {
+    const value = !self.present && self.hasDefault ? self.defaultValue : self.value;
+    const items = Wire.asArray(value) ?? [value];
+    const array = self.kind === "array";
+    const values = array || items.length === 1 ? items : [value];
+    return { array, items: values.map((x) => this.scalar__impl({
+      kind: array ? self.itemKind : self.kind,
+      value: x,
+      itemKind: "",
+      present: true,
+      hasDefault: false,
+      defaultValue: Wire.of(null)
+    })) };
+  }
+  static scalar__impl(self) {
+    const kind = self.kind;
+    const value = self.value;
+    const type = Wire.typeOf(value);
+    const text = Wire.asString(value) ?? "";
+    const numeric = kind === "integer" || kind === "number";
+    const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
+    const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
+    const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+    const s = Array.from(integer || hex || floating ? text : "").filter((c) => !/\s/.test(c)).join("");
+    const digits = Array.from(integer || hex ? s : "").map((c) => c.codePointAt(0));
+    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c === 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+    const n = parsed < 0 ? -parsed - 1 : parsed;
+    const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
+    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(s.startsWith("-") ? -n : n) : value;
+    const whole = Wire.asInt(value);
+    const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false") : whole != null ? Wire.of((whole ?? 0).toString()) : value;
+    return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal: floating ? s : "" };
+  }
+};
+
+// contracts/input/adapters/input.js
+function coerce(kind, itemKind, present, value, hasDefault, defaultValue) {
+  const result = Pure$Direct.coerce({ kind, itemKind, present, value, hasDefault, defaultValue });
+  const values = result.items.map((x) => x.decimal ? Number(x.decimal) : x.value);
+  return result.array ? values : values[0];
+}
+export {
+  coerce
+};
