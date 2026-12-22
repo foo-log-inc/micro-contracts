@@ -8,6 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import Handlebars from 'handlebars';
+import { presetHelpers } from './presetHelpers.js';
 import { overlaySchema } from './schemaGenerator.js';
 import type { OpenAPISpec, ParameterObject, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
 import { operationKey, overlayTypeName } from './overlayProcessor.js';
@@ -451,7 +452,8 @@ export function renderTemplate(
   templatePath: string,
   context: TemplateContext | Record<string, unknown>,
   label: string,
-  output?: string
+  output?: string,
+  reserved?: readonly string[],
 ): string {
   let template: Handlebars.TemplateDelegate;
   try {
@@ -464,7 +466,7 @@ export function renderTemplate(
   }
 
   try {
-    return template(context);
+    return reserved ? template(context, { helpers: presetHelpers(reserved) }) : template(context);
   } catch (error) {
     throw new Error(
       `Cannot render template '${templatePath}' for ${label}: ` +
