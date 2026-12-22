@@ -39,7 +39,7 @@
     "generate": "tsx src/cli.ts generate",
     "contract:validate": "npx cli-contracts validate",
     "contract:generate": "npx cli-contracts generate",
-    "contract:check": "npx cli-contracts version-sync --check && npx cli-contracts generate && git diff --exit-code cli-contract.yaml src/generated docs/cli-reference.md",
+    "contract:check": "npx cli-contracts version-sync --check && npx cli-contracts generate && git diff --exit-code cli-contract.yaml src/generated docs/cli-reference.md && node scripts/generate-composition.mjs --check",
     "dsl:generate": "npx agent-runtime generate --config dsl/agent-runtime.config.yaml",
     "docs:sync": "npx embedoc build",
     "docs:check": "npx embedoc build && git diff --exit-code README.md docs/",
