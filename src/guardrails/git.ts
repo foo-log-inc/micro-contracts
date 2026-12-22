@@ -2,7 +2,7 @@
  * What git says changed: the one reading of it the guardrail checks share.
  */
 
-import { execSync } from 'child_process';
+import { execSync, spawnSync } from 'child_process';
 
 /**
  * Run a git command, returning its output.
@@ -49,4 +49,15 @@ export function changedFiles(baseRef?: string, dir?: string): string[] {
     ...names(`${diff} HEAD`),
     ...names('git ls-files --others --exclude-standard --full-name -z'),
   ])];
+}
+
+/** 追跡済みのファイルは git check-ignore の結果に含まれない。 */
+export function ignoredFiles(cwd: string, names: string[]): Set<string> {
+  if (!names.length) return new Set();
+  const input = names.join('\0') + '\0';
+  const result = spawnSync('git', ['check-ignore', '-z', '--stdin'], {
+    cwd, input, encoding: 'utf8', maxBuffer: Buffer.byteLength(input) + 4096,
+  });
+  // Git が利用できない場合も生成物を記録する。
+  return new Set(result.status === 0 ? result.stdout.split('\0') : []);
 }

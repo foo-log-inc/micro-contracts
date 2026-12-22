@@ -45,8 +45,10 @@ export interface ExtensionInfo {
   marker?: string;
   /** Operations the target selected, keyed by {@link operationKey} */
   appliesTo: Set<string>;
-  /** Parameters injected by this extension */
+  /** 既存の TS handler は入力を名前で受け取る。 */
   injectedParameters: ParameterObject[];
+  /** 同名で位置の異なる宣言がある場合だけ、元の宣言順で全位置を保持する。 */
+  parametersByLocation?: ParameterObject[];
   /** Responses injected by this extension */
   injectedResponses: Record<string, ResponseObject>;
 }
@@ -284,9 +286,13 @@ function extractExtensionInfo(
   info.appliesTo.add(operationKey(apiPath, method));
   
   for (const param of injectedParameters) {
-    // Avoid duplicates
-    if (!info.injectedParameters.find(p => p.name === param.name)) {
+    const current = info.injectedParameters.find(p => p.name === param.name);
+    if (!current) {
       info.injectedParameters.push(param);
+      info.parametersByLocation?.push(param);
+    } else if (current.in !== param.in) {
+      const all = info.parametersByLocation ??= [...info.injectedParameters];
+      if (!all.some(p => p.name === param.name && p.in === param.in)) all.push(param);
     }
   }
   

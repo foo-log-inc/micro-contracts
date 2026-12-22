@@ -424,7 +424,7 @@ export const commandDefinitions = {
       ],
       "writes": [],
       "network": {
-        "description": "LLM API calls when adapter is not mock",
+        "description": "LLM API calls unless --show-prompt is set",
         "requires_secrets": [],
         "idempotent": true
       }
@@ -454,9 +454,7 @@ export const commandDefinitions = {
           "type": "string",
           "enum": [
             "claude",
-            "openai",
-            "gemini",
-            "mock"
+            "openai"
           ]
         }
       },
@@ -518,7 +516,7 @@ export const commandDefinitions = {
       ],
       "writes": [],
       "network": {
-        "description": "LLM API calls when adapter is not mock",
+        "description": "LLM API calls unless --show-prompt is set",
         "requires_secrets": [],
         "idempotent": true
       }
@@ -548,9 +546,7 @@ export const commandDefinitions = {
           "type": "string",
           "enum": [
             "claude",
-            "openai",
-            "gemini",
-            "mock"
+            "openai"
           ]
         }
       },
@@ -611,7 +607,7 @@ export const commandDefinitions = {
       ],
       "writes": [],
       "network": {
-        "description": "LLM API calls when adapter is not mock",
+        "description": "LLM API calls unless --show-prompt is set",
         "requires_secrets": [],
         "idempotent": true
       }
@@ -641,9 +637,7 @@ export const commandDefinitions = {
           "type": "string",
           "enum": [
             "claude",
-            "openai",
-            "gemini",
-            "mock"
+            "openai"
           ]
         }
       },
@@ -704,7 +698,7 @@ export const commandDefinitions = {
       ],
       "writes": [],
       "network": {
-        "description": "LLM API calls when adapter is not mock",
+        "description": "LLM API calls unless --show-prompt is set",
         "requires_secrets": [],
         "idempotent": true
       }
@@ -740,9 +734,7 @@ export const commandDefinitions = {
           "type": "string",
           "enum": [
             "claude",
-            "openai",
-            "gemini",
-            "mock"
+            "openai"
           ]
         }
       },

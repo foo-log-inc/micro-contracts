@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import { processOverlays } from '../../src/index.js';
+import { projectApi } from '../../src/composition/api.js';
 import { overlayApplications, appliedOperations } from '../../src/composition/overlay.js';
 import { configKeys, methods } from '../../src/generated/composition/tables.js';
 import type { OpenAPISpec } from '../../src/types.js';
@@ -53,15 +54,25 @@ it('衝突は既定で拒否し、warn と last-wins では後勝ちで warn の
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   try {
     const spec: OpenAPISpec = { openapi: '3.1.0', info: { title: 'collision', version: '1' },
-      paths: { '/test': { patch: { responses: {} } } } };
+      paths: { '/test': { patch: {
+        'x-micro-contracts-service': 'Item', 'x-micro-contracts-method': 'change',
+        'x-micro-contracts-published': true, responses: { '204': { description: 'No content' } },
+      } } } };
     const files = ['a.yaml', 'b.yaml'];
     for (const [index, file] of files.entries()) {
       const param = (location: string) => ({ name: 'key', in: location, schema: { type: 'string' } });
       const parameters = index ? [{ ...param('query'), required: true }] : [param('query'), param('header')];
       writeFileSync(join(dir, file), JSON.stringify({ actions: [
-        { target: '$.paths[*][*]', update: { parameters } },
+        { target: '$.paths[*][*]', 'x-micro-contracts-overlay-name': 'check', update: { parameters } },
       ] }));
     }
+    const single = processOverlays(spec, { files: [files[0]] }, dir);
+    const context = projectApi(single.spec, 'inventory', single.extensionInfo);
+    const inputs = [{ name: 'key', in: 'query' }, { name: 'key', in: 'header' }];
+    expect(context.routes[0]).toMatchObject({ method: 'patch', path: '/test', published: true,
+      parameters: inputs, overlays: ['check'] });
+    expect(context.overlays[0].parameters).toMatchObject(inputs);
+    expect(single.extensionInfo.get('check')!.injectedParameters.map(p => p.in)).toEqual(['query']);
     expect(() => processOverlays(spec, { files }, dir)).toThrow(/overlay-collision/);
     for (const collision of ['warn', 'last-wins'] as const) {
       warn.mockClear();

@@ -76,7 +76,8 @@ function writeFileIfChanged(filePath: string, newContent: string): boolean {
 /**
  * Write file and log result. Uses writeFileIfChanged to avoid unnecessary updates.
  */
-function writeAndLog(filePath: string, content: string, indent = '    '): void {
+function writeAndLog(options: GenerateOptions, filePath: string, content: string, indent = '    '): void {
+  options.generated?.add(path.resolve(filePath));
   const written = writeFileIfChanged(filePath, content);
   if (written) {
     console.log(`${indent}Written: ${filePath}`);
@@ -86,6 +87,10 @@ function writeAndLog(filePath: string, content: string, indent = '    '): void {
 }
 
 export interface GenerateOptions {
+  /** 設定に記載した入力の基準。出力先と出典の表記は変更しない。 */
+  inputDir?: string;
+  /** manifest用に、内容が変わらなかった出力先も含める。 */
+  generated?: Set<string>;
   /** Generate contract package only */
   contractsOnly?: boolean;
   /** Generate server routes only */
@@ -260,7 +265,7 @@ async function generateModule(
   source: ReturnType<typeof documentSource>
 ): Promise<void> {
   // Load OpenAPI spec
-  const openapiPath = path.resolve(config.openapi);
+  const openapiPath = path.resolve(options.inputDir ?? process.cwd(), config.openapi);
   console.log(`Loading OpenAPI spec from: ${openapiPath}`);
   
   let spec = readSpec(openapiPath, source);
@@ -288,7 +293,7 @@ async function generateModule(
         collision: config.overlayCollision,
         files: config.overlays,
       },
-      process.cwd(), source
+      options.inputDir ?? process.cwd(), source
     );
     spec = overlayResult.spec;
     console.log(formatOverlayLog(overlayResult));
@@ -320,16 +325,16 @@ async function generateModule(
     // Before anything is written: a config may give both packages one directory
     if (!hasPublic) removePublishedContract(config);
 
-    await generateContractPackage(spec, config, false, overlayResult);
+    await generateContractPackage(options, spec, config, false, overlayResult);
     
     // Generate public contract if there are public endpoints
     if (hasPublic) {
-      await generateContractPackage(spec, config, true, overlayResult);
+      await generateContractPackage(options, spec, config, true, overlayResult);
     }
     
     // Generate deps/ re-exports if module has dependencies
     if (dependencies.allDeps.length > 0) {
-      await generateDepsReExports(config, dependencies, resolvedModules, source);
+      await generateDepsReExports(options, config, dependencies, resolvedModules, source);
     }
   }
 
@@ -340,12 +345,12 @@ async function generateModule(
     // Fallback to legacy server/frontend generation
     // Generate server routes
     if ((generateAll || options.serverOnly) && config.server) {
-      await generateServerRoutes(spec, config, overlayResult);
+      await generateServerRoutes(options, spec, config, overlayResult);
     }
 
     // Generate frontend clients
     if ((generateAll || options.frontendOnly) && config.frontend) {
-      await generateFrontendClient(spec, config, overlayResult);
+      await generateFrontendClient(options, spec, config, overlayResult);
     }
   }
 
@@ -358,15 +363,11 @@ async function generateModule(
  * Check if spec has any public endpoints
  */
 function hasPublicEndpoints(spec: OpenAPISpec): boolean {
-  for (const pathItem of Object.values(spec.paths)) {
-    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
-      const operation = pathItem[method];
-      if (operation?.['x-micro-contracts-published'] === true) {
-        return true;
-      }
-    }
-  }
-  return false;
+  return [spec.paths, spec.webhooks].some(items => items && Object.values(items).some(item =>
+    (['get', 'post', 'put', 'patch', 'delete'] as const).some(method =>
+      item[method]?.['x-micro-contracts-published'] === true
+    )
+  ));
 }
 
 /** True when some operation of the spec, as resolved, passes `test`. */
@@ -412,6 +413,7 @@ function removePublishedContract(config: ResolvedModuleConfig): void {
  * Generate contract package
  */
 async function generateContractPackage(
+  options: GenerateOptions,
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
   publicOnly: boolean,
@@ -434,25 +436,25 @@ async function generateContractPackage(
   console.log(`  Generating service interfaces...`);
   const serviceInterfaces = generateServiceInterfaces(targetSpec, {
     publicOnly,
-    serviceTemplate: config.serviceTemplate,
+    serviceTemplate: config.serviceTemplate && path.resolve(options.inputDir ?? process.cwd(), config.serviceTemplate),
   });
   for (const [name, content] of serviceInterfaces) {
     const fileName = name === 'index' ? 'index.ts' : `${name}ServiceApi.ts`;
     const filePath = path.join(outputDir, 'services', fileName);
-    writeAndLog(filePath, content);
+    writeAndLog(options, filePath, content);
   }
   
   // Generate types (use filtered spec for public)
   console.log(`  Generating schema types...`);
   const typesContent = generateTypes(targetSpec);
   const typesPath = path.join(outputDir, 'schemas', 'types.ts');
-  writeAndLog(typesPath, typesContent);
+  writeAndLog(options, typesPath, typesContent);
   
   // Generate validators (JSON Schemas) - use filtered spec for public
   console.log(`  Generating validators...`);
   const validatorsContent = generateSchemas(targetSpec);
   const validatorsPath = path.join(outputDir, 'schemas', 'validators.ts');
-  writeAndLog(validatorsPath, validatorsContent);
+  writeAndLog(options, validatorsPath, validatorsContent);
   
   // Generate schemas index
   const schemasIndex = `/**
@@ -463,31 +465,31 @@ async function generateContractPackage(
 export * from './types.js';
 export { allSchemas } from './validators.js';
 `;
-  writeAndLog(path.join(outputDir, 'schemas', 'index.ts'), schemasIndex);
+  writeAndLog(options, path.join(outputDir, 'schemas', 'index.ts'), schemasIndex);
   
   // Generate errors
   const hasEndpoints = Object.keys(targetSpec.paths).length > 0;
   console.log(`  Generating error types...`);
   const errorsContent = hasEndpoints ? generateErrors() : generateEmptyErrors();
-  writeAndLog(path.join(outputDir, 'errors', 'index.ts'), errorsContent);
+  writeAndLog(options, path.join(outputDir, 'errors', 'index.ts'), errorsContent);
 
   // Generate the reading of HTTP requests the routes share
   if (hasEndpoints) {
-    writeAndLog(path.join(outputDir, 'http', 'index.ts'), generateHttp());
+    writeAndLog(options, path.join(outputDir, 'http', 'index.ts'), generateHttp());
   }
 
   // Generate the stream framing, for a module whose operations stream
   const hasStreams = someOperation(targetSpec, resolved => resolved.success.body?.kind === 'stream');
   if (hasStreams) {
     console.log(`  Generating stream framing...`);
-    writeAndLog(path.join(outputDir, 'streams', 'index.ts'), generateStreams());
+    writeAndLog(options, path.join(outputDir, 'streams', 'index.ts'), generateStreams());
   }
 
   // Generate the reading of forms, for a module whose operations take one
   const hasForms = someOperation(targetSpec, resolved => resolved.body?.kind === 'form');
   if (hasForms) {
     console.log(`  Generating form reading...`);
-    writeAndLog(path.join(outputDir, 'forms', 'index.ts'), generateForms());
+    writeAndLog(options, path.join(outputDir, 'forms', 'index.ts'), generateForms());
   }
   
   // Generate overlay interfaces if overlays were applied
@@ -496,7 +498,7 @@ export { allSchemas } from './validators.js';
     const overlaysDir = path.join(outputDir, 'overlays');
     const overlayContent = generateExtensionInterfaces(overlayResult.extensionInfo);
     const overlayPath = path.join(overlaysDir, 'index.ts');
-    writeAndLog(overlayPath, overlayContent);
+    writeAndLog(options, overlayPath, overlayContent);
   }
   
   // Generate package index
@@ -511,7 +513,7 @@ export * from './schemas/index.js';
 export * from './errors/index.js';
 ${hasEndpoints ? "export * from './http/index.js';\n" : ''}${hasOverlays ? "export * from './overlays/index.js';" : ''}${hasStreams ? "\nexport * from './streams/index.js';" : ''}${hasForms ? "\nexport * from './forms/index.js';" : ''}
 `;
-  writeAndLog(path.join(outputDir, 'index.ts'), indexContent);
+  writeAndLog(options, path.join(outputDir, 'index.ts'), indexContent);
   
   // Copy OpenAPI spec to docs with source info header. The loaded spec holds
   // every component it references, so the copy stands on its own.
@@ -525,7 +527,7 @@ ${hasEndpoints ? "export * from './http/index.js';\n" : ''}${hasOverlays ? "expo
 ${publicOnly ? '# Filtered for public endpoints only\n' : ''}
 `;
   const yamlContent = specHeader + yaml.dump(document, { lineWidth: -1 });
-  writeAndLog(path.join(docsDir, 'openapi.generated.yaml'), yamlContent);
+  writeAndLog(options, path.join(docsDir, 'openapi.generated.yaml'), yamlContent);
 }
 
 /**
@@ -613,10 +615,10 @@ async function generateFromOutputs(
 
     // Failures propagate: a template that cannot be found, parsed or rendered
     // leaves the previous generated file in place, so the run must not succeed.
-    const content = renderTemplate(output.template, extendedContext, `output '${output.id}'`, output.output);
+    const content = renderTemplate(path.resolve(options.inputDir ?? process.cwd(), output.template), extendedContext, `output '${output.id}'`, output.output);
 
     // Write output file (only if content changed)
-    writeAndLog(output.output, content);
+    writeAndLog(options, output.output, content);
   }
 
   if (selected === 0) {
@@ -632,6 +634,7 @@ async function generateFromOutputs(
  * Generate deps/ re-exports for cross-module dependencies
  */
 async function generateDepsReExports(
+  options: GenerateOptions,
   config: ResolvedModuleConfig,
   dependencies: ReturnType<typeof extractDependencies>,
   resolvedModules: Map<string, ResolvedModuleConfig>,
@@ -665,7 +668,7 @@ async function generateDepsReExports(
     }
 
     const importPrefix = relativeImportPath(depsDir, target.contractPublicOutput);
-    const exported = declaredDependencyTypes(config.name, targetModule, deps, target, source);
+    const exported = declaredDependencyTypes(config.name, targetModule, deps, target, source, options.inputDir);
 
     const content = `/**
  * Auto-generated from x-micro-contracts-depend-on - DO NOT EDIT
@@ -680,7 +683,7 @@ ${exported.map(name => `  ${name},`).join('\n')}
 } from '${importPrefix}/schemas/types.js';
 `;
 
-    writeAndLog(path.join(depsDir, `${targetModule}.ts`), content, '  ');
+    writeAndLog(options, path.join(depsDir, `${targetModule}.ts`), content, '  ');
   }
 
   const indexContent = `/**
@@ -689,7 +692,7 @@ ${exported.map(name => `  ${name},`).join('\n')}
 
 ${Array.from(depsByModule.keys()).map(m => `export * from './${m}.js';`).join('\n')}
 `;
-  writeAndLog(path.join(depsDir, 'index.ts'), indexContent, '  ');
+  writeAndLog(options, path.join(depsDir, 'index.ts'), indexContent, '  ');
 }
 
 /**
@@ -704,9 +707,10 @@ function declaredDependencyTypes(
   targetModule: string,
   deps: DependencyRef[],
   target: ResolvedModuleConfig,
-  source: ReturnType<typeof documentSource>
+  source: ReturnType<typeof documentSource>,
+  inputDir = process.cwd()
 ): string[] {
-  const targetSpec = readSpec(target.openapi, source);
+  const targetSpec = readSpec(path.resolve(inputDir, target.openapi), source);
   const formsSpec = splitDirections(targetSpec);
   const names = new Set<string>();
 
@@ -791,6 +795,7 @@ function relativeImportPath(fromDir: string, to: string): string {
  * Generate server routes
  */
 async function generateServerRoutes(
+  options: GenerateOptions,
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
   overlayResult: OverlayResult | null = null
@@ -812,19 +817,20 @@ async function generateServerRoutes(
     screen: config.screen,
   });
   const routesContent = renderTemplate(
-    config.server.template,
+    path.resolve(options.inputDir ?? process.cwd(), config.server.template),
     templateContext,
     `server routes of module '${config.name}'`,
     config.server.output
   );
 
-  writeAndLog(config.server.output, routesContent, '  ');
+  writeAndLog(options, config.server.output, routesContent, '  ');
 }
 
 /**
  * Generate frontend client
  */
 async function generateFrontendClient(
+  options: GenerateOptions,
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
   overlayResult: OverlayResult | null = null
@@ -848,19 +854,19 @@ async function generateFrontendClient(
     screen: config.screen,
   });
   const clientContent = renderTemplate(
-    config.frontend.template,
+    path.resolve(options.inputDir ?? process.cwd(), config.frontend.template),
     templateContext,
     `frontend client of module '${config.name}'`,
     clientFile
   );
   
   const clientPath = path.join(outputDir, clientFile);
-  writeAndLog(clientPath, clientContent, '  ');
+  writeAndLog(options, clientPath, clientContent, '  ');
   
   // Generate service re-exports
   const serviceContent = generateServiceReExports(config.name);
   const servicePath = path.join(outputDir, config.frontend.service);
-  writeAndLog(servicePath, serviceContent, '  ');
+  writeAndLog(options, servicePath, serviceContent, '  ');
 }
 
 /**
@@ -872,6 +878,7 @@ function generateServiceReExports(moduleName: string): string {
   lines.push('/**');
   lines.push(' * Service re-exports');
   lines.push(' * Auto-generated - DO NOT EDIT');
+  lines.push(' */');
   lines.push('');
   
   // Re-export API clients from api.generated

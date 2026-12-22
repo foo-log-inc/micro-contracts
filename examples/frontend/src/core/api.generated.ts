@@ -92,7 +92,7 @@ export const adminApi = {
    
    */
   async suspendUser(input: Admin_suspendUserInput): Promise<AdminUser> {
-    const url = `${BASE_URL}/api/admin/users/${encodeURIComponent(String(input.id))}/suspend`;
+    const url = `${BASE_URL}/api/admin/users/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}/suspend`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -191,7 +191,7 @@ export const userApi = {
    * @published
    */
   async getUserById(input: User_getUserByIdInput): Promise<User> {
-    const url = `${BASE_URL}/api/users/${encodeURIComponent(String(input.id))}`;
+    const url = `${BASE_URL}/api/users/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}`;
     const res = await fetch(url);
     return handleResponse<User>(res);
   },
@@ -202,7 +202,7 @@ export const userApi = {
    
    */
   async updateUser(input: User_updateUserInput): Promise<User> {
-    const url = `${BASE_URL}/api/users/${encodeURIComponent(String(input.id))}`;
+    const url = `${BASE_URL}/api/users/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}`;
     const res = await fetch(url, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -217,7 +217,7 @@ export const userApi = {
    
    */
   async deleteUser(input: User_deleteUserInput): Promise<void> {
-    const url = `${BASE_URL}/api/users/${encodeURIComponent(String(input.id))}`;
+    const url = `${BASE_URL}/api/users/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}`;
     const res = await fetch(url, { method: 'DELETE' });
     await handleResponse<void>(res);
   },

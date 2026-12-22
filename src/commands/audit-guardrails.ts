@@ -1,5 +1,5 @@
 import { styleText } from "node:util";
-import { buildAuditGuardrailsContext } from "../agents/context-builder.js";
+import { commandContext, buildAuditGuardrailsContext } from "../agents/context-builder.js";
 import {
   runAgentTask,
   TASK_IDS,
@@ -24,7 +24,7 @@ interface CommandAuditGuardrailsOptions {
 }
 
 export async function commandAuditGuardrails(opts: CommandAuditGuardrailsOptions): Promise<void | string> {
-  const context = await buildAuditGuardrailsContext(opts.config, opts.guardrails);
+  const context = await commandContext(buildAuditGuardrailsContext(opts.config, opts.guardrails), opts);
 
   if (opts.showPrompt) return context;
 
