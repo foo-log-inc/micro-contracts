@@ -49,14 +49,15 @@ The core architecture is organized along two axes:
 
 > **Prerequisites**: Node.js 22.5.0+, TypeScript 5.0+, ESM (`"type": "module"`).
 
-micro-contracts は開発時のコード生成に使います。生成したアプリの実行に micro-contracts や ssot-contracts は不要です。生成時には TypeScript を、Go の生成には gofmt も用意してください。
+micro-contracts は開発時のコード生成に使います。生成したアプリの実行に micro-contracts や ssot-contracts は不要です。Go・Python・PHP・Rust の検査を生成する場合は TypeScript を開発依存に追加してください（`npm install --save-dev typescript`）。Go の生成には gofmt も必要です。
 
-生成先のアプリには使う経路に応じた依存を追加します。
-
-- TypeScript のサーバーは Fastify を使用します。従来の出力で Ajv と ajv-formats を import する場合は両方を追加します。
-- Python は Python 3.11 以上と Starlette、PHP は Slim 4 と PSR-7 実装を使用します。
-- Rust は axum 0.8、serde_json 1、regex 1、form_urlencoded 1 を使用します。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要です。
-- Go は標準ライブラリと生成したパッケージを使用します。
+| 生成先 | 実行環境（試験版） | フレームワークと依存 |
+| --- | --- | --- |
+| TypeScript | Node.js 22.23.5（下限 22.5.0） | Fastify 5.12.8。従来の出力で Ajv と ajv-formats を import する場合は両方を追加 |
+| Go | Go 1.25 | 標準ライブラリと生成したパッケージ |
+| Python | Python 3.11.2（下限 3.11） | Starlette 1.11.2（HTTP 10件・競合経路4件合格） |
+| PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
+| Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
 ```bash
 # 1. Install
