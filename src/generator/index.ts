@@ -434,7 +434,7 @@ async function generateContractPackage(
   console.log(`  Generating service interfaces...`);
   const serviceInterfaces = generateServiceInterfaces(targetSpec, {
     publicOnly,
-    serviceTemplate: config.serviceTemplate,
+    serviceTemplate: config.serviceTemplate && path.resolve(options.inputDir ?? process.cwd(), config.serviceTemplate),
   });
   for (const [name, content] of serviceInterfaces) {
     const fileName = name === 'index' ? 'index.ts' : `${name}ServiceApi.ts`;
@@ -613,7 +613,7 @@ async function generateFromOutputs(
 
     // Failures propagate: a template that cannot be found, parsed or rendered
     // leaves the previous generated file in place, so the run must not succeed.
-    const content = renderTemplate(output.template, extendedContext, `output '${output.id}'`, output.output);
+    const content = renderTemplate(path.resolve(options.inputDir ?? process.cwd(), output.template), extendedContext, `output '${output.id}'`, output.output);
 
     // Write output file (only if content changed)
     writeAndLog(options, output.output, content);
@@ -813,7 +813,7 @@ async function generateServerRoutes(
     screen: config.screen,
   });
   const routesContent = renderTemplate(
-    config.server.template,
+    path.resolve(options.inputDir ?? process.cwd(), config.server.template),
     templateContext,
     `server routes of module '${config.name}'`,
     config.server.output
@@ -850,7 +850,7 @@ async function generateFrontendClient(
     screen: config.screen,
   });
   const clientContent = renderTemplate(
-    config.frontend.template,
+    path.resolve(options.inputDir ?? process.cwd(), config.frontend.template),
     templateContext,
     `frontend client of module '${config.name}'`,
     clientFile

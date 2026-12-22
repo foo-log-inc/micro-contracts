@@ -231,12 +231,14 @@ describe('契約に基づく入力と出力', () => {
 
   it('設定ファイルと同じ場所から仕様とoverlayを読み、出典の表記を保つ', () => {
     write({
-      'sub/project.yml': 'modules: { m: { openapi: spec.yaml, overlays: [check.yml] } }',
+      'sub/project.yml': 'modules: { m: { openapi: spec.yaml, overlays: [check.yml], outputs: { info: { output: info.txt, template: input.hbs } } } }',
+      'sub/input.hbs': '{{moduleName}}',
       'sub/spec.yaml': simple,
       'sub/check.yml': 'overlay: 1.0.0\ninfo: { title: mark, version: 1.0.0 }\nactions: []',
     });
     const result = cli('generate', '-c', 'sub/project.yml', '--no-manifest');
     expect(result.status, result.output).toBe(0);
+    expect(read('info.txt')).toBe('m');
     expect(read('packages/contract/m/docs/openapi.generated.yaml')).toContain('# Source: spec.yaml');
   });
 
@@ -291,6 +293,8 @@ actions:
     write({ 'spec.yaml': doc(`{ type: object, example: ${value}, default: ${value}, enum: [${value}], examples: [${value}], const: ${value} }`) });
     expect(cli('lint', 'spec.yaml').status).toBe(0);
     write({ 'spec.yaml': doc(`{ type: object, properties: { example: ${value} } }`) });
+    expect(cli('lint', 'spec.yaml').output).toContain('PUBLIC_ENDPOINT_PRIVATE_RESPONSE');
+    write({ 'spec.yaml': doc(`{ type: object, dependencies: { example: ${value} } }`) });
     expect(cli('lint', 'spec.yaml').output).toContain('PUBLIC_ENDPOINT_PRIVATE_RESPONSE');
   });
 

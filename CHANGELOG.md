@@ -7,7 +7,7 @@
 - `audit-openapi`、`review-published`、`propose-overlays`、`audit-guardrails` は、設定がない場合、または読み込む設定や仕様が不正な場合に、原因を標準エラー出力に表示して終了コード 3 を返します。
 - 上記 4 コマンドで LLM を実行するには `--adapter claude` または `--adapter openai` を指定してください。プロンプトの表示だけなら `--show-prompt` を使えます。既定の mock を廃止し、mock と gemini の明示指定、実行時の adapter の指定漏れには、利用できる選択肢を示して終了コード 1 を返します。
 - `audit-guardrails -g` で明示した設定が読めない場合は終了コード 3 を返します。省略時は既定の設定を引き続き使用できます。
-- `generate` と `pipeline` は module の OpenAPI と overlay の相対パスを設定ファイルのディレクトリから解決します。出力先の基準と生成文書の出典の表記は変わりません。
+- `generate` と `pipeline` は module の OpenAPI、overlay、テンプレートの相対パスを設定ファイルのディレクトリから解決します。設定を作業ディレクトリ以外に置き、作業ディレクトリからの相対パスでこれらの入力を指定している場合は、設定ファイルからの相対パスに書き換えてください。出力先の基準と生成文書の出典の表記は変わりません。
 - `deps` の一覧、依存関係の分析、`--validate` は info と operation の両方の依存宣言を読みます。
 
 ### 生成物と診断

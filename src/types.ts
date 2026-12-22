@@ -1056,7 +1056,7 @@ export function collectReachableComponents(
 }
 
 const SCHEMA_DATA = new Set(['example', 'examples', 'default', 'enum', 'const']);
-const SCHEMA_MAPS = new Set(['properties', 'patternProperties', 'dependentSchemas', '$defs', 'definitions']);
+const SCHEMA_MAPS = new Set(['properties', 'patternProperties', 'dependentSchemas', 'dependencies', '$defs', 'definitions']);
 const OPENAPI_MAPS = new Set(['headers', 'callbacks', 'responses', 'content', 'links', 'encoding']);
 
 function ownComponent(spec: OpenAPISpec, section: string, name: string): unknown {
