@@ -1,0 +1,53 @@
+id: micro.input
+version: 1.0.0
+typeName: InputValue
+authority: 引数の有無を区別し、宣言された型の変換と既定値の適用を検査より先に行う。
+schema:
+  type: object
+  required: [kind, itemKind, present, value, hasDefault, defaultValue]
+  properties:
+    kind: { type: string }
+    itemKind: { type: string }
+    present: { type: boolean }
+    value: {}
+    hasDefault: { type: boolean }
+    defaultValue: {}
+behaviors:
+  scalar:
+    kind: operation
+    description: 整数と真偽値はここで変換し、小数と指数表記だけを各言語の数値変換に渡す。
+    source: |
+      @behavior static scalar(self: Self): { value: WireValue; decimal: string } {
+        const kind = self.kind;
+        const value = self.value;
+        const type = Wire.typeOf(value);
+        const text = Wire.asString(value) ?? "";
+        const numeric = kind === "integer" || kind === "number";
+        const integer = numeric && /^\s*[+-]?[0-9]+\s*$/.test(text);
+        const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
+        const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+        const s = Array.from(integer || hex || floating ? text : "").filter(c => !/\s/.test(c)).join("");
+        const n = Array.from(integer || hex ? s : "").map((c): Int => c.codePointAt(0)!)
+          .filter(c => c >= 48 && c <= 102 && c !== 88)
+          .reduce<Int>((a,c) => a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+        const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true)
+          : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
+        const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0)
+          : Wire.asBool(value) === true ? Wire.of(1)
+          : integer || hex ? Wire.of(s.startsWith("-") ? -n : n) : value;
+        return { value: numeric ? number : kind === "boolean" ? boolean : value, decimal: floating ? s : "" };
+      }
+  coerce:
+    kind: operation
+    description: 欠落と null を区別する。配列は要素ごとに変換し、単一要素の配列はスカラーに戻せる。
+    source: |
+      @behavior static coerce(self: Self): { array: boolean; items: { value: WireValue; decimal: string }[] } {
+        const value = !self.present && self.hasDefault ? self.defaultValue : self.value;
+        const items = Wire.asArray(value) ?? [value];
+        const array = self.kind === "array";
+        const values = array || items.length === 1 ? items : [value];
+        return { array: array, items: values.map(x => this.scalar({
+          kind: array ? self.itemKind : self.kind, value: x,
+          itemKind: "", present: true, hasDefault: false, defaultValue: Wire.of(null)
+        })) };
+      }
