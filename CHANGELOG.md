@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 0.20.11
+
+- CLI と生成した TypeScript アプリの Node.js 下限を 22.5.0 に統一しました。
+- npm 配布物から JavaScript と型宣言の source map を除外しました。
+
 ## 0.20.10
 
 ### CLI
