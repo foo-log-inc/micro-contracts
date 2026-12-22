@@ -19,7 +19,9 @@ export interface HttpRequest {
   query: Record<string, unknown>;
   /** The cookies the request carries, by name */
   cookies: ReadonlyMap<string, string>;
+  /** overlay 実行時は本文を解析していない。 */
   body: unknown;
+  validate?(schema: object, input: Record<string, unknown>): void;
 }
 
 /** Parameter extractor function */
@@ -49,6 +51,40 @@ const extractors: Record<string, ParamExtractor> = {
   'validatePaymentMethod': (req) => ({
     'X-Payment-Token': getHeader(req, 'X-Payment-Token'),
   }),
+};
+
+const inputSchemas: Record<string, object> = {
+  'requireAuth': {
+  "type": "object",
+  "properties": {
+    "Authorization": {
+      "type": "string"
+    }
+  }
+},
+  'tenantIsolation': {
+  "type": "object",
+  "properties": {
+    "X-Tenant-Id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  },
+  "required": [
+    "X-Tenant-Id"
+  ]
+},
+  'validatePaymentMethod': {
+  "type": "object",
+  "properties": {
+    "X-Payment-Token": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "X-Payment-Token"
+  ]
+},
 };
 
 /** The parameters each overlay requires: a request without one is refused before the overlay runs */
@@ -93,7 +129,9 @@ export async function runOverlays(
     // The extractor builds the input the handler is declared with, from the
     // same parameters; looked up by name, TypeScript cannot pair the two.
     const input = extract(req);
-    const missing = (requiredParams[name] ?? []).filter(param => input[param] === undefined);
+    const schema = inputSchemas[name];
+    if (schema && req.validate) req.validate(schema, input);
+    const missing = req.validate ? [] : (requiredParams[name] ?? []).filter(param => input[param] === undefined);
     if (missing.length > 0) {
       return {
         success: false,

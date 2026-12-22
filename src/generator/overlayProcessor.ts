@@ -188,7 +188,7 @@ function applyAction(
         const injected = bundleExternalRefs(param, overlayPath, result.spec);
         const declared = resolveParameter(injected, result.spec, `overlay ${overlayFile}`);
         declaredParams.push(declared);
-        const key = `${apiPath}:${method}:param:${declared.name}`;
+        const key = `${apiPath}:${method}:param:${declared.in}:${declared.name}`;
         checkCollision(key, injected, overlayFile, collision, injectedKeys);
 
         if (!operation.parameters) {

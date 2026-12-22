@@ -103,6 +103,7 @@ interface RouteDefinition {
   cookieNames?: string[];
   /** The serializers of the declared responses, by status as Fastify reads it: `200`, `4xx`, `default` */
   response: Record<string, Serialize>;
+  onRequest?(request: RouteRequest, reply: Reply): Promise<Answer | undefined>;
   handler(request: RouteRequest, reply: Reply): Promise<Answer>;
 }
 
@@ -245,14 +246,20 @@ async function answer(route: Route, values: string[], event: HttpApiEvent): Prom
         return value === undefined ? [] : [[name, value]];
       }),
     ),
-    body: route.body ? parseBody(event, headers['content-type']) : undefined,
+    body: undefined,
   };
+  const reply = replyOf(route.response);
+  if (route.onRequest) {
+    const refusal = await route.onRequest(request, reply);
+    if (refusal) return refusal;
+  }
+  if (route.body) request.body = parseBody(event, headers['content-type']);
   check(route.params, request.params, 'params');
   if (request.body !== undefined || !route.optionalBody) check(route.body, request.body, 'body');
   check(route.querystring, request.query, 'querystring');
   check(route.headers, request.headers, 'headers');
   check(route.cookies, request.cookieParams, 'cookies');
-  return route.handler(request, replyOf(route.response));
+  return route.handler(request, reply);
 }
 
 // ==========================================================================
@@ -290,9 +297,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       querystring: ajv.compile({ $ref: 'Billing_getInvoicesQueryParams#' }),
       headers: ajv.compile(Billing_getInvoicesHeaderParams),
       response: { '200': serializer('InvoiceListResponse'), },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('getInvoices', ['requireAuth', 'tenantIsolation'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('getInvoices', ['requireAuth', 'tenantIsolation'], overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_getInvoicesInput = {
           ...(Object.fromEntries(['userId', 'status', ].flatMap(name =>
             Object.hasOwn(request.query, name) ? [[name, request.query[name]]] : [],
@@ -309,9 +321,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       body: ajv.compile({ $ref: 'CreateInvoiceRequest#' }),
       headers: ajv.compile(Billing_createInvoiceHeaderParams),
       response: { '201': serializer('Invoice'), },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('createInvoice', ['requireAuth', 'tenantIsolation'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('createInvoice', ['requireAuth', 'tenantIsolation'], overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_createInvoiceInput = {
           data: request.body as types.CreateInvoiceRequest,
         };
@@ -326,9 +343,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       params: ajv.compile({ $ref: 'Billing_getInvoiceByIdPathParams#' }),
       headers: ajv.compile(Billing_getInvoiceByIdHeaderParams),
       response: { '200': serializer('Invoice'), },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('getInvoiceById', ['requireAuth', 'tenantIsolation'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('getInvoiceById', ['requireAuth', 'tenantIsolation'], overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_getInvoiceByIdInput = {
           ...(request.params as unknown as types.Billing_getInvoiceByIdParams),
         };
@@ -343,9 +365,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       params: ajv.compile({ $ref: 'Billing_watchInvoicePathParams#' }),
       headers: ajv.compile(Billing_watchInvoiceHeaderParams),
       response: { },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('watchInvoice', ['requireAuth', 'tenantIsolation'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('watchInvoice', ['requireAuth', 'tenantIsolation'], overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_watchInvoiceInput = {
           ...(request.params as unknown as types.Billing_watchInvoiceParams),
         };
@@ -363,9 +390,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       body: ajv.compile({ $ref: 'PayInvoiceRequest#' }),
       headers: ajv.compile(Billing_payInvoiceHeaderParams),
       response: { '200': serializer('PaymentResult'), },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('payInvoice', ['requireAuth', 'tenantIsolation', 'validatePaymentMethod'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('payInvoice', ['requireAuth', 'tenantIsolation', 'validatePaymentMethod'], overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_payInvoiceInput = {
           ...(request.params as unknown as types.Billing_payInvoiceParams),
           data: request.body as types.PayInvoiceRequest,

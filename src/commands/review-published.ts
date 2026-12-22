@@ -1,5 +1,5 @@
 import { styleText } from "node:util";
-import { buildReviewPublishedContext } from "../agents/context-builder.js";
+import { commandContext, buildReviewPublishedContext } from "../agents/context-builder.js";
 import {
   runAgentTask,
   TASK_IDS,
@@ -24,7 +24,7 @@ interface CommandReviewPublishedOptions {
 }
 
 export async function commandReviewPublished(opts: CommandReviewPublishedOptions): Promise<void | string> {
-  const context = await buildReviewPublishedContext(opts.config, opts.module);
+  const context = await commandContext(buildReviewPublishedContext(opts.config, opts.module), opts);
 
   if (opts.showPrompt) return context;
 

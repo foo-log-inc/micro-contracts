@@ -196,6 +196,151 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+describe('契約に基づく入力と出力', () => {
+  const simple = spec(`  /p:\n    get: { ${op('Page', 'read')}, ${DONE} }`);
+  const config = 'modules: { m: { openapi: spec.yaml } }';
+  const commands = ['audit-openapi', 'review-published', 'propose-overlays', 'audit-guardrails'];
+
+  it.each(commands)('%s は入力の誤りを終了コード3で報告する', command => {
+    const file = 'micro-contracts.config.yaml';
+    for (const content of [undefined, '{}', '[', config]) {
+      if (content) write({ [file]: content, 'spec.yaml': '[' });
+      if (content === config && command === 'audit-guardrails') continue;
+      const result = cli(command, '-c', file, '--show-prompt');
+      expect(result.status, result.output).toBe(3);
+      expect(result.output).not.toContain('    at ');
+    }
+  });
+
+  it.each(commands)('%s は実行可能なadapterかプロンプトの表示を求める', command => {
+    write({ 'micro-contracts.config.yaml': config, 'spec.yaml': simple });
+    for (const args of [[], ['--adapter', 'mock'], ['--adapter', 'gemini']]) {
+      const result = cli(command, ...args);
+      expect.soft(result.status).toBe(1);
+      expect.soft(result.output).toMatch(/--adapter.*claude.*openai.*--show-prompt/);
+    }
+    expect(cli(command, '--show-prompt').status).toBe(0);
+  });
+
+  it('明示したguardrails設定がなければ既定値を使わない', () => {
+    write({ 'micro-contracts.config.yaml': config });
+    const result = cli('audit-guardrails', '-g', 'absent.yml', '--show-prompt');
+    expect(result.status).toBe(3);
+    expect(result.output).toContain('absent.yml');
+  });
+
+  it('設定ファイルと同じ場所から仕様とoverlayを読み、出典の表記を保つ', () => {
+    write({
+      'sub/project.yml': 'modules: { m: { openapi: spec.yaml, overlays: [check.yml] } }',
+      'sub/spec.yaml': simple,
+      'sub/check.yml': 'overlay: 1.0.0\ninfo: { title: mark, version: 1.0.0 }\nactions: []',
+    });
+    const result = cli('generate', '-c', 'sub/project.yml', '--no-manifest');
+    expect(result.status, result.output).toBe(0);
+    expect(read('packages/contract/m/docs/openapi.generated.yaml')).toContain('# Source: spec.yaml');
+  });
+
+  it('deps がoperationにある依存を検証する', () => {
+    write({
+      'micro-contracts.config.yaml': 'modules: { m: { openapi: spec.yaml, dependsOn: [core.User.read] } }',
+      'spec.yaml': simple.replace('get: {', 'get: { x-micro-contracts-depend-on: [core.User.read],'),
+    });
+    const result = cli('deps', '--validate');
+    expect(result.status, result.output).toBe(0);
+  });
+
+  it('同名で場所の異なるoverlay引数を保持する', () => {
+    generated(simple.replace('get: {', 'get: { x-middleware: [check],'), {
+      'micro-contracts.config.yaml': CONFIG + '    overlays: [check.yml]\n',
+      'check.yml': `overlay: 1.0.0
+info: { title: check, version: 1.0.0 }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'check')]"
+    update:
+      parameters:
+        - { name: id, in: query, schema: { type: string } }
+        - { name: id, in: header, schema: { type: string } }`,
+    });
+    const document = yaml.load(read('contract/m/docs/openapi.generated.yaml')) as {
+      paths: { '/p': { get: { parameters: { in: string }[] } } };
+    };
+    expect(document.paths['/p'].get.parameters.map(p => p.in)).toEqual(['query', 'header']);
+  });
+
+  it('examplesに生成対象外のoverlay索引が残らない', () => {
+    const name = 'packages/contract/_shared/overlays/index.ts';
+    expect(fs.existsSync(path.join(REPO_ROOT, 'examples', name))).toBe(false);
+    expect(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'examples/.generated-manifest.json'), 'utf8')).files).not.toHaveProperty([name]);
+  });
+
+  it('公開webhookだけでも公開用出力を生成し、公開の解除時に削除する', () => {
+    const content = 'openapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\nwebhooks:\n  event:\n    post: { x-micro-contracts-published: true, ' + DONE + ' }';
+    const files = { 'micro-contracts.config.yaml': CONFIG.replace('  outputs:', '  outputs:\n    publicDoc: { output: public.txt, template: public.hbs, condition: hasPublicEndpoints }'), 'public.hbs': 'available' };
+    for (const paths of ['\npaths: {}', '']) {
+      generated(content + paths, files);
+      expect(read('contract-published/m/docs/openapi.generated.yaml')).toContain('event:');
+      expect(read('public.txt')).toBe('available');
+      generated(content.replace('true', 'false') + paths, files);
+      expect(fs.existsSync(path.join(dir, 'contract-published/m/docs/openapi.generated.yaml'))).toBe(false);
+    }
+  });
+
+  it('公開schemaのデータと同名のプロパティを区別する', () => {
+    const doc = (schema: string) => spec(`  /p:\n    get: { ${op('Page', 'read')}, x-micro-contracts-published: true, responses: { '200': { description: ok, content: { application/json: { schema: ${schema} } } } } }`);
+    const value = '{ x-private: true, x-micro-contracts-non-exportable: true }';
+    write({ 'spec.yaml': doc(`{ type: object, example: ${value}, default: ${value}, enum: [${value}], examples: [${value}], const: ${value} }`) });
+    expect(cli('lint', 'spec.yaml').status).toBe(0);
+    write({ 'spec.yaml': doc(`{ type: object, properties: { example: ${value} } }`) });
+    expect(cli('lint', 'spec.yaml').output).toContain('PUBLIC_ENDPOINT_PRIVATE_RESPONSE');
+  });
+
+  it('overlayごとに宣言した引数を先に検証し、型変換してから渡す', async () => {
+    generated(simple.replace('get: {', 'get: { x-middleware: [check],'), {
+      'micro-contracts.config.yaml': CONFIG + '    overlays: [check.yml]\n',
+      'check.yml': `overlay: 1.0.0
+info: { title: check, version: 1.0.0 }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'check')]"
+    update:
+      parameters:
+        - { name: count, in: query, required: true, schema: { type: integer } }`,
+    });
+    const check = vi.fn(async () => ({ success: true }));
+    const results = await answers({ page: { read: async () => undefined } },
+      ['/p', '/p?count=x', '/p?count=2'].map(url => ({ url })), { check });
+    for (const responses of Object.values(results)) expect(responses.map(r => r.status)).toEqual([400, 400, 204]);
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(check).toHaveBeenCalledWith({ count: 2 });
+  });
+
+  it('認証の拒否を本文の解析・検証より先に返す', async () => {
+    generated(spec(`  /p:
+    post:
+      operationId: save
+      x-micro-contracts-service: Page
+      x-micro-contracts-method: save
+      x-middleware: [authenticate]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string } } } } } }
+      ${DONE}`), {
+      'micro-contracts.config.yaml': CONFIG + '    overlays: [auth.yml]\n',
+      'auth.yml': `overlay: 1.0.0
+info: { title: auth, version: 1.0.0 }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'authenticate')]"
+    x-micro-contracts-overlay-name: authenticate`,
+    });
+    const requests = ['{', '{}'].map(body => ({ url: '/p', method: 'POST', ...json({}), body }));
+    const services = { page: { save: vi.fn() } };
+    for (const success of [false, true]) {
+      const result = await answers(services, requests, { authenticate: async () => ({ success, error: { status: 401, message: 'Unauthorized' } }) });
+      for (const server of ['fastify', 'lambda'] as const) {
+        expect.soft(result[server].map(r => r.status), server).toEqual(success ? [400, 400] : [401, 401]);
+      }
+    }
+    expect(services.page.save).not.toHaveBeenCalled();
+  });
+});
+
 describe('overlays', () => {
   it('a named overlay without an update runs on every operation it selects', async () => {
     generated(
@@ -389,6 +534,29 @@ describe('operations', () => {
 });
 
 describe('the fetch client', () => {
+  it('複数の値を連結した区間でもドット区間だけを拒否する', async () => {
+    const route = (path: string, method: string) =>
+      `  /${path}:\n    get: { ${op('File', method)}, parameters: [{ name: a, in: path, required: true, schema: { type: string } }` +
+      (path.includes('{b}') ? ', { name: b, in: path, required: true, schema: { type: string } }' : '') + `], ${DONE} }`;
+    generated(spec([route('both/{a}{b}', 'both'), route('fixed/.{a}', 'fixed'), route('safe/{a}.json', 'safe')].join('\n')));
+    const calls = await requested(async ({ fileApi }) => {
+      await expect(fileApi.both({ a: '.', b: '.' })).rejects.toThrow('would change the URL path');
+      await expect(fileApi.fixed({ a: '.' })).rejects.toThrow('would change the URL path');
+      await fileApi.safe({ a: '.' });
+    });
+    expect(calls.map(c => c.url)).toEqual(['/safe/..json']);
+  });
+
+  it('ドット区間を送信前に値と理由を示して拒否する', async () => {
+    generated(spec(`  /files/{name}:\n    get: { ${op('File', 'file')}, parameters: [{ name: name, in: path, required: true, schema: { type: string } }], ${DONE} }`));
+    const calls = await requested(async ({ fileApi }) => {
+      for (const name of ['.', '..']) {
+        await expect.soft(fileApi.file({ name })).rejects.toThrow(`"${name}"`);
+      }
+      await fileApi.file({ name: 'a.b' });
+    });
+    expect(calls.map(c => c.url)).toEqual(['/files/a.b']);
+  });
   it('sends each value where the contract puts it, whatever characters it holds', async () => {
     generated(spec([
       `  /files/{name}:\n    get: { ${op('File', 'file')}, parameters: [` +

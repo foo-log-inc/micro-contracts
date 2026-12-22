@@ -18,6 +18,31 @@ import {
 import { getStarterTemplates } from '../src/cli/templates.js';
 import type { MultiModuleConfig } from '../src/types.js';
 
+import { resolveOperation, type OpenAPISpec } from '../src/types.js';
+
+describe('operationの入力診断', () => {
+  it.each([
+    { parameters: [null] },
+    { parameters: [{ $ref: 17 }] },
+    { responses: { 200: null } },
+    { responses: { 200: { content: { 'application/json': null } } } },
+    { responses: { 200: { content: { 'text/event-stream': { 'x-stream-event': null } } } } },
+  ])('入力位置を診断しTypeErrorを露出しない %j', invalid => {
+    const spec = { paths: { '/p': { get: { responses: { 200: {} }, ...invalid } } } } as unknown as OpenAPISpec;
+    expect(() => resolveOperation(spec, '/p', 'get')).toThrow(/GET \/p/);
+  });
+
+  it('継承された名前は未定義として扱い、明示した同名の部品は解決する', () => {
+    const parameters = {};
+    const spec = { components: { parameters }, paths: { '/p': { get: {
+      parameters: [{ $ref: '#/components/parameters/constructor' }], responses: { 204: {} },
+    } } } } as unknown as OpenAPISpec;
+    expect(() => resolveOperation(spec, '/p', 'get')).toThrow(/does not resolve/);
+    Object.assign(parameters, { constructor: { name: 'key', in: 'query' } });
+    expect(resolveOperation(spec, '/p', 'get').parameters[0].name).toBe('key');
+  });
+});
+
 describe('generator', () => {
   let tmpDir: string;
 
@@ -285,6 +310,11 @@ export function getUsers() { return userServiceApi.getUsers(); }
       expect(clientContent).toContain('getUsers');
       // Check for service API export
       expect(clientContent).toContain('userServiceApi');
+      const ts = await import('typescript');
+      const entry = path.join(tmpDir, 'frontend/src/core/use.ts');
+      fs.writeFileSync(entry, "import { userServiceApi } from './service.generated'; void userServiceApi;");
+      const program = ts.createProgram([entry], { noEmit: true, types: [], moduleResolution: ts.ModuleResolutionKind.Node10 });
+      expect(program.getSemanticDiagnostics(program.getSourceFile(entry))).toHaveLength(0);
     });
 
     it('should apply overlays and generate extension interfaces', async () => {

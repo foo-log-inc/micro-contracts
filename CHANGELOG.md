@@ -1,0 +1,23 @@
+# 変更履歴
+
+## 0.20.10
+
+### CLI
+
+- `audit-openapi`、`review-published`、`propose-overlays`、`audit-guardrails` は、設定がない場合、または読み込む設定や仕様が不正な場合に、原因を標準エラー出力に表示して終了コード 3 を返します。
+- 上記 4 コマンドで LLM を実行するには `--adapter claude` または `--adapter openai` を指定してください。プロンプトの表示だけなら `--show-prompt` を使えます。既定の mock を廃止し、mock と gemini の明示指定、実行時の adapter の指定漏れには、利用できる選択肢を示して終了コード 1 を返します。
+- `audit-guardrails -g` で明示した設定が読めない場合は終了コード 3 を返します。省略時は既定の設定を引き続き使用できます。
+- `generate` と `pipeline` は module の OpenAPI と overlay の相対パスを設定ファイルのディレクトリから解決します。出力先の基準と生成文書の出典の表記は変わりません。
+- `deps` の一覧、依存関係の分析、`--validate` は info と operation の両方の依存宣言を読みます。
+
+### 生成物と診断
+
+- Fastify と Lambda の雛形は本文の解析・検証前に overlay を実行します。各 overlay の引数は呼び出し直前に検証します。認証が拒否した場合はそのステータスを返します。認証用の引数自体が必須で欠落している場合は従来どおり 400 です。既存のプロジェクトではルートと overlay adapter の雛形を更新し、再生成してください。
+- overlay の parameter の衝突は name と in の組で判定します。場所が異なるだけで同じ名前の引数を上書きしたとは判定しません。
+- operation の parameter、応答、media type、x-stream-event が null の場合や、参照が文字列でない場合は、入力位置を示して診断します。継承した名前は宣言された部品として扱いません。
+- 公開操作が webhook だけの OpenAPI 3.1 文書でも公開契約と `hasPublicEndpoints` 指定の出力を生成します。最後の公開を解除すると公開契約の生成物を削除します。
+- 公開の検査で schema の例や既定値などのデータを非公開の指定と誤認しなくなりました。同名のプロパティに付けた実際の指定は引き続き検査します。
+- fetch client と `clientUrlPattern`、`clientUrlPatternInput` は、組み立てた区間が `.` または `..` になると、URL の正規化で宛先が変わるため、値と理由を示して送信前にエラーを返します。
+- `camelCase` と `pascalCase` は先頭をそれぞれ小文字と大文字にし、ピリオド、ハイフン、アンダースコアの直後を大文字にします。`join` の区切りを省略するとカンマと空白で連結します。
+- frontend の service の再エクスポートを有効にしました。examples から生成対象外の `packages/contract/_shared/overlays/index.ts` と manifest の記載を削除しました。
+- Git が無視するビルド副産物を manifest に追加しなくなりました。今回の生成物と既存の記録は維持します。初回の `manifest` 単独実行では従来どおり全候補を記録します。副産物が登録済みの場合はそのファイルを削除して再生成してください。
