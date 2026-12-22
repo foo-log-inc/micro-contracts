@@ -5,13 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 )
-
-// 書式の判定と整数の変換は共通の Behavior が担う。
-func decimal(value string) (float64, error) {
-	return strconv.ParseFloat(value, 64)
-}
 
 // 同じ要求の overlay と操作の間で query の解析結果を共有する。
 type requestInput struct {
