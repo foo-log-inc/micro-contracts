@@ -1,0 +1,19 @@
+id: micro.event
+version: 1.0.0
+typeName: ScreenEvent
+authority: 画面、リンク、操作、interaction のイベント名と種別を決める。
+schema:
+  type: object
+  required: [name, type, screen]
+  properties:
+    name: { type: string }
+    type: { type: string }
+    screen: { type: boolean }
+behaviors:
+  project:
+    kind: operation
+    description: 種別を省略した場合は画面表示とユーザー操作を区別する。
+    source: |
+      @behavior static project(self: Self): { name: string; type: string } {
+        return { name: self.name, type: self.type === "" ? (self.screen ? "screen_view" : "user_action") : self.type };
+      }

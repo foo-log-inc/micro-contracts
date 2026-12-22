@@ -1,0 +1,90 @@
+contextVersion: 1
+moduleName: user
+schemas:
+  Post:
+    type: object
+    required: [title]
+    properties: { title: { type: string } }
+services:
+  - { name: Item, methods: [activate] }
+  - { name: User, methods: [posts, myTab, orgSettings, adminPage] }
+overlays:
+  - key: x-middleware:session
+    name: session
+    parameters:
+      - { name: sid, in: cookie, required: true, schema: { type: string } }
+  - key: x-middleware:tenant
+    name: tenant
+    parameters:
+      - { name: x-tenant, in: header, required: true, schema: { type: integer } }
+routes:
+  - method: get
+    path: /users/{id}/posts
+    operationId: posts
+    service: User
+    serviceMethod: posts
+    published: false
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: limit, in: query, required: false, schema: { type: integer, default: 10 } }
+    responses:
+      - status: '200'
+        content:
+          - mediaType: application/json
+            schema: { type: array, items: { $ref: '#/components/schemas/Post' } }
+    overlays: []
+  - method: get
+    path: /users/me/{tab}
+    operationId: myTab
+    service: User
+    serviceMethod: myTab
+    published: true
+    parameters:
+      - { name: tab, in: path, required: true, schema: { type: string } }
+      - { name: sid, in: cookie, required: true, schema: { type: string } }
+    responses:
+      - { status: '204', content: [] }
+      - { status: '401', content: [] }
+    overlays: [x-middleware:session]
+  - method: post
+    path: /items/{id}:activate
+    operationId: activate
+    service: Item
+    serviceMethod: activate
+    published: false
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: sid, in: cookie, required: true, schema: { type: string } }
+      - { name: x-tenant, in: header, required: true, schema: { type: integer } }
+    body:
+      required: true
+      content:
+        - { mediaType: application/json, schema: { $ref: '#/components/schemas/Post' } }
+    responses:
+      - { status: '204', content: [] }
+      - { status: '401', content: [] }
+    overlays: [x-middleware:session, x-middleware:tenant]
+  - method: get
+    path: /{org}/settings
+    operationId: orgSettings
+    service: User
+    serviceMethod: orgSettings
+    published: false
+    parameters:
+      - { name: org, in: path, required: true, schema: { type: string } }
+    responses:
+      - { status: '204', content: [] }
+    overlays: []
+  - method: get
+    path: /admin/{page}
+    operationId: adminPage
+    service: User
+    serviceMethod: adminPage
+    published: false
+    parameters:
+      - { name: page, in: path, required: true, schema: { type: string } }
+      - { name: sid, in: cookie, required: true, schema: { type: string } }
+    responses:
+      - { status: '204', content: [] }
+      - { status: '401', content: [] }
+    overlays: [x-middleware:session]

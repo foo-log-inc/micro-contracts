@@ -1,0 +1,29 @@
+type: object
+required: [contextVersion, moduleName, schemas]
+properties:
+  contextVersion: { const: 1 }
+  moduleName: { type: string }
+  schemas:
+    type: object
+    additionalProperties: { $ref: '#/$defs/SchemaV1' }
+$defs:
+  SchemaV1:
+    type: object
+    additionalProperties: true
+  ParameterV1:
+    type: object
+    required: [name, in, required, schema]
+    properties:
+      name: { type: string }
+      in: { enum: [path, query, header, cookie] }
+      required: { type: boolean }
+      explode: { type: boolean }
+      schema: { $ref: '#/$defs/SchemaV1' }
+  MediaV1:
+    type: object
+    required: [mediaType]
+    properties:
+      mediaType: { type: string }
+      schema: { $ref: '#/$defs/SchemaV1' }
+      streamEvent: { $ref: '#/$defs/SchemaV1' }
+  MethodV1: { enum: [get, post, put, patch, delete] }

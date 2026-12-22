@@ -1,0 +1,5 @@
+id: micro.common
+version: 1.0.0
+typeName: CommonContextV1
+authority: 解決済みの OpenAPI から各出力が共有するモジュールと Schema を取り出す。
+schema: { $ref: context.yaml }

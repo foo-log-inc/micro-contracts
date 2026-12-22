@@ -1,0 +1,20 @@
+id: micro.view
+version: 1.0.0
+typeName: ScreenOperation
+authority: 画面の ViewModel と、継承を解決した security の各選択肢から表示に必要な情報を決める。
+schema:
+  type: object
+  required: [viewModel, responseModel, requirements]
+  properties:
+    viewModel: { type: string }
+    responseModel: { type: string }
+    requirements: { type: array, items: { type: boolean } }
+behaviors:
+  project:
+    kind: operation
+    description: 明示した ViewModel を優先する。全選択肢が認証必須の場合のみ認証を要求する。
+    source: |
+      @behavior static project(self: Self): { viewModelSchema: string; requiresAuth: boolean } {
+        return { viewModelSchema: self.viewModel === "" ? self.responseModel : self.viewModel,
+          requiresAuth: self.requirements.length > 0 && !self.requirements.includes(false) };
+      }

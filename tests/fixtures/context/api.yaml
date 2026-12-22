@@ -1,0 +1,69 @@
+openapi: 3.1.0
+info: { title: User, version: '1' }
+components:
+  schemas:
+    Post:
+      type: object
+      required: [title]
+      properties: { title: { type: string } }
+paths:
+  /users/{id}/posts:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: posts
+      x-micro-contracts-service: User
+      x-micro-contracts-method: posts
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: 投稿
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Post' } }
+  /users/me/{tab}:
+    get:
+      operationId: myTab
+      x-micro-contracts-service: User
+      x-micro-contracts-method: myTab
+      x-micro-contracts-published: true
+      x-middleware: [auth]
+      parameters:
+        - { name: tab, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: 本文なし }
+  /items/{id}:activate:
+    post:
+      operationId: activate
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: activate
+      x-middleware: [auth, tenant]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Post' }
+      responses:
+        '204': { description: 更新成功 }
+  /{org}/settings:
+    get:
+      operationId: orgSettings
+      x-micro-contracts-service: User
+      x-micro-contracts-method: orgSettings
+      parameters:
+        - { name: org, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: 本文なし }
+  /admin/{page}:
+    get:
+      operationId: adminPage
+      x-micro-contracts-service: User
+      x-micro-contracts-method: adminPage
+      x-middleware: [auth]
+      parameters:
+        - { name: page, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: 本文なし }

@@ -1,0 +1,62 @@
+id: micro.api
+version: 1.0.0
+typeName: ContextV1
+authority: API の preset に渡す操作、service、適用順と overlay の入力。
+schema:
+  allOf:
+    - $ref: ../common/context.yaml#
+    - type: object
+      required: [routes, services, overlays]
+      properties:
+        routes: { type: array, items: { $ref: '#/$defs/RouteV1' } }
+        services:
+          type: array
+          items:
+            type: object
+            required: [name, methods]
+            properties:
+              name: { type: string }
+              methods: { type: array, items: { type: string } }
+        overlays:
+          type: array
+          items:
+            type: object
+            required: [key, name, parameters]
+            properties:
+              key: { type: string }
+              name: { type: string }
+              parameters:
+                type: array
+                items: { $ref: ../common/context.yaml#/$defs/ParameterV1 }
+  $defs:
+    RouteV1:
+      type: object
+      required: [method, path, operationId, service, serviceMethod, published, parameters, responses, overlays]
+      properties:
+        method: { $ref: ../common/context.yaml#/$defs/MethodV1 }
+        path: { type: string }
+        operationId: { type: string }
+        service: { type: string }
+        serviceMethod: { type: string }
+        published: { type: boolean }
+        parameters:
+          type: array
+          items: { $ref: ../common/context.yaml#/$defs/ParameterV1 }
+        body:
+          type: object
+          required: [required, content]
+          properties:
+            required: { type: boolean }
+            content: { $ref: '#/$defs/ContentV1' }
+        responses:
+          type: array
+          items:
+            type: object
+            required: [status, content]
+            properties:
+              status: { type: string }
+              content: { $ref: '#/$defs/ContentV1' }
+        overlays: { type: array, items: { type: string } }
+    ContentV1:
+      type: array
+      items: { $ref: ../common/context.yaml#/$defs/MediaV1 }

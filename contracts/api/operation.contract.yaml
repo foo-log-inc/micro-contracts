@@ -1,0 +1,22 @@
+id: micro.operation
+version: 1.0.0
+typeName: ApiOperation
+authority: 操作名と公開範囲、service との対応を決める。
+schema:
+  type: object
+  required: [fallback, id, service, method, published]
+  properties:
+    fallback: { type: string }
+    id: { type: string }
+    service: { type: string }
+    method: { type: string }
+    published: { type: boolean }
+behaviors:
+  project:
+    kind: operation
+    description: 明示名を優先し、生成先の言語に依存しない名前を返す。
+    source: |
+      @behavior static project(self: Self): { operationId: string; service: string; serviceMethod: string; published: boolean } {
+        return { operationId: self.id === "" ? self.fallback : self.id, service: self.service,
+          serviceMethod: self.method, published: self.published };
+      }
