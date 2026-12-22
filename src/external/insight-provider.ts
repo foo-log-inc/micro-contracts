@@ -9,11 +9,9 @@ import type {
   AnchorMapping,
   ExternalEdge,
   ExternalEvidence,
-  ExternalInsight,
-  InsightProvider,
-  InsightQuery,
   SymbolAnchor,
 } from "agent-contracts-analyzer";
+import type { ExternalInsight, InsightQuery } from "../generated/insight.js";
 import { loadConfig, loadOpenAPISpec } from "../generator/index.js";
 import { extractDependencies } from "../types.js";
 import type {
@@ -391,7 +389,7 @@ export function filterInsight(
   };
 }
 
-export class MicroContractsInsightProvider implements InsightProvider {
+export class MicroContractsInsightProvider {
   readonly name = MICRO_CONTRACTS_INSIGHT_SOURCE;
 
   async provide(query: InsightQuery): Promise<ExternalInsight> {
