@@ -52,6 +52,7 @@ describe('published bundle', () => {
   });
 
   function runInstalledBundle(): string {
+    expect(fs.existsSync(`${BUNDLE}.map`)).toBe(false);
     const installedBundle = path.join(packageDir, 'dist', 'micro-contracts.bundle.mjs');
     fs.copyFileSync(BUNDLE, installedBundle);
     return execFileSync(process.execPath, [installedBundle, '--version'], {
