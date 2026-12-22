@@ -80,6 +80,24 @@ async def check_routes(routes):
             assert json.loads(body) == []
     print(f"HTTP {len(cases)} 件合格")
 
+    # 片方だけ認証対象の競合経路で、同じ拒否用 cookie を送って適用先を区別する。
+    for url, name, protected in (
+        ("/users/u1/posts", "posts", False),
+        ("/users/me/posts", "myTab", True),
+        ("/acme/settings", "orgSettings", False),
+        ("/admin/settings", "adminPage", True),
+    ):
+        calls.clear()
+        operation, status, _ = await send_request(app, {
+            "method": "GET", "url": url, "cookie": {"sid": "deny"},
+        })
+        assert operation == name, (url, operation)
+        if protected:
+            assert (status, calls) == (401, ["session"]), (url, status, calls)
+        else:
+            assert calls == [name] and status in (200, 204), (url, status, calls)
+    print("競合経路の認証対象・対象外 4 件合格")
+
 
 if __name__ == "__main__":
     asyncio.run(check_routes(import_module(sys.argv[1] + ".routes").routes))
