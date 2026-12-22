@@ -4,7 +4,7 @@ A sample project for demonstrating micro-contracts functionality.
 
 ## Prerequisites
 
-- Node.js 20.12+
+- Node.js 22.5.0+
 - npm
 
 ## Quick Start
