@@ -251,6 +251,20 @@ describe('契約に基づく入力と出力', () => {
     expect(result.status, result.output).toBe(0);
   });
 
+  it('deps と generate が未宣言の依存先を同じ順序で報告する', () => {
+    write({
+      'micro-contracts.config.yaml': 'modules: { m: { openapi: spec.yaml, dependsOn: [z.User.read, a.User.read] } }',
+      'spec.yaml': simple,
+    });
+    for (const result of [cli('deps', '--validate'), cli('generate')]) {
+      expect(result.status).not.toBe(0);
+      expect(result.output.split('\n').filter(line => line.startsWith('ERROR: m.dependsOn'))).toEqual(
+        ['z.User.read', 'a.User.read'].map(dep =>
+          `ERROR: m.dependsOn includes '${dep}' but it's not declared in OpenAPI x-micro-contracts-depend-on`),
+      );
+    }
+  });
+
   it('同名で場所の異なるoverlay引数を保持する', () => {
     generated(simple.replace('get: {', 'get: { x-middleware: [check],'), {
       'micro-contracts.config.yaml': CONFIG + '    overlays: [check.yml]\n',

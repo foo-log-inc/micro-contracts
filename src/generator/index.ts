@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
-import { projectApi } from '../composition/api.js';
+import { projectApi, validateDependsOn } from '../composition/api.js';
 import { renderPreset } from './preset.js';
 import type {
   OpenAPISpec,
@@ -41,7 +41,6 @@ import {
   buildTemplateContext,
   renderTemplate,
 } from './templateProcessor.js';
-import { validateDependsOn } from './dependencyGenerator.js';
 import { matchGlob } from '../glob.js';
 import { extractDependencies, collectReachableComponents } from '../types.js';
 
