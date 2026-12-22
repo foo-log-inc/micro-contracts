@@ -35,7 +35,12 @@ explode は明示時だけ保持する。本文がある場合の `body` には 
 
 route の `overlays` は適用順の key の列。トップレベルの overlays を key で引く。
 対象は合成結果で確定し、handler 名とマーカーの値を比較して再判定しない。
+overlay の parameters も name と in の組で区別する。同名の query と header は宣言順に両方を保持する。
 各 handler の直前にその引数のみを変換・検査する。すべて通った後で本文と残りの引数を処理する。
+
+公開契約の対象は投影前に paths と webhooks の両方から決まる。
+公開した webhook だけを持つ文書では、公開契約を出力し、routes は空になる。
+公開の有無を routes の件数から判定しない。
 
 ## 画面用 ScreenContextV1
 

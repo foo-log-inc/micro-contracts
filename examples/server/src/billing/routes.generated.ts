@@ -13,6 +13,16 @@ import { Readable } from 'node:stream';
 import { encodeStream } from '@project/contract/billing/streams/index.js';
 import { parseCookies } from '@project/contract/billing/http/index.js';
 
+/** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */
+function validatePart(req: FastifyRequest, schema: object, data: unknown, part: 'body' | 'cookies' | 'overlay'): void {
+  const check = req.compileValidationSchema(schema);
+  if (check(data)) return;
+  throw Object.assign(
+    new Error((check.errors ?? []).map(e => `${part}${e.instancePath} ${e.message}`).join(', ')),
+    { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: check.errors, validationContext: part },
+  );
+}
+
 /** The request as the overlays read it */
 function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>): HttpRequest {
   return {
@@ -20,7 +30,8 @@ function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>
     params: req.params as Record<string, string>,
     query: req.query as Record<string, unknown>,
     cookies,
-    body: req.body,
+    body: undefined,
+    validate: (schema, input) => validatePart(req, schema, input, 'overlay'),
   };
 }
 
@@ -47,15 +58,17 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // GET /api/billing/invoices [PUBLISHED]
   fastify.get('/api/billing/invoices', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('getInvoices', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       querystring: { $ref: 'Billing_getInvoicesQueryParams#' },
       headers: Billing_getInvoicesHeaderParams,
       response: { '200': { $ref: 'InvoiceListResponse#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('getInvoices', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_getInvoicesInput = {
       ...(Object.fromEntries(['userId', 'status', ].flatMap(name => {
@@ -69,15 +82,17 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // POST /api/billing/invoices [PUBLISHED]
   fastify.post('/api/billing/invoices', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('createInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       headers: Billing_createInvoiceHeaderParams,
       body: { $ref: 'CreateInvoiceRequest#' },
       response: { '201': { $ref: 'Invoice#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('createInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_createInvoiceInput = {
       data: req.body as types.CreateInvoiceRequest,
@@ -88,15 +103,17 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // GET /api/billing/invoices/{id} [PUBLISHED]
   fastify.get('/api/billing/invoices/:id', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('getInvoiceById', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       params: { $ref: 'Billing_getInvoiceByIdPathParams#' },
       headers: Billing_getInvoiceByIdHeaderParams,
       response: { '200': { $ref: 'Invoice#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('getInvoiceById', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_getInvoiceByIdInput = {
       ...(req.params as types.Billing_getInvoiceByIdParams),
@@ -108,14 +125,16 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // GET /api/billing/invoices/{id}/events
   const Billing_watchInvoiceEventSchema = { $ref: 'InvoiceEvent#' };
   fastify.get('/api/billing/invoices/:id/events', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('watchInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       params: { $ref: 'Billing_watchInvoicePathParams#' },
       headers: Billing_watchInvoiceHeaderParams,
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('watchInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_watchInvoiceInput = {
       ...(req.params as types.Billing_watchInvoiceParams),
@@ -129,6 +148,11 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // POST /api/billing/invoices/{id}/pay [PUBLISHED]
   fastify.post('/api/billing/invoices/:id/pay', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('payInvoice', ['requireAuth', 'tenantIsolation', 'validatePaymentMethod'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       params: { $ref: 'Billing_payInvoicePathParams#' },
       headers: Billing_payInvoiceHeaderParams,
@@ -136,9 +160,6 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       response: { '200': { $ref: 'PaymentResult#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('payInvoice', ['requireAuth', 'tenantIsolation', 'validatePaymentMethod'], handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_payInvoiceInput = {
       ...(req.params as types.Billing_payInvoiceParams),

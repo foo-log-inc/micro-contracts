@@ -119,6 +119,9 @@ interface RouteDefinition {
   cookieNames?: string[];
   /** The serializers of the declared responses, by status as Fastify reads it: `200`, `4xx`, `default` */
   response: Record<string, Serialize>;
+{{#if extensionInfo.length}}
+  onRequest?(request: RouteRequest, reply: Reply): Promise<Answer | undefined>;
+{{/if}}
   handler(request: RouteRequest, reply: Reply): Promise<Answer>;
 }
 
@@ -286,17 +289,25 @@ async function answer(route: Route, values: string[], event: HttpApiEvent): Prom
         return value === undefined ? [] : [[name, value]];
       }),
     ),
-    body: route.body ? parseBody(event, headers['content-type']) : undefined,
+    body: undefined,
 {{#if forms}}
     parts: () => formParts(event, headers['content-type']),
 {{/if}}
   };
+  const reply = replyOf(route.response);
+{{#if extensionInfo.length}}
+  if (route.onRequest) {
+    const refusal = await route.onRequest(request, reply);
+    if (refusal) return refusal;
+  }
+{{/if}}
+  if (route.body) request.body = parseBody(event, headers['content-type']);
   check(route.params, request.params, 'params');
   if (request.body !== undefined || !route.optionalBody) check(route.body, request.body, 'body');
   check(route.querystring, request.query, 'querystring');
   check(route.headers, request.headers, 'headers');
   check(route.cookies, request.cookieParams, 'cookies');
-  return route.handler(request, replyOf(route.response));
+  return route.handler(request, reply);
 }
 
 // ==========================================================================
@@ -359,11 +370,16 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       cookieNames: [{{#each cookieParams}}{{literal name}}, {{/each~}} ],
 {{/if}}
       response: { {{#each responseSchemas}}'{{status}}': serializer('{{schemaName}}'), {{/each~}} },
-      handler: async (request, reply) => {
 {{#if extensions.length}}
-        const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+      onRequest: async (request, reply) => {
+        const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
 {{/if}}
+      handler: async (request, reply) => {
 {{#if form}}
         {{!-- The form is read once the overlays admit the request, as the Fastify route reads it --}}
         const form = {{#unless form.required}}request.headers['content-type'] === undefined ? undefined : {{/unless}}await readForm(await request.parts(), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => check({{typeNameBase}}FormValidator, body, 'body'));

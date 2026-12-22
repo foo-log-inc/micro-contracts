@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: micro-contracts CLI
-  version: 0.20.9
+  version: 0.20.10
   description: >-
     Contract-first OpenAPI toolchain for TypeScript Web/API systems.
     Generates contract packages, server routes, and frontend clients
@@ -844,11 +844,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter (claude or openai), required unless --show-prompt is set.
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -928,7 +928,7 @@ command_sets:
           reads: [openapi-specs, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls unless --show-prompt is set
             requires_secrets: []
             idempotent: true
 
@@ -973,11 +973,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter (claude or openai), required unless --show-prompt is set.
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1057,7 +1057,7 @@ command_sets:
           reads: [openapi-specs, config, generated-packages]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls unless --show-prompt is set
             requires_secrets: []
             idempotent: true
 
@@ -1103,11 +1103,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter (claude or openai), required unless --show-prompt is set.
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1187,7 +1187,7 @@ command_sets:
           reads: [openapi-specs, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls unless --show-prompt is set
             requires_secrets: []
             idempotent: true
 
@@ -1208,7 +1208,7 @@ command_sets:
           Requires agent-contracts-runtime.
         usage:
           - micro-contracts audit-guardrails
-          - micro-contracts audit-guardrails --adapter mock --report-format json
+          - micro-contracts audit-guardrails --adapter claude --report-format json
 
         options:
           - name: config
@@ -1237,11 +1237,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter (claude or openai), required unless --show-prompt is set.
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1321,7 +1321,7 @@ command_sets:
           reads: [guardrails-config, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls unless --show-prompt is set
             requires_secrets: []
             idempotent: true
 

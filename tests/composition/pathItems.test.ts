@@ -57,3 +57,23 @@ it('画面モードは service と method の診断だけを省き、公開の�
   expect(lintSpec(doc, { screen: true }).valid).toBe(true);
   expect(lintSpec(doc, { screen: true, strict: true }).valid).toBe(false);
 });
+
+it('公開 webhook だけの OpenAPI 3.1 では route と overlay を生成しない', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'webhook-'));
+  try {
+    const file = join(dir, 'hook.json');
+    const hook = { 'x-micro-contracts-published': true, 'x-middleware': ['auth'],
+      responses: { '204': { description: 'No content' } } };
+    writeFileSync(file, JSON.stringify({ openapi: '3.1.0', info: { title: 'hook', version: '1' },
+      webhooks: { notify: { post: hook } } }));
+    const input = loadOpenAPISpec(file);
+    const result = processOverlays(input, { files: ['handlers.yaml'] }, fixtures);
+    expect(result.spec.webhooks?.notify.post).toEqual(hook);
+    expect(result.log).toEqual([]);
+    expect(projectApi(result.spec, 'hooks', result.extensionInfo)).toMatchObject({
+      routes: [], overlays: [], services: [],
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
