@@ -1,0 +1,31 @@
+package generated
+
+import "net/http"
+
+// NewRouter は各操作に適用する overlay を登録時に結び付ける。
+func NewRouter(bind func(operationID string, overlayKeys ...string) http.Handler) http.Handler {
+	mux := http.NewServeMux()
+	var matches []pathMatcher
+{{#each (planRoutes routes)}}
+	{
+		handler := bind({{{json route.operationId}}}{{#each route.overlays}}, {{{json this}}}{{/each}})
+{{#if group includeZero=true}}
+		matches = append(matches, compilePath("{{uppercase route.method}}", {{{json (goPattern route.path)}}}, handler{{#each (goPathNames route.path)}}, {{{json this}}}{{/each}}))
+{{else}}
+		mux.Handle("{{uppercase route.method}} " + {{{json route.path}}}, handler)
+{{/if}}
+	}
+{{/each}}
+	if len(matches) == 0 {
+		return mux
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, match := range matches {
+			if handler := match(r); handler != nil {
+				handler.ServeHTTP(w, r)
+				return
+			}
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
