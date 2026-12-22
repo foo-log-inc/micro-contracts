@@ -56,7 +56,7 @@ async function* formParts(parts: AsyncIterable<Multipart>): AsyncGenerator<FormP
 {{#if validatesInRoute}}
 
 /** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */
-function validatePart(req: FastifyRequest, schema: { $ref: string }, data: unknown, part: 'body' | 'cookies'): void {
+function validatePart(req: FastifyRequest, schema: object, data: unknown, part: 'body' | 'cookies' | 'overlay'): void {
   const check = req.compileValidationSchema(schema);
   if (check(data)) return;
   throw Object.assign(
@@ -74,7 +74,8 @@ function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>
     params: req.params as Record<string, string>,
     query: req.query as Record<string, unknown>,
     cookies,
-    body: req.body,
+    body: undefined,
+    validate: (schema, input) => validatePart(req, schema, input, 'overlay'),
   };
 }
 
@@ -129,11 +130,18 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   const {{typeNameBase}}FormSchema = { $ref: '{{form.schemaName}}#' };
 {{/if}}
   fastify.{{method}}({{literal fastifyPath}}, {
+{{#if (or pathParamAliases extensions.length)}}
+    onRequest: async (req: FastifyRequest{{#if extensions.length}}, reply: FastifyReply{{/if}}) => {
 {{#if pathParamAliases}}
     {{!-- The router cannot read these names in a path: they are given back before anything reads the parameters --}}
-    onRequest: async (req: FastifyRequest) => {
       const params = req.params as Record<string, string>;
       req.params = { {{#each pathParamAliases}}{{literal name}}: params.{{alias}}{{#unless @last}}, {{/unless}}{{/each}} };
+{{/if}}
+{{#if extensions.length}}
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+{{/if}}
     },
 {{/if}}
     schema: {
@@ -159,7 +167,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     if (req.body !== undefined) validatePart(req, {{typeNameBase}}BodySchema, req.body, 'body');
 {{/unless}}
 {{/if}}
-{{#if (or cookieParams.length extensions.length)}}
+{{#if cookieParams.length}}
     const cookies = parseCookies(req.headers.cookie);
 {{/if}}
 {{#if parameterSchemas.cookie}}
@@ -169,10 +177,6 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       if (value !== undefined) cookieParams[name] = value;
     }
     validatePart(req, {{parameterSchemas.cookie}}, cookieParams, 'cookies');
-{{/if}}
-{{#if extensions.length}}
-    const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
 {{/if}}
 {{#if form}}
     const form = {{#unless form.required}}req.headers['content-type'] === undefined ? undefined : {{/unless}}await readForm(formParts(req.parts()), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => validatePart(req, {{typeNameBase}}FormSchema, body, 'body'));
@@ -422,7 +426,9 @@ export interface HttpRequest {
   query: Record<string, unknown>;
   /** The cookies the request carries, by name */
   cookies: ReadonlyMap<string, string>;
+  /** overlay 実行時は本文を解析していない。 */
   body: unknown;
+  validate?(schema: object, input: Record<string, unknown>): void;
 }
 
 /** Parameter extractor function */
@@ -449,6 +455,14 @@ const extractors: Record<string, ParamExtractor> = {
     {{literal name}}: {{#if (eq location "headers")}}getHeader(req, {{literal name}}){{else if (eq location "query")}}getQuery(req, {{literal name}}){{else if (eq location "params")}}getParam(req, {{literal name}}){{else if (eq location "cookies")}}getCookie(req, {{literal name}}){{/if}},
 {{/each}}
   }),
+{{/each}}
+};
+
+const inputSchemas: Record<string, object> = {
+{{#each uniqueOverlays}}
+{{#if schema}}
+  {{literal name}}: {{{json schema}}},
+{{/if}}
 {{/each}}
 };
 
@@ -494,7 +508,9 @@ export async function runOverlays(
     // The extractor builds the input the handler is declared with, from the
     // same parameters; looked up by name, TypeScript cannot pair the two.
     const input = extract(req);
-    const missing = (requiredParams[name] ?? []).filter(param => input[param] === undefined);
+    const schema = inputSchemas[name];
+    if (schema && req.validate) req.validate(schema, input);
+    const missing = req.validate ? [] : (requiredParams[name] ?? []).filter(param => input[param] === undefined);
     if (missing.length > 0) {
       return {
         success: false,
@@ -683,6 +699,9 @@ interface RouteDefinition {
   cookieNames?: string[];
   /** The serializers of the declared responses, by status as Fastify reads it: \`200\`, \`4xx\`, \`default\` */
   response: Record<string, Serialize>;
+{{#if extensionInfo.length}}
+  onRequest?(request: RouteRequest, reply: Reply): Promise<Answer | undefined>;
+{{/if}}
   handler(request: RouteRequest, reply: Reply): Promise<Answer>;
 }
 
@@ -850,17 +869,25 @@ async function answer(route: Route, values: string[], event: HttpApiEvent): Prom
         return value === undefined ? [] : [[name, value]];
       }),
     ),
-    body: route.body ? parseBody(event, headers['content-type']) : undefined,
+    body: undefined,
 {{#if forms}}
     parts: () => formParts(event, headers['content-type']),
 {{/if}}
   };
+  const reply = replyOf(route.response);
+{{#if extensionInfo.length}}
+  if (route.onRequest) {
+    const refusal = await route.onRequest(request, reply);
+    if (refusal) return refusal;
+  }
+{{/if}}
+  if (route.body) request.body = parseBody(event, headers['content-type']);
   check(route.params, request.params, 'params');
   if (request.body !== undefined || !route.optionalBody) check(route.body, request.body, 'body');
   check(route.querystring, request.query, 'querystring');
   check(route.headers, request.headers, 'headers');
   check(route.cookies, request.cookieParams, 'cookies');
-  return route.handler(request, replyOf(route.response));
+  return route.handler(request, reply);
 }
 
 // ==========================================================================
@@ -923,11 +950,16 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       cookieNames: [{{#each cookieParams}}{{literal name}}, {{/each~}} ],
 {{/if}}
       response: { {{#each responseSchemas}}'{{status}}': serializer('{{schemaName}}'), {{/each~}} },
-      handler: async (request, reply) => {
 {{#if extensions.length}}
-        const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+      onRequest: async (request, reply) => {
+        const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
 {{/if}}
+      handler: async (request, reply) => {
 {{#if form}}
         {{!-- The form is read once the overlays admit the request, as the Fastify route reads it --}}
         const form = {{#unless form.required}}request.headers['content-type'] === undefined ? undefined : {{/unless}}await readForm(await request.parts(), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => check({{typeNameBase}}FormValidator, body, 'body'));

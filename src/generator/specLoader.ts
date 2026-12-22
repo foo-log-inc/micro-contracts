@@ -146,7 +146,8 @@ class ExternalRefBundler {
     const document = this.read(targetFile, ref, file) as {
       components?: Record<string, Record<string, unknown> | undefined>;
     } | null;
-    const component = document?.components?.[section]?.[name];
+    const entries = document?.components?.[section];
+    const component = entries && Object.hasOwn(entries, name) ? entries[name] : undefined;
     if (component === undefined) {
       throw new Error(
         `$ref '${ref}' in ${display(file)} does not resolve: ` +
@@ -228,6 +229,7 @@ export function loadOpenAPISpec(filePath: string): OpenAPISpec {
   if (!fs.existsSync(file)) throw new Error(`OpenAPI spec not found: ${file}`);
   const bundler = new ExternalRefBundler();
   const spec = bundler.bundle(readDocument(file), file, true) as OpenAPISpec;
+  if (spec.paths === undefined && spec.webhooks && spec.openapi?.startsWith('3.1.')) spec.paths = {};
   bundler.mergeInto(spec);
   resolvePathItems(spec);
   return spec;

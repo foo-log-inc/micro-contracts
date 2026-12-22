@@ -999,7 +999,7 @@ export function extractDependencies(spec: OpenAPISpec): ModuleDependencies {
  * how a private schema behind an error response and behind a $ref requestBody
  * reached contract-published.
  *
- * `visit` sees every object on the way, with the component that holds it (none for
+ * `visit` sees each definition (excluding literal data), with the component that holds it (none for
  * what `root` holds itself), so a check of what is published reads exactly that.
  */
 export function collectReachableComponents(
@@ -1008,10 +1008,11 @@ export function collectReachableComponents(
   visit: (node: Record<string, unknown>, component?: string) => void = () => {}
 ): Set<string> {
   const reached = new Set<string>();
-  const pending: Array<{ node: unknown; component?: string }> = [{ node: root }];
+  type Position = 'object' | 'schema' | 'map' | 'schemas' | 'examples' | 'example';
+  const pending: Array<{ node: unknown; component?: string; at: Position }> = [{ node: root, at: 'object' }];
 
   for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
-    const { node, component } = next;
+    const { node, component, at } = next;
     if (!node || typeof node !== 'object') continue;
 
     if (!Array.isArray(node)) {
@@ -1023,17 +1024,44 @@ export function collectReachableComponents(
         const pointer = parsed?.name === undefined ? undefined : `${parsed.section}/${parsed.name}`;
         if (pointer !== undefined && !reached.has(pointer)) {
           reached.add(pointer);
-          const target = (spec.components as Record<string, Record<string, unknown>> | undefined)
-            ?.[parsed!.section]?.[parsed!.name!];
-          pending.push({ node: target, component: pointer });
+          const section = parsed!.section;
+          const target = ownComponent(spec, section, parsed!.name!);
+          pending.push({ node: target, component: pointer,
+            at: section === 'schemas' ? 'schema' : section === 'examples' ? 'example' : 'object' });
         }
       }
     }
 
-    for (const value of Object.values(node)) pending.push({ node: value, component });
+    // 名前の表では example や default も名前。未知のキーワードの下も従来どおり辿る。
+    for (const [key, value] of Object.entries(node)) {
+      if (value === null || typeof value !== 'object') continue;
+      let child: Position = 'object';
+      if (at === 'schemas') child = 'schema';
+      else if (at === 'examples') child = 'example';
+      else if (at === 'example' && key === 'value') continue;
+      else if (at === 'schema') {
+        if (SCHEMA_DATA.has(key)) continue;
+        child = SCHEMA_MAPS.has(key) ? 'schemas' : 'schema';
+      } else if (at === 'object') {
+        if (key === 'example') continue;
+        if (key === 'schema' || key === 'x-stream-event') child = 'schema';
+        else if (key === 'examples') child = 'examples';
+        else if (OPENAPI_MAPS.has(key)) child = 'map';
+      }
+      pending.push({ node: value, component, at: child });
+    }
   }
 
   return reached;
+}
+
+const SCHEMA_DATA = new Set(['example', 'examples', 'default', 'enum', 'const']);
+const SCHEMA_MAPS = new Set(['properties', 'patternProperties', 'dependentSchemas', 'dependencies', '$defs', 'definitions']);
+const OPENAPI_MAPS = new Set(['headers', 'callbacks', 'responses', 'content', 'links', 'encoding']);
+
+function ownComponent(spec: OpenAPISpec, section: string, name: string): unknown {
+  const components = (spec.components as Record<string, Record<string, unknown>> | undefined)?.[section];
+  return components && Object.hasOwn(components, name) ? components[name] : undefined;
 }
 
 /** The sections of the Components Object (OpenAPI 3.0, and pathItems from 3.1) */
@@ -1083,6 +1111,7 @@ export function resolveComponent<T extends object>(
 
   while (isReference(current)) {
     const ref = current.$ref;
+    if (typeof ref !== 'string') throw new Error(`$ref ${JSON.stringify(ref)} at ${location} must be a string.`);
     const parsed = parseComponentRef(ref);
     if (parsed?.name === undefined || parsed.section !== section) {
       throw new Error(`$ref '${ref}' at ${location} must point at #/components/${section}/<name>.`);
@@ -1092,14 +1121,14 @@ export function resolveComponent<T extends object>(
     }
     seen.add(ref);
 
-    const target = (spec.components as Record<string, Record<string, unknown> | undefined> | undefined)
-      ?.[section]?.[parsed.name];
+    const target = ownComponent(spec, section, parsed.name);
     if (target === undefined) {
       throw new Error(`$ref '${ref}' at ${location} does not resolve: components.${section} has no '${parsed.name}'.`);
     }
     current = target;
   }
 
+  if (current == null) throw new Error(`Missing ${section} entry at ${location}.`);
   return current as T;
 }
 
@@ -1230,7 +1259,7 @@ function carriedMediaTypes(
 /** The JSON body `content` declares, if it declares one. */
 function jsonBody(content: Record<string, MediaTypeObject> | undefined): JsonBody | undefined {
   const [mediaType] = carriedMediaTypes(content, ['json']);
-  return mediaType === undefined ? undefined : { kind: 'json', mediaType, schema: content![mediaType].schema ?? {} };
+  return mediaType === undefined ? undefined : { kind: 'json', mediaType, schema: content![mediaType]?.schema ?? {} };
 }
 
 /**
@@ -1392,6 +1421,7 @@ function readBody(
 
   const [mediaType] = carried;
   if (mediaType === undefined) return undefined;
+  if (content![mediaType] == null) throw new Error(`Missing media type '${mediaType}' at ${location}.`);
   const carriedAs = BODY_MEDIA_TYPES[mediaType];
   switch (carriedAs.kind) {
     case 'json':

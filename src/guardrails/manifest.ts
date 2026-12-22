@@ -7,6 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { ignoredFiles } from './git.js';
 import { globFiles, matchWithNegation } from '../glob.js';
 import { loadGuardrailsConfigWithPath } from './config.js';
 import { findConfigFile, loadConfig, configuredOutputs } from '../generator/index.js';
@@ -127,7 +128,8 @@ export function resolveManifestDir(
  */
 export async function getGeneratedFiles(
   baseDir: string,
-  rule: GeneratedFilesRule
+  rule: GeneratedFilesRule,
+  known?: ReadonlySet<string>
 ): Promise<string[]> {
   const files = globFiles('**/*', {
     cwd: baseDir,
@@ -138,12 +140,17 @@ export async function getGeneratedFiles(
     ],
   });
 
-  return files
+  const candidates = files
     .filter(file => {
       const fromRuleBase = path.relative(rule.baseDir, path.resolve(baseDir, file)).split(path.sep).join('/');
       return isGeneratedFile(rule.patterns, fromRuleBase);
     })
     .sort();
+
+  // 初回の manifest 単独実行では生成記録がないため、従来どおり全候補を残す。
+  if (!known) return candidates;
+  const ignored = ignoredFiles(baseDir, candidates.filter(file => !known.has(file)));
+  return candidates.filter(file => !ignored.has(file));
 }
 
 /**
@@ -183,6 +190,7 @@ export async function generateManifest(
   rule: GeneratedFilesRule,
   options: {
     generatorVersion?: string;
+    generated?: ReadonlySet<string>;
     sourceMap?: Map<string, string>;  // file -> source mapping
   } = {}
 ): Promise<GenerateManifestResult> {
@@ -191,7 +199,10 @@ export async function generateManifest(
     sourceMap = new Map(),
   } = options;
   
-  const files = await getGeneratedFiles(baseDir, rule);
+  const existingManifest = loadManifest(baseDir);
+  const known = new Set(Object.keys(existingManifest?.files ?? {}));
+  for (const output of options.generated ?? []) known.add(path.relative(baseDir, output).split(path.sep).join('/'));
+  const files = await getGeneratedFiles(baseDir, rule, known.size ? known : undefined);
   const fileInfos: Record<string, GeneratedFileInfo> = {};
   
   for (const relPath of files) {
@@ -213,9 +224,7 @@ export async function generateManifest(
     fileInfos[relPath] = info;
   }
   
-  // Load existing manifest to compare
-  const existingManifest = loadManifest(baseDir);
-  
+
   // Check if files have changed
   const filesChanged = !existingManifest || !areFilesEqual(existingManifest.files, fileInfos);
   
@@ -318,8 +327,8 @@ export async function verifyManifest(baseDir: string, rule: GeneratedFilesRule):
   }
   
   // Check for extra generated files not in manifest
-  const currentFiles = await getGeneratedFiles(baseDir, rule);
   const manifestFiles = new Set(Object.keys(manifest.files));
+  const currentFiles = await getGeneratedFiles(baseDir, rule, manifestFiles);
   
   for (const file of currentFiles) {
     if (!manifestFiles.has(file)) {
