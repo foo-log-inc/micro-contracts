@@ -1,0 +1,85 @@
+{{#*inline "parameter"}}
+            let raw = {{#if (eq in "path")}}path.get({{{json name}}}).cloned(){{else}}http::{{in}}(&req, {{{json name}}}){{/if}};
+            {{#if (includes (keys schema) "default")}}
+            params["{{in}}"][{{{json name}}}] = input::coerce("{{schema.type}}", "{{schema.items.type}}",
+                raw.is_some(), raw.unwrap_or(Value::Null), true, json!({{{json schema.default}}}));
+            {{else}}
+            if let Some(value) = raw {
+                params["{{in}}"][{{{json name}}}] = input::coerce("{{schema.type}}", "{{schema.items.type}}",
+                    true, value, false, Value::Null);
+            }
+            {{/if}}
+{{/inline}}
+{{#with (planRoutes routes) as |planned|}}
+use super::{http, input, overlay::{self, Handlers}, validators};
+use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
+use serde_json::{json, Value};
+use std::sync::Arc;
+
+pub fn router(handlers: impl Handlers) -> Router {
+    let handlers = Arc::new(handlers);
+    {{#if (hasPathSuffix @root.routes)}}
+    use super::suffix::router as register;
+    {{else}}
+    use super::http::router as register;
+    {{/if}}
+    register(&[
+    {{#each planned}}
+        ({{{json route.method}}}, {{{json route.path}}}, {{priority}}),
+    {{/each}}
+    ], move |id, path, req| {
+        let handlers = handlers.clone();
+        async move {
+            dispatch(handlers.as_ref(), id, path, req).await.unwrap_or_else(|res| res)
+        }
+    })
+}
+
+async fn dispatch(handlers: &impl Handlers, id: usize, path: Value, req: Request)
+    -> Result<Response, Response>
+{
+    let mut params = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+    match id {
+    {{#each planned as |entry|}}
+        {{entry.priority}} => {
+            let op = {{{json entry.route.operationId}}};
+        {{#each entry.route.overlays as |key|}}
+        {{#each @root.overlays as |handler|}}
+        {{#if (eq handler.key key)}}
+            {
+                let collected = &mut params;
+                let mut params = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+            {{#each handler.parameters}}
+                {{> parameter}}
+            {{/each}}
+                overlay::apply_{{@index}}(handlers, op, &params).await?;
+            {{#each handler.parameters}}
+                if let Some(value) = params["{{in}}"].get_mut({{{json name}}}) {
+                    collected["{{in}}"][{{{json name}}}] = value.take();
+                }
+            {{/each}}
+            }
+        {{/if}}
+        {{/each}}
+        {{/each}}
+        {{#each (remainingParameters entry.route @root.overlays)}}
+            {{> parameter}}
+        {{/each}}
+        {{#if entry.route.body}}
+            let media = req.headers().get("content-type").and_then(|v| v.to_str().ok())
+                .and_then(|v| v.split(';').next()).map(|v| v.trim().to_owned());
+            let body = http::json_body(req).await.map_err(|status| status.into_response())?;
+        {{else}}
+            let (body, media): (Option<Value>, Option<String>) = (None, None);
+        {{/if}}
+            validators::validate_request(op, &params, body.as_ref(), media.as_deref())
+                .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
+            Ok(handlers.service(op, {{{json entry.route.service}}}, {{{json entry.route.serviceMethod}}}, params, body).await)
+        }
+    {{/each}}
+        _ => unreachable!(),
+    }
+}
+{{else}}
+pub fn router(_: impl super::overlay::Handlers) -> axum::Router { axum::Router::new() }
+{{/with}}

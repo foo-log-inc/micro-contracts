@@ -1,0 +1,22 @@
+use axum::response::Response;
+use serde_json::Value;
+use std::future::Future;
+
+pub trait Handlers: Send + Sync + 'static {
+    fn overlay(&self, name: &str, operation: &str, params: &Value)
+        -> impl Future<Output = Result<(), Response>> + Send;
+
+    fn service(&self, operation: &str, service: &str, method: &str,
+        params: Value, body: Option<Value>) -> impl Future<Output = Response> + Send;
+}
+
+{{#each overlays}}
+pub async fn apply_{{@index}}(handlers: &impl Handlers, operation: &str, params: &Value)
+    -> Result<(), Response>
+{
+    use axum::{http::StatusCode, response::IntoResponse};
+    super::validators::validate_overlay(operation, {{{json key}}}, params)
+        .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
+    handlers.overlay({{{json name}}}, operation, params).await
+}
+{{/each}}
