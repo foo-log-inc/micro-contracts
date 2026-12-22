@@ -21,25 +21,17 @@ export function projectScreen(spec: OpenAPISpec, moduleName: string): ScreenCont
     }
   }
 
-  function event(raw: InlineEventRaw, screen = false, params: string[] = []): EventV1 {
-    let data: { name?: string; type?: string; params?: Record<string, string> };
-    if (typeof raw === 'string') data = { name: raw };
-    else if ('$ref' in raw) {
-      const ref = parseComponentRef(raw.$ref);
-      if (ref?.section !== 'x-event-defs') data = { name: raw.$ref };
-      else {
-        const key = ref.name;
-        const value = key === undefined ? undefined : definitions[key];
-        if (!value) {
-          const missing = key === undefined ? 'entry by that reference' : "'" + key + "'";
-          throw new Error(`x-event references '${raw.$ref}' but components.x-event-defs has no ${missing}. Defined: ${Object.keys(definitions).join(', ') || '(none)'}.`);
-        }
-        data = { ...value, name: value.name ?? key };
-      }
-    } else data = raw;
-    const result = ScreenEvent.project({ name: data.name ?? '', type: data.type ?? '', screen });
-    if (data.params) return { ...result, params: data.params };
-    return params.length ? { ...result, params: Object.fromEntries(params.map(p => [p, 'string'])) } : result;
+  function event(raw: InlineEventRaw | undefined, screen = false, pathParams: string[] = []): EventV1 | undefined {
+    if (raw == null) return;
+    if (typeof raw === 'string') return ScreenEvent.project({ literal: raw, screen, pathParams });
+    if (!('$ref' in raw)) return ScreenEvent.project({ name: raw.name, type: raw.type, params: raw.params, screen, pathParams });
+    const ref = raw.$ref;
+    const parsed = parseComponentRef(ref);
+    if (parsed?.section !== 'x-event-defs') return ScreenEvent.project({ ref, screen, pathParams });
+    const key = parsed.name;
+    const data = key === undefined ? undefined : definitions[key];
+    if (!data) throw new Error(ScreenEvent.unresolved({ key, ref, defined: Object.keys(definitions), screen, pathParams }));
+    return ScreenEvent.project({ name: data.name, type: data.type, params: data.params, key, ref, screen, pathParams });
   }
 
   for (const [route, item] of Object.entries(spec.paths)) {
@@ -47,34 +39,31 @@ export function projectScreen(spec: OpenAPISpec, moduleName: string): ScreenCont
     if (!op?.['x-screen-id']) continue;
     const { responses, success } = resolveOperation(spec, route, 'get');
     const schema = success.statusCode === '200' && success.body?.kind === 'json' ? success.body.schema : undefined;
-    const view = ScreenOperation.project({
-      viewModel: op['x-view-model'] ?? '',
-      responseModel: schema && isReference(schema) ? getRefName(schema.$ref) : '',
-      requirements: (op.security ?? spec.security ?? []).map(entry => Object.keys(entry).length > 0),
-    });
-    const links: ScreenV1['links'] = [];
+    const links: ScreenOperation['links'] = [];
     for (const [name, link] of Object.entries(responses['200']?.links ?? {})) {
       if (!link.operationId) continue;
-      const targetRoute = targets.get(link.operationId) ?? '';
-      links.push({ name, targetOperationId: link.operationId, targetRoute,
-        ...(link['x-event'] != null && { event: event(link['x-event'], false, pathParams(targetRoute)) }) });
+      const target = targets.get(link.operationId);
+      links.push({ name, id: link.operationId, route: target,
+        event: event(link['x-event'], false, target && link['x-event'] != null ? pathParams(target) : []) });
     }
-    const actions: ScreenV1['actions'] = [];
+    const mutations: ScreenOperation['mutations'] = [];
     for (const method of methods) {
       const action = item[method];
       if (method === 'get' || !action) continue;
       const body = resolveOperation(spec, route, method).body?.schema;
-      actions.push({ method, operationId: action.operationId ?? '', summary: action.summary ?? '',
-        schemaRef: body && isReference(body) ? getRefName(body.$ref) : '', ...(action['x-event'] != null && { event: event(action['x-event']) }) });
+      mutations.push({ method, id: action.operationId, summary: action.summary,
+        schema: body && isReference(body) ? getRefName(body.$ref) : undefined, event: event(action['x-event']) });
     }
     const params = pathParams(route);
-    screens.push({
-      route, screenId: op['x-screen-id'], screenName: op['x-screen-name'] ?? '', screenConst: op['x-screen-const'] ?? '',
-      operationId: op.operationId ?? '', supportsBack: op['x-back-navigation'] === true, ...view,
-      pathParams: params, events: op['x-events'] ?? [], ...(op['x-event'] != null && { screenEvent: event(op['x-event'], true, params) }), links, actions,
+    screens.push(ScreenOperation.project({
+      path: route, id: op['x-screen-id'], constant: op['x-screen-const'], name: op['x-screen-name'],
+      operationId: op.operationId, back: op['x-back-navigation'], viewModel: op['x-view-model'],
+      responseModel: schema && isReference(schema) ? getRefName(schema.$ref) : '',
+      requirements: (op.security ?? spec.security ?? []).map(entry => Object.keys(entry).length > 0),
+      params, event: event(op['x-event'], true, params), legacy: op['x-events'], links, mutations,
       interactions: (op['x-interactions'] ?? []).map(({ name, description, 'x-event': raw, ...extras }) =>
-        ({ name: name ?? '', description: description ?? '', ...(raw != null && { event: event(raw) }), extras })),
-    });
+        ({ name, description, event: event(raw), extras })),
+    }) as ScreenV1);
   }
   return { ...commonContext(spec, moduleName), screens };
 }

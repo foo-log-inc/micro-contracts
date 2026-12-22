@@ -204,14 +204,16 @@ import { contractChecks as module1 } from "./micro.common@1.0.0.js";
 import { contractChecks as module2 } from "./micro.dependencies@1.0.0.js";
 import { contractChecks as module3 } from "./micro.event@1.0.0.js";
 import { contractChecks as module4 } from "./micro.operation@1.0.0.js";
-import { contractChecks as module5 } from "./micro.screen@1.0.0.js";
-import { contractChecks as module6 } from "./micro.view@1.0.0.js";
+import { contractChecks as module5 } from "./micro.parameter@1.0.0.js";
+import { contractChecks as module6 } from "./micro.screen@1.0.0.js";
+import { contractChecks as module7 } from "./micro.view@1.0.0.js";
 
 export const compiledBehaviors = {
   "micro.dependencies@1.0.0": { digest: "sha256:7436de27ec0ac1ac18af566208c7183a9c8050dcafdd41827f138d7c40dd5939", load: () => import("./micro.dependencies@1.0.0.js") },
-  "micro.event@1.0.0": { digest: "sha256:b9a76385f1acb141d529eb43f3ef35998046021f152ba6bb14fce0acf0a5af3f", load: () => import("./micro.event@1.0.0.js") },
-  "micro.operation@1.0.0": { digest: "sha256:cf943bfa8aaccbd62bd9ccad421b480f314cb37806a21ed30acd6154df4daaf4", load: () => import("./micro.operation@1.0.0.js") },
-  "micro.view@1.0.0": { digest: "sha256:e63a82d6be304a9dc1bb9c47da5f6467536a64254965fa83330ef3a41b95206f", load: () => import("./micro.view@1.0.0.js") },
+  "micro.event@1.0.0": { digest: "sha256:f2866012fa85dba73c6cd49375012bec8f96c102aebfba6ddcce61ea9c4b45d1", load: () => import("./micro.event@1.0.0.js") },
+  "micro.operation@1.0.0": { digest: "sha256:689e45f244c8d541e98735250bb10132c51802bc795564b5c4e4ddccff822f30", load: () => import("./micro.operation@1.0.0.js") },
+  "micro.parameter@1.0.0": { digest: "sha256:cb0db3ec87b91eb799ca7973f8d960654b382112c4ad7ca68c07067c24fa73f1", load: () => import("./micro.parameter@1.0.0.js") },
+  "micro.view@1.0.0": { digest: "sha256:859bdd75f9dbc588204780d66857449506ca07014ec096daa0ae143774ff4882", load: () => import("./micro.view@1.0.0.js") },
 };
 
 export const validators = {
@@ -220,8 +222,9 @@ export const validators = {
   get "micro.dependencies@1.0.0"() { return module2().validate; },
   get "micro.event@1.0.0"() { return module3().validate; },
   get "micro.operation@1.0.0"() { return module4().validate; },
-  get "micro.screen@1.0.0"() { return module5().validate; },
-  get "micro.view@1.0.0"() { return module6().validate; },
+  get "micro.parameter@1.0.0"() { return module5().validate; },
+  get "micro.screen@1.0.0"() { return module6().validate; },
+  get "micro.view@1.0.0"() { return module7().validate; },
 };
 
 export const valueCheckers = {
@@ -230,6 +233,7 @@ export const valueCheckers = {
   get "micro.dependencies@1.0.0"() { return module2().checkValue; },
   get "micro.event@1.0.0"() { return module3().checkValue; },
   get "micro.operation@1.0.0"() { return module4().checkValue; },
-  get "micro.screen@1.0.0"() { return module5().checkValue; },
-  get "micro.view@1.0.0"() { return module6().checkValue; },
+  get "micro.parameter@1.0.0"() { return module5().checkValue; },
+  get "micro.screen@1.0.0"() { return module6().checkValue; },
+  get "micro.view@1.0.0"() { return module7().checkValue; },
 };

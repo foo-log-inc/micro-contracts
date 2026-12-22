@@ -1,0 +1,22 @@
+id: micro.parameter
+version: 1.0.0
+typeName: ApiParameter
+authority: 操作と overlay の宣言引数の共通の投影。
+schema:
+  type: object
+  required: [name, in, schema]
+  properties:
+    name: { type: string }
+    in: { type: string }
+    required: { type: boolean }
+    explode: { type: boolean }
+    schema: {}
+behaviors:
+  project:
+    kind: operation
+    description: path は常に必須とし、明示した explode を保持する。
+    source: |
+      @behavior static project(self: Self): { name: string; in: string; required: boolean; explode?: boolean; schema: WireValue } {
+        return { name: self.name, in: self.in, required: self.in === "path" || self.required === true,
+          ...(self.explode != null ? {explode: self.explode} : {}), schema: self.schema };
+      }

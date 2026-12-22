@@ -3,15 +3,25 @@ import type { WireValue } from "ssot-contracts/bc-authoring";
 export type Self = ApiOperation;
 export interface ApiOperation {
   fallback: string;
-  id: string;
+  id?: string;
   service: string;
   method: string;
-  published: boolean;
-  [key: string]: WireValue;
+  published?: boolean;
+  path: string;
+  verb: string;
+  parameters: WireValue[];
+  required?: boolean;
+  body?: WireValue[];
+  responses: { status: string; media: WireValue[]; }[];
+  overlays: string[];
 }
 export declare class ApiOperation {
   private constructor();
-  static project(self: Self): { operationId: string; service: string; serviceMethod: string; published: boolean };
+  static project(self: Self): {
+    path: string; method: string; operationId: string; service: string; serviceMethod: string; published: boolean;
+    parameters: WireValue[]; body?: { required: boolean; content: WireValue[] };
+    responses: { status: string; content: WireValue[] }[]; overlays: string[];
+  };
 }
 export declare const operationLeaves: {
 };

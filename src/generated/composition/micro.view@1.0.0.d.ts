@@ -2,14 +2,32 @@
 import type { WireValue } from "ssot-contracts/bc-authoring";
 export type Self = ScreenOperation;
 export interface ScreenOperation {
-  viewModel: string;
+  path: string;
+  id: string;
+  name?: string;
+  constant?: string;
+  operationId?: string;
+  back?: boolean;
+  viewModel?: string;
   responseModel: string;
   requirements: boolean[];
-  [key: string]: WireValue;
+  params: string[];
+  event?: WireValue;
+  legacy?: WireValue[];
+  links: { name: string; id: string; route?: string; event?: WireValue; }[];
+  mutations: { method: string; id?: string; summary?: string; schema?: string; event?: WireValue; }[];
+  interactions: { name: string; description?: string; extras: WireValue; event?: WireValue; }[];
 }
 export declare class ScreenOperation {
   private constructor();
-  static project(self: Self): { viewModelSchema: string; requiresAuth: boolean };
+  static project(self: Self): {
+    route: string; screenId: string; screenName: string; screenConst: string; operationId: string;
+    supportsBack: boolean; pathParams: string[]; viewModelSchema: string; requiresAuth: boolean;
+    events: WireValue[]; screenEvent?: WireValue;
+    links: { name: string; targetRoute: string; targetOperationId: string; event?: WireValue }[];
+    actions: { method: string; operationId: string; summary: string; schemaRef: string; event?: WireValue }[];
+    interactions: { name: string; description: string; extras: WireValue; event?: WireValue }[];
+  };
 }
 export declare const operationLeaves: {
 };

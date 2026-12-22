@@ -1,20 +1,82 @@
 id: micro.view
 version: 1.0.0
 typeName: ScreenOperation
-authority: 画面の ViewModel と、継承を解決した security の各選択肢から表示に必要な情報を決める。
+authority: 画面と関連するリンク・操作・イベントの投影。
 schema:
   type: object
-  required: [viewModel, responseModel, requirements]
+  additionalProperties: false
+  required: [path, id, responseModel, requirements, params, links, mutations, interactions]
   properties:
+    path: { type: string }
+    id: { type: string }
+    name: { type: string }
+    constant: { type: string }
+    operationId: { type: string }
+    back: { type: boolean }
     viewModel: { type: string }
     responseModel: { type: string }
     requirements: { type: array, items: { type: boolean } }
+    params: { type: array, items: { type: string } }
+    event: {}
+    legacy: { type: array, items: {} }
+    links:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [name, id]
+        properties:
+          name: { type: string }
+          id: { type: string }
+          route: { type: string }
+          event: {}
+    mutations:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [method]
+        properties:
+          method: { type: string }
+          id: { type: string }
+          summary: { type: string }
+          schema: { type: string }
+          event: {}
+    interactions:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [name, extras]
+        properties:
+          name: { type: string }
+          description: { type: string }
+          extras: { type: object, additionalProperties: true }
+          event: {}
 behaviors:
   project:
     kind: operation
-    description: 明示した ViewModel を優先する。全選択肢が認証必須の場合のみ認証を要求する。
+    description: ViewModel、認証の継承、遷移と操作の既定値を解決して画面にまとめる。
     source: |
-      @behavior static project(self: Self): { viewModelSchema: string; requiresAuth: boolean } {
-        return { viewModelSchema: self.viewModel === "" ? self.responseModel : self.viewModel,
-          requiresAuth: self.requirements.length > 0 && !self.requirements.includes(false) };
+      @behavior static project(self: Self): {
+        route: string; screenId: string; screenName: string; screenConst: string; operationId: string;
+        supportsBack: boolean; pathParams: string[]; viewModelSchema: string; requiresAuth: boolean;
+        events: WireValue[]; screenEvent?: WireValue;
+        links: { name: string; targetRoute: string; targetOperationId: string; event?: WireValue }[];
+        actions: { method: string; operationId: string; summary: string; schemaRef: string; event?: WireValue }[];
+        interactions: { name: string; description: string; extras: WireValue; event?: WireValue }[];
+      } {
+        const model = self.viewModel ?? "";
+        const links: { name: string; targetRoute: string; targetOperationId: string; event?: WireValue }[] = self.links.map(l => ({ name: l.name, targetRoute: l.route ?? "", targetOperationId: l.id,
+          ...(l.event != null ? {event: l.event} : {}) }));
+        const actions: { method: string; operationId: string; summary: string; schemaRef: string; event?: WireValue }[] = self.mutations.map(a => ({ method: a.method, operationId: a.id ?? "", summary: a.summary ?? "",
+          schemaRef: a.schema ?? "", ...(a.event != null ? {event: a.event} : {}) }));
+        const interactions: { name: string; description: string; extras: WireValue; event?: WireValue }[] = self.interactions.map(i => ({ name: i.name ?? "", description: i.description ?? "",
+          extras: i.extras, ...(i.event != null ? {event: i.event} : {}) }));
+        return { route: self.path, screenId: self.id, screenName: self.name ?? "", screenConst: self.constant ?? "",
+          operationId: self.operationId ?? "", supportsBack: self.back === true, pathParams: self.params,
+          viewModelSchema: model === "" ? self.responseModel : model,
+          requiresAuth: self.requirements.length > 0 && !self.requirements.includes(false),
+          events: self.legacy ?? ([] as WireValue[]), ...(self.event != null ? {screenEvent: self.event} : {}),
+          links, actions, interactions };
       }

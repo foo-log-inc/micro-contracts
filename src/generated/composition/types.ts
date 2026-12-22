@@ -34,17 +34,43 @@ export interface ModuleDependenciesInput {
 }
 
 export interface ScreenEvent {
-  name: string;
-  type: string;
+  literal?: string;
+  ref?: string;
+  key?: string;
+  defined?: string[];
+  name?: string;
+  type?: string;
+  params?: {
+    [key: string]: string;
+  };
   screen: boolean;
+  pathParams: string[];
 }
 
 export interface ApiOperation {
   fallback: string;
-  id: string;
+  id?: string;
   service: string;
   method: string;
-  published: boolean;
+  published?: boolean;
+  path: string;
+  verb: string;
+  parameters: unknown[];
+  required?: boolean;
+  body?: unknown[];
+  responses: {
+    status: string;
+    media: unknown[];
+  }[];
+  overlays: string[];
+}
+
+export interface ApiParameter {
+  name: string;
+  in: string;
+  required?: boolean;
+  explode?: boolean;
+  schema: unknown;
 }
 
 export type ScreenContextV1 = {
@@ -58,9 +84,37 @@ export type ScreenContextV1 = {
 };
 
 export interface ScreenOperation {
-  viewModel: string;
+  path: string;
+  id: string;
+  name?: string;
+  constant?: string;
+  operationId?: string;
+  back?: boolean;
+  viewModel?: string;
   responseModel: string;
   requirements: boolean[];
+  params: string[];
+  event?: unknown;
+  legacy?: unknown[];
+  links: {
+    name: string;
+    id: string;
+    route?: string;
+    event?: unknown;
+  }[];
+  mutations: {
+    method: string;
+    id?: string;
+    summary?: string;
+    schema?: string;
+    event?: unknown;
+  }[];
+  interactions: {
+    name: string;
+    description?: string;
+    extras: Record<string, unknown>;
+    event?: unknown;
+  }[];
 }
 
 export type ContentV1 = MediaV1[];
