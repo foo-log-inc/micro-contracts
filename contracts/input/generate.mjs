@@ -1,0 +1,53 @@
+// リポジトリ直下で実行。利用者の schema に依存しない入力変換だけを事前生成する。
+import fs from 'node:fs';
+import { dirname } from 'node:path';
+import { build } from 'esbuild';
+import { compileBehaviors, memorySource } from 'ssot-contracts';
+
+const out = process.argv[2] === '--out' ? process.argv[3] : 'src/generated/input';
+const check = process.argv.includes('--check');
+const contract = 'contracts/input/coercion.contract.yaml';
+const files = { [contract]: fs.readFileSync(contract, 'utf8') };
+const packages = { go: 'input', rust: 'crate::input', php: 'MicroContracts' };
+const modules = {
+  go: { 'inputvalue/gen.go': 'inputvalue/gen.go', 'ssotcheck/wire.go': 'ssotcheck/wire.go' },
+  rust: { 'gen.rs': 'input_value/gen.rs', 'ssotcheck.rs': 'ssotcheck/wire.rs' },
+  python: { 'gen.py': 'input_value/gen.py' },
+  php: { 'gen.php': 'InputValue/gen.php' },
+};
+const adapters = { go: 'input.go', rust: 'mod.rs', python: 'input.py', php: 'Input.php' };
+
+function emit(path, text) {
+  const file = out + '/' + path;
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) return;
+  if (check) {
+    console.error(file);
+    process.exitCode = 1;
+  } else {
+    fs.mkdirSync(dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
+}
+
+for (const lang of ['javascript', ...Object.keys(modules)]) {
+  const source = memorySource({ files, config: { contracts: ['contracts/input'], instances: [] } });
+  await compileBehaviors(source, { out: 'out', lang, package: packages[lang] });
+  if (lang === 'javascript') {
+    // Wire を含めて単体化し、生成アプリに生成器の依存を残さない。
+    const result = await build({
+      entryPoints: ['contracts/input/adapters/input.js'], bundle: true, format: 'esm', write: false,
+      plugins: [{ name: 'input', setup(ctx) {
+        ctx.onResolve({ filter: /micro\.input@/ }, args => ({ path: args.path, namespace: 'input' }));
+        ctx.onLoad({ filter: /.*/, namespace: 'input' }, () => ({
+          contents: source.readText('out/micro.input@1.0.0.js'), resolveDir: process.cwd(),
+        }));
+      } }],
+    });
+    emit('ts/input.js', result.outputFiles[0].text);
+    continue;
+  }
+  // 検査ランタイムは利用者の型生成側の責務。入力変換が参照するモジュールだけを配置する。
+  for (const [dest, src] of Object.entries(modules[lang])) emit(lang + '/' + dest, source.readText('out/' + src));
+  const adapter = adapters[lang];
+  emit(lang + '/' + adapter, fs.readFileSync('contracts/input/adapters/' + adapter, 'utf8'));
+}
