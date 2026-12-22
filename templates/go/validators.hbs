@@ -3,10 +3,29 @@ package generated
 import (
     "errors"
     "{{modulePath}}/checks"
+    "{{modulePath}}/checks/ssotcheck"
 )
 
+// 検査用のJSON表現に変換し、サービスへ渡す値はそのまま保つ。
+func checkValue(value any) any {
+    switch x := value.(type) {
+    case map[string]any:
+        obj := ssotcheck.NewObject()
+        for k, v := range x { obj.Set(k, checkValue(v)) }
+        return obj
+    case []any:
+        items := make([]any, len(x))
+        for i, v := range x { items[i] = checkValue(v) }
+        return items
+    case int64:
+        return float64(x)
+    default:
+        return value
+    }
+}
+
 func checkInput(key string, value any) error {
-    result, err := checks.Contracts[key].Validate(value)
+    result, err := checks.Contracts[key].Validate(checkValue(value))
     if err != nil { return err }
     if !result.Valid() { return errors.New(key) }
     return nil
