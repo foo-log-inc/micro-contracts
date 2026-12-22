@@ -1,0 +1,17 @@
+id: micro.routing
+version: 1.0.0
+typeName: RouteSegment
+authority: 経路は各区間を左から比較し、固定文字列、複合引数、単独引数の順に優先する。
+schema:
+  type: object
+  required: [text]
+  properties:
+    text: { type: string }
+behaviors:
+  rank:
+    kind: operation
+    description: 固定区間を最優先にし、複合区間は単独でも専用の照合対象にする。
+    source: |
+      @behavior static rank(self: Self): Int {
+        return /^\{[^{}]+\}$/u.test(self.text) ? 0 : /\{[^{}]+\}/u.test(self.text) ? 1 : 2;
+      }
