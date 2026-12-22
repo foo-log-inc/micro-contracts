@@ -7,7 +7,9 @@ export declare function resolveSchemaRefs(schema: unknown, options: { file: stri
 export declare const validators: {
   readonly "micro.api@1.0.0": ContractValidate;
   readonly "micro.common@1.0.0": ContractValidate;
+  readonly "micro.config@1.0.0": ContractValidate;
   readonly "micro.dependencies@1.0.0": ContractValidate;
+  readonly "micro.document@1.0.0": ContractValidate;
   readonly "micro.event@1.0.0": ContractValidate;
   readonly "micro.operation@1.0.0": ContractValidate;
   readonly "micro.parameter@1.0.0": ContractValidate;
@@ -17,7 +19,9 @@ export declare const validators: {
 export declare const valueCheckers: {
   readonly "micro.api@1.0.0": ContractCheckValue;
   readonly "micro.common@1.0.0": ContractCheckValue;
+  readonly "micro.config@1.0.0": ContractCheckValue;
   readonly "micro.dependencies@1.0.0": ContractCheckValue;
+  readonly "micro.document@1.0.0": ContractCheckValue;
   readonly "micro.event@1.0.0": ContractCheckValue;
   readonly "micro.operation@1.0.0": ContractCheckValue;
   readonly "micro.parameter@1.0.0": ContractCheckValue;

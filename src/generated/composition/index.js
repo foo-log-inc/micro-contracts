@@ -201,12 +201,14 @@ return (schema, { file, source }) => expandSchema(schema, file, source, new Map(
 }
 import { contractChecks as module0 } from "./micro.api@1.0.0.js";
 import { contractChecks as module1 } from "./micro.common@1.0.0.js";
-import { contractChecks as module2 } from "./micro.dependencies@1.0.0.js";
-import { contractChecks as module3 } from "./micro.event@1.0.0.js";
-import { contractChecks as module4 } from "./micro.operation@1.0.0.js";
-import { contractChecks as module5 } from "./micro.parameter@1.0.0.js";
-import { contractChecks as module6 } from "./micro.screen@1.0.0.js";
-import { contractChecks as module7 } from "./micro.view@1.0.0.js";
+import { contractChecks as module2 } from "./micro.config@1.0.0.js";
+import { contractChecks as module3 } from "./micro.dependencies@1.0.0.js";
+import { contractChecks as module4 } from "./micro.document@1.0.0.js";
+import { contractChecks as module5 } from "./micro.event@1.0.0.js";
+import { contractChecks as module6 } from "./micro.operation@1.0.0.js";
+import { contractChecks as module7 } from "./micro.parameter@1.0.0.js";
+import { contractChecks as module8 } from "./micro.screen@1.0.0.js";
+import { contractChecks as module9 } from "./micro.view@1.0.0.js";
 
 export const compiledBehaviors = {
   "micro.dependencies@1.0.0": { digest: "sha256:7436de27ec0ac1ac18af566208c7183a9c8050dcafdd41827f138d7c40dd5939", load: () => import("./micro.dependencies@1.0.0.js") },
@@ -219,21 +221,25 @@ export const compiledBehaviors = {
 export const validators = {
   get "micro.api@1.0.0"() { return module0().validate; },
   get "micro.common@1.0.0"() { return module1().validate; },
-  get "micro.dependencies@1.0.0"() { return module2().validate; },
-  get "micro.event@1.0.0"() { return module3().validate; },
-  get "micro.operation@1.0.0"() { return module4().validate; },
-  get "micro.parameter@1.0.0"() { return module5().validate; },
-  get "micro.screen@1.0.0"() { return module6().validate; },
-  get "micro.view@1.0.0"() { return module7().validate; },
+  get "micro.config@1.0.0"() { return module2().validate; },
+  get "micro.dependencies@1.0.0"() { return module3().validate; },
+  get "micro.document@1.0.0"() { return module4().validate; },
+  get "micro.event@1.0.0"() { return module5().validate; },
+  get "micro.operation@1.0.0"() { return module6().validate; },
+  get "micro.parameter@1.0.0"() { return module7().validate; },
+  get "micro.screen@1.0.0"() { return module8().validate; },
+  get "micro.view@1.0.0"() { return module9().validate; },
 };
 
 export const valueCheckers = {
   get "micro.api@1.0.0"() { return module0().checkValue; },
   get "micro.common@1.0.0"() { return module1().checkValue; },
-  get "micro.dependencies@1.0.0"() { return module2().checkValue; },
-  get "micro.event@1.0.0"() { return module3().checkValue; },
-  get "micro.operation@1.0.0"() { return module4().checkValue; },
-  get "micro.parameter@1.0.0"() { return module5().checkValue; },
-  get "micro.screen@1.0.0"() { return module6().checkValue; },
-  get "micro.view@1.0.0"() { return module7().checkValue; },
+  get "micro.config@1.0.0"() { return module2().checkValue; },
+  get "micro.dependencies@1.0.0"() { return module3().checkValue; },
+  get "micro.document@1.0.0"() { return module4().checkValue; },
+  get "micro.event@1.0.0"() { return module5().checkValue; },
+  get "micro.operation@1.0.0"() { return module6().checkValue; },
+  get "micro.parameter@1.0.0"() { return module7().checkValue; },
+  get "micro.screen@1.0.0"() { return module8().checkValue; },
+  get "micro.view@1.0.0"() { return module9().checkValue; },
 };

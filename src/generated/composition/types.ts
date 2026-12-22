@@ -27,10 +27,63 @@ export interface CommonContextV1 {
   };
 }
 
+export interface ConfigKeys {
+  defaults?: {
+    contract?: ContractOutput;
+    contractPublic?: PublicOutput;
+    server?: {
+      output?: unknown;
+      template?: unknown;
+      servicesPath?: unknown;
+    };
+    frontend?: {
+      output?: unknown;
+      template?: unknown;
+      client?: unknown;
+      service?: unknown;
+    };
+    overlays?: {
+      shared?: unknown;
+      collision?: unknown;
+    };
+    outputs?: Outputs;
+  };
+  modules?: {
+    [key: string]: {
+      openapi?: unknown;
+      screen?: unknown;
+      contract?: ContractOutput;
+      contractPublic?: PublicOutput;
+      server?: {
+        output?: unknown;
+        template?: unknown;
+        servicesPath?: unknown;
+        enabled?: unknown;
+      };
+      frontend?: {
+        output?: unknown;
+        template?: unknown;
+        client?: unknown;
+        service?: unknown;
+        enabled?: unknown;
+      };
+      overlays?: unknown;
+      outputs?: Outputs;
+      dependsOn?: unknown;
+    };
+  };
+}
+
 export interface ModuleDependenciesInput {
   moduleName: string;
   declared: string[];
   configured: string[];
+}
+
+export interface OpenApiDocument {
+  paths?: Record<string, unknown>;
+  webhooks?: Record<string, unknown>;
+  components?: Record<string, unknown>;
 }
 
 export interface ScreenEvent {
@@ -119,6 +172,11 @@ export interface ScreenOperation {
 
 export type ContentV1 = MediaV1[];
 
+export interface ContractOutput {
+  output?: unknown;
+  serviceTemplate?: unknown;
+}
+
 export interface EventV1 {
   name: string;
   type: string;
@@ -136,12 +194,28 @@ export interface MediaV1 {
 
 export type MethodV1 = "get" | "post" | "put" | "patch" | "delete";
 
+export interface Outputs {
+  [key: string]: {
+    preset?: unknown;
+    output?: unknown;
+    template?: unknown;
+    overwrite?: unknown;
+    condition?: unknown;
+    enabled?: unknown;
+    config?: unknown;
+  };
+}
+
 export interface ParameterV1 {
   name: string;
   in: "path" | "query" | "header" | "cookie";
   required: boolean;
   explode?: boolean;
   schema: SchemaV1;
+}
+
+export interface PublicOutput {
+  output?: unknown;
 }
 
 export interface RouteV1 {
