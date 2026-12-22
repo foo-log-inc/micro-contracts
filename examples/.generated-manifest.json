@@ -164,9 +164,6 @@
     "packages/contract/tsconfig.json": {
       "sha256": "d791f51b36215aba3e7cf7c5f69fc4b9fd6d4f2cf515718fdc93589fa05e2608"
     },
-    "packages/contract/tsconfig.tsbuildinfo": {
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
     "server/src/billing/lambda.generated.ts": {
       "sha256": "ea5efdca62b251703e99ded0dbf48162fe2b2e4545b6c1f09fbd415b10bfa24c"
     },
@@ -183,5 +180,5 @@
       "sha256": "90b1b865570b27813c31ccb0ad9d26b12a2e66817a379c424253bb535e9d7fe5"
     }
   },
-  "updatedAt": "2026-12-22T07:40:00.363Z"
+  "updatedAt": "2026-12-22T08:10:15.933Z"
 }
