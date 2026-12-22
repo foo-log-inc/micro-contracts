@@ -3,9 +3,11 @@ package generated
 import (
 	"encoding/json"
 	"io"
+	"mime"
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 )
 
 // 同じ要求の overlay と操作の間で query の解析結果を共有する。
@@ -36,15 +38,33 @@ func (in *requestInput) values(location, name string) []string {
 }
 
 // overlay の実行後に呼ぶ。本文の欠落と JSON の null を区別する。
-func (in *requestInput) jsonBody(dst any) (bool, error) {
-	if in.request.Body == nil || in.request.Body == http.NoBody {
-		return false, nil
+func (in *requestInput) body() (any, string, error) {
+	r := in.request
+	if r.Body == nil || r.Body == http.NoBody {
+		return nil, "", nil
 	}
-	data, err := io.ReadAll(in.request.Body)
+	data, err := io.ReadAll(r.Body)
 	if err != nil || len(data) == 0 {
-		return false, err
+		return nil, "", err
 	}
-	return true, json.Unmarshal(data, dst)
+	contentType := r.Header.Get("Content-Type")
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+	mediaType, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		return nil, "", err
+	}
+	switch {
+	case mediaType == "application/json" || strings.HasSuffix(mediaType, "+json"):
+		var value any
+		err = json.Unmarshal(data, &value)
+		return value, mediaType, err
+	case strings.HasPrefix(mediaType, "text/"):
+		return string(data), mediaType, nil
+	default:
+		return data, mediaType, nil
+	}
 }
 
 // 本文なしの応答には Content-Type を付けない。

@@ -28,15 +28,16 @@ func TestRequestInput(t *testing.T) {
 			t.Errorf("%s %s: %q", tc.location, tc.name, got)
 		}
 	}
-	var body any
-	if ok, err := in.jsonBody(&body); !ok || err != nil || body != nil {
-		t.Fatalf("null: %v %v %v", ok, err, body)
+	r.Header.Set("Content-Type", "application/json; charset=utf-8")
+	if body, media, err := in.body(); media != "application/json" || err != nil || body != nil {
+		t.Fatalf("null: %v %v %v", media, err, body)
 	}
-	if ok, err := in.jsonBody(&body); ok || err != nil {
-		t.Fatalf("空の本文: %v %v", ok, err)
+	if _, media, err := in.body(); media != "" || err != nil {
+		t.Fatalf("空の本文: %v %v", media, err)
 	}
 	in.request = httptest.NewRequest("POST", "/", strings.NewReader("{}{}"))
-	if _, err := in.jsonBody(&body); err == nil {
+	in.request.Header.Set("Content-Type", "application/json")
+	if _, _, err := in.body(); err == nil {
 		t.Fatal("複数の JSON 値を受理した")
 	}
 }
@@ -48,6 +49,25 @@ func TestWriteResponse(t *testing.T) {
 		if err != nil || w.Code != status || w.Body.String() != body ||
 			(w.Header().Get("Content-Type") == "application/json") != (status == 200) {
 			t.Errorf("%d: %v %v", status, w, err)
+		}
+	}
+}
+
+func TestBodyMediaType(t *testing.T) {
+	for _, tc := range []struct {
+		header, media string
+		want          any
+	}{
+		{"", "application/octet-stream", []byte("123")},
+		{"text/plain; charset=utf-8", "text/plain", "123"},
+		{"application/problem+json", "application/problem+json", float64(123)},
+	} {
+		r := httptest.NewRequest("POST", "/", strings.NewReader("123"))
+		r.Header.Set("Content-Type", tc.header)
+		in := requestInput{request: r}
+		body, media, err := in.body()
+		if err != nil || media != tc.media || !reflect.DeepEqual(body, tc.want) {
+			t.Errorf("%s: %v %s %v", tc.header, body, media, err)
 		}
 	}
 }

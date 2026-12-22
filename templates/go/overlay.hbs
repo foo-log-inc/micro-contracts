@@ -1,0 +1,100 @@
+{{#*inline "readParameter"}}
+in.read(params, {{{json in}}}, {{{json name}}}, "{{schema.type}}", "{{schema.items.type}}", {{hasDefault schema}}, {{#if (hasDefault schema)}}{{{goValue schema.default}}}{{else}}nil{{/if}})
+{{/inline}}
+package generated
+
+import (
+	"net/http"
+	"{{moduleName}}/input"
+)
+
+type Response struct {
+	Status int
+	MediaType string
+	Body []byte
+}
+
+type Service interface {
+	Invoke(*http.Request, string, map[string]any, any) Response
+}
+
+// Overlay は処理を続ける場合だけ nil を返す。
+type Overlay func(*http.Request, map[string]any) *Response
+
+func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
+	return NewRouter(func(id string, keys ...string) http.Handler {
+		steps := make([]func(*requestInput) *Response, 0, len(keys))
+		for _, key := range keys {
+			switch key {
+{{#each overlays}}
+			case {{{json key}}}:
+				handler := handlers[{{{json name}}}]
+				if handler == nil { panic({{{json name}}} + " が未登録です") }
+				steps = append(steps, func(in *requestInput) *Response {
+					params := map[string]any{}
+{{#each parameters}}
+					{{> readParameter}}
+{{/each}}
+					if ValidateOverlay(id, {{{json key}}}, params) != nil {
+						return &Response{Status: http.StatusBadRequest}
+					}
+					return handler(in.request, params)
+				})
+{{/each}}
+			}
+		}
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			in := &requestInput{request: r}
+			for _, step := range steps {
+				if result := step(in); result != nil {
+					writeResponse(w, result.Status, result.MediaType, result.Body)
+					return
+				}
+			}
+			params := map[string]any{}
+			var body any
+			var mediaType string
+			switch id {
+{{#each routes}}
+			case {{{json operationId}}}:
+{{#if body}}
+				var err error
+				body, mediaType, err = in.body()
+				if err != nil {
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+{{/if}}
+{{#each (remainingParameters this @root.overlays)}}
+				{{> readParameter}}
+{{/each}}
+{{/each}}
+			}
+			if ValidateRequest(id, params, body, mediaType) != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			result := service.Invoke(r, id, params, body)
+			writeResponse(w, result.Status, result.MediaType, result.Body)
+		})
+	})
+}
+
+func (in *requestInput) read(params map[string]any, location, name, kind, itemKind string, hasDefault bool, fallback any) {
+	values := in.values(location, name)
+	if len(values) == 0 && !hasDefault { return }
+	var value any
+	if len(values) == 1 {
+		value = values[0]
+	} else if len(values) > 1 {
+		items := make([]any, len(values))
+		for i, v := range values { items[i] = v }
+		value = items
+	}
+	group, ok := params[location].(map[string]any)
+	if !ok {
+		group = map[string]any{}
+		params[location] = group
+	}
+	group[name] = input.Coerce(kind, itemKind, len(values) != 0, value, hasDefault, fallback)
+}
