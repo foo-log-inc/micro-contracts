@@ -28,12 +28,12 @@ import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
 import { lintSpec, formatLintResults } from './linter.js';
 import { 
-  processOverlays, 
+  applyOverlays,
   generateExtensionInterfaces,
   formatOverlayLog,
   type OverlayResult,
 } from './overlayProcessor.js';
-import { loadOpenAPISpec } from './specLoader.js';
+import { documentSource, readSpec } from './specLoader.js';
 import { splitDirections } from './directions.js';
 import {
   buildTemplateContext,
@@ -238,12 +238,13 @@ async function generateMultiModule(
   }
 
   // Generate each module
+  const source = documentSource();
   for (const moduleName of targetModules) {
     console.log(`\n${'='.repeat(60)}`);
     console.log(`Module: ${moduleName}`);
     console.log(`${'='.repeat(60)}`);
 
-    await generateModule(resolvedModules.get(moduleName)!, options, resolvedModules);
+    await generateModule(resolvedModules.get(moduleName)!, options, resolvedModules, source);
   }
   
   console.log('\nGeneration complete!');
@@ -255,13 +256,14 @@ async function generateMultiModule(
 async function generateModule(
   config: ResolvedModuleConfig,
   options: GenerateOptions,
-  resolvedModules: Map<string, ResolvedModuleConfig>
+  resolvedModules: Map<string, ResolvedModuleConfig>,
+  source: ReturnType<typeof documentSource>
 ): Promise<void> {
   // Load OpenAPI spec
   const openapiPath = path.resolve(config.openapi);
   console.log(`Loading OpenAPI spec from: ${openapiPath}`);
   
-  let spec = loadOpenAPISpec(openapiPath);
+  let spec = readSpec(openapiPath, source);
   console.log(`  Title: ${spec.info.title}`);
   console.log(`  Version: ${spec.info.version}`);
 
@@ -280,13 +282,13 @@ async function generateModule(
   let overlayResult: OverlayResult | null = null;
   if (config.overlays.length > 0) {
     console.log('\nApplying overlays...');
-    overlayResult = processOverlays(
+    overlayResult = applyOverlays(
       spec,
       {
         collision: config.overlayCollision,
         files: config.overlays,
       },
-      process.cwd()
+      process.cwd(), source
     );
     spec = overlayResult.spec;
     console.log(formatOverlayLog(overlayResult));
@@ -327,7 +329,7 @@ async function generateModule(
     
     // Generate deps/ re-exports if module has dependencies
     if (dependencies.allDeps.length > 0) {
-      await generateDepsReExports(config, dependencies, resolvedModules);
+      await generateDepsReExports(config, dependencies, resolvedModules, source);
     }
   }
 
@@ -632,7 +634,8 @@ async function generateFromOutputs(
 async function generateDepsReExports(
   config: ResolvedModuleConfig,
   dependencies: ReturnType<typeof extractDependencies>,
-  resolvedModules: Map<string, ResolvedModuleConfig>
+  resolvedModules: Map<string, ResolvedModuleConfig>,
+  source: ReturnType<typeof documentSource>
 ): Promise<void> {
   if (dependencies.allDeps.length === 0) {
     console.log(`\n  No dependencies declared, skipping deps/ generation`);
@@ -662,7 +665,7 @@ async function generateDepsReExports(
     }
 
     const importPrefix = relativeImportPath(depsDir, target.contractPublicOutput);
-    const exported = declaredDependencyTypes(config.name, targetModule, deps, target);
+    const exported = declaredDependencyTypes(config.name, targetModule, deps, target, source);
 
     const content = `/**
  * Auto-generated from x-micro-contracts-depend-on - DO NOT EDIT
@@ -700,9 +703,10 @@ function declaredDependencyTypes(
   sourceModule: string,
   targetModule: string,
   deps: DependencyRef[],
-  target: ResolvedModuleConfig
+  target: ResolvedModuleConfig,
+  source: ReturnType<typeof documentSource>
 ): string[] {
-  const targetSpec = loadOpenAPISpec(path.resolve(target.openapi));
+  const targetSpec = readSpec(target.openapi, source);
   const formsSpec = splitDirections(targetSpec);
   const names = new Set<string>();
 
@@ -1237,4 +1241,3 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
 
   return filtered;
 }
-

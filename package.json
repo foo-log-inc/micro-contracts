@@ -69,7 +69,8 @@
   },
   "dependencies": {
     "handlebars": "^4.7.10",
-    "js-yaml": "^4.3.2"
+    "js-yaml": "^4.3.2",
+    "ssot-contracts": "0.21.29"
   },
   "devDependencies": {
     "@fastify/multipart": "^10.1.8",

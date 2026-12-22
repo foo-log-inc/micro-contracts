@@ -79,6 +79,9 @@ function readTarget(ref, doc, source, documents, problem, readFile) {
         problem("ref-unresolved", `$ref '#${fragment}' does not point to a value`, target.file);
     return { value, doc: target, fragment, key: `${target.file}#${fragment}` };
 }
+function needsRefScope(a, b) {
+    return (a.additionalProperties !== undefined && (b.properties !== undefined || b.patternProperties !== undefined)) || (a.items !== undefined && (b.prefixItems !== undefined)) || (a.contains !== undefined && (b.minContains !== undefined || b.maxContains !== undefined)) || (a.if !== undefined && (b.then !== undefined || b.else !== undefined)) || (a.unevaluatedProperties !== undefined && (b.properties !== undefined || b.patternProperties !== undefined || b.additionalProperties !== undefined || b.dependentSchemas !== undefined || b.allOf !== undefined || b.anyOf !== undefined || b.oneOf !== undefined || b.if !== undefined)) || (a.unevaluatedItems !== undefined && (b.items !== undefined || b.prefixItems !== undefined || b.contains !== undefined || b.allOf !== undefined || b.anyOf !== undefined || b.oneOf !== undefined || b.if !== undefined)) || (b.additionalProperties !== undefined && (a.properties !== undefined || a.patternProperties !== undefined)) || (b.items !== undefined && (a.prefixItems !== undefined)) || (b.contains !== undefined && (a.minContains !== undefined || a.maxContains !== undefined)) || (b.if !== undefined && (a.then !== undefined || a.else !== undefined));
+}
 function expandSchema(schema, file, source, documents, readFile, origin, external) {
     /** The recursive definitions, by the key of the definition: the name in the `$defs` of the result, the definition and, once inlined, its Schema (a definition of an `external` Schema has it already). */
     const recursive = new Map();
@@ -160,10 +163,16 @@ function expandSchema(schema, file, source, documents, readFile, origin, externa
             return fail("ref-unsupported", "$ref to a boolean Schema cannot have sibling keywords", `${doc.file}#${location}`);
         }
         // `$ref` and its sibling keywords are a conjunction (2020-12). A merge that lets one side win would change the meaning.
+        if (Object.keys(out).length === 0)
+            return referenced;
         for (const [keyword, value] of Object.entries(out)) {
             if (ANNOTATION_KEYWORDS.includes(keyword) || !Object.hasOwn(referenced, keyword) || deepEqual(referenced[keyword], value))
                 continue;
             fail("ref-unsupported", `the keyword '${keyword}' is next to a $ref and also in the referenced Schema with a different value; a conjunction cannot be merged into one keyword`, `${doc.file}#${location}/${keyword}`);
+        }
+        if (needsRefScope(referenced, out)) {
+            const target = out["x-ssot-violation"] === undefined ? referenced : { ...referenced, "x-ssot-violation": out["x-ssot-violation"] };
+            return { ...out, allOf: [target, ...(Array.isArray(out.allOf) ? out.allOf : [])] };
         }
         return { ...referenced, ...out };
     }
@@ -211,11 +220,11 @@ import { contractChecks as module8 } from "./micro.screen@1.0.0.js";
 import { contractChecks as module9 } from "./micro.view@1.0.0.js";
 
 export const compiledBehaviors = {
-  "micro.dependencies@1.0.0": { digest: "sha256:7436de27ec0ac1ac18af566208c7183a9c8050dcafdd41827f138d7c40dd5939", load: () => import("./micro.dependencies@1.0.0.js") },
-  "micro.event@1.0.0": { digest: "sha256:f2866012fa85dba73c6cd49375012bec8f96c102aebfba6ddcce61ea9c4b45d1", load: () => import("./micro.event@1.0.0.js") },
-  "micro.operation@1.0.0": { digest: "sha256:689e45f244c8d541e98735250bb10132c51802bc795564b5c4e4ddccff822f30", load: () => import("./micro.operation@1.0.0.js") },
-  "micro.parameter@1.0.0": { digest: "sha256:cb0db3ec87b91eb799ca7973f8d960654b382112c4ad7ca68c07067c24fa73f1", load: () => import("./micro.parameter@1.0.0.js") },
-  "micro.view@1.0.0": { digest: "sha256:859bdd75f9dbc588204780d66857449506ca07014ec096daa0ae143774ff4882", load: () => import("./micro.view@1.0.0.js") },
+  "micro.dependencies@1.0.0": { digest: "sha256:420f574dac145b836c7dae31a5dbba787e28a6126e1fde2ac13f7ea15d006cf8", load: () => import("./micro.dependencies@1.0.0.js") },
+  "micro.event@1.0.0": { digest: "sha256:18693bf76ae4aa05390c8aebcbf7a449a57fc292adcdef30b44aebc24a92398e", load: () => import("./micro.event@1.0.0.js") },
+  "micro.operation@1.0.0": { digest: "sha256:cf88b32194e8a887b7c909226c5991c144008d88446dfdcaa0012f17996b62d2", load: () => import("./micro.operation@1.0.0.js") },
+  "micro.parameter@1.0.0": { digest: "sha256:04062922708055f4f9b7b54db07a36026e2d883ab9a1ef2a307201281bb03eb6", load: () => import("./micro.parameter@1.0.0.js") },
+  "micro.view@1.0.0": { digest: "sha256:0cadcb474e79f7cd5a6761cd26a087ffbdfa1e26e9ac15798c3e97cbca603779", load: () => import("./micro.view@1.0.0.js") },
 };
 
 export const validators = {

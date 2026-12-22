@@ -3,20 +3,22 @@ import type { HttpMethod, OpenAPISpec } from '../types.js';
 import type { OverlayConfig } from '../generator/overlayProcessor.js';
 
 /** 読込側で既存の action 検査と target の解析を済ませ、update の省略は {} として渡す。 */
-export interface Selection {
+interface Selection {
   file: string;
   index: number;
-  extensionMarker?: string;
-  extensionValue?: string;
+  parsed: { extensionMarker?: string; extensionValue?: string };
 }
 
-/** 1 action を宣言済みの各 method に適用する。対象の操作は合成側が直前の文書から選ぶ。 */
-export function overlayApplications(actions: readonly Selection[], collision: NonNullable<OverlayConfig['collision']> = 'error') {
-  return actions.flatMap(({ file, index, extensionMarker, extensionValue }, order) => {
+/** update は既存の操作だけを変更する。marker は action ごとに合成側で再評価する。 */
+export function overlayApplications(paths: OpenAPISpec['paths'], actions: readonly Selection[],
+  collision: NonNullable<OverlayConfig['collision']> = 'error') {
+  const items = Object.values(paths);
+  const rules = methods.flatMap((method, rule) => items.some(item => item[method]) ? [rule] : []);
+  return actions.flatMap(({ file, index, parsed: { extensionMarker, extensionValue } }, order) => {
     const args = extensionMarker ? { member: extensionMarker, contains: extensionValue } : undefined;
     const value = `/actions/${index}/update`;
     const name = String(order);
-    return methods.map((_, rule) => ({ rule, file, value, name, collision, args }));
+    return rules.map(rule => ({ rule, file, value, name, collision, args }));
   });
 }
 
