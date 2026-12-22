@@ -10,15 +10,12 @@ from .overlay import bind_overlays, run_overlays
 
 
 def _endpoint(operation_id, service, chain, parameters, has_body):
-    injected = {(p["in"], p["name"]) for _, _, specs in chain for p in specs}
-    remaining = [p for p in parameters if (p["in"], p["name"]) not in injected]
-
     async def endpoint(request):
         refusal = await run_overlays(request, operation_id, chain)
         if refusal is not None:
             return refusal
         try:
-            params, body = await request_input(request, operation_id, remaining, has_body)
+            params, body = await request_input(request, operation_id, parameters, has_body)
         except ValueError:
             return Response(status_code=400)
         return response(await service(request, params, body))
@@ -35,7 +32,7 @@ def routes(services, handlers):
                 {{json route.operationId}},
                 services[{{json route.service}}][{{json route.serviceMethod}}],
                 bind_overlays({{json route.overlays}}, handlers),
-                loads({{json (json route.parameters)}}),
+                loads({{json (json (remainingParameters route @root.overlays))}}),
                 {{#if route.body}}True{{else}}False{{/if}},
             ),
             methods=[{{json route.method}}], name={{json route.operationId}},
