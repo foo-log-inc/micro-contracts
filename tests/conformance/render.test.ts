@@ -7,7 +7,7 @@ import type { ContextV1 } from '../../src/generated/composition/types.js';
 
 const context = load(readFileSync('tests/fixtures/context/api.expected.yaml', 'utf8')) as ContextV1;
 
-it.each(['go', 'python', 'php', 'rust'])('%s の標準テンプレートを context v1 から描画する', lang => {
+it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
   const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
   const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', context, name, name, reserved);
   const routes = render('routes');

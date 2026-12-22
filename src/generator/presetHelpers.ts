@@ -1,3 +1,4 @@
+import { lowestSuccess } from "../types.js";
 import type { ContextV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
 
@@ -34,6 +35,7 @@ const variable = /\{([^{}]+)\}/g;
 export function presetHelpers(reserved: readonly string[]) {
   return {
     planRoutes,
+    successStatus: (responses: RouteV1["responses"]) => lowestSuccess(responses.map(r => r.status)) ?? "200",
     identifier: (name: string, style: 'camel' | 'pascal' | 'snake') => identifier(name, style, reserved),
     remainingParameters,
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),

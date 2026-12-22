@@ -49,9 +49,18 @@ The core architecture is organized along two axes:
 
 > **Prerequisites**: Node.js 22.5.0+, TypeScript 5.0+, ESM (`"type": "module"`).
 
+micro-contracts は開発時のコード生成に使います。生成したアプリの実行に micro-contracts や ssot-contracts は不要です。生成時には TypeScript を、Go の生成には gofmt も用意してください。
+
+生成先のアプリには使う経路に応じた依存を追加します。
+
+- TypeScript のサーバーは Fastify を使用します。従来の出力で Ajv と ajv-formats を import する場合は両方を追加します。
+- Python は Python 3.11 以上と Starlette、PHP は Slim 4 と PSR-7 実装を使用します。
+- Rust は axum 0.8、serde_json 1、regex 1、form_urlencoded 1 を使用します。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要です。
+- Go は標準ライブラリと生成したパッケージを使用します。
+
 ```bash
 # 1. Install
-npm install --save-dev micro-contracts
+npm install --save-dev micro-contracts typescript
 
 # 2. Initialize module structure
 npx micro-contracts init core --openapi path/to/your/spec.yaml

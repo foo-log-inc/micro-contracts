@@ -92,7 +92,14 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     if (lang === 'go') text = text.replace(/"(input|checks)\//g, '"' + modulePath + '/$1/');
     write(path.join(dir, name), text);
   }
-  for (const f of result.files) emit(f.path, source.readText(f.path));
+  for (const f of result.files) {
+    if (lang === "ts" && f.path.endsWith(".d.ts")) continue;
+    emit(f.path, source.readText(f.path));
+  }
+  if (lang === "ts") {
+    emit("checks/index.d.ts", "export declare const validators: Record<string, (value: unknown) => readonly { code: string; message: string }[]>;\n");
+    emit("input.d.ts", "export declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n");
+  }
   const base = path.join(inputs, lang);
   for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;

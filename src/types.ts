@@ -1438,6 +1438,10 @@ function readBody(
 /** Statuses whose response carries no content (RFC 9110). */
 const NO_CONTENT_STATUSES = new Set([204, 205]);
 
+export function lowestSuccess(codes: string[]): string | undefined {
+  return codes.filter(code => /^2[0-9][0-9]$/.test(code)).sort()[0];
+}
+
 /**
  * The response a successful call returns: the lowest 2xx status code the
  * operation declares, or else its `2XX` range, or else `default` — which
@@ -1450,9 +1454,7 @@ function selectSuccessResponse(
   spec: OpenAPISpec,
   location: string
 ): SuccessResponse {
-  const [lowest] = Object.keys(responses)
-    .filter(code => /^2\d\d$/.test(code))
-    .sort((a, b) => Number(a) - Number(b));
+  const lowest = lowestSuccess(Object.keys(responses));
   const statusCode = lowest ?? ['2XX', 'default'].find(key => key in responses);
   if (statusCode === undefined) {
     throw new Error(

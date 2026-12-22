@@ -466,7 +466,7 @@ export function renderTemplate(
   }
 
   try {
-    return reserved ? template(context, { helpers: presetHelpers(reserved) }) : template(context);
+    return reserved ? template(context, { helpers: { ...presetHelpers(reserved), fastifyPath: toFastifyPath } }) : template(context);
   } catch (error) {
     throw new Error(
       `Cannot render template '${templatePath}' for ${label}: ` +
