@@ -4,7 +4,7 @@ import { compileBehaviors, contractTypes, memorySource, parseYaml, resolve } fro
 import { compositionBindings, compositionTables } from '../contracts/composition/bindings.mjs';
 
 const out = 'src/generated/composition';
-const files = Object.fromEntries(Array.from(fs.globSync('contracts/**/*.yaml'), file => [file, fs.readFileSync(file, 'utf8')]));
+const files = Object.fromEntries(Array.from(fs.globSync('contracts/{common,api,screen,config,composition}/**/*.yaml'), file => [file, fs.readFileSync(file, 'utf8')]));
 const common = 'contracts/common/context.yaml';
 const methods = parseYaml(files[common], common)[0].$defs.MethodV1.enum;
 const source = memorySource({ files, config: { contracts: ['contracts'], instances: compositionBindings(methods) } });
