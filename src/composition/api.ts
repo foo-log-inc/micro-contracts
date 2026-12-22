@@ -1,4 +1,4 @@
-import type { MediaTypeObject, OpenAPISpec, ParameterObject } from '../types.js';
+import type { HttpMethod, OperationObject, ResolvedOperation, MediaTypeObject, OpenAPISpec, ParameterObject } from '../types.js';
 import { resolveOperation } from '../types.js';
 import { operationKey, type ExtensionInfo } from '../generator/overlayProcessor.js';
 import { ApiParameter } from '../generated/composition/micro.parameter@1.0.0.js';
@@ -27,8 +27,6 @@ function content(media: Record<string, MediaTypeObject> = {}): ContentV1 {
 
 /** lint と overlay 適用後の文書を受け取る。適用対象は合成結果だけから引く。 */
 export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: ReadonlyMap<string, ExtensionInfo>): ContextV1 {
-  const routes: ContextV1['routes'] = [];
-  const byService = new Map<string, Set<string>>();
   const overlays: ContextV1['overlays'] = [];
   const byOperation = new Map<string, string[]>();
   for (const [key, info] of extensions ?? []) {
@@ -39,20 +37,32 @@ export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: R
       else byOperation.set(op, [key]);
     }
   }
+  const { routes, services } = collectApiRoutes(spec, ({ path, method, operation: op, service, serviceMethod, resolved }) => {
+    const { defaultId, parameters, requestBody, responses } = resolved;
+    return ApiOperation.project({
+      path, verb: method, id: op.operationId, fallback: defaultId, service, method: serviceMethod,
+      published: op['x-micro-contracts-published'], parameters: parameters.map(parameter),
+      required: requestBody?.required, body: requestBody && content(requestBody.content),
+      responses: Object.entries(responses).map(([status, response]) => ({ status, media: content(response.content) })),
+      overlays: byOperation.get(operationKey(path, method)) ?? [],
+    }) as RouteV1;
+  });
+  return { ...commonContext(spec, moduleName), routes, services, overlays };
+}
+
+/** 既存テンプレートと preset で対象操作・引数の解決・service の順序を共有する。 */
+export function collectApiRoutes<T>(spec: OpenAPISpec, project: (route: {
+  path: string; method: HttpMethod; operation: OperationObject; service: string; serviceMethod: string; resolved: ResolvedOperation;
+}) => T) {
+  const routes: T[] = [];
+  const byService = new Map<string, Set<string>>();
   for (const [path, item] of Object.entries(spec.paths)) {
     for (const method of methods) {
       const op = item[method];
       const service = op?.['x-micro-contracts-service'];
       const serviceMethod = op?.['x-micro-contracts-method'];
       if (!op || !service || !serviceMethod) continue;
-      const { defaultId, parameters, requestBody, responses } = resolveOperation(spec, path, method);
-      routes.push(ApiOperation.project({
-        path, verb: method, id: op.operationId, fallback: defaultId, service, method: serviceMethod,
-        published: op['x-micro-contracts-published'], parameters: parameters.map(parameter),
-        required: requestBody?.required, body: requestBody && content(requestBody.content),
-        responses: Object.entries(responses).map(([status, response]) => ({ status, media: content(response.content) })),
-        overlays: byOperation.get(operationKey(path, method)) ?? [],
-      }) as RouteV1);
+      routes.push(project({ path, method, operation: op, service, serviceMethod, resolved: resolveOperation(spec, path, method) }));
       const group = byService.get(service);
       if (group) group.add(serviceMethod);
       else byService.set(service, new Set([serviceMethod]));
@@ -60,5 +70,5 @@ export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: R
   }
   const services = Array.from(byService, ([name, values]) => ({ name, methods: [...values] }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { ...commonContext(spec, moduleName), routes, services, overlays };
+  return { routes, services };
 }

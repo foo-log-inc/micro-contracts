@@ -37,6 +37,8 @@ export function projectScreen(spec: OpenAPISpec, moduleName: string): ScreenCont
   for (const [route, item] of Object.entries(spec.paths)) {
     const op = item.get;
     if (!op?.['x-screen-id']) continue;
+    const params = pathParams(route);
+    const screenEvent = event(op['x-event'], true, params);
     const { responses, success } = resolveOperation(spec, route, 'get');
     const schema = success.statusCode === '200' && success.body?.kind === 'json' ? success.body.schema : undefined;
     const links: ScreenOperation['links'] = [];
@@ -54,13 +56,12 @@ export function projectScreen(spec: OpenAPISpec, moduleName: string): ScreenCont
       mutations.push({ method, id: action.operationId, summary: action.summary,
         schema: body && isReference(body) ? getRefName(body.$ref) : undefined, event: event(action['x-event']) });
     }
-    const params = pathParams(route);
     screens.push(ScreenOperation.project({
       path: route, id: op['x-screen-id'], constant: op['x-screen-const'], name: op['x-screen-name'],
       operationId: op.operationId, back: op['x-back-navigation'], viewModel: op['x-view-model'],
       responseModel: schema && isReference(schema) ? getRefName(schema.$ref) : '',
       requirements: (op.security ?? spec.security ?? []).map(entry => Object.keys(entry).length > 0),
-      params, event: event(op['x-event'], true, params), legacy: op['x-events'], links, mutations,
+      params, event: screenEvent, legacy: op['x-events'] || [], links, mutations,
       interactions: (op['x-interactions'] ?? []).map(({ name, description, 'x-event': raw, ...extras }) =>
         ({ name, description, event: event(raw), extras })),
     }) as ScreenV1);

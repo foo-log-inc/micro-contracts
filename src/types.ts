@@ -1,3 +1,5 @@
+import type { ApiExtensions, ScreenExtensions, InlineEventRaw } from "./generated/composition/types.js";
+export type { ScreenEventDefinition, InlineEventRaw, InteractionDefinitionRaw } from "./generated/composition/types.js";
 import { configKeys as CONFIG_KEYS } from "./generated/composition/tables.js";
 /**
  * OpenAPI specification types for code generation
@@ -46,7 +48,7 @@ export interface PathItem {
 /** The keys of a path item that hold an operation. */
 export type HttpMethod = Exclude<keyof PathItem, 'parameters'>;
 
-export interface OperationObject {
+export interface OperationObject extends ApiExtensions, ScreenExtensions {
   operationId?: string;
   summary?: string;
   description?: string;
@@ -55,61 +57,13 @@ export interface OperationObject {
   requestBody?: RequestBodyObject | ReferenceObject;
   responses: Record<string, ResponseObject | ReferenceObject>;
   security?: Array<Record<string, string[]>>;
-  // Custom extensions (canonical names)
-  'x-micro-contracts-service'?: string;
-  'x-micro-contracts-method'?: string;
-  'x-micro-contracts-published'?: boolean;  // Include in contract-published (default: false)
-  'x-micro-contracts-non-exportable'?: boolean;  // Must not be reachable from a published endpoint
-  'x-micro-contracts-depend-on'?: string[];  // Operation-level dependencies
   // Security extensions
   'x-auth'?: 'required' | 'optional' | 'none';
   'x-authz'?: string[];
   'x-middleware'?: string[];
-  // Screen spec extensions
-  'x-screen-const'?: string;
-  'x-screen-id'?: string;
-  'x-screen-name'?: string;
-  'x-back-navigation'?: boolean;
-  /** @deprecated Use inline x-event instead. Will be removed in v0.15. */
-  'x-events'?: ScreenEventDefinition[];
-  'x-event'?: string | InlineEventRaw;
-  'x-interactions'?: InteractionDefinitionRaw[];
-  'x-view-model'?: string;
-  'x-view-props'?: string;
 }
 
-/**
- * The `x-micro-contracts-*` operation extensions above, as a runtime list.
- *
- * The namespace belongs to this tool, so a key in it that nothing reads is a
- * typo or an invented setting — see the overlay processor, which rejects one
- * rather than merging it into every operation and generating nothing.
- */
-export const MICRO_CONTRACTS_OPERATION_EXTENSIONS: readonly string[] = [
-  'x-micro-contracts-service',
-  'x-micro-contracts-method',
-  'x-micro-contracts-published',
-  'x-micro-contracts-non-exportable',
-  'x-micro-contracts-depend-on',
-];
-
-/**
- * Screen analytics event definition (used in x-events)
- * @deprecated Use InlineEventDefinition with inline x-event instead
- */
-export interface ScreenEventDefinition {
-  /** Event name (e.g., 'home_view') */
-  name: string;
-  /** Event type (e.g., 'screen_view', 'user_action') */
-  type: string;
-  /**
-   * Generated method name (e.g., 'trackView')
-   * @deprecated Will be removed in v0.15
-   */
-  method?: string;
-  /** Event parameters with their types */
-  params?: Record<string, string>;
-}
+export { operationExtensions as MICRO_CONTRACTS_OPERATION_EXTENSIONS } from "./generated/composition/tables.js";
 
 /**
  * Inline event declaration (placed on get, links, actions, interactions).
@@ -122,26 +76,6 @@ export interface InlineEventDefinition {
   type: string;
   /** Event parameters (auto-derived for get/links, or explicit) */
   params?: Record<string, string>;
-}
-
-/**
- * Raw x-event value as it appears in OpenAPI YAML ($ref not yet resolved).
- */
-export type InlineEventRaw =
-  | string
-  | { name: string; type?: string; params?: Record<string, string> }
-  | { $ref: string };
-
-/**
- * Raw x-interactions entry as it appears in OpenAPI YAML.
- * `name` is required. All other fields are optional.
- * Projects may add custom fields which are passed through to templates.
- */
-export interface InteractionDefinitionRaw {
-  name: string;
-  description?: string;
-  'x-event'?: string | InlineEventRaw;
-  [key: string]: unknown;
 }
 
 export interface ParameterObject {
@@ -172,7 +106,7 @@ export interface ResponseObject {
 export interface LinkObject {
   operationId?: string;
   description?: string;
-  'x-event'?: string | InlineEventRaw;
+  'x-event'?: InlineEventRaw;
 }
 
 export interface MediaTypeObject {
