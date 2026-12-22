@@ -19,6 +19,14 @@ export type ContextV1 = {
   }[];
 };
 
+export interface ApiExtensions {
+  "x-micro-contracts-service"?: string;
+  "x-micro-contracts-method"?: string;
+  "x-micro-contracts-published"?: boolean;
+  "x-micro-contracts-non-exportable"?: boolean;
+  "x-micro-contracts-depend-on"?: string[];
+}
+
 export interface CommonContextV1 {
   contextVersion: 1;
   moduleName: string;
@@ -136,6 +144,18 @@ export type ScreenContextV1 = {
   screens: ScreenV1[];
 };
 
+export interface ScreenExtensions {
+  "x-screen-id"?: string;
+  "x-screen-const"?: string;
+  "x-screen-name"?: string;
+  "x-back-navigation"?: boolean;
+  "x-view-model"?: string;
+  "x-view-props"?: string;
+  "x-events"?: ScreenEventDefinition[];
+  "x-event"?: InlineEventRaw;
+  "x-interactions"?: InteractionDefinitionRaw[];
+}
+
 export interface ScreenOperation {
   path: string;
   id: string;
@@ -184,6 +204,23 @@ export interface EventV1 {
   params?: {
     [key: string]: string;
   };
+}
+
+export type InlineEventRaw = string | {
+  name: string;
+  type?: string;
+  params?: {
+    [key: string]: string;
+  };
+} | {
+  $ref: string;
+};
+
+export interface InteractionDefinitionRaw {
+  name: string;
+  description?: string;
+  "x-event"?: InlineEventRaw;
+  [key: string]: unknown;
 }
 
 export interface MediaV1 {
@@ -238,6 +275,15 @@ export interface RouteV1 {
 }
 
 export type SchemaV1 = Record<string, unknown>;
+
+export interface ScreenEventDefinition {
+  name: string;
+  type: string;
+  method?: string;
+  params?: {
+    [key: string]: string;
+  };
+}
 
 export interface ScreenV1 {
   route: string;
