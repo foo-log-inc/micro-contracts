@@ -1,3 +1,5 @@
+#[path = "../../leaves/rust/suffix.rs"]
+mod suffix;
 #[path = "../../leaves/rust/http.rs"]
 mod http;
 
@@ -11,7 +13,7 @@ use tower::ServiceExt;
 
 #[tokio::test]
 async fn axum_request_response() {
-    let app = http::router(&[("post", "/items/{id}:activate", 0)],
+    let app = suffix::router(&[("post", "/items/{id}:activate", 0)],
         |_, path, req| async move {
             assert_eq!(path["id"], "1");
             assert_eq!(http::cookie(&req, "sid"), Some(json!("a=b")));
@@ -21,7 +23,7 @@ async fn axum_request_response() {
             assert_eq!(http::query(&req, "absent"), None);
             http::response(StatusCode::OK, http::json_body(req).await.unwrap())
         },
-    ).unwrap();
+    );
     let req = Request::post("/items/1:activate?q=a+b&q=c%2Bd&empty=")
         .header("Cookie", "other=1; sid=a=b")
         .header("X-Tenant", "2")
@@ -42,22 +44,53 @@ async fn empty_and_invalid_bodies() {
 
 #[tokio::test]
 async fn overlapping_paths() {
-    let app = http::router(&[
-        ("get", "/users/{id}/posts", 0),
-        ("get", "/users/me/{tab}", 1),
+    let routes = [
+        ("get", "/users/me/{tab}", 0),
+        ("get", "/users/{id}/posts", 1),
         ("get", "/admin/{page}", 2),
         ("get", "/{org}/settings", 3),
-    ], |index, path, _| async move {
+        ("post", "/items/{id}:activate", 4),
+    ];
+    let dispatch = |index: usize, path, req: Request| async move {
+        if matches!(index, 0 | 2) && http::cookie(&req, "sid") != Some(json!("ok")) {
+            return http::response(StatusCode::UNAUTHORIZED, None);
+        }
         http::response(StatusCode::OK, Some(json!([index, path])))
-    }).unwrap();
-    for (url, expected) in [
-        ("/users/me/posts", json!([1, {"tab": "posts"}])),
-        ("/users/a%2Fb/posts", json!([0, {"id": "a/b"}])),
-        ("/admin/settings", json!([2, {"page": "settings"}])),
-        ("/acme/settings", json!([3, {"org": "acme"}])),
-    ] {
-        let res = app.clone().oneshot(Request::get(url).body(Body::empty()).unwrap()).await.unwrap();
-        let bytes = to_bytes(res.into_body(), 128).await.unwrap();
-        assert_eq!(serde_json::from_slice::<serde_json::Value>(&bytes).unwrap(), expected);
+    };
+    for app in [http::router(&routes[..4], dispatch), suffix::router(&routes, dispatch)] {
+        for (url, expected, protected) in [
+            ("/users/me/posts", json!([0, {"tab": "posts"}]), true),
+            ("/users/a%2Fb/posts", json!([1, {"id": "a/b"}]), false),
+            ("/admin/settings", json!([2, {"page": "settings"}]), true),
+            ("/acme/settings", json!([3, {"org": "acme"}]), false),
+        ] {
+            for sid in ["ok", "deny"] {
+                let req = Request::get(url).header("Cookie", format!("sid={sid}")).body(Body::empty()).unwrap();
+                let res = app.clone().oneshot(req).await.unwrap();
+                if protected && sid == "deny" {
+                    assert_eq!(res.status(), 401);
+                } else {
+                    assert_eq!(res.status(), 200);
+                    let bytes = to_bytes(res.into_body(), 128).await.unwrap();
+                    assert_eq!(serde_json::from_slice::<serde_json::Value>(&bytes).unwrap(), expected);
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn unknown_path_and_wrong_method() {
+    let paths = [("get", "/users/{id}/posts", 0), ("post", "/items/{id}:activate", 1)];
+    let unexpected = |_, _, _| async { panic!("未登録の操作が実行された") };
+    for app in [http::router(&paths[..1], unexpected), suffix::router(&paths, unexpected)] {
+        for (url, status) in [("/unknown", 404), ("/users/u1/posts", 405)] {
+            let req = Request::post(url).body(Body::empty()).unwrap();
+            let res = app.clone().oneshot(req).await.unwrap();
+            assert_eq!(res.status(), status);
+            if status == 405 {
+                assert_eq!(res.headers()["allow"], "GET,HEAD");
+            }
+        }
     }
 }

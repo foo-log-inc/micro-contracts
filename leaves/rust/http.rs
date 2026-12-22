@@ -49,36 +49,28 @@ pub fn response(status: StatusCode, body: Option<Value>) -> Response {
     }
 }
 
-// axum 0.8 内蔵の matchit 0.8 は /items/{id}:activate を登録できない。
-// 末尾にリテラルを持つ経路も同じ木で選び、操作と path 引数をまとめて渡す。
-pub fn router<F, Fut>(
-    routes: &[(&str, &str, usize)], dispatch: F,
-) -> Result<axum::Router, matchit::InsertError>
+pub fn method(name: &str) -> axum::routing::MethodFilter {
+    use axum::routing::MethodFilter as M;
+    match name {
+        "get" => M::GET,
+        "post" => M::POST,
+        "put" => M::PUT,
+        "patch" => M::PATCH,
+        "delete" => M::DELETE,
+        _ => unreachable!(),
+    }
+}
+
+pub fn router<F, Fut>(routes: &[(&str, &str, usize)], dispatch: F) -> axum::Router
 where
     F: Fn(usize, Value, Request) -> Fut + Clone + Send + Sync + 'static,
     Fut: std::future::Future<Output = Response> + Send,
 {
-    let mut paths = matchit::Router::new();
-    for &(method, path, priority) in routes {
-        paths.insert(format!("/{}{path}", method.to_ascii_uppercase()), priority)?;
-    }
-    let paths = std::sync::Arc::new(paths);
-    Ok(axum::Router::new().fallback(move |req: Request| {
-        let dispatch = dispatch.clone();
-        let paths = paths.clone();
-        async move {
-            let key = format!("/{}{}", req.method(), req.uri().path());
-            let Ok(found) = paths.at(&key) else {
-                return StatusCode::NOT_FOUND.into_response();
-            };
-            let mut params = serde_json::Map::new();
-            for (name, value) in found.params.iter() {
-                let Ok(decoded) = percent_encoding::percent_decode_str(value).decode_utf8() else {
-                    return StatusCode::BAD_REQUEST.into_response();
-                };
-                params.insert(name.into(), Value::String(decoded.into_owned()));
-            }
-            dispatch(*found.value, Value::Object(params), req).await
-        }
-    }))
+    use axum::{extract::Path, routing::on};
+    routes.iter().fold(axum::Router::new(), |app, &(verb, path, id)| {
+        let call = dispatch.clone();
+        app.route(path, on(method(verb), move |Path(params): Path<serde_json::Map<String, Value>>, req: Request| {
+            call(id, Value::Object(params), req)
+        }))
+    })
 }
