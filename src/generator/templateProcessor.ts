@@ -8,6 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import Handlebars from 'handlebars';
+import { overlaySchema } from './schemaGenerator.js';
 import type { OpenAPISpec, ParameterObject, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
 import { operationKey, overlayTypeName } from './overlayProcessor.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
@@ -134,6 +135,7 @@ export interface ScreenInteraction {
 
 interface UniqueOverlayContext {
   name: string;
+  schema?: object;
   params: ExtensionParameterContext[];
 }
 
@@ -324,6 +326,10 @@ export function buildTemplateContext(
 
   // Extract unique overlays with their parameters (deduplicated)
   const uniqueOverlays = extractUniqueOverlays(routes);
+  for (const overlay of uniqueOverlays) {
+    const params = extensionInfo.find(info => info.name === overlay.name)?.injectedParameters;
+    if (params?.length) overlay.schema = overlaySchema(params, spec);
+  }
 
   // Extract screen contexts when screen mode is enabled
   const screens = options.screen ? extractScreens(spec) : [];
@@ -348,7 +354,7 @@ export function buildTemplateContext(
     streams: routes.some(r => r.stream),
     forms: routes.some(r => r.form),
     hasQueryParams: routes.some(r => r.queryParams.length > 0),
-    validatesInRoute: routes.some(r => r.parameterSchemas.cookie || r.form || r.requestBody?.required === false),
+    validatesInRoute: extensionInfo.length > 0 || routes.some(r => r.parameterSchemas.cookie || r.form || r.requestBody?.required === false),
     screens,
   };
 }
@@ -503,10 +509,18 @@ function toFastifyPath(apiPath: string): { path: string; aliases?: Array<{ name:
 
 /** The path of a request, as the text of a template literal: each parameter one encoded segment, read from `object` */
 function toUrlPattern(apiPath: string, object: string): string {
-  return pathParts(apiPath).map((part, index) => index % 2 === 0
-    ? part.replace(/[`\\]|\$\{/g, '\\$&')
-    : `\${encodeURIComponent(String(${propertyAccess(object, part)}))}`
-  ).join('');
+  return apiPath.split('/').map(segment => {
+    const parts = pathParts(segment);
+    const pattern = parts.map((part, index) => index % 2 === 0
+      ? part.replace(/[`\\]|\$\{/g, '\\$&')
+      : `\${encodeURIComponent(String(${propertyAccess(object, part)}))}`
+    ).join('');
+    // 固定部分がドット以外の文字を含む区間は、値にかかわらず正規化されない。
+    const fixed = parts.filter((_, i) => i % 2 === 0).join('');
+    if (parts.length === 1 || !/^(?:\.|%2e){0,2}$/i.test(fixed)) return pattern;
+    const label = literalType('Path parameter ' + parts.filter((_, i) => i % 2 === 1).join(', ') + ': ');
+    return `\${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error(${label} + JSON.stringify(value) + ' would change the URL path'); return value; })(\`${pattern}\`)}`;
+  }).join('/');
 }
 
 /** A property of an object, in TypeScript: `input.id`, or `input['user-id']` for a name that is no identifier */
@@ -986,7 +1000,7 @@ Handlebars.registerHelper('or', function(...args) {
 Handlebars.registerHelper('length', (arr) => arr?.length || 0);
 Handlebars.registerHelper('first', (arr) => arr?.[0]);
 Handlebars.registerHelper('last', (arr) => arr?.[arr?.length - 1]);
-Handlebars.registerHelper('join', (arr, sep) => arr?.join(sep) || '');
+Handlebars.registerHelper('join', (arr, sep) => arr?.join(typeof sep === 'string' ? sep : ', ') || '');
 Handlebars.registerHelper('includes', (arr, val) => arr?.includes(val));
 Handlebars.registerHelper('keys', (obj) => Object.keys(obj || {}));
 Handlebars.registerHelper('values', (obj) => Object.values(obj || {}));
@@ -1001,13 +1015,13 @@ Handlebars.registerHelper('property', (object: string, name: string) => property
 Handlebars.registerHelper('uppercase', (str) => str?.toUpperCase());
 Handlebars.registerHelper('lowercase', (str) => str?.toLowerCase());
 Handlebars.registerHelper('capitalize', (str) => str?.charAt(0).toUpperCase() + str?.slice(1));
-Handlebars.registerHelper('camelCase', (str: string) => {
-  return str?.replace(/[-_]([a-z])/g, (_match: string, c: string) => c.toUpperCase());
-});
-Handlebars.registerHelper('pascalCase', (str: string) => {
-  const camel = str?.replace(/[-_]([a-z])/g, (_match: string, c: string) => c.toUpperCase());
-  return camel?.charAt(0).toUpperCase() + camel?.slice(1);
-});
+function joinedName(value: string, upper: boolean): string {
+  const name = (value ?? '').replace(/[._-]+([^._-]?)/g, (_, next: string) => next.toUpperCase());
+  const first = name.charAt(0);
+  return (upper ? first.toUpperCase() : first.toLowerCase()) + name.slice(1);
+}
+Handlebars.registerHelper('camelCase', (name: string) => joinedName(name, false));
+Handlebars.registerHelper('pascalCase', (name: string) => joinedName(name, true));
 Handlebars.registerHelper('kebabCase', (str) => {
   return str?.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 });

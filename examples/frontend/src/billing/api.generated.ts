@@ -120,7 +120,7 @@ export const billingApi = {
    * @published
    */
   async getInvoiceById(input: Billing_getInvoiceByIdInput): Promise<Invoice> {
-    const url = `${BASE_URL}/api/billing/invoices/${encodeURIComponent(String(input.id))}`;
+    const url = `${BASE_URL}/api/billing/invoices/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}`;
     const res = await fetch(url);
     return handleResponse<Invoice>(res);
   },
@@ -131,7 +131,7 @@ export const billingApi = {
    
    */
   async *watchInvoice(input: Billing_watchInvoiceInput): AsyncGenerator<InvoiceEvent> {
-    const url = `${BASE_URL}/api/billing/invoices/${encodeURIComponent(String(input.id))}/events`;
+    const url = `${BASE_URL}/api/billing/invoices/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}/events`;
     const res = await fetch(url);
     if (!res.ok) await handleResponse<void>(res);
     yield* decodeStream<InvoiceEvent>('sse', bodyText(res));
@@ -143,7 +143,7 @@ export const billingApi = {
    * @published
    */
   async payInvoice(input: Billing_payInvoiceInput): Promise<PaymentResult> {
-    const url = `${BASE_URL}/api/billing/invoices/${encodeURIComponent(String(input.id))}/pay`;
+    const url = `${BASE_URL}/api/billing/invoices/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}/pay`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

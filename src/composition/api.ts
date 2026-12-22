@@ -32,7 +32,7 @@ export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: R
   const overlays: ContextV1['overlays'] = [];
   const byOperation = new Map<string, string[]>();
   for (const [key, info] of extensions ?? []) {
-    overlays.push({ key, name: info.name, parameters: info.injectedParameters.map(parameter) });
+    overlays.push({ key, name: info.name, parameters: (info.parametersByLocation ?? info.injectedParameters).map(parameter) });
     for (const op of info.appliesTo) {
       const keys = byOperation.get(op);
       if (keys) keys.push(key);
