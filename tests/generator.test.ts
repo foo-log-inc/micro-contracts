@@ -444,14 +444,13 @@ actions:
       const adapterPath = path.join(tmpDir, 'server/src/core/overlayAdapter.generated.ts');
       expect(fs.existsSync(adapterPath)).toBe(true);
       const adapterContent = fs.readFileSync(adapterPath, 'utf-8');
-      expect(adapterContent).toContain("'getUsers': ['auth']");
       expect(adapterContent).toContain("getHeader(req, 'Authorization')");
 
       const routesContent = fs.readFileSync(
         path.join(tmpDir, 'server/src/core/routes.generated.ts'),
         'utf-8'
       );
-      expect(routesContent).toContain("runOverlays('getUsers', handlers, toHttpRequest(req, cookies))");
+      expect(routesContent).toContain("runOverlays('getUsers', ['auth'], handlers, toHttpRequest(req, cookies))");
     });
 
     it('should filter to specific modules', async () => {

@@ -1,6 +1,6 @@
 /**
  * Auto-generated HTTP Client from OpenAPI specification
- * Generated from: {{title}} v{{version}}
+ * Generated from: {{comment title}} v{{comment version}}
  * 
  * DO NOT EDIT MANUALLY
  * 
@@ -26,7 +26,7 @@ import { decodeStream } from '{{contractPackage}}/streams';
 
 // BASE_URL derived from OpenAPI servers[0].url: {{baseUrl}}
 // Can be overridden via environment variable (Vite: VITE_API_BASE_URL)
-const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '{{baseUrl}}';
+const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || {{literal baseUrl}};
 
 /**
  * Handle HTTP response with typed error handling
@@ -46,6 +46,15 @@ async function handleResponse<T>(res: Response): Promise<T> {
   }
   return res.json();
 }
+{{#if hasQueryParams}}
+
+/** Add a query parameter: a list as one entry per item, and nothing for one that is not given */
+function addQuery(searchParams: URLSearchParams, name: string, value: unknown): void {
+  for (const item of Array.isArray(value) ? value : [value]) {
+    if (item !== undefined) searchParams.append(name, String(item));
+  }
+}
+{{/if}}
 {{#if streams}}
 
 /** The text of a response body in order; reading stopped early cancels the body */
@@ -91,7 +100,7 @@ export const {{key}}Api = {
 {{#each ../routes}}
 {{#if (eq service ../name)}}
   /**
-   * {{httpMethod}} {{path}}
+   * {{httpMethod}} {{comment path}}
    {{#if summary}}* {{comment summary}}{{/if}}
    {{#if isPublished}}* @published{{/if}}
    */
@@ -99,23 +108,26 @@ export const {{key}}Api = {
 {{#if queryParams.length}}
     const searchParams = new URLSearchParams();
 {{#each queryParams}}
-    if (input.{{name}} !== undefined) searchParams.set('{{name}}', String(input.{{name}}));
+    addQuery(searchParams, {{literal name}}, {{property "input" name}}{{#unless explode}} && String({{property "input" name}}){{/unless}});
 {{/each}}
 {{/if}}
-{{#if pathParams.length}}
     const url = `${BASE_URL}{{clientUrlPatternInput}}`{{#if queryParams.length}} + (searchParams.toString() ? '?' + searchParams : ''){{/if}};
-{{else}}
-    const url = `${BASE_URL}{{path}}`{{#if queryParams.length}} + (searchParams.toString() ? '?' + searchParams : ''){{/if}};
-{{/if}}
 {{#if (eq httpMethod "GET")}}
     const res = await fetch(url);
 {{else if form}}
-    const res = await fetch(url, { method: '{{httpMethod}}', body: formBody(input.data) });
+    const res = await fetch(url, { method: '{{httpMethod}}', body: {{#unless form.required}}input.data && {{/unless}}formBody(input.data) });
 {{else if requestType}}
     const res = await fetch(url, {
       method: '{{httpMethod}}',
+{{#if requestBody.required}}
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input.data),
+{{else}}
+      ...(input.data !== undefined && {
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input.data),
+      }),
+{{/if}}
     });
 {{else}}
     const res = await fetch(url, { method: '{{httpMethod}}' });

@@ -395,8 +395,8 @@ generated:
     });
 
     it('init writes a spec that generate reads as it reads the one init was given', () => {
-      // generate reads specs with js-yaml's default schema: a quoted date stays
-      // text, an unquoted one is a date, and a merge key merges.
+      // A date is the string it is written as, quoted or not — by any YAML reader once
+      // init has written it — and a merge key merges.
       const source = [
         'openapi: 3.0.0',
         'info: {title: T, version: 1.0.0}',
@@ -421,7 +421,7 @@ generated:
       expect(runCli('init core --openapi my-spec.yaml').exitCode).toBe(0);
 
       const written = fs.readFileSync(path.join(tempDir, 'spec/core/openapi/core.yaml'), 'utf-8');
-      expect(yaml.load(written)).toEqual(yaml.load(source));
+      expect(yaml.load(written)).toEqual(yaml.load(source.replace('example: 2024-01-01}', 'example: "2024-01-01"}')));
     });
 
     it('runs the quick start with --lambda end to end, generating the Lambda handler as the server', () => {

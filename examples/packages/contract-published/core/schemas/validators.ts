@@ -47,9 +47,6 @@ export const User = {
       "updatedAt": {
         "type": "string",
         "format": "date-time"
-      },
-      "internalNotes": {
-        "type": "string"
       }
     }
   } as const;

@@ -54,7 +54,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('getInvoices', handlers, toHttpRequest(req, cookies));
+    const result = await runOverlays('getInvoices', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
     if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_getInvoicesInput = {
@@ -76,7 +76,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('createInvoice', handlers, toHttpRequest(req, cookies));
+    const result = await runOverlays('createInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
     if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_createInvoiceInput = {
@@ -95,7 +95,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('getInvoiceById', handlers, toHttpRequest(req, cookies));
+    const result = await runOverlays('getInvoiceById', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
     if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_getInvoiceByIdInput = {
@@ -114,7 +114,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('watchInvoice', handlers, toHttpRequest(req, cookies));
+    const result = await runOverlays('watchInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
     if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_watchInvoiceInput = {
@@ -137,7 +137,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('payInvoice', handlers, toHttpRequest(req, cookies));
+    const result = await runOverlays('payInvoice', ['requireAuth', 'tenantIsolation', 'validatePaymentMethod'], handlers, toHttpRequest(req, cookies));
     if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Billing_payInvoiceInput = {

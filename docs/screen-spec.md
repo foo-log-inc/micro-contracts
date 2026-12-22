@@ -285,7 +285,7 @@ interface ScreenContext {
   supportsBack: boolean;                 // false
   viewModelSchema: string;               // 'HomePageViewModel'
   links: ScreenLink[];                   // forward navigation targets
-  requiresAuth: boolean;                 // true
+  requiresAuth: boolean;                 // true: its security, or else the document's, admits no anonymous request
   pathParams: string[];                  // ['yearMonth'] for /calendar/{yearMonth}
 
   // Inline x-event (v0.14+)

@@ -18,6 +18,7 @@ import type {
 import {
   isMultiModuleConfig,
   resolveModuleConfig,
+  selectModules,
   validateConfigKeys,
   resolveOperation,
 } from '../types.js';
@@ -32,6 +33,7 @@ import {
   type OverlayResult,
 } from './overlayProcessor.js';
 import { loadOpenAPISpec } from './specLoader.js';
+import { splitDirections } from './directions.js';
 import {
   buildTemplateContext,
   renderTemplate,
@@ -214,19 +216,10 @@ async function generateMultiModule(
   config: MultiModuleConfig,
   options: GenerateOptions
 ): Promise<void> {
-  const moduleFilter = parseListOption(options.modules);
   const moduleNames = Object.keys(config.modules);
-  
-  // Filter modules if specified
-  const targetModules = moduleFilter 
-    ? moduleNames.filter(m => moduleFilter.includes(m))
-    : moduleNames;
-  
+  const targetModules = selectModules(config, parseListOption(options.modules)).map(([name]) => name);
+
   if (targetModules.length === 0) {
-    if (moduleFilter) {
-      console.error(`No matching modules found. Available: ${moduleNames.join(', ')}`);
-      process.exit(1);
-    }
     console.log('No modules defined in config.');
     return;
   }
@@ -266,10 +259,6 @@ async function generateModule(
   // Load OpenAPI spec
   const openapiPath = path.resolve(config.openapi);
   console.log(`Loading OpenAPI spec from: ${openapiPath}`);
-  
-  if (!fs.existsSync(openapiPath)) {
-    throw new Error(`OpenAPI spec not found: ${openapiPath}`);
-  }
   
   let spec = loadOpenAPISpec(openapiPath);
   console.log(`  Title: ${spec.info.title}`);
@@ -324,10 +313,14 @@ async function generateModule(
 
   // Generate contract package
   if (generateAll || options.contractsOnly) {
+    const hasPublic = hasPublicEndpoints(spec);
+    // Before anything is written: a config may give both packages one directory
+    if (!hasPublic) removePublishedContract(config);
+
     await generateContractPackage(spec, config, false, overlayResult);
     
     // Generate public contract if there are public endpoints
-    if (hasPublicEndpoints(spec)) {
+    if (hasPublic) {
       await generateContractPackage(spec, config, true, overlayResult);
     }
     
@@ -383,6 +376,36 @@ function someOperation(spec: OpenAPISpec, test: (resolved: ResolvedOperation) =>
 }
 
 /**
+ * Remove the published contract an earlier run generated for a module that no
+ * longer publishes an operation: left in place it would go on publishing them.
+ *
+ * Only the files generateContractPackage writes are removed, and only when the
+ * document among them names this module's spec as its source: several modules
+ * may share a directory, and a person may keep files of their own there.
+ */
+function removePublishedContract(config: ResolvedModuleConfig): void {
+  const dir = config.contractPublicOutput;
+  const document = path.join(dir, 'docs', 'openapi.generated.yaml');
+  if (!fs.existsSync(document)) return;
+  if (!fs.readFileSync(document, 'utf-8').split('\n').includes(`# Source: ${config.openapi}`)) return;
+
+  const services = path.join(dir, 'services');
+  const files = [
+    ...['index.ts', 'services/index.ts', 'schemas/types.ts', 'schemas/validators.ts', 'schemas/index.ts',
+      'errors/index.ts', 'http/index.ts', 'streams/index.ts', 'forms/index.ts'].map(file => path.join(dir, file)),
+    ...(fs.existsSync(services) ? fs.readdirSync(services) : [])
+      .filter(file => file.endsWith('ServiceApi.ts')).map(file => path.join(services, file)),
+    document,
+  ].filter(file => fs.existsSync(file));
+
+  console.log(`\nRemoving the published contract (no published operation)...`);
+  for (const file of files) {
+    fs.unlinkSync(file);
+    console.log(`    Removed: ${file}`);
+  }
+}
+
+/**
  * Generate contract package
  */
 async function generateContractPackage(
@@ -397,10 +420,12 @@ async function generateContractPackage(
   console.log(`\nGenerating ${label} package...`);
   
   // For public contract, use filtered spec
-  const targetSpec = publicOnly ? filterPublicSpec(spec) : spec;
+  const document = publicOnly ? filterPublicSpec(spec) : spec;
+  const targetSpec = splitDirections(document);
 
   // Note: We no longer delete files before generating to enable change detection.
-  // Orphaned files from removed services/schemas should be manually cleaned up.
+  // Orphaned files from removed services/schemas should be manually cleaned up; a published
+  // contract no operation is left in is removed (removePublishedContract).
   
   // Generate service interfaces
   console.log(`  Generating service interfaces...`);
@@ -496,7 +521,7 @@ ${hasEndpoints ? "export * from './http/index.js';\n" : ''}${hasOverlays ? "expo
 # Regenerate: micro-contracts generate
 ${publicOnly ? '# Filtered for public endpoints only\n' : ''}
 `;
-  const yamlContent = specHeader + yaml.dump(targetSpec, { lineWidth: -1 });
+  const yamlContent = specHeader + yaml.dump(document, { lineWidth: -1 });
   writeAndLog(path.join(docsDir, 'openapi.generated.yaml'), yamlContent);
 }
 
@@ -527,6 +552,7 @@ async function generateFromOutputs(
 
   const patterns = parseListOption(options.outputs);
   const hasPublic = hasPublicEndpoints(spec);
+  const formsSpec = splitDirections(spec);
   let selected = 0;
 
   for (const output of config.outputs) {
@@ -567,7 +593,7 @@ async function generateFromOutputs(
 
     // An output under hasPublicEndpoints exists for the published contract, and
     // is rendered over what that contract carries: its operations and schemas.
-    const renderedSpec = output.condition === 'hasPublicEndpoints' ? filterPublicSpec(spec) : spec;
+    const renderedSpec = output.condition === 'hasPublicEndpoints' ? splitDirections(filterPublicSpec(spec)) : formsSpec;
     const templateContext = buildTemplateContext(renderedSpec, config.name, {
       servicesPath: expandPlaceholder(output.config?.servicesPath as string | undefined, `fastify.services.${config.name}`),
       contractPackage: expandPlaceholder(output.config?.contractPackage as string | undefined, `@project/contract/${config.name}`),
@@ -584,7 +610,7 @@ async function generateFromOutputs(
 
     // Failures propagate: a template that cannot be found, parsed or rendered
     // leaves the previous generated file in place, so the run must not succeed.
-    const content = renderTemplate(output.template, extendedContext, `output '${output.id}'`);
+    const content = renderTemplate(output.template, extendedContext, `output '${output.id}'`, output.output);
 
     // Write output file (only if content changed)
     writeAndLog(output.output, content);
@@ -676,6 +702,7 @@ function declaredDependencyTypes(
   target: ResolvedModuleConfig
 ): string[] {
   const targetSpec = loadOpenAPISpec(path.resolve(target.openapi));
+  const formsSpec = splitDirections(targetSpec);
   const names = new Set<string>();
 
   for (const dep of deps) {
@@ -700,7 +727,8 @@ function declaredDependencyTypes(
     }
 
     const resolved = resolveOperation(targetSpec, apiPath, method);
-    const typeNames = operationTypeNames(operation, resolved);
+    const forms = resolveOperation(formsSpec, apiPath, method);
+    const typeNames = operationTypeNames(operation, forms);
     names.add(typeNames.input);
     if (typeNames.params) names.add(typeNames.params);
     if (typeNames.body) names.add(typeNames.body);
@@ -710,8 +738,11 @@ function declaredDependencyTypes(
     for (const { type } of typeNames.otherResponses) names.add(type);
     if (typeNames.clientInput) names.add(typeNames.clientInput.name);
 
-    // Schemas the operation reaches, named in the published types.
-    for (const pointer of collectReachableComponents(resolved, targetSpec)) {
+    // Schemas the operation reaches, named in the published types: as the
+    // contract names them, and in the forms its bodies use.
+    for (const pointer of [
+      ...collectReachableComponents(resolved, targetSpec), ...collectReachableComponents(forms, formsSpec),
+    ]) {
       if (pointer.startsWith('schemas/')) {
         names.add(pointer.slice('schemas/'.length));
       }
@@ -768,7 +799,7 @@ async function generateServerRoutes(
     throw new Error('Server template is required. Please specify server.template in your config.');
   }
 
-  const templateContext = buildTemplateContext(spec, config.name, {
+  const templateContext = buildTemplateContext(splitDirections(spec), config.name, {
     servicesPath: config.server.servicesPath,
     contractPackage: `@project/contract/${config.name}`,
     extensionInfo: overlayResult?.extensionInfo,
@@ -778,7 +809,8 @@ async function generateServerRoutes(
   const routesContent = renderTemplate(
     config.server.template,
     templateContext,
-    `server routes of module '${config.name}'`
+    `server routes of module '${config.name}'`,
+    config.server.output
   );
 
   writeAndLog(config.server.output, routesContent, '  ');
@@ -804,7 +836,7 @@ async function generateFrontendClient(
     throw new Error('Frontend template is required. Please specify frontend.template in your config.');
   }
   
-  const templateContext = buildTemplateContext(spec, config.name, {
+  const templateContext = buildTemplateContext(splitDirections(spec), config.name, {
     contractPackage: `@project/contract/${config.name}`,
     extensionInfo: overlayResult?.extensionInfo,
     appliedOverlays: overlayResult?.appliedOverlays,
@@ -813,7 +845,8 @@ async function generateFrontendClient(
   const clientContent = renderTemplate(
     config.frontend.template,
     templateContext,
-    `frontend client of module '${config.name}'`
+    `frontend client of module '${config.name}'`,
+    clientFile
   );
   
   const clientPath = path.join(outputDir, clientFile);
@@ -1126,6 +1159,7 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
   // their path items declare for every operation under them.
   const publicRoots: unknown[] = [];
   const usedTags = new Set<string>();
+  const publicSecurity = [...(spec.security ?? [])];
 
   // Filter paths to only include x-micro-contracts-published: true
   for (const [pathKey, pathItem] of Object.entries(spec.paths)) {
@@ -1138,6 +1172,7 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
         filteredPathItem[method] = operation;
         hasPublicOperation = true;
         publicRoots.push(operation);
+        publicSecurity.push(...(operation.security ?? []));
 
         for (const tag of operation.tags ?? []) {
           usedTags.add(tag);
@@ -1158,6 +1193,10 @@ function filterPublicSpec(spec: OpenAPISpec): OpenAPISpec {
   // Copying a section wholesale left components that only private endpoints
   // used, referring to schemas this filter had dropped: a dangling $ref.
   const reachable = collectReachableComponents(publicRoots, spec);
+  // A security requirement names its scheme without a $ref
+  for (const requirement of publicSecurity) {
+    for (const name of Object.keys(requirement)) reachable.add(`securitySchemes/${name}`);
+  }
   const sourceComponents = spec.components as Record<string, Record<string, unknown>> | undefined;
   const targetComponents = filtered.components as Record<string, Record<string, unknown>>;
 

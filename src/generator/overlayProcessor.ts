@@ -7,11 +7,10 @@
 
 import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
 import { MICRO_CONTRACTS_OPERATION_EXTENSIONS, resolveParameter } from '../types.js';
 import type { OpenAPISpec, OperationObject, ParameterObject, ReferenceObject, ResponseObject } from '../types.js';
-import { bundleExternalRefs } from './specLoader.js';
-import { commentText, formatPropertyKey } from './typeGenerator.js';
+import { bundleExternalRefs, parseYaml } from './specLoader.js';
+import { commentText, formatPropertyKey, literalType } from './typeGenerator.js';
 
 // =============================================================================
 // Types
@@ -128,7 +127,7 @@ export function processOverlays(
     }
 
     const overlayContent = fs.readFileSync(overlayPath, 'utf-8');
-    const overlay = yaml.load(overlayContent) as OverlaySpec;
+    const overlay = parseYaml(overlayContent) as OverlaySpec;
 
     result.appliedOverlays.push(overlayFile);
 
@@ -408,9 +407,6 @@ function extractExtensionInfo(
   apiPath: string,
   method: string
 ): void {
-  const { update } = action;
-  if (!update) return;
-
   // The name is what handlers, interfaces and the registry are generated under.
   // A marker target names itself through the value it selects on; `$.paths[*][*]`
   // has no such value, so an action that wants handlers says so with
@@ -441,8 +437,8 @@ function extractExtensionInfo(
     }
   }
   
-  if (update.responses) {
-    const responses = update.responses as Record<string, ResponseObject>;
+  if (action.update?.responses) {
+    const responses = action.update.responses as Record<string, ResponseObject>;
     Object.assign(info.injectedResponses, responses);
   }
 }
@@ -520,7 +516,7 @@ export function generateExtensionInterfaces(
     lines.push('');
 
     // Generate value type
-    const values = extensions.map(e => `'${e.name}'`).join(' | ');
+    const values = extensions.map(e => literalType(e.name)).join(' | ');
     lines.push(`export type ${markerName}Value = ${values};`);
     lines.push('');
 
@@ -578,8 +574,8 @@ export function generateExtensionInterfaces(
   lines.push('');
   lines.push('export interface OverlayInfoMap {');
   for (const [key, info] of extensionInfo) {
-    lines.push(`  '${key}': {`);
-    lines.push(`    name: '${info.name}';`);
+    lines.push(`  ${literalType(key)}: {`);
+    lines.push(`    name: ${literalType(info.name)};`);
     if (info.marker) {
       lines.push(`    marker: '${info.marker}';`);
     }
@@ -604,7 +600,7 @@ function pushOverlayTypes(lines: string[], ext: ExtensionInfo): void {
 
   // Generate input type from injected parameters
   lines.push(`/**`);
-  lines.push(` * Input for ${ext.name} overlay`);
+  lines.push(` * Input for ${commentText(ext.name)} overlay`);
   lines.push(` * Parameters extracted from HTTP request by the routes layer`);
   lines.push(` */`);
   lines.push(`export interface ${inputName} {`);
@@ -617,7 +613,7 @@ function pushOverlayTypes(lines: string[], ext: ExtensionInfo): void {
         lines.push(`  /** ${commentText(param.description)} */`);
       }
       // Use OpenAPI parameter name as-is (quoted for names with special chars)
-      lines.push(`  '${param.name}'${optional}: ${tsType};`);
+      lines.push(`  ${literalType(param.name)}${optional}: ${tsType};`);
     }
   } else {
     // No parameters - empty input
@@ -628,7 +624,7 @@ function pushOverlayTypes(lines: string[], ext: ExtensionInfo): void {
 
   // Generate handler type
   lines.push(`/**`);
-  lines.push(` * Handler for ${ext.name} overlay`);
+  lines.push(` * Handler for ${commentText(ext.name)} overlay`);
   if (Object.keys(ext.injectedResponses).length > 0) {
     lines.push(` * May return errors: ${Object.keys(ext.injectedResponses).join(', ')}`);
   }

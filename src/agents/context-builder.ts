@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { loadConfig, loadOpenAPISpec, lintSpec, formatLintResults } from "../generator/index.js";
 import type { MultiModuleConfig, OpenAPISpec } from "../types.js";
-import { isMultiModuleConfig, resolveModuleConfig } from "../types.js";
+import { isMultiModuleConfig, resolveModuleConfig, selectModules } from "../types.js";
 import { loadGuardrailsConfigWithPath } from "../guardrails/index.js";
 
 interface ModuleEntry {
@@ -48,10 +48,8 @@ function loadModules(
   }
 
   const modules: ModuleEntry[] = [];
-  for (const [name, modConfig] of Object.entries(config.modules)) {
-    if (moduleName && name !== moduleName) continue;
+  for (const [name, modConfig] of selectModules(config, moduleName ? [moduleName] : null)) {
     const specPath = path.resolve(path.dirname(resolved), modConfig.openapi);
-    if (!fs.existsSync(specPath)) continue;
     const spec = loadOpenAPISpec(specPath);
     modules.push({ name, spec, specPath, screen: resolveModuleConfig(name, modConfig, config.defaults).screen });
   }

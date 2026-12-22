@@ -15,11 +15,14 @@ export interface OpenAPISpec {
     description?: string;
   }>;
   paths: Record<string, PathItem>;
+  /** What an operation that declares no security of its own requires */
+  security?: Array<Record<string, string[]>>;
   components?: {
     schemas?: Record<string, SchemaObject>;
     responses?: Record<string, ResponseObject>;
     parameters?: Record<string, ParameterObject>;
     requestBodies?: Record<string, RequestBodyObject>;
+    pathItems?: Record<string, PathItem | ReferenceObject>;
     'x-event-defs'?: Record<string, { name?: string; type?: string; params?: Record<string, string> }>;
   };
   tags?: Array<{
@@ -143,6 +146,8 @@ export interface ParameterObject {
   in: 'query' | 'path' | 'header' | 'cookie';
   description?: string;
   required?: boolean;
+  /** Whether a list is sent as one entry per item (the default in a query) or as one value */
+  explode?: boolean;
   schema?: SchemaObject | ReferenceObject;
 }
 
@@ -577,6 +582,23 @@ export function isMultiModuleConfig(config: unknown): config is MultiModuleConfi
   return typeof config === 'object' && config !== null && 'modules' in config;
 }
 
+/**
+ * The modules of a config that `names` selects, in the config's order; every
+ * module without `names`. A name the config does not define is an error: the
+ * command would otherwise answer for a module it never read.
+ */
+export function selectModules(config: MultiModuleConfig, names?: string[] | null): Array<[string, ModuleConfig]> {
+  const defined = Object.keys(config.modules);
+  const unknown = (names ?? []).filter(name => !defined.includes(name));
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown ${unknown.length === 1 ? 'module' : 'modules'}: ${unknown.map(name => `'${name}'`).join(', ')}. ` +
+      `Defined in the config: ${defined.join(', ') || '(none)'}.`
+    );
+  }
+  return Object.entries(config.modules).filter(([name]) => !names || names.includes(name));
+}
+
 // =============================================================================
 // Config Validation
 // =============================================================================
@@ -963,82 +985,6 @@ export function extractDependencies(spec: OpenAPISpec): ModuleDependencies {
 }
 
 /**
- * Walk a schema graph, visiting the schema and every subschema reachable from
- * it: properties, array items, additionalProperties, allOf/oneOf/anyOf members,
- * and the targets of $ref.
- *
- * The single traversal of the schema graph. Everything that asks a question
- * about "this schema and everything it pulls in" goes through here, so a branch
- * can never be reachable for one question and invisible to another — which is
- * how an x-private schema behind additionalProperties reached the published
- * contract while passing the x-private check.
- *
- * `visit` receives each resolved (non-reference) schema and, when the schema
- * was reached through a $ref, its component name. Returning false from `visit`
- * stops the walk.
- */
-function walkSchemaGraph(
-  schema: SchemaObject | ReferenceObject,
-  spec: OpenAPISpec,
-  visit: (schema: SchemaObject, refName?: string) => boolean | void,
-  visited = new Set<string>()
-): boolean {
-  let refName: string | undefined;
-  let resolved: SchemaObject | undefined;
-
-  if (isReference(schema)) {
-    refName = getRefName(schema.$ref);
-    if (visited.has(refName)) return true;
-    visited.add(refName);
-    resolved = spec.components?.schemas?.[refName];
-    if (!resolved) return true;
-  } else {
-    resolved = schema;
-  }
-
-  if (visit(resolved, refName) === false) return false;
-
-  if (resolved.properties) {
-    for (const propSchema of Object.values(resolved.properties)) {
-      if (!walkSchemaGraph(propSchema, spec, visit, visited)) return false;
-    }
-  }
-
-  if (resolved.items) {
-    if (!walkSchemaGraph(resolved.items, spec, visit, visited)) return false;
-  }
-
-  if (resolved.additionalProperties && typeof resolved.additionalProperties !== 'boolean') {
-    if (!walkSchemaGraph(resolved.additionalProperties, spec, visit, visited)) return false;
-  }
-
-  for (const composite of [resolved.allOf, resolved.oneOf, resolved.anyOf]) {
-    if (composite) {
-      for (const member of composite) {
-        if (!walkSchemaGraph(member, spec, visit, visited)) return false;
-      }
-    }
-  }
-
-  return true;
-}
-
-// Check if a schema contains x-private properties
-export function hasPrivateProperties(
-  schema: SchemaObject | ReferenceObject,
-  spec: OpenAPISpec
-): boolean {
-  let found = false;
-  walkSchemaGraph(schema, spec, (node) => {
-    if (node['x-private']) {
-      found = true;
-      return false;
-    }
-  });
-  return found;
-}
-
-/**
  * Every component reachable from `root`, as "<section>/<name>".
  *
  * Walks arbitrary spec JSON, following $ref across component sections and
@@ -1050,36 +996,39 @@ export function hasPrivateProperties(
  * copied into the public surface while being invisible to the checks — which is
  * how a private schema behind an error response and behind a $ref requestBody
  * reached contract-published.
+ *
+ * `visit` sees every object on the way, with the component that holds it (none for
+ * what `root` holds itself), so a check of what is published reads exactly that.
  */
 export function collectReachableComponents(
   root: unknown,
   spec: OpenAPISpec,
-  reached = new Set<string>()
+  visit: (node: Record<string, unknown>, component?: string) => void = () => {}
 ): Set<string> {
-  const pending: unknown[] = [root];
+  const reached = new Set<string>();
+  const pending: Array<{ node: unknown; component?: string }> = [{ node: root }];
 
-  while (pending.length > 0) {
-    const node = pending.pop();
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    const { node, component } = next;
     if (!node || typeof node !== 'object') continue;
 
-    if (Array.isArray(node)) {
-      pending.push(...node);
-      continue;
-    }
+    if (!Array.isArray(node)) {
+      const record = node as Record<string, unknown>;
+      visit(record, component);
 
-    const record = node as Record<string, unknown>;
-
-    if (typeof record.$ref === 'string') {
-      const parsed = parseComponentRef(record.$ref);
-      if (parsed?.name !== undefined && !reached.has(`${parsed.section}/${parsed.name}`)) {
-        reached.add(`${parsed.section}/${parsed.name}`);
-        const target = (spec.components as Record<string, Record<string, unknown>> | undefined)
-          ?.[parsed.section]?.[parsed.name];
-        if (target) pending.push(target);
+      if (typeof record.$ref === 'string') {
+        const parsed = parseComponentRef(record.$ref);
+        const pointer = parsed?.name === undefined ? undefined : `${parsed.section}/${parsed.name}`;
+        if (pointer !== undefined && !reached.has(pointer)) {
+          reached.add(pointer);
+          const target = (spec.components as Record<string, Record<string, unknown>> | undefined)
+            ?.[parsed!.section]?.[parsed!.name!];
+          pending.push({ node: target, component: pointer });
+        }
       }
     }
 
-    pending.push(...Object.values(record));
+    for (const value of Object.values(node)) pending.push({ node: value, component });
   }
 
   return reached;
@@ -1121,7 +1070,7 @@ export function parseComponentRef(ref: string): { section: string; name?: string
  * A reference that points elsewhere or at nothing is an error, never skipped:
  * a skipped parameter, body or response silently vanishes from every artifact.
  */
-function resolveComponent<T extends object>(
+export function resolveComponent<T extends object>(
   value: T | ReferenceObject,
   section: string,
   spec: OpenAPISpec,
@@ -1247,6 +1196,8 @@ interface SuccessResponse {
  * resolved.
  */
 export interface ResolvedOperation {
+  /** What names the operation where it declares no operationId: its method and path */
+  defaultId: string;
   /**
    * The path item's parameters and the operation's own, an operation parameter
    * replacing the path item's parameter of the same name and location.
@@ -1528,6 +1479,19 @@ export function resolveOperation(
     }
   }
 
+  // The service's input holds the path, query and cookie parameters by name (headers are left out)
+  const inputs = new Map<string, ParameterObject['in']>();
+  for (const { name, in: at } of parameters.filter(p => p.in !== 'header')) {
+    const other = inputs.get(name);
+    if (other !== undefined) {
+      throw new Error(
+        `Parameter '${name}' is declared both in ${other} and in ${at} at ${location}, and the service's input ` +
+        `holds one value under the name. Rename one of them.`
+      );
+    }
+    inputs.set(name, at);
+  }
+
   const requestBody = operation.requestBody
     ? resolveComponent<RequestBodyObject>(operation.requestBody, 'requestBodies', spec, `${location} requestBody`)
     : undefined;
@@ -1541,6 +1505,7 @@ export function resolveOperation(
 
   const success = selectSuccessResponse(responses, spec, location);
   return {
+    defaultId: `${method}${apiPath.replace(/[^a-zA-Z0-9]/g, '')}`,
     parameters,
     requestBody,
     responses,
@@ -1558,8 +1523,8 @@ export function collectReferencedSchemas(
   spec: OpenAPISpec,
   result = new Set<string>()
 ): Set<string> {
-  walkSchemaGraph(schema, spec, (_node, refName) => {
-    if (refName) result.add(refName);
-  });
+  for (const pointer of collectReachableComponents(schema, spec)) {
+    if (pointer.startsWith('schemas/')) result.add(pointer.slice('schemas/'.length));
+  }
   return result;
 }

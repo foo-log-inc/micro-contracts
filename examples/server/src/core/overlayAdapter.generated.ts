@@ -63,35 +63,18 @@ const requiredParams: Record<string, string[]> = {
 };
 
 // ==========================================================================
-// Endpoint → Overlay Mapping
-// ==========================================================================
-
-/** Which overlays apply to each endpoint */
-export const endpointOverlays: Record<string, string[]> = {
-  'getUsers': ['requireAuth'],
-  'createUser': ['requireAuth'],
-  'getUserById': ['requireAuth'],
-  'updateUser': ['requireAuth'],
-  'deleteUser': ['requireAuth', 'requireAdmin'],
-  'getTenantData': ['requireAuth', 'tenantIsolation', 'rateLimit'],
-  'createTenantData': ['requireAuth', 'tenantIsolation', 'rateLimit'],
-  'getSystemStats': ['requireAuth', 'requireAdmin'],
-  'suspendUser': ['requireAuth', 'requireAdmin'],
-};
-
-// ==========================================================================
 // Overlay Execution
 // ==========================================================================
 
 /**
- * Execute overlays for an endpoint
+ * Execute the overlays of an operation, by name in the order they apply
  */
 export async function runOverlays(
   operationId: string,
+  overlayNames: string[],
   handlers: OverlayRegistry,
   req: HttpRequest
 ): Promise<{ success: true; context: Record<string, unknown> } | { success: false; error: ProblemDetails }> {
-  const overlayNames = endpointOverlays[operationId] || [];
   const context: Record<string, unknown> = {};
 
   for (const name of overlayNames) {

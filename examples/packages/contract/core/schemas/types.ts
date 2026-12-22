@@ -47,8 +47,9 @@ export interface User {
   status?: ('active' | 'suspended');
   createdAt: string;
   updatedAt?: string;
-  internalNotes?: string;
 }
+
+export type AdminUser = (User & { internalNotes?: string });
 
 export interface Session {
   userId: string;

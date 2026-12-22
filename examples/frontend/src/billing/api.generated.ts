@@ -56,6 +56,13 @@ async function handleResponse<T>(res: Response): Promise<T> {
   return res.json();
 }
 
+/** Add a query parameter: a list as one entry per item, and nothing for one that is not given */
+function addQuery(searchParams: URLSearchParams, name: string, value: unknown): void {
+  for (const item of Array.isArray(value) ? value : [value]) {
+    if (item !== undefined) searchParams.append(name, String(item));
+  }
+}
+
 /** The text of a response body in order; reading stopped early cancels the body */
 async function* bodyText(res: Response): AsyncGenerator<string> {
   if (!res.body) return;
@@ -85,8 +92,8 @@ export const billingApi = {
    */
   async getInvoices(input: Billing_getInvoicesInput): Promise<InvoiceListResponse> {
     const searchParams = new URLSearchParams();
-    if (input.userId !== undefined) searchParams.set('userId', String(input.userId));
-    if (input.status !== undefined) searchParams.set('status', String(input.status));
+    addQuery(searchParams, 'userId', input.userId);
+    addQuery(searchParams, 'status', input.status);
     const url = `${BASE_URL}/api/billing/invoices` + (searchParams.toString() ? '?' + searchParams : '');
     const res = await fetch(url);
     return handleResponse<InvoiceListResponse>(res);
@@ -113,7 +120,7 @@ export const billingApi = {
    * @published
    */
   async getInvoiceById(input: Billing_getInvoiceByIdInput): Promise<Invoice> {
-    const url = `${BASE_URL}/api/billing/invoices/${input.id}`;
+    const url = `${BASE_URL}/api/billing/invoices/${encodeURIComponent(String(input.id))}`;
     const res = await fetch(url);
     return handleResponse<Invoice>(res);
   },
@@ -124,7 +131,7 @@ export const billingApi = {
    
    */
   async *watchInvoice(input: Billing_watchInvoiceInput): AsyncGenerator<InvoiceEvent> {
-    const url = `${BASE_URL}/api/billing/invoices/${input.id}/events`;
+    const url = `${BASE_URL}/api/billing/invoices/${encodeURIComponent(String(input.id))}/events`;
     const res = await fetch(url);
     if (!res.ok) await handleResponse<void>(res);
     yield* decodeStream<InvoiceEvent>('sse', bodyText(res));
@@ -136,7 +143,7 @@ export const billingApi = {
    * @published
    */
   async payInvoice(input: Billing_payInvoiceInput): Promise<PaymentResult> {
-    const url = `${BASE_URL}/api/billing/invoices/${input.id}/pay`;
+    const url = `${BASE_URL}/api/billing/invoices/${encodeURIComponent(String(input.id))}/pay`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

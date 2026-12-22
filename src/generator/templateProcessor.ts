@@ -11,8 +11,8 @@ import Handlebars from 'handlebars';
 import type { OpenAPISpec, ParameterObject, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
 import { operationKey, overlayTypeName } from './overlayProcessor.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
-import { isReference, getRefName, parseComponentRef, resolveOperation } from '../types.js';
-import { commentText, operationTypeNames } from './typeGenerator.js';
+import { isReference, getRefName, isTsIdentifier, parseComponentRef, resolveOperation } from '../types.js';
+import { commentText, literalType, operationTypeNames } from './typeGenerator.js';
 import { serviceKey as serviceKeyOf } from './serviceGenerator.js';
 
 // =============================================================================
@@ -56,6 +56,10 @@ export interface TemplateContext {
   streams: boolean;
   /** Some route's request body is a form (see RouteContext.form) */
   forms: boolean;
+  /** Some route has a query parameter */
+  hasQueryParams: boolean;
+  /** Some route validates a part of the request Fastify does not: cookies, a form, or a body the contract does not require */
+  validatesInRoute: boolean;
   /** Screen contexts extracted from screen spec (populated when screen mode is enabled) */
   screens: ScreenContext[];
 }
@@ -86,7 +90,7 @@ export interface ScreenContext {
    * @deprecated Use screenEvent / links[].event / actions[].event instead
    */
   events: ScreenEventDefinition[];
-  /** Whether the screen requires authentication (has non-empty security) */
+  /** Whether the screen requires authentication: its security, or else the document's, admits no anonymous request */
   requiresAuth: boolean;
   /** Inline event on the GET operation (screen_view) */
   screenEvent?: InlineEventDefinition;
@@ -135,8 +139,14 @@ interface UniqueOverlayContext {
 
 interface RouteContext {
   path: string;
+  /** The path in the syntax of Fastify's router */
   fastifyPath: string;
-  /** URL pattern for client (with ${params.xxx} template syntax) */
+  /**
+   * The names fastifyPath gives the path parameters, for a path with a parameter whose own
+   * name the router would misread: a route gives req.params the names back before validation
+   */
+  pathParamAliases?: Array<{ name: string; alias: string }>;
+  /** URL for a client, to be placed in a template literal: each parameter encoded from `params` */
   clientUrlPattern: string;
   method: string;
   /** HTTP method in uppercase */
@@ -150,8 +160,8 @@ interface RouteContext {
   isPublished: boolean;
   /** Extensions applied to this route */
   extensions: RouteExtension[];
-  /** Query parameters */
-  queryParams: ParameterContext[];
+  /** Query parameters; `explode` tells whether a list is sent as one entry per item */
+  queryParams: Array<ParameterContext & { explode: boolean }>;
   /** Path parameters */
   pathParams: ParameterContext[];
   /** Cookie parameters */
@@ -210,7 +220,7 @@ interface RouteContext {
   inputType: string;
   /** The input a client calls the operation with: inputType, with its cookie parameters optional */
   clientInputType: string;
-  /** URL pattern for client using input object (with ${input.xxx} template syntax) */
+  /** URL for a client, to be placed in a template literal: each parameter encoded from `input` */
   clientUrlPatternInput: string;
   /** Parameters injected by extensions for this route */
   extensionParams: ExtensionParameterContext[];
@@ -262,16 +272,20 @@ interface ServiceContext {
 // Template Processor
 // =============================================================================
 
+/** Outputs in a markup language, where a template's values are text to escape */
+const MARKUP_OUTPUT = /\.(html?|xhtml|xml|svg)$/i;
+
 /**
- * Load and compile a template
+ * Load and compile a template. `{{value}}` writes the value as it is, except in
+ * a markup `output` (.html, .xml, .svg), where it is escaped as HTML.
  */
-export function loadTemplate(templatePath: string): Handlebars.TemplateDelegate {
+export function loadTemplate(templatePath: string, output = ''): Handlebars.TemplateDelegate {
   if (!fs.existsSync(templatePath)) {
     throw new Error(`Template not found: ${templatePath}`);
   }
   
   const content = fs.readFileSync(templatePath, 'utf-8');
-  return Handlebars.compile(content);
+  return Handlebars.compile(content, { noEscape: !MARKUP_OUTPUT.test(output) });
 }
 
 /**
@@ -333,6 +347,8 @@ export function buildTemplateContext(
     readsCookies: routes.some(r => r.cookieParams.length > 0 || r.extensions.length > 0),
     streams: routes.some(r => r.stream),
     forms: routes.some(r => r.form),
+    hasQueryParams: routes.some(r => r.queryParams.length > 0),
+    validatesInRoute: routes.some(r => r.parameterSchemas.cookie || r.form || r.requestBody?.required === false),
     screens,
   };
 }
@@ -422,16 +438,18 @@ export function processTemplate(
  * generated content: a template that cannot be found, parsed or rendered is an
  * error, never a silent substitution.
  *
- * `label` names what is being generated, for the error message.
+ * `label` names what is being generated, for the error message. `output` is the file
+ * the content is for: what decides how values are written (see loadTemplate).
  */
 export function renderTemplate(
   templatePath: string,
   context: TemplateContext | Record<string, unknown>,
-  label: string
+  label: string,
+  output?: string
 ): string {
   let template: Handlebars.TemplateDelegate;
   try {
-    template = loadTemplate(path.resolve(templatePath));
+    template = loadTemplate(path.resolve(templatePath), output);
   } catch (error) {
     throw new Error(
       `Cannot load template '${templatePath}' for ${label}: ` +
@@ -453,6 +471,49 @@ export function renderTemplate(
 // Route Extraction
 // =============================================================================
 
+/** The parts of an OpenAPI path in order: literal text at even places, parameter names at odd ones */
+function pathParts(apiPath: string): string[] {
+  return apiPath.split(/\{([^}]+)\}/);
+}
+
+/**
+ * A path in the syntax of Fastify's router (find-my-way).
+ *
+ * A `:` of the path itself is doubled. A parameter that is a whole segment is
+ * `:name`; one beside other text takes a pattern, which also tells the router
+ * where the name ends, and matches as the Lambda handler does: as much as it
+ * can. A name holding a character of the router's syntax cannot be written, so
+ * the parameters of such a path are named by their place.
+ */
+function toFastifyPath(apiPath: string): { path: string; aliases?: Array<{ name: string; alias: string }> } {
+  const parts = pathParts(apiPath);
+  const names = parts.filter((_, index) => index % 2 === 1);
+  const aliases = names.some(name => /[-.:()?*]/.test(name))
+    ? names.map((name, index) => ({ name, alias: `p${index}` }))
+    : undefined;
+
+  const path = parts.map((part, index) => {
+    if (index % 2 === 0) return part.replace(/:/g, '::');
+    const name = aliases?.[(index - 1) / 2].alias ?? part;
+    const wholeSegment = parts[index - 1].endsWith('/') && /^(\/|$)/.test(parts[index + 1]);
+    return wholeSegment ? `:${name}` : `:${name}(.+)`;
+  }).join('');
+  return { path, aliases };
+}
+
+/** The path of a request, as the text of a template literal: each parameter one encoded segment, read from `object` */
+function toUrlPattern(apiPath: string, object: string): string {
+  return pathParts(apiPath).map((part, index) => index % 2 === 0
+    ? part.replace(/[`\\]|\$\{/g, '\\$&')
+    : `\${encodeURIComponent(String(${propertyAccess(object, part)}))}`
+  ).join('');
+}
+
+/** A property of an object, in TypeScript: `input.id`, or `input['user-id']` for a name that is no identifier */
+function propertyAccess(object: string, name: string): string {
+  return isTsIdentifier(name) ? `${object}.${name}` : `${object}[${literalType(name)}]`;
+}
+
 function extractRoutes(
   spec: OpenAPISpec,
   extensionInfo: ExtensionInfo[]
@@ -471,11 +532,11 @@ function extractRoutes(
       
       if (!service || !serviceMethod) continue;
 
-      const operationId = operation.operationId || `${method}${apiPath.replace(/[^a-zA-Z0-9]/g, '')}`;
       const resolved = resolveOperation(spec, apiPath, method);
+      const operationId = operation.operationId || resolved.defaultId;
       const typeNames = operationTypeNames(operation, resolved);
       const typeNameBase = typeNames.base;
-      const fastifyPath = apiPath.replace(/\{([^}]+)\}/g, ':$1');
+      const { path: fastifyPath, aliases: pathParamAliases } = toFastifyPath(apiPath);
       const serviceKey = serviceKeyOf(service);
 
       // Extract extensions and their parameters
@@ -519,7 +580,7 @@ function extractRoutes(
       // Extract parameters
       const queryParams = resolved.parameters
         .filter(p => p.in === 'query')
-        .map(p => ({ name: p.name, required: p.required || false }));
+        .map(p => ({ name: p.name, required: p.required || false, explode: p.explode !== false }));
       const pathParams = resolved.parameters
         .filter(p => p.in === 'path')
         .map(p => ({ name: p.name, required: true }));
@@ -560,10 +621,10 @@ function extractRoutes(
           }]
         : []);
 
-      // Client URL pattern: /users/{id} -> /users/${params.id}
-      const clientUrlPattern = apiPath.replace(/\{([^}]+)\}/g, '${params.$1}');
-      // Client URL pattern using input object: /users/{id} -> /users/${input.id}
-      const clientUrlPatternInput = apiPath.replace(/\{([^}]+)\}/g, '${input.$1}');
+      // Client URL pattern: /users/{id} -> /users/${encodeURIComponent(String(params.id))}
+      const clientUrlPattern = toUrlPattern(apiPath, 'params');
+      // The same, over the input object
+      const clientUrlPatternInput = toUrlPattern(apiPath, 'input');
       
       // Calculate type names
       const responseType = typeNames.response ?? 'void';
@@ -576,6 +637,7 @@ function extractRoutes(
       routes.push({
         path: apiPath,
         fastifyPath,
+        pathParamAliases,
         clientUrlPattern,
         clientUrlPatternInput,
         method,
@@ -798,9 +860,10 @@ function extractScreens(spec: OpenAPISpec): ScreenContext[] {
       deriveEventParams(screenEvent, 'get', { routePath: apiPath });
     }
 
-    const requiresAuth = Array.isArray(operation.security)
-      ? operation.security.length > 0 && operation.security.some(s => Object.keys(s).length > 0)
-      : false;
+    // An operation without security requires what the document does; an empty
+    // requirement among its own makes authentication optional
+    const security = operation.security ?? spec.security ?? [];
+    const requiresAuth = security.length > 0 && security.every(requirement => Object.keys(requirement).length > 0);
 
     const resolvedGet = resolveOperation(spec, apiPath, 'get');
     const response200 = resolvedGet.responses['200'];
@@ -931,6 +994,10 @@ Handlebars.registerHelper('values', (obj) => Object.values(obj || {}));
 // String helpers
 // Text from the spec inside a generated comment: {{comment summary}}
 Handlebars.registerHelper('comment', (str) => (typeof str === 'string' ? commentText(str) : str));
+// A value from the spec as a TypeScript literal, quotes included: fastify.get({{literal path}}, ...)
+Handlebars.registerHelper('literal', (value) => literalType(value));
+// A property in TypeScript, whatever its name: {{property "input" name}}
+Handlebars.registerHelper('property', (object: string, name: string) => propertyAccess(object, name));
 Handlebars.registerHelper('uppercase', (str) => str?.toUpperCase());
 Handlebars.registerHelper('lowercase', (str) => str?.toLowerCase());
 Handlebars.registerHelper('capitalize', (str) => str?.charAt(0).toUpperCase() + str?.slice(1));

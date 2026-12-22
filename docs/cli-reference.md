@@ -2,7 +2,7 @@
 
 Contract-first OpenAPI toolchain for TypeScript Web/API systems. Generates contract packages, server routes, and frontend clients from OpenAPI specifications with enforceable guardrails.
 
-**Version:** 0.20.8
+**Version:** 0.20.9
 
 ## Table of Contents
 
@@ -38,7 +38,7 @@ Contract-first OpenAPI toolchain for TypeScript.
 
 Generate code from OpenAPI specifications.
 
-Loads the multi-module config, lints each spec with the rules of the lint command (unless skipped), applies overlays, and generates contract packages, server routes, frontend clients, and documentation from OpenAPI specs.
+Loads the multi-module config, lints each spec with the rules of the lint command (unless skipped), applies overlays, and generates contract packages, server routes, frontend clients, and documentation from OpenAPI specs. Removes the published contract it generated for a module that no longer publishes an operation.
 
 **Usage:**
 
@@ -60,7 +60,7 @@ micro-contracts generate --contracts-only
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
-| `--module` | -m | No |  | Module names, comma-separated. Generates all modules if omitted. |
+| `--module` | -m | No |  | Module names, comma-separated. Generates all modules if omitted. A name the config does not define is an error. |
 | `--output` |  | No |  | Output ids to generate, comma-separated. Supports glob patterns (e.g. '*routes*'). Generates all configured outputs if omitted. Fails when a pattern matches no output. |
 | `--contracts-only` |  | No | `false` | Generate contract packages only. |
 | `--server-only` |  | No | `false` | Generate the built-in server section only. Not valid with an outputs configuration — select outputs with --output instead. |
@@ -103,7 +103,7 @@ x-agent:
 
 Lint OpenAPI specification.
 
-Validates an OpenAPI specification against micro-contracts' own rules: the x-micro-contracts-* extensions every operation needs, screen spec consistency, and what a published endpoint may reach (x-private, x-micro-contracts-non-exportable).
+Validates an OpenAPI specification against micro-contracts' own rules: the x-micro-contracts-* extensions every operation needs, a generated name of its own and a method code is generated for, screen spec consistency, and what a published endpoint may reach (x-private, x-micro-contracts-non-exportable).
 
 **Usage:**
 
@@ -385,7 +385,7 @@ micro-contracts deps --validate
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file. |
-| `--module` | -m | No |  | Module to analyze. |
+| `--module` | -m | No |  | Module to analyze. A name the config does not define is an error. |
 | `--graph` |  | No | `false` | Output dependency graph in Mermaid format. |
 | `--impact` |  | No |  | Analyze impact of changing a specific API (e.g., core.User.getUsers). |
 | `--who-depends-on` |  | No |  | Find modules that depend on a specific API. |
@@ -588,7 +588,7 @@ micro-contracts audit-openapi --show-prompt
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
-| `--module` | -m | No |  | Module name to audit (default is all modules). |
+| `--module` | -m | No |  | Module name to audit (default is all modules). A name the config does not define is an error. |
 | `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
@@ -657,7 +657,7 @@ micro-contracts review-published --adapter claude --report-format json
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
-| `--module` | -m | No |  | Module name to review (default is all modules). |
+| `--module` | -m | No |  | Module name to review (default is all modules). A name the config does not define is an error. |
 | `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |
@@ -726,7 +726,7 @@ micro-contracts propose-overlays --adapter openai --report-format json
 | Option | Aliases | Required | Default | Description |
 |---|---|---|---|---|
 | `--config` | -c | No |  | Path to config file (micro-contracts.config.yaml). |
-| `--module` | -m | No |  | Module name to analyze (default is all modules). |
+| `--module` | -m | No |  | Module name to analyze (default is all modules). A name the config does not define is an error. |
 | `--adapter` | -a | No |  | SDK adapter to use for LLM execution. |
 | `--model` |  | No |  | LLM model override. |
 | `--fail-on` |  | No | `"error"` | Minimum severity that causes a non-zero exit. |

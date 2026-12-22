@@ -5,7 +5,9 @@ import path from 'path';
 import yaml from 'js-yaml';
 import { createProgram, type CommandHandlers } from './generated/program.js';
 import { generate, loadConfig, findConfigFile, findSpecModule, loadOpenAPISpec, lintSpec, formatLintResults } from './generator/index.js';
-import type { GeneratorConfig, MultiModuleConfig } from './types.js';
+import type { GeneratorConfig, MultiModuleConfig, OpenAPISpec } from './types.js';
+import { parseComponentRef, selectModules } from './types.js';
+import { parseYaml } from './generator/specLoader.js';
 import { getStarterTemplates, getScreenStarterTemplates, getLambdaStarterTemplates } from './cli/templates.js';
 import {
   runAllChecks,
@@ -601,9 +603,7 @@ const handlers: CommandHandlers = {
         configDeps: string[];
       }>();
 
-      for (const [moduleName, moduleConfig] of Object.entries(config.modules)) {
-        if (opts.module && moduleName !== opts.module) continue;
-
+      for (const [moduleName, moduleConfig] of selectModules(config, opts.module ? [opts.module] : null)) {
         const openapiPath = path.resolve(path.dirname(configPath), moduleConfig.openapi);
         if (!fs.existsSync(openapiPath)) {
           // Skipping the module would present a dependency graph, impact
@@ -789,38 +789,60 @@ function processOpenAPIWithExtensions(openapiPath: string): {
   stats: { servicesAdded: number; methodsAdded: number; services: string[] };
 } {
   const content = fs.readFileSync(openapiPath, 'utf-8');
-  // Read and written the way `generate` reads a spec (js-yaml's default schema),
+  // Read the way `generate` reads a spec, and written so that a YAML 1.1 reader reads the same,
   // so what it reads from the written document is what it reads from this one.
-  const spec = yaml.load(content) as { paths?: Record<string, unknown> };
+  const spec = parseYaml(content) as OpenAPISpec;
 
   const stats = { servicesAdded: 0, methodsAdded: 0, services: new Set<string>() };
-  const httpMethods = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
+  const httpMethods = ['get', 'post', 'put', 'patch', 'delete'];
 
-  if (spec.paths) {
-    for (const [pathKey, pathItem] of Object.entries(spec.paths)) {
-      if (!pathItem || typeof pathItem !== 'object') continue;
-      const service = inferServiceFromPath(pathKey);
+  // The operations of each path: its own, and those of the path item it references
+  const operations = Object.entries(spec.paths ?? {}).flatMap(([pathKey, declared]) => {
+    const pathItem = declared as Record<string, unknown> | null;
+    const parsed = typeof pathItem?.$ref === 'string' ? parseComponentRef(pathItem.$ref) : null;
+    const referenced = parsed?.section === 'pathItems' && parsed.name !== undefined
+      ? spec.components?.pathItems?.[parsed.name] as Record<string, unknown> | undefined
+      : undefined;
+    return [pathItem, referenced].flatMap(item => httpMethods.flatMap(method => {
+      const operation = item?.[method];
+      return operation && typeof operation === 'object' ? [{ pathKey, method, op: operation as Record<string, unknown> }] : [];
+    }));
+  });
 
-      for (const method of httpMethods) {
-        const operation = (pathItem as Record<string, unknown>)[method];
-        if (!operation || typeof operation !== 'object') continue;
-        const op = operation as Record<string, unknown>;
-
-        if (!op['x-micro-contracts-service'] && service) {
-          op['x-micro-contracts-service'] = service;
-          stats.servicesAdded++;
-          stats.services.add(service);
-        }
-
-        if (!op['x-micro-contracts-method']) {
-          const methodName = op.operationId
-            ? String(op.operationId)
-            : inferMethodName(method, pathKey);
-          op['x-micro-contracts-method'] = methodName;
-          stats.methodsAdded++;
-        }
-      }
+  // An operation without a service is given its path's, and one without a method its operationId.
+  // The rest are named by their method and path, each with a name no other operation of the service has.
+  const methodsOf = new Map<unknown, Set<unknown>>();
+  const unnamed: typeof operations = [];
+  for (const operation of operations) {
+    const { pathKey, op } = operation;
+    const service = inferServiceFromPath(pathKey);
+    if (!op['x-micro-contracts-service'] && service) {
+      op['x-micro-contracts-service'] = service;
+      stats.servicesAdded++;
+      stats.services.add(service);
     }
+
+    if (!op['x-micro-contracts-method'] && op.operationId) {
+      op['x-micro-contracts-method'] = String(op.operationId);
+      stats.methodsAdded++;
+    }
+    const methods = methodsOf.get(op['x-micro-contracts-service']) ?? new Set();
+    methodsOf.set(op['x-micro-contracts-service'], methods);
+    if (op['x-micro-contracts-method']) methods.add(op['x-micro-contracts-method']);
+    else unnamed.push(operation);
+  }
+  for (const { pathKey, method, op } of unnamed) {
+    const taken = methodsOf.get(op['x-micro-contracts-service'])!;
+    const name = [inferMethodName(method, pathKey), inferFullMethodName(method, pathKey)].find(n => !taken.has(n));
+    if (name === undefined) {
+      throw new Error(
+        `Cannot name ${method.toUpperCase()} ${pathKey}: another operation of its service has the name inferred ` +
+        `for it. Give the operation an operationId or x-micro-contracts-method.`
+      );
+    }
+    op['x-micro-contracts-method'] = name;
+    taken.add(name);
+    stats.methodsAdded++;
   }
 
   const output = yaml.dump(spec, { lineWidth: -1 });
@@ -876,6 +898,16 @@ function inferMethodName(httpMethod: string, pathKey: string): string {
     case 'delete': return `delete${singularName}`;
     default: return `${httpMethod.toLowerCase()}${resourceName}`;
   }
+}
+
+/** A method name holding the whole path, for one whose inferred name is taken: GET /users/{id}/posts/{postId} -> getUsersByIdPostsByPostId */
+function inferFullMethodName(httpMethod: string, pathKey: string): string {
+  return httpMethod + pathKey
+    .split('/')
+    .map(segment => (segment.startsWith('{') ? 'By-' : '') + segment)
+    .flatMap(segment => segment.split(/[^A-Za-z0-9]+/).filter(Boolean))
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('');
 }
 
 function generateDbTemplate(): string {
