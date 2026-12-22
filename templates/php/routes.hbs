@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+
+namespace MicroContracts;
+
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\App;
+
+require_once __DIR__ . '/Input.php';
+require_once __DIR__ . '/Validators.php';
+require_once __DIR__ . '/Http.php';
+
+return static function (App $app, array $services, array $handlers): void {
+    $overlays = (require __DIR__ . '/overlay.php')($app, $handlers);
+{{#each (planRoutes routes)}}
+    $route = $app->{{route.method}}({{{phpString route.path}}}, static function (Request $request, Response $response) use ($services): Response {
+        $params = $request->getAttribute('micro.params', []);
+        $body = $mediaType = null;
+        try {
+{{#if route.body}}
+            [$present, $body] = Http::jsonBody($request);
+            if ($present) {
+                $mediaType = strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'), 2)[0]));
+            }
+{{/if}}
+{{#each (remainingParameters route @root.overlays)}}
+            Http::bind($params, $request, {{{phpString in}}}, {{{phpString name}}}, '{{schema.type}}', '{{schema.items.type}}', {{#if (hasDefault schema)}}true, {{{phpValue schema.default}}}{{else}}false, null{{/if}});
+{{/each}}
+            Validators::validateRequest({{{phpString route.operationId}}}, $params, $body, $mediaType);
+        } catch (\InvalidArgumentException | \JsonException) {
+            return $response->withStatus(400);
+        }
+        $result = $services[{{{phpString route.service}}}][{{{phpString route.serviceMethod}}}]($params, $body, $request);
+        if ($result instanceof Response) {
+            return $result;
+        }
+        return $result === null ? $response->withStatus(204) : Http::jsonResponse($response, $result);
+    })->setName({{{phpString route.operationId}}});
+{{#if route.overlays.length}}
+    // Slim は最後に登録した middleware から呼ぶ。
+    foreach (array_reverse([{{#each route.overlays}}{{{phpString this}}}, {{/each}}]) as $key) {
+        $route->add($overlays[$key]({{{phpString route.operationId}}}));
+    }
+{{/if}}
+{{/each}}
+};
