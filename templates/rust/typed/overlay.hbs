@@ -123,8 +123,8 @@ impl Hook{{op.index}}_{{slot}} {
 
 {{#if (rustHasRest @root)}}
 // 検査では借用した本文のうち、構造体で表せない追加プロパティだけを移す。
-fn wire_value(value: Value) -> crate::validators::types::ssotcheck::WireValue {
-    use crate::validators::types::ssotcheck::{WireList, WireRow, WireValue as W};
+fn wire_value(value: Value) -> crate::validators::checks::ssotcheck::WireValue {
+    use crate::validators::checks::ssotcheck::{WireList, WireRow, WireValue as W};
     match value {
         Value::Null => W::Null,
         Value::Bool(b) => W::Bool(b),
