@@ -76,6 +76,10 @@
   +    return;
   ```
 
+### Fixed
+
+- `check` と `pipeline` の `-g`（`--guardrails`）で指定したファイルがない場合の扱いを `audit-guardrails` とそろえ、`guardrails.yaml not found: <指定したパス>` を表示して終了コード 3 で終了するようにしました。パスを指定しない場合の動作は変わりません。
+
 ## 0.21.4
 
 - TypeScript・Go・Rust・Python・PHP の HTTP preset で、検査対象の引数がない操作の処理を簡略化しました。Go と Rust ではリクエストの値を直接検査します。
