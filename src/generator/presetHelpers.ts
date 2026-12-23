@@ -1,4 +1,5 @@
 import { phpPreset } from './phpPreset.js';
+import { goDirect } from "./goDirect.js";
 import { rustPlan } from "./rustPlan.js";
 import { lowestSuccess } from "../types.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
@@ -47,6 +48,7 @@ function phpValue(value: unknown): string {
 }
 
 function goValue(value: unknown): string {
+  if (typeof value === "number") return (Number.isSafeInteger(value) ? "int64(" : "float64(") + value + ")";
   if (value === null) return 'nil';
   if (Array.isArray(value)) return '[]any{' + value.map(goValue).join(', ') + '}';
   if (typeof value === 'object') {
@@ -77,6 +79,7 @@ export function presetHelpers(reserved: readonly string[]) {
     }),
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),
     hasPathSuffix: (routes: RouteV1[]) => routes.some(r => /}[^/]/.test(r.path)),
+    goDirect: (context: ContextV1) => goDirect(context, reserved, paramIndex),
     goPathNames: (path: string) => Array.from(path.matchAll(variable), m => m[1]),
     goPattern: (path: string) => '^' + path.split(variable).map((part, i) =>
       i % 2 ? '([^/]+)' : part.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&')).join('') + '$',

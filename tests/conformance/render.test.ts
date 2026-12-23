@@ -16,6 +16,8 @@ it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレート�
   if (lang === 'rust') {
     expect(routes).toMatch(/handlers\.my_tab\([\s\S]*handlers\.posts\(/);
     expect(routes).not.toMatch(/operation_|QueryValues|param_\d+|\.cloned\(\)/);
+  } else if (lang === "go") {
+    expect(routes).toMatch(/svc\.MyTab\([\s\S]*svc\.Posts\(/);
   } else expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
   expect(render('overlay')).toContain('session');
 });
