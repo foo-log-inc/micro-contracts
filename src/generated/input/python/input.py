@@ -34,6 +34,10 @@ def coerce_number(text: str):
     result = parse_number(text)
     if result["integer"] is not None:
         return result["integer"]
+    return _decimal(text, result)
+
+
+def _decimal(text: str, result):
     if result["decimal"]:
         number = float(result["decimal"])
         # 有限でない数は変換せず、型の検査で拒否させる。
@@ -45,8 +49,11 @@ def coerce_integer(text: str):
     fast = _fast_integer(text)
     if fast is not None:
         return fast
-    value = coerce_number(text)
-    # 小数・指数の形の整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
+    result = parse_number(text)
+    # 小数点・指数を持つ整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
+    if result["integer"] is not None:
+        return text if result["dotted"] and abs(result["integer"]) > 9007199254740991 else result["integer"]
+    value = _decimal(text, result)
     if type(value) is float and value.is_integer():
         return int(value) if abs(value) <= 9007199254740991 else text
     return value

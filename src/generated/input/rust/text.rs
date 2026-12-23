@@ -111,6 +111,7 @@ fn de_missing_field(model: &str, field: &str, expected: &str) -> BehaviorError {
 #[allow(dead_code)]
 pub struct T0 {
     pub decimal: String, // "decimal"
+    pub dotted: bool, // "dotted"
     pub integer: Option<i64>, // "integer"
 }
 
@@ -312,7 +313,7 @@ fn bc_re_3(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-0*9223372036854775808[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-0*9223372036854775808(?:\\.0*)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -320,7 +321,7 @@ fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_5(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("\\.").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -328,13 +329,21 @@ fn bc_re_5(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_6(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("\\+json$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
 }
 #[rustfmt::skip]
 fn bc_re_7(s: &str) -> Result<bool, BehaviorError> {
+    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
+    match RE.get_or_init(|| regex::Regex::new("\\+json$").map_err(|e| e.to_string())) {
+        Ok(re) => Ok(re.is_match(s)),
+        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
+    }
+}
+#[rustfmt::skip]
+fn bc_re_8(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
     match RE.get_or_init(|| regex::Regex::new("^text/").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
@@ -387,10 +396,11 @@ pub fn parseNumber(
         }
     }
     let ex_34: i64 = ex_11;
-    let ex_36: bool = if ex_34 == -9223372036854775808i64 { let ex_35 = bc_re_4(self_.as_str())?; !ex_35 } else { ex_34 < -9007199254740991i64 };
+    let ex_36: bool = if ex_34 == -9223372036854775808i64 { let ex_35 = bc_re_4(self_.as_str())?; !ex_35 } else { false };
     let ex_37: bool = ex_36;
-    let ex_45: Option<i64> = if (ex_1 || ex_10) && (!ex_37) { if ex_34 == -9223372036854775808i64 { if ex_37 { Some(0i64) } else { Some(-9223372036854775808i64) } } else { let ex_38 = bc_re_5(self_.as_str())?; if ex_38 { if ex_34 < 0i64 { Some(ex_34) } else { let ex_39 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_39) } } else if ex_34 < 0i64 { let ex_41 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_41) } else { Some(ex_34) } } } else { Option::<i64>::None };
-    let __out = T0 { decimal: ex_8.clone(), integer: ex_45 };
+    let ex_39: bool = if ex_34 == -9223372036854775808i64 { bc_re_5(self_.as_str())? } else { ex_34 < 0i64 };
+    let ex_47: Option<i64> = if (ex_1 || ex_10) && (!ex_37) { if ex_34 == -9223372036854775808i64 { if ex_37 { Some(0i64) } else { Some(-9223372036854775808i64) } } else { let ex_40 = bc_re_6(self_.as_str())?; if ex_40 { if ex_34 < 0i64 { Some(ex_34) } else { let ex_41 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_41) } } else if ex_34 < 0i64 { let ex_43 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_43) } else { Some(ex_34) } } } else { Option::<i64>::None };
+    let __out = T0 { decimal: ex_8.clone(), dotted: ex_39, integer: ex_47 };
     Ok(__out)
 }
 
@@ -431,9 +441,9 @@ pub fn parseBoolean(
 pub fn decoder(
     self_: String,
 ) -> Result<String, BehaviorError> {
-    let ex_47: bool = if self_.as_str() == "application/json" { true } else { bc_re_6(self_.as_str())? };
-    let ex_49: String = if ex_47 { "json".to_string() } else { let ex_48 = bc_re_7(self_.as_str())?; if ex_48 { "text".to_string() } else { "bytes".to_string() } };
-    let __out = ex_49;
+    let ex_49: bool = if self_.as_str() == "application/json" { true } else { bc_re_7(self_.as_str())? };
+    let ex_51: String = if ex_49 { "json".to_string() } else { let ex_50 = bc_re_8(self_.as_str())?; if ex_50 { "text".to_string() } else { "bytes".to_string() } };
+    let __out = ex_51;
     Ok(__out)
 }
 

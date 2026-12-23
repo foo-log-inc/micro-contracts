@@ -155,38 +155,44 @@ namespace {
                 $x42 = self::vocabRe4($self);
                 $x43 = (!$x42);
             } else {
-                $x43 = ($x41 < -9007199254740991);
+                $x43 = false;
             }
             $x44 = $x43;
+            if (($x41 === \PHP_INT_MIN)) {
+                $x45 = self::vocabRe5($self);
+                $x46 = $x45;
+            } else {
+                $x46 = ($x41 < 0);
+            }
             if ((($x2 || $x14) && (!$x44))) {
                 if (($x41 === \PHP_INT_MIN)) {
-                    $x51 = ($x44 ? 0 : \PHP_INT_MIN);
+                    $x53 = ($x44 ? 0 : \PHP_INT_MIN);
                 } else {
-                    $x45 = self::vocabRe5($self);
-                    if ($x45) {
+                    $x47 = self::vocabRe6($self);
+                    if ($x47) {
                         if (($x41 < 0)) {
-                            $x47 = $x41;
+                            $x49 = $x41;
                         } else {
-                            $x46 = self::i64(0 - $x41);
-                            $x47 = $x46;
-                        }
-                        $x50 = $x47;
-                    } else {
-                        if (($x41 < 0)) {
                             $x48 = self::i64(0 - $x41);
                             $x49 = $x48;
-                        } else {
-                            $x49 = $x41;
                         }
-                        $x50 = $x49;
+                        $x52 = $x49;
+                    } else {
+                        if (($x41 < 0)) {
+                            $x50 = self::i64(0 - $x41);
+                            $x51 = $x50;
+                        } else {
+                            $x51 = $x41;
+                        }
+                        $x52 = $x51;
                     }
-                    $x51 = $x50;
+                    $x53 = $x52;
                 }
-                $x52 = $x51;
+                $x54 = $x53;
             } else {
-                $x52 = null;
+                $x54 = null;
             }
-            return (object) ["decimal" => $x12, "integer" => $x52];
+            return (object) ["decimal" => $x12, "dotted" => $x46, "integer" => $x54];
         }
 
         public static function parseNumberWire(mixed $scope): mixed
@@ -223,13 +229,13 @@ namespace {
             if (($self === "application/json")) {
                 $x2 = true;
             } else {
-                $x1 = self::vocabRe6($self);
+                $x1 = self::vocabRe7($self);
                 $x2 = $x1;
             }
             if ($x2) {
                 $x4 = "json";
             } else {
-                $x3 = self::vocabRe7($self);
+                $x3 = self::vocabRe8($self);
                 $x4 = ($x3 ? "text" : "bytes");
             }
             return $x4;
@@ -370,7 +376,7 @@ namespace {
         /** reTest pattern 4 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe4(string $s): bool
         {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-0*9223372036854775808[\t-\r    -  -   　﻿]*\$/uD", $s);
+            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-0*9223372036854775808(?:\\.0*)?[\t-\r    -  -   　﻿]*\$/uD", $s);
             if ($r === false) {
                 throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
             }
@@ -380,7 +386,7 @@ namespace {
         /** reTest pattern 5 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe5(string $s): bool
         {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-/uD", $s);
+            $r = @\preg_match("/\\./uD", $s);
             if ($r === false) {
                 throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
             }
@@ -390,7 +396,7 @@ namespace {
         /** reTest pattern 6 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe6(string $s): bool
         {
-            $r = @\preg_match("/\\+json\$/uD", $s);
+            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-/uD", $s);
             if ($r === false) {
                 throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
             }
@@ -399,6 +405,16 @@ namespace {
 
         /** reTest pattern 7 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe7(string $s): bool
+        {
+            $r = @\preg_match("/\\+json\$/uD", $s);
+            if ($r === false) {
+                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
+            }
+            return $r === 1;
+        }
+
+        /** reTest pattern 8 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
+        private static function vocabRe8(string $s): bool
         {
             $r = @\preg_match("/^text\\//uD", $s);
             if ($r === false) {

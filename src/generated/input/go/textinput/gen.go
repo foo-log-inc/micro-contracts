@@ -94,6 +94,7 @@ func deMissingField(model, field, expected string) *BehaviorError {
 // Typed struct declarations (outType-derived; hash-dedup — shared type plan).
 type T0 struct {
 	Decimal string // "decimal"
+	Dotted  bool   // "dotted"
 	Integer *int64 // "integer"
 }
 
@@ -295,7 +296,7 @@ var bcReErr_4 error
 
 func bcReTest_4(s string) (bool, *BehaviorError) {
 	bcReOnce_4.Do(func() {
-		bcRe_4, bcReErr_4 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-0*9223372036854775808[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
+		bcRe_4, bcReErr_4 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-0*9223372036854775808(?:\\.0*)?[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
 	})
 	if bcReErr_4 != nil {
 		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_4.Error()}
@@ -309,9 +310,7 @@ var bcRe_5 *regexp.Regexp
 var bcReErr_5 error
 
 func bcReTest_5(s string) (bool, *BehaviorError) {
-	bcReOnce_5.Do(func() {
-		bcRe_5, bcReErr_5 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-")
-	})
+	bcReOnce_5.Do(func() { bcRe_5, bcReErr_5 = regexp.Compile("\\.") })
 	if bcReErr_5 != nil {
 		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_5.Error()}
 	}
@@ -324,7 +323,9 @@ var bcRe_6 *regexp.Regexp
 var bcReErr_6 error
 
 func bcReTest_6(s string) (bool, *BehaviorError) {
-	bcReOnce_6.Do(func() { bcRe_6, bcReErr_6 = regexp.Compile("\\+json$") })
+	bcReOnce_6.Do(func() {
+		bcRe_6, bcReErr_6 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-")
+	})
 	if bcReErr_6 != nil {
 		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_6.Error()}
 	}
@@ -337,11 +338,24 @@ var bcRe_7 *regexp.Regexp
 var bcReErr_7 error
 
 func bcReTest_7(s string) (bool, *BehaviorError) {
-	bcReOnce_7.Do(func() { bcRe_7, bcReErr_7 = regexp.Compile("^text/") })
+	bcReOnce_7.Do(func() { bcRe_7, bcReErr_7 = regexp.Compile("\\+json$") })
 	if bcReErr_7 != nil {
 		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_7.Error()}
 	}
 	return bcRe_7.MatchString(s), nil
+}
+
+// reTest pattern 8 — compiled once on first use (expression-ir.md §2.4); an engine rejection is REGEX_LIMIT.
+var bcReOnce_8 sync.Once
+var bcRe_8 *regexp.Regexp
+var bcReErr_8 error
+
+func bcReTest_8(s string) (bool, *BehaviorError) {
+	bcReOnce_8.Do(func() { bcRe_8, bcReErr_8 = regexp.Compile("^text/") })
+	if bcReErr_8 != nil {
+		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_8.Error()}
+	}
+	return bcRe_8.MatchString(s), nil
 }
 
 // Combined read runners (STRUCT-returning — the fully de-plumbed path).
@@ -522,64 +536,74 @@ func ParseNumber(ctx context.Context, self string) (T0, error) {
 		}
 		ex_48 = (!ex_46)
 	} else {
-		ex_48 = (ex_45 < int64(-9007199254740991))
+		ex_48 = false
 	}
 	var ex_49 bool = ex_48
-	var ex_67 *int64
-	if (ex_2 || ex_13) && (!ex_49) {
-		var ex_66 *int64
-		if ex_45 == int64(-9223372036854775808) {
-			var ex_52 *int64
-			if ex_49 {
-				ex_50 := int64(0)
-				ex_52 = &ex_50
-			} else {
-				ex_51 := int64(-9223372036854775808)
-				ex_52 = &ex_51
-			}
-			ex_66 = ex_52
-		} else {
-			ex_53, err_54 := bcReTest_5(self)
-			if err_54 != nil {
-				return T0{}, err_54
-			}
-			var ex_65 *int64
-			if ex_53 {
-				var ex_59 *int64
-				if ex_45 < int64(0) {
-					ex_55 := ex_45
-					ex_59 = &ex_55
-				} else {
-					ex_56, err_57 := bcExpr_subI64(int64(0), ex_45)
-					if err_57 != nil {
-						return T0{}, err_57
-					}
-					ex_58 := ex_56
-					ex_59 = &ex_58
-				}
-				ex_65 = ex_59
-			} else {
-				var ex_64 *int64
-				if ex_45 < int64(0) {
-					ex_60, err_61 := bcExpr_subI64(int64(0), ex_45)
-					if err_61 != nil {
-						return T0{}, err_61
-					}
-					ex_62 := ex_60
-					ex_64 = &ex_62
-				} else {
-					ex_63 := ex_45
-					ex_64 = &ex_63
-				}
-				ex_65 = ex_64
-			}
-			ex_66 = ex_65
+	var ex_52 bool
+	if ex_45 == int64(-9223372036854775808) {
+		ex_50, err_51 := bcReTest_5(self)
+		if err_51 != nil {
+			return T0{}, err_51
 		}
-		ex_67 = ex_66
+		ex_52 = ex_50
 	} else {
-		ex_67 = nil
+		ex_52 = (ex_45 < int64(0))
 	}
-	return T0{Decimal: ex_10, Integer: ex_67}, nil
+	var ex_70 *int64
+	if (ex_2 || ex_13) && (!ex_49) {
+		var ex_69 *int64
+		if ex_45 == int64(-9223372036854775808) {
+			var ex_55 *int64
+			if ex_49 {
+				ex_53 := int64(0)
+				ex_55 = &ex_53
+			} else {
+				ex_54 := int64(-9223372036854775808)
+				ex_55 = &ex_54
+			}
+			ex_69 = ex_55
+		} else {
+			ex_56, err_57 := bcReTest_6(self)
+			if err_57 != nil {
+				return T0{}, err_57
+			}
+			var ex_68 *int64
+			if ex_56 {
+				var ex_62 *int64
+				if ex_45 < int64(0) {
+					ex_58 := ex_45
+					ex_62 = &ex_58
+				} else {
+					ex_59, err_60 := bcExpr_subI64(int64(0), ex_45)
+					if err_60 != nil {
+						return T0{}, err_60
+					}
+					ex_61 := ex_59
+					ex_62 = &ex_61
+				}
+				ex_68 = ex_62
+			} else {
+				var ex_67 *int64
+				if ex_45 < int64(0) {
+					ex_63, err_64 := bcExpr_subI64(int64(0), ex_45)
+					if err_64 != nil {
+						return T0{}, err_64
+					}
+					ex_65 := ex_63
+					ex_67 = &ex_65
+				} else {
+					ex_66 := ex_45
+					ex_67 = &ex_66
+				}
+				ex_68 = ex_67
+			}
+			ex_69 = ex_68
+		}
+		ex_70 = ex_69
+	} else {
+		ex_70 = nil
+	}
+	return T0{Decimal: ex_10, Dotted: ex_52, Integer: ex_70}, nil
 }
 
 // ParseBoolean — the STRUCT-RETURNING combined read (bc#77/#87): the fully
@@ -595,21 +619,21 @@ func ParseNumber(ctx context.Context, self string) (T0, error) {
 // (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
 // struct/value assembled by struct literal + field access — the consumer keeps it native.
 func ParseBoolean(ctx context.Context, self string) (*bool, error) {
-	var ex_71 *bool
+	var ex_74 *bool
 	if self == "true" {
-		ex_68 := true
-		ex_71 = &ex_68
+		ex_71 := true
+		ex_74 = &ex_71
 	} else {
-		var ex_70 *bool
+		var ex_73 *bool
 		if self == "false" {
-			ex_69 := false
-			ex_70 = &ex_69
+			ex_72 := false
+			ex_73 = &ex_72
 		} else {
-			ex_70 = nil
+			ex_73 = nil
 		}
-		ex_71 = ex_70
+		ex_74 = ex_73
 	}
-	return ex_71, nil
+	return ex_74, nil
 }
 
 // Decoder — the STRUCT-RETURNING combined read (bc#77/#87): the fully
@@ -625,30 +649,30 @@ func ParseBoolean(ctx context.Context, self string) (*bool, error) {
 // (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
 // struct/value assembled by struct literal + field access — the consumer keeps it native.
 func Decoder(ctx context.Context, self string) (string, error) {
-	var ex_74 bool = true
+	var ex_77 bool = true
 	if !(self == "application/json") {
-		ex_72, err_73 := bcReTest_6(self)
-		if err_73 != nil {
-			return "", err_73
-		}
-		ex_74 = ex_72
-	}
-	var ex_77 string
-	if ex_74 {
-		ex_77 = "json"
-	} else {
 		ex_75, err_76 := bcReTest_7(self)
 		if err_76 != nil {
 			return "", err_76
 		}
-		ex_77 = func() string {
-			if ex_75 {
+		ex_77 = ex_75
+	}
+	var ex_80 string
+	if ex_77 {
+		ex_80 = "json"
+	} else {
+		ex_78, err_79 := bcReTest_8(self)
+		if err_79 != nil {
+			return "", err_79
+		}
+		ex_80 = func() string {
+			if ex_78 {
 				return "text"
 			}
 			return "bytes"
 		}()
 	}
-	return ex_77, nil
+	return ex_80, nil
 }
 
 // Wire entries (--wire-entry): each Behavior over the wire values of its arguments, de-boxed by this module's de-box.
