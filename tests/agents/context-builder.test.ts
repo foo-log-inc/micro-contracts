@@ -141,6 +141,17 @@ describe("buildAuditGuardrailsContext", () => {
     ).rejects.toMatchObject({ exitCode: 3 });
   });
 
+  it("指定された guardrails の設定がないときは exitCode 3 で失敗する", async () => {
+    const configPath = resolve(examplesDir, "micro-contracts.config.yaml");
+
+    await expect(
+      buildAuditGuardrailsContext(configPath, "/nonexistent/guardrails.yaml"),
+    ).rejects.toMatchObject({
+      message: "guardrails.yaml not found: /nonexistent/guardrails.yaml",
+      exitCode: 3,
+    });
+  });
+
   it("既定の設定候補がないときは既定値を使う", async () => {
     const configPath = resolve(examplesDir, "micro-contracts.config.yaml");
     const ctx = await buildAuditGuardrailsContext(configPath, undefined);

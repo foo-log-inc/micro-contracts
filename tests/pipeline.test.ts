@@ -701,7 +701,25 @@ generated:
       expect(stdout).toContain('Pipeline Summary');
     });
   });
-  
+
+  describe.skipIf(!isBuilt)('a guardrails path given with -g', () => {
+    it.each(['check', 'check --list', 'pipeline', 'pipeline --continue-on-error'])(
+      'fails %s with exit code 3 when the file does not exist', (command) => {
+        const { stdout, exitCode } = runCli(`${command} -g missing.yaml`);
+
+        expect(stdout).toContain('guardrails.yaml not found: missing.yaml');
+        expect(exitCode).toBe(3);
+      });
+
+    it.each(['check --only allowlist', 'check --list'])(
+      'leaves %s on the defaults when no path is given and no config is found', (command) => {
+        const { stdout, exitCode } = runCli(command);
+
+        expect(stdout).not.toContain('guardrails.yaml not found');
+        expect(exitCode).toBe(0);
+      });
+  });
+
   describe('unit tests (no build required)', () => {
     it('should create test fixtures correctly', () => {
       createMinimalConfig();

@@ -342,7 +342,7 @@ const handlers: CommandHandlers = {
 
     } catch (error) {
       console.error('Check failed:', error instanceof Error ? error.message : error);
-      process.exit(1);
+      process.exit((error as { exitCode?: number }).exitCode ?? 1);
     }
   },
 
@@ -581,7 +581,7 @@ const handlers: CommandHandlers = {
 
     } catch (error) {
       console.error('Pipeline failed:', error instanceof Error ? error.message : error);
-      process.exit(1);
+      process.exit((error as { exitCode?: number }).exitCode ?? 1);
     }
   },
 

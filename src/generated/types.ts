@@ -64,11 +64,12 @@ export interface CheckOptions {
   listGates?: boolean;
 }
 
-export type CheckExitCode = 0 | 1;
+export type CheckExitCode = 0 | 1 | 3;
 
 export type CheckExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stdout: unknown; stderr?: unknown };
+  | { exitCode: 1; stdout: unknown; stderr?: unknown }
+  | { exitCode: 3; stderr: unknown };
 
 export interface PipelineOptions {
   config?: string;
@@ -84,11 +85,12 @@ export interface PipelineOptions {
   frontendOnly?: boolean;
 }
 
-export type PipelineExitCode = 0 | 1;
+export type PipelineExitCode = 0 | 1 | 3;
 
 export type PipelineExitResult =
   { exitCode: 0; stdout: unknown }
-  | { exitCode: 1; stdout: unknown; stderr?: unknown };
+  | { exitCode: 1; stdout: unknown; stderr?: unknown }
+  | { exitCode: 3; stderr: unknown };
 
 export interface DepsOptions {
   config?: string;

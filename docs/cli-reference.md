@@ -273,6 +273,10 @@ micro-contracts check --list-gates
 
 - **stderr:** format=`text` *(optional)*
 
+**Exit 3:** The file given with --guardrails was not found.
+
+- **stderr:** format=`text`
+
 #### Extensions
 
 ```yaml
@@ -336,6 +340,10 @@ micro-contracts pipeline --contracts-only --skip-lint
 - **stdout:** format=`text`
 
 - **stderr:** format=`text` *(optional)*
+
+**Exit 3:** The file given with --guardrails was not found.
+
+- **stderr:** format=`text`
 
 #### Extensions
 

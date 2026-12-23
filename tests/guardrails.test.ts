@@ -316,11 +316,28 @@ describe('the shipped default allowlist', () => {
 });
 
 describe('loadGuardrailsConfig', () => {
-  it('should return default config when no file exists', () => {
-    const config = loadGuardrailsConfig('/nonexistent/guardrails.yaml');
-    expect(config.allowed).toEqual(DEFAULT_GUARDRAILS.allowed);
-    expect(config.protected).toEqual(DEFAULT_GUARDRAILS.protected);
-    expect(config.generated).toEqual(DEFAULT_GUARDRAILS.generated);
+  it('should return default config when no path is given and no file exists', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guardrails-none-'));
+    const previous = process.cwd();
+    process.chdir(dir);
+    try {
+      const config = loadGuardrailsConfig();
+      expect(config.allowed).toEqual(DEFAULT_GUARDRAILS.allowed);
+      expect(config.protected).toEqual(DEFAULT_GUARDRAILS.protected);
+      expect(config.generated).toEqual(DEFAULT_GUARDRAILS.generated);
+    } finally {
+      process.chdir(previous);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('should fail when the given path does not exist', () => {
+    expect(() => loadGuardrailsConfig('/nonexistent/guardrails.yaml')).toThrowError(
+      expect.objectContaining({
+        message: 'guardrails.yaml not found: /nonexistent/guardrails.yaml',
+        exitCode: 3,
+      }),
+    );
   });
 
   describe('a config that no longer protects itself', () => {
