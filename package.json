@@ -29,11 +29,9 @@
     "docs",
     "cli-contract.yaml",
     "README.md",
-    "LICENSE",
-    "vendor/agent-contracts-analyzer-0.1.1.tgz"
+    "LICENSE"
   ],
   "scripts": {
-    "prebuild": "node scripts/ensure-agent-contracts-analyzer.mjs",
     "build": "tsc",
     "lint": "node scripts/lint-unused.mjs && node scripts/lint-exports.mjs",
     "bundle": "node esbuild.bundle.mjs",
@@ -90,7 +88,7 @@
     "@fastify/multipart": "^10.1.8",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.19.43",
-    "agent-contracts-analyzer": "file:vendor/agent-contracts-analyzer-0.1.1.tgz",
+    "agent-contracts-analyzer": "^0.2.2",
     "agent-contracts-runtime": "^0.36.18",
     "cli-contracts": "^0.34.12",
     "commander": "^12.1.0",
