@@ -46,6 +46,9 @@ paths:
         - { name: choice, in: query, schema: { anyOf: [{ type: integer }, { type: 'null' }] } }
         - { name: single, in: query, schema: { oneOf: [{ type: 'null' }, { type: integer }] } }
         - { name: mixed, in: query, schema: { anyOf: [{ type: integer }, { type: boolean }] } }
+        - { name: mode, in: query, schema: { anyOf: [{ type: integer, minimum: 10 }, { enum: ['0', all] }] } }
+        - { name: serial, in: query, schema: { anyOf: [{ type: integer }, { pattern: '^0[0-9]+$' }] } }
+        - { name: modes, in: query, schema: { type: array, items: { oneOf: [{ type: integer }, { enum: ['0', all] }] } } }
         - { name: choices, in: query, schema: { type: array, items: { anyOf: [{ type: integer }, { type: 'null' }] } } }
         - { name: flag, in: query, schema: { type: boolean } }
         - { name: user.name, in: query, schema: { type: integer } }
