@@ -95,7 +95,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   const units = new Map<string, { ref: TypeRef; schema: SchemaV1; id: string; name: string }>();
   const opaque = { name: jsonName[lang], json: true };
   function add(schema: SchemaV1, body = false): TypeRef {
-    const value = shape(schema, context.schemas, new Set(), lang === 'rust' && body);
+    const value = shape(schema, context.schemas, new Set(), body);
     if (!value.type) return opaque;
     const key = JSON.stringify(value);
     const known = units.get(key);
@@ -109,14 +109,30 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     });
     return ref;
   }
+  function parameterType({ kind, itemKind, schema }: ParameterV1) {
+    if (kind === 'array' && itemKind && itemKind !== 'object' && itemKind !== 'array' && !schema.prefixItems) {
+      return add({ type: 'array', items: { type: itemKind } });
+    }
+    return add(kind && kind !== 'array' && kind !== 'object' ? { type: kind } : schema);
+  }
   const field = (parameter: ParameterV1) => ({
-    parameter, type: add(parameter.schema), optional: !parameter.required && !parameter.hasDefault,
+    parameter, type: parameterType(parameter), optional: !parameter.required && !parameter.hasDefault,
     nullable: parameter.nullable,
   });
   const { remainingParameters } = presetHelpers([]);
+  const overlays = new Map(context.overlays.map(o => [o.key, o]));
+  function serviceParameters(route: ContextV1['routes'][number]) {
+    const forwarded = new Map<string, ParameterV1>();
+    for (const key of route.overlays) {
+      for (const p of overlays.get(key)!.parameters) {
+        if (p.in !== 'header') forwarded.set(p.in + ':' + p.name, p);
+      }
+    }
+    return [...remainingParameters(route, context.overlays), ...forwarded.values()].map(field);
+  }
   const plan: HandlerPlan = {
     operations: context.routes.map(route => ({
-      route, parameters: remainingParameters(route, context.overlays).map(field),
+      route, parameters: serviceParameters(route),
       ...(route.body && { body: route.body.content.length === 1 ? add(route.body.content[0].schema ?? {}, true) : opaque }),
     })),
     hooks: context.overlays.map(o => ({
@@ -145,12 +161,14 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     if (lang === 'rust') {
       Object.assign(ref, rustType(text, id, type, schema, locations.get(ref) ?? id));
       if (!ref.members && !type.includes('WireValue') && !text.includes('pub struct ')) continue;
-    } else if (type !== name) {
-      ref.name = type;
+    } else if (lang === 'php') {
+      const names = new Map([...text.matchAll(/^\s*"(\w+)" => "(.+)",$/gm)].map(m => [m[1], m[2]]));
+      const expand = (value: string): string => value.replace(/\b\w+\b(?!\??:)/g, key =>
+        names.has(key) ? expand(names.get(key)!) : key);
+      ref.name = expand(type);
       continue;
-    }
-    if (lang === 'php') {
-      ref.name = text.split('"' + name + '" => "')[1]?.split('",\n')[0] ?? opaque.name;
+    } else if (type !== name && !(lang === 'python' && text.includes('_bc_typing.TypedDict('))) {
+      ref.name = type;
       continue;
     }
     ref.module = id;
