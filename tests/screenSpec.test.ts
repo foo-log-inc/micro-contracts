@@ -411,6 +411,7 @@ describe('Screen Spec - Legacy ScreenContext extraction', () => {
     expect(settings.supportsBack).toBe(true);
   });
 
+  // @verifies FR-605
   it('detects auth requirement from security field', () => {
     const spec = createLegacyScreenSpec();
     const ctx = buildTemplateContext(spec, 'testScreens', { screen: true });
@@ -453,6 +454,7 @@ describe('Screen Spec - Legacy ScreenContext extraction', () => {
 // Inline x-event parser tests
 // =====================================================================
 
+// @verifies FR-603
 describe('Screen Spec - Inline x-event parser', () => {
   it('resolves string form x-event on GET to screenEvent', () => {
     const spec = createInlineEventSpec();
@@ -549,6 +551,7 @@ describe('Screen Spec - Inline x-event parser', () => {
     expect(simple.interactions).toEqual([]);
   });
 
+  // @verifies FR-602
   it('rejects an x-event $ref with no matching x-event-defs entry', () => {
     const spec = createInlineEventSpec();
     delete (spec.components as any)['x-event-defs'];
@@ -579,6 +582,7 @@ describe('Screen Spec - Inline x-event parser', () => {
 // Params auto-derivation tests
 // =====================================================================
 
+// @verifies FR-604
 describe('Screen Spec - Params auto-derivation', () => {
   it('derives params from GET path for screenEvent', () => {
     const spec = createInlineEventSpec();
@@ -705,6 +709,7 @@ describe('Screen Spec - Lint rules (legacy)', () => {
     expect(serviceWarnings).toHaveLength(0);
   });
 
+  // @verifies FR-201
   it('errors on missing x-micro-contracts-service/method without screen mode', () => {
     const spec = createLegacyScreenSpec();
     const result = lintSpec(spec, { screen: false });
@@ -716,6 +721,7 @@ describe('Screen Spec - Lint rules (legacy)', () => {
     expect(result.valid).toBe(false);
   });
 
+  // @verifies FR-601
   it('errors when x-screen-id present but x-screen-const missing', () => {
     const spec = createLegacyScreenSpec();
     delete raw(spec.paths['/home'].get)['x-screen-const'];
@@ -727,6 +733,7 @@ describe('Screen Spec - Lint rules (legacy)', () => {
     expect(constErrors).toHaveLength(1);
   });
 
+  // @verifies FR-601
   it('errors when x-screen-id present but x-screen-name missing', () => {
     const spec = createLegacyScreenSpec();
     delete raw(spec.paths['/home'].get)['x-screen-name'];
@@ -738,6 +745,7 @@ describe('Screen Spec - Lint rules (legacy)', () => {
     expect(nameErrors).toHaveLength(1);
   });
 
+  // @verifies FR-601
   it('errors when x-screen-id present but operationId missing', () => {
     const spec = createLegacyScreenSpec();
     delete spec.paths['/home'].get!.operationId;
@@ -791,6 +799,7 @@ describe('Screen Spec - Lint rules (inline x-event)', () => {
     expect(deprecations.length).toBeGreaterThan(0);
   });
 
+  // @verifies FR-602
   it('errors on x-event with invalid type (number)', () => {
     const spec = createInlineEventSpec();
     raw(spec.paths['/simple'].get)['x-event'] = 42;
@@ -811,6 +820,7 @@ describe('Screen Spec - Lint rules (inline x-event)', () => {
     expect(errs).toHaveLength(1);
   });
 
+  // @verifies FR-602
   it('errors when x-events and x-event coexist', () => {
     const spec = createInlineEventSpec();
     const calGet = raw(spec.paths['/calendar/{yearMonth}'].get);

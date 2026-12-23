@@ -40,6 +40,7 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
   const eventDefs = spec.components?.['x-event-defs'] ?? {};
   
   for (const message of duplicateOperationTypes(namedOperations(spec))) {
+    // @implements FR-202
     errors.push({ type: 'error', code: 'DUPLICATE_OPERATION_TYPE', message });
   }
 
@@ -49,6 +50,7 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
       if (!(pathItem as Record<string, unknown>)[method]) continue;
       errors.push({
         type: 'error',
+        // @implements FR-203
         code: 'UNSUPPORTED_METHOD',
         message:
           `No route, service method or type is generated for a ${method.toUpperCase()} operation. ` +
@@ -119,6 +121,7 @@ const UNPUBLISHABLE_MARKERS = [
  * into any component section, and for every status code: whatever the published
  * contract pulls in must be visible here, so both read the same reachability.
  */
+// @implements FR-301
 function checkPublicEndpointForPrivate(
   path: string,
   method: string,
@@ -251,6 +254,7 @@ function checkPrivateInRequired(schemaName: string, schema: SchemaObject): LintE
 }
 
 /** 参照先は同一文書の定義が揃ってから照合する。 */
+// @implements FR-602
 function checkEventRef(raw: unknown, path: string, location: string, errors: LintError[], eventDefs: Record<string, unknown>) {
   if (!raw || typeof raw !== 'object' || !('$ref' in raw)) return;
 
@@ -310,6 +314,7 @@ export function formatLintResults(result: LintResult): string {
 
 
 /** 契約に診断を宣言した項目だけを、従来の CLI の順序と位置で報告する。 */
+// @implements FR-201, FR-601, FR-602
 function lintExtensions(
   op: OperationObject, path: string, location: string, errors: LintError[], warnings: LintError[],
   definitions: Record<string, unknown>, screen: boolean | undefined, get?: ResolvedOperation,

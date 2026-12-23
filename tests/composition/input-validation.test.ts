@@ -15,13 +15,13 @@ it('引数と再帰する本文を別々に解決し、型が確定した値だ�
   expect(fieldChecks[id].emit('lim', 'throw invalid()', 'integer')).toBe('condition');
   expect(emit).toHaveBeenCalledWith(
     expect.objectContaining({ $defs: { Limit: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER } } }),
-    { lang: 'javascript', value: 'lim', invalid: 'throw invalid()', prefix: 'field' + id, knownType: 'integer' },
+    { lang: 'javascript', value: 'lim', invalid: 'throw invalid()', prefix: 'field' + id, knownType: 'integer', limit: expect.any(Function) },
   );
   const body = requests.find(r => r.op === 'postSecure')!.bodies[0];
   expect(body.media).toBe('application/json');
   body.emit('body', 'throw invalid()');
   expect(emit).toHaveBeenLastCalledWith(
     expect.objectContaining({ $ref: '#/$defs/Post', $defs: expect.objectContaining({ Post: expect.any(Object) }) }),
-    { lang: 'javascript', value: 'body', invalid: 'throw invalid()', prefix: 'body0' },
+    { lang: 'javascript', value: 'body', invalid: 'throw invalid()', prefix: 'body0', limit: expect.any(Function) },
   );
 });

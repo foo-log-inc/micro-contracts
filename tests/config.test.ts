@@ -14,6 +14,18 @@ import { resolveModuleConfig, validateConfigKeys } from '../src/types.js';
 import { lintSpec } from '../src/generator/linter.js';
 import type { OpenAPISpec } from '../src/types.js';
 
+// @verifies FR-213
+describe('resolveModuleConfig', () => {
+  it('puts the shared overlays of defaults before those of the module, each in its order', () => {
+    const resolved = resolveModuleConfig(
+      'bff',
+      { openapi: 'openapi/bff.yaml', overlays: ['module-b.yaml', 'module-a.yaml'] },
+      { overlays: { shared: ['shared-b.yaml', 'shared-a.yaml'] } },
+    );
+    expect(resolved.overlays).toEqual(['shared-b.yaml', 'shared-a.yaml', 'module-b.yaml', 'module-a.yaml']);
+  });
+});
+
 describe('validateConfigKeys', () => {
   it('accepts the documented config surface', () => {
     expect(() => validateConfigKeys({
@@ -38,6 +50,7 @@ describe('validateConfigKeys', () => {
     })).not.toThrow();
   });
 
+  // @verifies FR-401
   it('rejects an unknown module key', () => {
     expect(() => validateConfigKeys({
       modules: { bff: { openapi: 'a.yaml', serverr: { template: 't.hbs' } } },
@@ -64,6 +77,7 @@ describe('validateConfigKeys', () => {
     }
   });
 
+  // @verifies FR-401
   it('points removed keys at their replacement', () => {
     expect(() => validateConfigKeys({
       defaults: { templates: { server: 't.hbs' } },
@@ -259,6 +273,7 @@ describe('public surface reachability', () => {
     } as unknown as OpenAPISpec;
   }
 
+  // @verifies FR-301
   it('detects a private schema behind a $ref request body', () => {
     const result = lintSpec(spec({ requestBody: { $ref: '#/components/requestBodies/SecretBody' } }));
 
@@ -323,6 +338,7 @@ describe('non-exportable guardrail', () => {
     } as unknown as OpenAPISpec;
   }
 
+  // @verifies FR-301
   it('rejects a non-exportable schema reachable from a published endpoint', () => {
     const result = lintSpec(specWith({ 'x-micro-contracts-non-exportable': true }));
 
@@ -365,6 +381,7 @@ describe('lintSpec identifier rules', () => {
     } as unknown as OpenAPISpec;
   }
 
+  // @verifies FR-201
   it('rejects extension values that are not valid TypeScript identifiers', () => {
     const result = lintSpec(specWith({
       'x-micro-contracts-service': 'Item-Service',

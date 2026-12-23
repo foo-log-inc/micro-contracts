@@ -49,6 +49,7 @@ pub struct Outcome {
 }
 
 impl Outcome {
+    {{!-- @implements FR-104 --}}
     pub fn new(result: Result<Response>) -> Self {
         match result {
             Ok(response) => Self {
@@ -124,6 +125,7 @@ fn decode(raw: &str) -> Option<Cow<'_, str>> {
     String::from_utf8(bytes).ok().map(Cow::Owned)
 }
 
+{{!-- @implements FR-702 --}}
 pub fn segments(path: &str) -> Option<Vec<Segment<'_>>> {
     path.strip_prefix('/')?
         .split('/')
@@ -143,6 +145,7 @@ pub fn unread(req: &Request) -> bool {
 }
 
 {{#if body}}
+{{!-- @implements FR-101 --}}
 pub async fn body(
     req: &mut Request,
     limit: usize,

@@ -42,18 +42,57 @@ final class Input
             && in_array($e->failureCode, ['REGEX_LIMIT', 'INT_OVERFLOW'], true);
     }
 
+    private static function parse(string $text): ?object
+    {
+        try {
+            return self::textModule()::parseNumber($text);
+        } catch (\Throwable $e) {
+            return self::unconvertible($e) ? null : throw $e;
+        }
+    }
+
     public static function coerceNumber(string $text): mixed
     {
         $fast = self::fastInteger($text);
         if ($fast !== null) {
             return $fast;
         }
-        try {
-            $result = self::textModule()::parseNumber($text);
-        } catch (\Throwable $e) {
-            return self::unconvertible($e) ? $text : throw $e;
+        $result = self::parse($text);
+        if ($result === null) {
+            return $text;
         }
-        return $result->integer ?? ($result->decimal !== '' ? (float) $result->decimal : $text);
+        return $result->integer ?? self::decimal($text, $result);
+    }
+
+    private static function decimal(string $text, object $result): mixed
+    {
+        if ($result->decimal === '') {
+            return $text;
+        }
+        // 有限でない数は変換せず、型の検査で拒否させる。
+        $number = (float) $result->decimal;
+        return is_finite($number) ? $number : $text;
+    }
+
+    public static function coerceInteger(string $text): mixed
+    {
+        $fast = self::fastInteger($text);
+        if ($fast !== null) {
+            return $fast;
+        }
+        $result = self::parse($text);
+        if ($result === null) {
+            return $text;
+        }
+        if ($result->integer !== null) {
+            return $result->integer;
+        }
+        // 指数の形の整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
+        $value = self::decimal($text, $result);
+        if (is_float($value) && floor($value) === $value) {
+            return abs($value) <= 9007199254740991 ? (int) $value : $text;
+        }
+        return $value;
     }
 
     public static function coerceBoolean(string $text): mixed

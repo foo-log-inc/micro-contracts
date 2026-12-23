@@ -12,6 +12,7 @@ use serde_json::json;
 use tower::ServiceExt;
 
 #[tokio::test]
+// @verifies CR-001
 async fn axum_request_response() {
     let app = test_router(true, &[("post", "/items/{id}:activate", 0)],
         |_, path, req| async move {

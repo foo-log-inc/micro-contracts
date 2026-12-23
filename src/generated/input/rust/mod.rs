@@ -103,16 +103,35 @@ pub fn coerce_number(text: &str) -> Value {
     let Ok(parsed) = text::parseNumber(text.into()) else {
         return Value::Null;
     };
-    if let Some(n) = parsed.integer {
-        n.into()
-    } else if !parsed.decimal.is_empty() {
-        // 有限の f64 に直せない数は数でない値として返し、型の検査で拒否させる。
-        match parsed.decimal.parse::<f64>() {
-            Ok(n) if n.is_finite() => Value::from(n),
-            _ => text.into(),
-        }
-    } else {
-        text.into()
+    match parsed.integer {
+        Some(n) => n.into(),
+        None => decimal_value(text, &parsed.decimal),
+    }
+}
+
+fn decimal_value(text: &str, decimal: &str) -> Value {
+    if decimal.is_empty() {
+        return text.into();
+    }
+    // 有限の f64 に直せない数は数でない値として返し、型の検査で拒否させる。
+    match decimal.parse::<f64>() {
+        Ok(n) if n.is_finite() => Value::from(n),
+        _ => text.into(),
+    }
+}
+
+// integer の引数の変換。指数の形は float にし、整数値かどうかと ±(2^53−1) の範囲は integer() が判定する。
+#[allow(dead_code)]
+pub fn coerce_integer(text: &str) -> Value {
+    if let Some(n) = fast_integer(text) {
+        return n.into();
+    }
+    let Ok(parsed) = text::parseNumber(text.into()) else {
+        return Value::Null;
+    };
+    match parsed.integer {
+        Some(n) => n.into(),
+        None => decimal_value(text, &parsed.decimal),
     }
 }
 

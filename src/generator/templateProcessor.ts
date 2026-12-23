@@ -524,6 +524,7 @@ function toFastifyPath(apiPath: string): { path: string; aliases?: Array<{ name:
 }
 
 /** The path of a request, as the text of a template literal: each parameter one encoded segment, read from `object` */
+// @implements FR-120
 function toUrlPattern(apiPath: string, object: string): string {
   return apiPath.split('/').map(segment => {
     const parts = pathParts(segment);
@@ -747,6 +748,7 @@ Handlebars.registerHelper('values', (obj) => Object.values(obj || {}));
 
 // String helpers
 // Text from the spec inside a generated comment: {{comment summary}}
+// @implements FR-802
 Handlebars.registerHelper('comment', (str) => (typeof str === 'string' ? commentText(str) : str));
 // A value from the spec as a TypeScript literal, quotes included: fastify.get({{literal path}}, ...)
 Handlebars.registerHelper('literal', (value) => literalType(value));

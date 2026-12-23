@@ -343,6 +343,7 @@ generated:
       expect(fs.existsSync(manifestPath)).toBe(false);
     });
 
+    // @verifies FR-503
     it('does not call a pipeline that ran nothing successful', () => {
       // #77 fixed this verdict for `check`; the pipeline printed its own.
       createGuardrailsConfig();

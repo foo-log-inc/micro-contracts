@@ -8,5 +8,6 @@
   {"method":"POST","url":"/items/1:activate","cookie":{"sid":"ok"},"headers":{"x-tenant":"2"},"body":"{","operationId":"activate","calls":["session","tenant"],"status":400},
   {"method":"POST","url":"/items/1:activate","cookie":{"sid":"ok"},"headers":{"x-tenant":"2"},"body":"{\"title\":\"ok\"}","operationId":"activate","calls":["session","tenant","activate"],"status":204},
   {"method":"GET","url":"/admin/settings","operationId":"adminPage","calls":[],"status":400},
-  {"method":"GET","url":"/acme/settings","operationId":"orgSettings","calls":["orgSettings"],"status":204}
+  {"method":"GET","url":"/acme/settings","operationId":"orgSettings","calls":["orgSettings"],"status":204},
+  {"method":"POST","url":"/items/%31:activate","cookie":{"sid":"ok"},"headers":{"x-tenant":"2"},"body":"{\"title\":\"ok\"}","operationId":"activate","calls":["session","tenant","activate"],"status":204}
 ]

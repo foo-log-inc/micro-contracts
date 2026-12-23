@@ -37,17 +37,31 @@ type EmitValidation = (schema: Record<string, unknown>, options: {
   invalid: string;
   prefix: string;
   knownType?: string;
+  limit?: () => void;
 }) => string;
+
+// 解析器・実行環境の上限の例外は、検査の文の外側で受けて検査の失敗にする。検査の中の不一致にはしない。Go と Rust の検査は例外を上げない。
+const indented = (code: string) => code.trimEnd().split('\n').map(line => line && '    ' + line).join('\n');
+const limitGuards: Partial<Record<NonNullable<ResolvedOutputConfig['preset']>, (code: string, invalid: string) => string>> = {
+  ts: (code, invalid) => `try {\n${indented(code)}\n} catch (limit) {\n    if (!(limit instanceof RangeError && limit.message.startsWith('Maximum call stack size exceeded'))) throw limit;\n    ${invalid}\n}`,
+  python: (code, invalid) => `try:\n${indented(code)}\nexcept (RecursionError, OverflowError):\n    ${invalid}`,
+  php: (code, invalid) => `try {\n${indented(code)}\n} catch (\\RuntimeException $limit) {\n    // PCRE の失敗の例外だけを受ける。\n    if (preg_last_error() === PREG_NO_ERROR || !str_contains($limit->getMessage(), preg_last_error_msg())) throw $limit;\n    ${invalid}\n}`,
+};
 
 // 検査の意味は SSOT が決める。テンプレートは値の式と失敗時の文を指定する。
 export function planInputValidation(context: ContextV1, lang: NonNullable<ResolvedOutputConfig['preset']>,
   emitValidation: EmitValidation) {
   function bind(schema: object, prefix: string, scope: 'parameter' | 'body') {
     const { resolved } = resolveInputSchema(componentRefs(context), schema, integerRange(lang, scope));
-    return (value: string, invalid: string, knownType?: string) => emitValidation(resolved, {
-      lang: lang === 'ts' ? 'javascript' : lang, value, invalid, prefix,
-      ...(typeof knownType === 'string' ? { knownType } : {}),
-    });
+    return (value: string, invalid: string, knownType?: string) => {
+      let limited = false;
+      const code = emitValidation(resolved, {
+        lang: lang === 'ts' ? 'javascript' : lang, value, invalid, prefix,
+        ...(typeof knownType === 'string' ? { knownType } : {}),
+        limit: () => { limited = true; },
+      });
+      return limited ? limitGuards[lang]!(code, invalid) : code;
+    };
   }
   const fieldChecks: { id: number; emit: ReturnType<typeof bind> }[] = [];
   for (const group of [context.overlays, context.routes]) {
@@ -88,6 +102,7 @@ async function validationModule(context: ContextV1, scope: string,
   return [imports, declarations, body].filter(Boolean).join('\n');
 }
 
+// @implements CR-001
 export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
   write: (file: string, content: string) => void, plans = new Map<ContextV1, PresetPlans>()) {
   const lang = output.preset!;
@@ -100,6 +115,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   plans.set(context, shared);
   let staticPlan: StaticPlan | undefined;
   if (variant) {
+    // @implements FR-101
     const bodyLimit = (output.config.bodyLimit ?? 1048576) as number;
     const cached = shared.tree;
     staticPlan = cached ? (cached.bodyLimit === bodyLimit ? cached : { ...cached, bodyLimit })
