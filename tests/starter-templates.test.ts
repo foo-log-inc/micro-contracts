@@ -204,6 +204,7 @@ paths:
       parameters:
         - { name: limit, in: query, schema: { type: integer } }
         - { name: ids, in: query, schema: { type: array, items: { type: integer } } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
       responses:
         '204': { description: ok }
     post:
@@ -228,6 +229,24 @@ paths:
       x-micro-contracts-method: getOpen
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+  /code/{code}:
+    get:
+      operationId: getCode
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getCode
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, minLength: 0 } }
+      responses:
+        '204': { description: ok }
+  /seat/{seat}:
+    get:
+      operationId: getSeat
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getSeat
+      parameters:
+        - { name: seat, in: path, required: true, schema: { type: string, minLength: 3 } }
       responses:
         '204': { description: ok }
   /count/{id}:
@@ -259,6 +278,9 @@ components:
       ['整数の query が範囲の外', 'GET', `/orders?limit=${big}`, undefined, 400],
       ['整数の query が範囲の外（丸められる値）', 'GET', '/orders?limit=9007199254740993', undefined, 400],
       ['整数の query が範囲の外（20 桁）', 'GET', '/orders?limit=100000000000000000000', undefined, 400],
+      ['契約の狭い範囲の内側（上端）', 'GET', '/orders?page=100', undefined, 204],
+      ['契約の狭い範囲の外（上）', 'GET', '/orders?page=101', undefined, 400],
+      ['契約の狭い範囲の外（下）', 'GET', '/orders?page=0', undefined, 400],
       ['配列の要素が範囲の外', 'GET', `/orders?ids=1&ids=${big}`, undefined, 400],
       ['本文の整数が範囲内', 'POST', '/orders', '{"n":9007199254740991}', 201],
       ['本文の整数が範囲の外', 'POST', '/orders', `{"n":${big}}`, 400],
@@ -282,6 +304,8 @@ components:
         createNote: async (input: unknown) => { seen.push(input); },
         getOpen: async (input: unknown) => { seen.push(input); },
         getCount: async (input: unknown) => { seen.push(input); },
+        getCode: async (input: unknown) => { seen.push(input); },
+        getSeat: async (input: unknown) => { seen.push(input); },
       },
     };
 
@@ -317,8 +341,11 @@ components:
         seen.length = 0;
         expect((await app.inject('/open/')).statusCode).toBe(400);
         expect((await app.inject('/count/')).statusCode).toBe(400);
+        // 契約が minLength: 0 と書いていても、空は届かない。
+        expect((await app.inject('/code/')).statusCode).toBe(400);
+        expect((await app.inject('/seat/ab')).statusCode).toBe(400);
         // Lambda の handler は、空の区間を route に一致させない。
-        for (const rawPath of ['/open/', '/count/']) {
+        for (const rawPath of ['/open/', '/count/', '/code/']) {
           const refused = await handle({ rawPath, rawQueryString: '', isBase64Encoded: false, requestContext: { http: { method: 'GET' } }, headers: {} });
           expect(refused.statusCode).toBe(404);
         }
@@ -339,6 +366,10 @@ components:
       expect(own.$defs['Ten.integer']).toMatchObject({ type: 'integer', minimum: -Number.MAX_SAFE_INTEGER, maximum: Number.MAX_SAFE_INTEGER });
       expect(own.$defs.Ten).toEqual({ type: 'integer' });
       expect(validators.Order_getOpenPathParams.properties.id).toEqual({ type: 'string', minLength: 1 });
+      // 契約の境界が狭ければ残る。minLength: 0 は空を許すので 1 に置き換わる。
+      expect(validators.Order_getCodePathParams.properties.code).toEqual({ type: 'string', minLength: 1 });
+      expect(validators.Order_getSeatPathParams.properties.seat).toEqual({ type: 'string', minLength: 3 });
+      expect(validators.Order_listOrdersQueryParams.properties.page).toEqual({ type: 'integer', minimum: 1, maximum: 100 });
       expect(validators.Order_getCountPathParams.properties.id).toEqual({ type: 'integer', minimum: -Number.MAX_SAFE_INTEGER, maximum: Number.MAX_SAFE_INTEGER });
     });
   });

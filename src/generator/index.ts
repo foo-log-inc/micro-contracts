@@ -176,6 +176,26 @@ function parseListOption(value?: string | string[]): string[] | null {
 }
 
 /**
+ * A template written before `requestBody.validatorName` validates a body by its
+ * type's schema, which carries no range of an integer. The generation goes on:
+ * only that range is not checked, until the template names the validator.
+ */
+function warnOutdatedBodyValidator(
+  templatePath: string,
+  routes: ReadonlyArray<{ requestBody?: { schemaName: string; validatorName: string } }>,
+  outputId: string,
+): void {
+  if (!routes.some(r => r.requestBody && r.requestBody.validatorName !== r.requestBody.schemaName)) return;
+  const text = fs.readFileSync(templatePath, 'utf8');
+  if (!text.includes("{{requestBody.schemaName}}#'") || text.includes('requestBody.validatorName')) return;
+  console.warn(
+    `Warning: output '${outputId}': template ${templatePath} validates a request body by requestBody.schemaName; ` +
+    `replace \`{ $ref: '{{requestBody.schemaName}}#' }\` with \`{ $ref: '{{requestBody.validatorName}}#' }\`, ` +
+    `or the range of an integer in the body is not checked.`
+  );
+}
+
+/**
  * Generate all files from config
  */
 export async function generate(
@@ -625,7 +645,9 @@ async function generateFromOutputs(
 
     // Failures propagate: a template that cannot be found, parsed or rendered
     // leaves the previous generated file in place, so the run must not succeed.
-    const content = renderTemplate(path.resolve(options.inputDir ?? process.cwd(), output.template), extendedContext, `output '${output.id}'`, output.output);
+    const templatePath = path.resolve(options.inputDir ?? process.cwd(), output.template);
+    warnOutdatedBodyValidator(templatePath, templateContext.routes, output.id);
+    const content = renderTemplate(templatePath, extendedContext, `output '${output.id}'`, output.output);
 
     // Write output file (only if content changed)
     writeAndLog(options, output.output, content);

@@ -14,6 +14,33 @@
 - Python・PHP の生成コードでは、JSON の本文の `integer` の項目が 64 bit の範囲を超えると 400 を返すようになりました。
 - TypeScript（Fastify）の生成コードでは、空の必須の path の引数（例: `/items` と `/items/{id}` を持つ契約での `GET /items/`）に 400 を返すようになりました。以前は service を空文字で呼んでいました。
 - 従来の出力（Fastify と Lambda の雛形）でも、空の path の引数（文字列）は service に届かず 400 になります（今までは空文字が届きました）。整数の引数と JSON の本文は ±(2^53−1) の外を 400 にします。生成し直すと、path の引数の schema に `minLength: 1` が、整数を含む要求の schema に `minimum`・`maximum` が加わります。雛形（`fastify-routes.hbs`・`lambda-routes.hbs`）は、本文の検査に `requestBody.validatorName` を使うよう更新してください。
+- Lambda の雛形では、空の path の引数は経路に一致せず 404 になります（service に届きません）。
+
+### 雛形の写しを持つ人が替える所
+
+`spec/default/templates` の雛形を複写して使っている場合に、次の 2 か所を替えてください。替えなくても生成は通ります。
+
+- 本文の検査の変数（`fastify-routes.hbs` の 2 行、`lambda-routes.hbs` の 1 行）。替えない時は、`$ref` で示す本文の整数の範囲だけが検査されず、生成時に警告が出ます。型の参照（`types.{{requestBody.schemaName}}`）は替えません。
+
+  ```diff
+  -  const {{typeNameBase}}BodySchema = { $ref: '{{requestBody.schemaName}}#' };
+  +  const {{typeNameBase}}BodySchema = { $ref: '{{requestBody.validatorName}}#' };
+  -      body: { $ref: '{{requestBody.schemaName}}#' },
+  +      body: { $ref: '{{requestBody.validatorName}}#' },
+  ```
+
+  ```diff
+  -      body: ajv.compile({ $ref: '{{requestBody.schemaName}}#' }),
+  +      body: ajv.compile({ $ref: '{{requestBody.validatorName}}#' }),
+  ```
+
+- 成功の応答の最後の部分（`fastify-routes.hbs`。出力ありの経路）。替えなくても応答の内容は変わりません。
+
+  ```diff
+  -    return reply.code({{successStatus}}).send(output);
+  +    reply.code({{successStatus}});
+  +    return output;
+  ```
 
 ## 0.21.4
 
