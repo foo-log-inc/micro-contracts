@@ -34,12 +34,18 @@
   +      body: ajv.compile({ $ref: '{{requestBody.validatorName}}#' }),
   ```
 
-- 成功の応答の最後の部分（`fastify-routes.hbs`。出力ありの経路）。替えなくても応答の内容は変わりません。
+- 成功の応答の最後の部分（`fastify-routes.hbs`。出力ありの経路と出力なしの経路）。替えなくても応答の内容は変わりません。
 
   ```diff
   -    return reply.code({{successStatus}}).send(output);
   +    reply.code({{successStatus}});
   +    return output;
+  ```
+
+  ```diff
+  -    return reply.code({{successStatus}}).send();
+  +    reply.code({{successStatus}});
+  +    return;
   ```
 
 ## 0.21.4
