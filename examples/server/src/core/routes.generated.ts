@@ -57,8 +57,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // GET /api/users [PUBLISHED]
   fastify.get('/api/users', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('getUsers', ['requireAuth'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('getUsers', ['requireAuth'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -81,8 +80,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // POST /api/users [PUBLISHED]
   fastify.post('/api/users', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('createUser', ['requireAuth'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('createUser', ['requireAuth'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -102,8 +100,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // GET /api/users/{id} [PUBLISHED]
   fastify.get('/api/users/:id', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('getUserById', ['requireAuth'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('getUserById', ['requireAuth'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -123,8 +120,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // PUT /api/users/{id}
   fastify.put('/api/users/:id', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('updateUser', ['requireAuth'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('updateUser', ['requireAuth'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -146,8 +142,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // DELETE /api/users/{id}
   fastify.delete('/api/users/:id', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('deleteUser', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('deleteUser', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -166,8 +161,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // GET /api/tenant/data
   fastify.get('/api/tenant/data', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('getTenantData', ['requireAuth', 'tenantIsolation', 'rateLimit'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('getTenantData', ['requireAuth', 'tenantIsolation', 'rateLimit'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -185,8 +179,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // POST /api/tenant/data
   fastify.post('/api/tenant/data', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('createTenantData', ['requireAuth', 'tenantIsolation', 'rateLimit'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('createTenantData', ['requireAuth', 'tenantIsolation', 'rateLimit'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -206,8 +199,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // GET /api/admin/stats
   fastify.get('/api/admin/stats', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('getSystemStats', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('getSystemStats', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -225,8 +217,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // POST /api/admin/users/{id}/suspend
   fastify.post('/api/admin/users/:id/suspend', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('suspendUser', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('suspendUser', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {

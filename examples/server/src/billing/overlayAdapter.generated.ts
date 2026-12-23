@@ -131,8 +131,10 @@ export async function runOverlays(
     const input = extract(req);
     const schema = inputSchemas[name];
     if (schema && req.validate) req.validate(schema, input);
-    const missing = req.validate ? [] : (requiredParams[name] ?? []).filter(param => input[param] === undefined);
-    if (missing.length > 0) {
+    const missing = !req.validate && requiredParams[name]?.length
+      ? requiredParams[name].filter(param => input[param] === undefined)
+      : undefined;
+    if (missing?.length) {
       return {
         success: false,
         error: toProblemDetails({
