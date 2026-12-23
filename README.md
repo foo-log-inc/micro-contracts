@@ -337,6 +337,8 @@ modules:
 経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
 `backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。
 
+型を指定する枝を含む複数要素の `allOf` は、TypeScript の preset では検査を生成できますが、Go・Python・PHP・Rust では未対応です（`unmappable-schema`）。
+
 ### defaults
 
 | Key | Type | Required | Description |
