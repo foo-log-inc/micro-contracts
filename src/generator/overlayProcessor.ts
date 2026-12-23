@@ -51,13 +51,19 @@ interface HookOptions {
   uses?: string[];
 }
 
-function mergeHookOptions(options: Map<string, HookOptions>, action: OverlayAction, parsed: ParsedTarget) {
+// マーカーの選択値を既定の名前とする。名前のない一括更新はハンドラを作らない。
+function handlerIdentity(action: OverlayAction, parsed: ParsedTarget) {
   const name = action['x-micro-contracts-overlay-name'] || parsed.extensionValue;
+  if (!name) return;
+  const marker = parsed.extensionMarker;
+  return { name, marker, key: marker ? `${marker}:${name}` : name };
+}
+
+function mergeHookOptions(options: Map<string, HookOptions>, action: OverlayAction, key?: string) {
   for (const field of fields) {
     const value = action[`x-micro-contracts-overlay-${field}`];
     if (value === undefined) continue;
-    if (!name) throw new Error(`Overlay ${field} requires a handler name`);
-    const key = parsed.extensionMarker ? `${parsed.extensionMarker}:${name}` : name;
+    if (!key) throw new Error(`Overlay ${field} requires a handler name`);
     const known: HookOptions = options.get(key) ?? {};
     if ((field === 'after' && typeof value !== 'boolean') ||
         (field === 'provides' && (!value || typeof value !== 'object' || Array.isArray(value))) ||
@@ -153,6 +159,7 @@ export function applyOverlays(
   const options = new Map<string, HookOptions>();
   const actions: Array<{
     file: string; index: number; overlay: string; action: OverlayAction; parsed: ParsedTarget;
+    handler: ReturnType<typeof handlerIdentity>;
   }> = [];
   for (const overlay of overlayConfig.files) {
     const file = path.resolve(basePath, overlay);
@@ -166,10 +173,11 @@ export function applyOverlays(
           `Supported form: $.paths[*][*][?(@.x-<marker> contains '<value>')]`
         );
       }
-      mergeHookOptions(options, action, parsed);
+      const handler = handlerIdentity(action, parsed);
+      mergeHookOptions(options, action, handler?.key);
       // update のない action も handler の適用を記録する。
       action.update ??= {};
-      actions.push({ file, index, overlay, action, parsed });
+      actions.push({ file, index, overlay, action, parsed, handler });
     }
   }
   const applications = overlayApplications(spec.paths, actions, overlayConfig.collision);
@@ -183,7 +191,7 @@ export function applyOverlays(
   let parameters: ParameterObject[] = [];
   let changes: string[] = [];
   for (const match of appliedOperations(result.spec, doc.findings)) {
-    const { overlay, parsed, action } = actions[match.action];
+    const { overlay, handler, action } = actions[match.action];
     if (previous !== match.action) {
       previous = match.action;
       const update = action.update!;
@@ -198,7 +206,7 @@ export function applyOverlays(
       ];
     }
     result.log.push({ overlay, target: action.target, path: match.path, method: match.method, changes: [...changes] });
-    extractExtensionInfo(result.extensionInfo, parsed, action, parameters, match.path, match.method);
+    if (handler) extractExtensionInfo(result.extensionInfo, handler, action, parameters, match.path, match.method);
   }
   for (const [key, meta] of options) {
     const info = result.extensionInfo.get(key);
@@ -295,26 +303,15 @@ function parseTarget(target: string): ParsedTarget | null {
  */
 function extractExtensionInfo(
   extensionInfo: Map<string, ExtensionInfo>,
-  parsed: ParsedTarget,
+  { name, key, marker }: NonNullable<ReturnType<typeof handlerIdentity>>,
   action: OverlayAction,
   injectedParameters: ParameterObject[],
   apiPath: string,
   method: string
 ): void {
-  // The name is what handlers, interfaces and the registry are generated under.
-  // A marker target names itself through the value it selects on; `$.paths[*][*]`
-  // has no such value, so an action that wants handlers says so with
-  // x-micro-contracts-overlay-name. An unnamed action injects into the spec only
-  // (see examples/spec/_shared/overlays/correlation-id.overlay.yaml).
-  const overlayName = action['x-micro-contracts-overlay-name'] || parsed.extensionValue;
-  if (!overlayName) return;
-
-  const key = parsed.extensionMarker ? `${parsed.extensionMarker}:${overlayName}` : overlayName;
-
   if (!extensionInfo.has(key)) {
     extensionInfo.set(key, {
-      name: overlayName,
-      marker: parsed.extensionMarker,
+      name, marker,
       appliesTo: new Set(),
       injectedParameters: [],
       injectedResponses: {},
