@@ -66,8 +66,8 @@ var Wire = {
   asArray(v) {
     return wireArrCore(v ?? null);
   },
-  /** 値（文字列・数・真偽値・null・配列・object・`WireValue`）から `WireValue` を作る（値はそのまま）。宣言型が `WireValue` の位置に
-   * 文書の値と既定の値を同じように置く（`d.name ?? Wire.of("screen_view")`）。 */
+  /** 値（文字列・数・真偽値・null・配列・object・`WireValue`）から `WireValue` を作る（値はそのまま）。
+   * 必須の値として使う optional の入力は、gate・guard または式中の null 検査で絞り込む。 */
   of(v) {
     return wireOfCore(v ?? null);
   }

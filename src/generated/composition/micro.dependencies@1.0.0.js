@@ -9,7 +9,7 @@ export { Pure$Direct as ModuleDependenciesInput };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:420f574dac145b836c7dae31a5dbba787e28a6126e1fde2ac13f7ea15d006cf8";
+export const digest = "sha256:08980e61dbbcf6d826039958b14d1390e81433e8f785c2b6b1b9af883bf537e3";
 
 export const className = "ModuleDependenciesInput";
 

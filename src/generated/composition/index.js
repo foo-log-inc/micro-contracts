@@ -222,11 +222,11 @@ import { contractChecks as module10 } from "./micro.screenInput@1.0.0.js";
 import { contractChecks as module11 } from "./micro.view@1.0.0.js";
 
 export const compiledBehaviors = {
-  "micro.dependencies@1.0.0": { digest: "sha256:420f574dac145b836c7dae31a5dbba787e28a6126e1fde2ac13f7ea15d006cf8", load: () => import("./micro.dependencies@1.0.0.js") },
-  "micro.event@1.0.0": { digest: "sha256:18693bf76ae4aa05390c8aebcbf7a449a57fc292adcdef30b44aebc24a92398e", load: () => import("./micro.event@1.0.0.js") },
-  "micro.operation@1.0.0": { digest: "sha256:cf88b32194e8a887b7c909226c5991c144008d88446dfdcaa0012f17996b62d2", load: () => import("./micro.operation@1.0.0.js") },
-  "micro.parameter@1.0.0": { digest: "sha256:04062922708055f4f9b7b54db07a36026e2d883ab9a1ef2a307201281bb03eb6", load: () => import("./micro.parameter@1.0.0.js") },
-  "micro.view@1.0.0": { digest: "sha256:0cadcb474e79f7cd5a6761cd26a087ffbdfa1e26e9ac15798c3e97cbca603779", load: () => import("./micro.view@1.0.0.js") },
+  "micro.dependencies@1.0.0": { digest: "sha256:08980e61dbbcf6d826039958b14d1390e81433e8f785c2b6b1b9af883bf537e3", load: () => import("./micro.dependencies@1.0.0.js") },
+  "micro.event@1.0.0": { digest: "sha256:a2ad43a5817854a6588bf5813bcc1c2e599cd2d14399b8ab2f47e56d152a1015", load: () => import("./micro.event@1.0.0.js") },
+  "micro.operation@1.0.0": { digest: "sha256:2cec0acc99642c48f89e922b6304c266ff1d41c587d77c3d7aced0270524ea68", load: () => import("./micro.operation@1.0.0.js") },
+  "micro.parameter@1.0.0": { digest: "sha256:b7e10fcf0d79c4517faf63116fd049df2b22140d5a93d12f98389c7660d7a143", load: () => import("./micro.parameter@1.0.0.js") },
+  "micro.view@1.0.0": { digest: "sha256:1889c467e0000bb887631663a80c7bed120d5e70694f74dcd979b673dc2da3e2", load: () => import("./micro.view@1.0.0.js") },
 };
 
 export const validators = {

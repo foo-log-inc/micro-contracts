@@ -68,10 +68,7 @@ packages.add("node_modules/behavior-contracts");
 const notices = new Map();
 for (const dir of [...packages].sort()) {
   const { name, version } = JSON.parse(readFileSync(dir + "/package.json", "utf8"));
-  // ssot-contracts 0.21.29 は同じ著作権者の MIT ライセンスを別途収録する。
-  const file = name === "ssot-contracts" && version === "0.21.29"
-    ? "node_modules/agent-contracts-runtime/LICENSE" : dir + "/LICENSE";
-  notices.set(name + "@" + version, readFileSync(file, "utf8"));
+  notices.set(name + "@" + version, readFileSync(dir + "/LICENSE", "utf8"));
 }
 writeFileSync("dist/THIRD_PARTY_NOTICES.txt",
   [...notices].map(([name, text]) => name + "\n\n" + text).join("\n"));

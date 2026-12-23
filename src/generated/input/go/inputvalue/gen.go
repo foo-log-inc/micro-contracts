@@ -665,37 +665,31 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 		} else {
 			ex_92 = func() ssotcheck.WireValue {
 				if self.Kind == "string" {
-					return func() ssotcheck.WireValue {
-						if ex_56 == "null" {
-							return ssotcheck.WireStr("")
-						}
-						return func() ssotcheck.WireValue {
-							if ex_56 == "boolean" {
-								return ssotcheck.WireStr(func() string {
-									if func() bool {
-										if v := self.Value.BoolOrNil(); v != nil {
-											return *v
-										}
-										return false
-									}() {
-										return "true"
-									}
-									return "false"
-								}())
-							}
-							return func() ssotcheck.WireValue {
-								if ex_78 != nil {
-									return ssotcheck.WireStr(bcExpr_intToStr(func() int64 {
-										if v := ex_78; v != nil {
-											return *v
-										}
-										return int64(0)
-									}()))
+					if ex_56 == "null" {
+						return ssotcheck.WireStr("")
+					}
+					if ex_56 == "boolean" {
+						return ssotcheck.WireStr(func() string {
+							if func() bool {
+								if v := self.Value.BoolOrNil(); v != nil {
+									return *v
 								}
-								return self.Value
-							}()
-						}()
-					}()
+								return false
+							}() {
+								return "true"
+							}
+							return "false"
+						}())
+					}
+					if ex_78 != nil {
+						return ssotcheck.WireStr(bcExpr_intToStr(func() int64 {
+							if v := ex_78; v != nil {
+								return *v
+							}
+							return int64(0)
+						}()))
+					}
+					return self.Value
 				}
 				return self.Value
 			}()
@@ -991,37 +985,31 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 			} else {
 				ex_168 = func() ssotcheck.WireValue {
 					if ex_101 == "string" {
-						return func() ssotcheck.WireValue {
-							if ex_102 == "null" {
-								return ssotcheck.WireStr("")
-							}
-							return func() ssotcheck.WireValue {
-								if ex_102 == "boolean" {
-									return ssotcheck.WireStr(func() string {
-										if func() bool {
-											if v := oel_n0.BoolOrNil(); v != nil {
-												return *v
-											}
-											return false
-										}() {
-											return "true"
-										}
-										return "false"
-									}())
-								}
-								return func() ssotcheck.WireValue {
-									if ex_154 != nil {
-										return ssotcheck.WireStr(bcExpr_intToStr(func() int64 {
-											if v := ex_154; v != nil {
-												return *v
-											}
-											return int64(0)
-										}()))
+						if ex_102 == "null" {
+							return ssotcheck.WireStr("")
+						}
+						if ex_102 == "boolean" {
+							return ssotcheck.WireStr(func() string {
+								if func() bool {
+									if v := oel_n0.BoolOrNil(); v != nil {
+										return *v
 									}
-									return oel_n0
-								}()
-							}()
-						}()
+									return false
+								}() {
+									return "true"
+								}
+								return "false"
+							}())
+						}
+						if ex_154 != nil {
+							return ssotcheck.WireStr(bcExpr_intToStr(func() int64 {
+								if v := ex_154; v != nil {
+									return *v
+								}
+								return int64(0)
+							}()))
+						}
+						return oel_n0
 					}
 					return oel_n0
 				}()
