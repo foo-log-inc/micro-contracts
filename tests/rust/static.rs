@@ -11,17 +11,24 @@ mod validators {
 mod overlay {
     include!(concat!(env!("RUST_STATIC_DIR"), "/overlay.rs"));
 }
-mod routes {
-    include!(concat!(env!("RUST_STATIC_DIR"), "/routes.rs"));
-    pub fn selected(req: &Request) -> Option<usize> {
-        let method = if req.method() == "HEAD" {
-            "GET"
-        } else {
-            req.method().as_str()
-        };
-        select(method, req.uri().path()).ok().map(|hit| hit.id)
-    }
+// 同一契約で本文上限だけを変える。検査、型、入力変換、HTTP 処理は共有する。
+macro_rules! server {
+    ($module:ident, $dir:literal) => {
+        mod $module {
+            include!(concat!(env!($dir), "/routes.rs"));
+            pub fn selected(req: &Request) -> Option<usize> {
+                let method = if req.method() == "HEAD" {
+                    "GET"
+                } else {
+                    req.method().as_str()
+                };
+                select(method, req.uri().path()).ok().map(|hit| hit.id)
+            }
+        }
+    };
 }
+server!(routes, "RUST_STATIC_DIR"); // bodyLimit = 16
+server!(integer_routes, "RUST_STATIC_INTEGER_DIR"); // bodyLimit = 32
 
 use http::{Error, Response};
 use hyper::{server::conn::http1, service::service_fn, HeaderMap, StatusCode};
@@ -68,19 +75,19 @@ impl App {
 }
 
 impl ServiceExample0 for App {
-    async fn me_0(&self, _: Input0) -> http::Result<Response> {
+    async fn me_0(&self, _: Call<'_>, _: Input0) -> http::Result<Response> {
         self.success("me", json!({}))
     }
-    async fn activate_1(&self, input: Input1) -> http::Result<Response> {
+    async fn activate_1(&self, _: Call<'_>, input: Input1) -> http::Result<Response> {
         self.success("activate", json!({"path":{"id":input.path_id}}))
     }
-    async fn user_2(&self, input: Input2) -> http::Result<Response> {
+    async fn user_2(&self, _: Call<'_>, input: Input2) -> http::Result<Response> {
         self.success("user", json!({"path":{"id":input.path_id}}))
     }
-    async fn item_3(&self, input: Input3) -> http::Result<Response> {
+    async fn item_3(&self, _: Call<'_>, input: Input3) -> http::Result<Response> {
         self.success("item", json!({"path":{"id":input.path_id}}))
     }
-    async fn output_value_4(&self, input: Input4) -> http::Result<Response> {
+    async fn output_value_4(&self, _: Call<'_>, input: Input4) -> http::Result<Response> {
         let mut res = self.success("outputValue", json!({"path":{"id":input.path_id}}))?;
         match input.path_id.as_str() {
             "forbidden" => {
@@ -96,10 +103,10 @@ impl ServiceExample0 for App {
         }
         Ok(res)
     }
-    async fn abc_5(&self, _: Input5) -> http::Result<Response> {
+    async fn abc_5(&self, _: Call<'_>, _: Input5) -> http::Result<Response> {
         self.success("abc", json!({}))
     }
-    async fn input_values_6(&self, input: Input6) -> http::Result<Response> {
+    async fn input_values_6(&self, _: Call<'_>, input: Input6) -> http::Result<Response> {
         let mut p = json!({"query":{"limit":input.query_limit}});
         if let Some(tag) = input.query_tag {
             p["query"]["tag"] = json!(tag);
@@ -112,8 +119,9 @@ impl ServiceExample0 for App {
         }
         self.success("inputValues", p)
     }
-    async fn submit_7(&self, input: Input7) -> http::Result<Response> {
+    async fn submit_7(&self, _: Call<'_>, input: Input7) -> http::Result<Response> {
         let r = self.success("submit", json!({}))?;
+        self.0.lock().unwrap()["receivedN"] = json!(input.body.n);
         self.0.lock().unwrap()["provided"] =
             json!({"session":input.provided.session,"tenant":input.provided.tenant});
         if input.provided.tenant == "handler" {
@@ -124,12 +132,14 @@ impl ServiceExample0 for App {
 }
 
 impl Handlers for App {
-    async fn before_session_7_0(&self, p: Hook7_0) -> http::Result<Result<String, Response>> {
+    async fn before_session_7_0(&self, call: Call<'_>, p: Hook7_0) -> http::Result<Result<String, Response>> {
+        assert_eq!(call.request.uri().path(), "/submit");
         self.record("session");
         Ok(Ok(p.cookie_sid))
     }
     async fn before_tenant_7_1(
         &self,
+        _: Call<'_>,
         _: Hook7_1,
         sid: &String,
     ) -> http::Result<Result<String, Response>> {
@@ -143,6 +153,7 @@ impl Handlers for App {
     }
     async fn after_tenant_7_1(
         &self,
+        _: Call<'_>,
         status: &mut StatusCode,
         headers: &mut HeaderMap,
         error: Option<&Error>,
@@ -160,6 +171,7 @@ impl Handlers for App {
     }
     async fn after_session_7_0(
         &self,
+        _: Call<'_>,
         status: &mut StatusCode,
         _: &mut HeaderMap,
         error: Option<&Error>,
@@ -273,6 +285,10 @@ fn exchange(addr: SocketAddr, case: &Value) {
 }
 
 async fn run(case: Value) {
+    run_with_limit::<16>(case).await;
+}
+
+async fn run_with_limit<const LIMIT: usize>(case: Value) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let client = tokio::task::spawn_blocking(move || {
@@ -297,8 +313,13 @@ async fn run(case: Value) {
                 "inputValues",
                 "submit",
             ];
-            app.0.lock().unwrap()["operationId"] = json!(routes::selected(&req).map(|i| names[i]));
-            Ok::<_, Infallible>(routes::serve(&app, req).await)
+            let selected = if LIMIT == 32 { integer_routes::selected } else { routes::selected };
+            app.0.lock().unwrap()["operationId"] = json!(selected(&req).map(|i| names[i]));
+            Ok::<_, Infallible>(if LIMIT == 32 {
+                integer_routes::serve(&app, req).await
+            } else {
+                routes::serve(&app, req).await
+            })
         }
     });
     http1::Builder::new()
@@ -307,7 +328,7 @@ async fn run(case: Value) {
         .unwrap();
     let case = client.await.unwrap();
     let actual = trace.lock().unwrap();
-    for field in ["operationId", "params", "calls", "provided", "after"] {
+    for field in ["operationId", "params", "calls", "provided", "after", "receivedN"] {
         if let Some(expected) = case["expect"].get(field) {
             assert_eq!(&actual[field], expected, "{} {field}", case["id"]);
         }
@@ -344,4 +365,64 @@ async fn invalid_integer_does_not_call_handler() {
         }
     }))
     .await;
+}
+
+// 期待値は JSON 数値を経由させず、符号付き十進文字列から直接読む。
+#[tokio::test]
+async fn typed_integer_boundaries() {
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("../fixtures/context/coercion.json")).unwrap();
+    let mut checked = 0;
+    for case in cases {
+        let Some(expected) = case.get("typedInt64") else { continue };
+        let raw = case["in"].as_str().unwrap();
+        let query = form_urlencoded::Serializer::new(String::new())
+            .append_pair("limit", raw)
+            .finish();
+        let expect = if expected.is_null() {
+            json!({"operationId":"inputValues", "params":{}, "calls":[],
+                   "status":400, "headers":{}, "hasBody":false})
+        } else {
+            let limit = expected.as_str().unwrap().parse::<i64>().unwrap();
+            json!({"operationId":"inputValues", "params":{"query":{"limit":limit}},
+                   "calls":["inputValues"], "status":200, "headers":{}, "hasBody":true})
+        };
+        run_with_limit::<32>(json!({
+            "id":raw, "method":"GET", "url":format!("/input?{query}"), "expect":expect
+        })).await;
+        checked += 1;
+    }
+    assert!(checked >= 12, "整数境界の共通 fixture が不足しています");
+}
+
+#[tokio::test]
+async fn typed_body_integer_boundaries() {
+    let cases: Vec<Value> =
+        serde_json::from_str(include_str!("../fixtures/context/coercion.json")).unwrap();
+    let mut checked = 0;
+    for case in cases {
+        let Some(expected) = case.get("typedSafeInteger") else { continue };
+        let raw = case["in"].as_str().unwrap();
+        let body = format!("{{\"n\":{raw}}}");
+        // 整数表記は i64 の範囲ならそのまま。浮動小数点表記だけ共通の期待値を使う。
+        let received = if raw.contains(['.', 'e', 'E']) {
+            expected.as_str().map(|s| s.parse::<i64>().unwrap())
+        } else {
+            raw.parse::<i64>().ok()
+        };
+        let expect = if received.is_none() {
+            json!({"operationId":"submit", "status":400, "headers":{}, "hasBody":false,
+                   "calls":["session","tenant","tenant:after","session:after"]})
+        } else {
+            let n = received.unwrap();
+            json!({"operationId":"submit", "status":200, "headers":{}, "hasBody":true,
+                   "receivedN":n, "calls":["session","tenant","submit","tenant:after","session:after"]})
+        };
+        run_with_limit::<32>(json!({
+            "id":raw, "method":"POST", "url":"/submit", "body":body,
+            "headers":{"Cookie":"sid=one","Content-Type":"application/json"}, "expect":expect
+        })).await;
+        checked += 1;
+    }
+    assert!(checked >= 12, "本文の整数境界の共通 fixture が不足しています");
 }

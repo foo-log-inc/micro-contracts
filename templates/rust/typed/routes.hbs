@@ -71,8 +71,8 @@ async fn operation_{{index}}(app: &impl Handlers, path: Value, req: Request) -> 
     {{#each hooks}}
     {{#if parameters}}
     let mut injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
-    {{#each parameters}}
-    {{> parameter target="injected" queries=op.queries n=(paramIndex this @root)}}
+    {{#each fields}}
+    {{> parameter target="injected" queries=op.queries n=(paramIndex parameter @root)}}
     {{/each}}
     if validators::validate_overlay(operation, {{json key}}, &injected).is_err() {
         return Ok(StatusCode::BAD_REQUEST.into_response());
@@ -92,8 +92,8 @@ async fn operation_{{index}}(app: &impl Handlers, path: Value, req: Request) -> 
         return Ok(response);
     }
     {{/each}}
-    {{#each parameters}}
-    {{> parameter target="params" queries=op.queries n=(paramIndex this @root)}}
+    {{#each fields}}
+    {{> parameter target="params" queries=op.queries n=(paramIndex parameter @root)}}
     {{/each}}
     {{#if route.body}}
     let content_type = req.headers().get("content-type").cloned();

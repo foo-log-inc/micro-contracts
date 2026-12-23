@@ -163,8 +163,8 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
         {{#each hooks}}
         {{#if parameters}}
         let mut injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
-        {{#each parameters}}
-        {{> parameter target="injected" names=op.captures cookies=op.cookies queries=op.queries n=(paramIndex this @root)}}
+        {{#each fields}}
+        {{> parameter target="injected" names=op.captures cookies=op.cookies queries=op.queries n=(paramIndex parameter @root)}}
         {{/each}}
         if validators::validate_overlay(op, {{json key}}, &injected).is_err() {
             return Ok(http::status(StatusCode::BAD_REQUEST));
@@ -180,7 +180,7 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
         {{/each}}
         {{/if}}
         let hook = Hook{{op.index}}_{{slot}}::from_validated({{#if parameters}}injected{{/if}})?;
-        let provided_{{slot}} = match app.before_{{fn}}(hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
+        let provided_{{slot}} = match app.before_{{fn}}(Call { request: req }, hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
             Ok(value) => value,
             Err(response) => return Ok(response),
         };
@@ -188,8 +188,8 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
         completed = {{slot}} + 1;
         {{/if}}
         {{/each}}
-        {{#each parameters}}
-        {{> parameter target="params" names=op.captures cookies=op.cookies queries=op.queries n=(paramIndex this @root)}}
+        {{#each fields}}
+        {{> parameter target="params" names=op.captures cookies=op.cookies queries=op.queries n=(paramIndex parameter @root)}}
         {{/each}}
         {{#if route.body}}
         let body = match http::body(req, {{@root.staticPlan.bodyLimit}}).await {
@@ -213,13 +213,13 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
                 {{/each}}
             },{{/if}}
         )?;
-        app.{{fn}}(input).await
+        app.{{fn}}(Call { request: req }, input).await
     }).await);
     {{#each afters}}
     if completed > {{slot}} {
         let mut status = outcome.response.status();
         if let Err(error) = http::invoke(async {
-            app.after_{{fn}}(&mut status, outcome.response.headers_mut(), outcome.error.as_ref()).await
+            app.after_{{fn}}(Call { request: req }, &mut status, outcome.response.headers_mut(), outcome.error.as_ref()).await
         }).await {
             outcome = Outcome::new(Err(error));
         } else {

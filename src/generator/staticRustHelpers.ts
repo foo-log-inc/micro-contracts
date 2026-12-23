@@ -29,7 +29,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
       for (let i = 1; used.has(field); i++) field = base + '_' + i;
       used.add(field);
       const value = nullable ? 'Option<' + typeName(type) + '>' : typeName(type);
-      return { ...parameter, field, optional, ref: type, type: optional ? 'Option<' + value + '>' : value };
+      return { ...parameter, parameter, field, optional, ref: type, type: optional ? 'Option<' + value + '>' : value };
     });
   }
 

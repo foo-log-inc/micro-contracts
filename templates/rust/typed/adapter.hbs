@@ -24,7 +24,7 @@ pub struct Adapter<T>(pub T);
 {{#each (rustServices @root)}}
 impl<T: Handlers> overlay::{{name}} for Adapter<T> {
     {{#each members}}
-    async fn {{fn}}(&self, input: overlay::Input{{index}}) -> overlay::Result<Response> {
+    async fn {{fn}}(&self, {{#if @root.staticPlan}}_: overlay::Call<'_>, {{/if}}input: overlay::Input{{index}}) -> overlay::Result<Response> {
         Ok(self.0.service({{json route.operationId}}, {{json route.service}}, {{json route.serviceMethod}},
             input.original, {{#if route.body}}input.original_body{{else}}None{{/if}}).await)
     }
