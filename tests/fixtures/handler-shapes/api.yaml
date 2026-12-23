@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info: { title: 入力の型, version: '1' }
+components:
+  schemas:
+    Entry:
+      type: object
+      properties:
+        label: { type: string, default: x }
+        score: { type: [integer, 'null'] }
+        extra: {}
+paths:
+  /entries/{ids}:
+    post:
+      operationId: entries
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: entries
+      x-middleware: [collect]
+      parameters:
+        - { name: ids, in: path, required: true, schema: { type: array, items: {} } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rows]
+              properties:
+                rows: { type: array, items: { type: array, items: { $ref: '#/components/schemas/Entry' } } }
+      responses:
+        '204': { description: 成功 }

@@ -1,0 +1,3 @@
+[
+  {"method":"POST","url":"/entries/a?tags=c&tags=d","headers":{"X-List":"e","Cookie":"keys=g","Content-Type":"application/json"},"body":{"rows":[[{"score":null,"extra":{"enabled":true}},{}],[]]},"status":204,"calls":["collect","entries"],"params":{"ids":["a"],"tags":["c","d"],"X-List":["e"],"keys":["g"]}}
+]
