@@ -1,0 +1,169 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Handlers, Schemas } from './overlay.js';
+import { cookie, failure, query, readBody, send, type MaybeAsync, type Outcome, type Params, type Reply } from './http.js';
+import { coerce } from './input.js';
+import { validateOverlay, validateRequest } from './validators.js';
+
+export interface Services {
+{{#each (tsServices staticPlan.operations)}}
+  {{json name}}: {
+{{#each methods}}
+    {{json route.serviceMethod}}(input: {{tsInput (remainingParameters route hooks)}}{{#if route.body}} & { data{{#unless route.body.required}}?{{/unless}}: unknown }{{/if}}, provided: {{tsProvided hooks}}): MaybeAsync<Reply>;
+{{/each}}
+  };
+{{/each}}
+}
+
+{{#each staticPlan.nodes}}
+function node{{id}}(raw: string[], decoded: string[]): number {
+  if (raw.length === {{depth}}) return {{#if operation includeZero=true}}{{operation}}{{else}}-1{{/if}};
+{{#if fixed.length}}
+  switch (decoded[{{depth}}]) {
+{{#each fixed}}
+    case {{json text}}: {
+      const hit = node{{next}}(raw, decoded);
+      if (hit >= 0) return hit;
+      break;
+    }
+{{/each}}
+  }
+{{/if}}
+{{#if params.length}}
+  const segment = raw[{{depth}}];
+{{#each (tsGroups params)}}
+  {
+{{#if tied}}
+    let best = -1;
+{{/if}}
+{{#each edges}}
+    if (segment.length > {{min}}{{#if prefix}} && segment.startsWith({{json prefix}}){{/if}}{{#if suffix}} && segment.endsWith({{json suffix}}){{/if}}) {
+      const hit = node{{next}}(raw, decoded);
+{{#if ../tied}}
+      if (hit >= 0 && (best < 0 || hit < best)) best = hit;
+{{else}}
+      if (hit >= 0) return hit;
+{{/if}}
+    }
+{{/each}}
+{{#if tied}}
+    if (best >= 0) return best;
+{{/if}}
+  }
+{{/each}}
+{{/if}}
+  return -1;
+}
+{{/each}}
+
+export function createHandler(services: Services, handlers: Handlers) {
+{{#each (tsHooks staticPlan.operations)}}
+  if (typeof handlers?.[{{json key}}]?.before !== 'function'{{#if after}} || typeof handlers[{{json key}}].after !== 'function'{{/if}}) {
+    throw new Error('Missing overlay handler: ' + {{json key}});
+  }
+{{/each}}
+{{#each (tsOperations staticPlan.operations)}}
+  async function op{{index}}(req: IncomingMessage, segments: string[]): Promise<Outcome> {
+    let result: Outcome;
+{{#if search}}
+    const search = query(req);
+{{/if}}
+{{#each stages}}
+    const deps{{i}} = {{dependencies}};
+    const params{{i}}: Params = {};
+    {
+      const params = params{{i}};
+{{#if fields}}      {{fields}}
+{{/if}}
+{{#if parameters.length}}
+      validateOverlay({{json key}}, params);
+{{/if}}
+    }
+    const step{{i}} = await handlers[{{json key}}].before(req, params{{i}} as {{tsInput parameters}}, deps{{i}});
+    if (step{{i}} && 'status' in step{{i}}) {
+      result = step{{i}};
+    } else {
+{{#if after}}
+    try {
+{{/if}}
+{{/each}}
+    const body = req.headers['transfer-encoding'] || Number(req.headers['content-length']) > 0
+      ? await readBody(req, {{@root.staticPlan.bodyLimit}}) : undefined;
+    const params: Params = {};
+{{#if fields}}    {{fields}}
+{{/if}}
+{{#if fields}}
+    validateRequest({{json route.operationId}}, params, body, req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase());
+{{else if route.body}}
+    validateRequest({{json route.operationId}}, params, body, req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase());
+{{/if}}
+
+{{#if route.body}}
+    if (body !== undefined) (params as Record<string, unknown>).data = body;
+{{/if}}
+    result = await services[{{json route.service}}][{{json route.serviceMethod}}](
+      params as Parameters<Services[{{json route.service}}][{{json route.serviceMethod}}]>[0], {{tsValues hooks}});
+{{#each (tsReverse hooks)}}
+{{#if after}}
+    } catch (error) { result = failure(error); }
+    try {
+      const outcome = { status: result.status, headers: result.headers ?? {}, error: result.error,
+        value: {{#if provides}}step{{i}}.value{{else}}undefined{{/if}}, provided: deps{{i}} };
+      await handlers[{{json key}}].after(outcome);
+      result = { ...result, status: outcome.status, headers: outcome.headers };
+    } catch (error) { result = failure(error); }
+{{/if}}
+    }
+{{/each}}
+    return result;
+  }
+{{/each}}
+  const operations = [{{#each staticPlan.operations}}op{{index}}, {{/each}}];
+  return async function handle(req: IncomingMessage, res: ServerResponse) {
+    const method = req.method === 'HEAD' ? 'GET' : req.method;
+    const url = req.url!;
+    const end = url.indexOf('?');
+    let path = end < 0 ? url : url.slice(0, end);
+    if (!path.startsWith('/')) {
+      const scheme = path.indexOf('://');
+      if (scheme < 0) return send(req, res, { status: 400 });
+      const start = path.indexOf('/', scheme + 3);
+      path = start < 0 ? '/' : path.slice(start);
+    }
+    try {
+      const escaped = path.includes('%');
+      if (!escaped) {
+        switch (method) {
+{{#each staticPlan.methods}}
+{{#if exact.length}}
+          case {{json method}}:
+            switch (path) {
+{{#each exact}}
+              case {{json path}}: return send(req, res, await op{{operation}}(req, []));
+{{/each}}
+            }
+            break;
+{{/if}}
+{{/each}}
+        }
+      }
+      const raw = path.slice(1).split('/');
+      let decoded = raw;
+      if (escaped) {
+        try { decoded = raw.map(decodeURIComponent); }
+        catch { return send(req, res, { status: 400 }); }
+      }
+      let index = -1;
+      switch (method) {
+{{#each staticPlan.methods}}
+        case {{json method}}: index = node{{root}}(raw, decoded); break;
+{{/each}}
+      }
+      if (index >= 0) return send(req, res, await operations[index](req, decoded));
+      const allow: string[] = [];
+{{#each staticPlan.methods}}
+      if (method !== {{json method}} && node{{root}}(raw, decoded) >= 0) allow.push({{json method}}{{#if (tsGet method)}}, 'HEAD'{{/if}});
+{{/each}}
+      send(req, res, allow.length ? { status: 405, headers: { Allow: allow.join(', ') } } : { status: 404 });
+    } catch (error) { send(req, res, failure(error)); }
+  };
+}
