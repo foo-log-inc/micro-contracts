@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generatorVersion": "0.21.3",
+  "generatorVersion": "0.21.4",
   "files": {
     "frontend/src/billing/api.generated.ts": {
       "sha256": "9973ce878bee5328621c28559932be7f9e224f33616a67ea99a78084f9418652"
@@ -177,5 +177,5 @@
       "sha256": "065b68c44e39bf16064bc75bc42c862fbaae571c87a1e1d891ecff825050a953"
     }
   },
-  "updatedAt": "2026-12-23T07:55:02.543Z"
+  "updatedAt": "2026-12-23T08:56:30.728Z"
 }
