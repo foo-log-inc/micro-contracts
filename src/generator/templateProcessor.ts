@@ -289,13 +289,13 @@ const MARKUP_OUTPUT = /\.(html?|xhtml|xml|svg)$/i;
  * Load and compile a template. `{{value}}` writes the value as it is, except in
  * a markup `output` (.html, .xml, .svg), where it is escaped as HTML.
  */
-export function loadTemplate(templatePath: string, output = ''): Handlebars.TemplateDelegate {
+export function loadTemplate(templatePath: string, output = '', prelude = ''): Handlebars.TemplateDelegate {
   if (!fs.existsSync(templatePath)) {
     throw new Error(`Template not found: ${templatePath}`);
   }
   
   const content = fs.readFileSync(templatePath, 'utf-8');
-  return Handlebars.compile(content, { noEscape: !MARKUP_OUTPUT.test(output) });
+  return Handlebars.compile(prelude + content, { noEscape: !MARKUP_OUTPUT.test(output) });
 }
 
 /**
@@ -465,10 +465,12 @@ export function renderTemplate(
   label: string,
   output?: string,
   reserved?: readonly string[],
+  extraHelpers?: Record<string, Handlebars.HelperDelegate>,
+  prelude?: string,
 ): string {
   let template: Handlebars.TemplateDelegate;
   try {
-    template = loadTemplate(path.resolve(templatePath), output);
+    template = loadTemplate(path.resolve(templatePath), output, prelude);
   } catch (error) {
     throw new Error(
       `Cannot load template '${templatePath}' for ${label}: ` +
@@ -477,7 +479,7 @@ export function renderTemplate(
   }
 
   try {
-    return reserved ? template(context, { helpers: { ...presetHelpers(reserved), fastifyPath: toFastifyPath } }) : template(context);
+    return reserved ? template(context, { helpers: { ...presetHelpers(reserved), ...extraHelpers, fastifyPath: toFastifyPath } }) : template(context);
   } catch (error) {
     throw new Error(
       `Cannot render template '${templatePath}' for ${label}: ` +

@@ -1,0 +1,52 @@
+// 従来のサービスだけを移行する場合はこのモジュールで包む。
+use super::overlay;
+{{#if staticPlan}}
+use super::http::Response;
+{{else}}
+use axum::response::Response;
+{{/if}}
+use serde_json::Value;
+use std::future::Future;
+
+pub trait Handlers: Send + Sync + 'static {
+    {{#unless staticPlan}}
+    {{#each overlays}}
+    fn overlay_{{identifier name "snake"}}_{{@index}}(&self, operation: &str, params: &Value)
+        -> impl Future<Output = Result<(), Response>> + Send;
+    {{/each}}
+    {{/unless}}
+    fn service(&self, operation: &str, service: &str, method: &str,
+        params: Value, body: Option<Value>) -> impl Future<Output = Response> + Send;
+}
+
+pub struct Adapter<T>(pub T);
+
+{{#each (rustServices @root)}}
+impl<T: Handlers> overlay::{{name}} for Adapter<T> {
+    {{#each members}}
+    async fn {{fn}}(&self, {{#if @root.staticPlan}}_: overlay::Call<'_>, {{/if}}input: overlay::Input{{index}}) -> overlay::Result<Response> {
+        Ok(self.0.service({{json route.operationId}}, {{json route.service}}, {{json route.serviceMethod}},
+            input.original, {{#if route.body}}input.original_body{{else}}None{{/if}}).await)
+    }
+    {{/each}}
+}
+{{/each}}
+
+{{#unless staticPlan}}
+impl<T: Handlers> overlay::Handlers for Adapter<T> {
+    {{#each (rustOperations @root) as |op|}}
+    {{#each hooks}}
+    async fn before_{{fn}}(&self, params: overlay::Hook{{op.index}}_{{slot}})
+        -> overlay::Result<Result<(), Response>>
+    {
+        Ok(self.0.overlay_{{identifier name "snake"}}_{{id}}({{json op.route.operationId}}, &params.original).await)
+    }
+    {{/each}}
+    {{/each}}
+}
+{{/unless}}
+{{#if staticPlan}}
+{{#unless overlays}}
+impl<T: Handlers> overlay::Handlers for Adapter<T> {}
+{{/unless}}
+{{/if}}

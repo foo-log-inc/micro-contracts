@@ -1,26 +1,17 @@
 use axum::response::Response;
+#[allow(unused_imports)]
 use serde_json::Value;
 use std::future::Future;
 
+{{#with (rustPlan @root)}}
 pub trait Handlers: Send + Sync + 'static {
-    {{#each overlays}}
-    fn overlay_{{identifier name "snake"}}_{{@index}}(&self, operation: &str, params: &Value)
+    {{#each hooks}}
+    fn {{fn}}(&self{{#each fields}}, {{local}}: &{{{type}}}{{/each}})
         -> impl Future<Output = Result<(), Response>> + Send;
     {{/each}}
-
-    fn service(&self, operation: &str, service: &str, method: &str,
-        params: Value, body: Option<Value>) -> impl Future<Output = Response> + Send;
+    {{#each operations}}
+    fn {{fn}}(&self{{#each args}}, {{local}}: {{{type}}}{{/each}}{{#if route.body}}, body: {{#if route.body.required}}Value{{else}}Option<Value>{{/if}}{{/if}})
+        -> impl Future<Output = Response> + Send;
+    {{/each}}
 }
-
-{{#each overlays}}
-pub async fn apply_{{@index}}(handlers: &impl Handlers, operation: &str, params: &Value)
-    -> Result<(), Response>
-{
-    {{#if parameters}}
-    use axum::{http::StatusCode, response::IntoResponse};
-    super::validators::validate_overlay(operation, {{{json key}}}, params)
-        .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
-    {{/if}}
-    handlers.overlay_{{identifier name "snake"}}_{{@index}}(operation, params).await
-}
-{{/each}}
+{{/with}}

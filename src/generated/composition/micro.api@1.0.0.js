@@ -137,6 +137,9 @@ const s0 = (function s0(v0, p0, e, h) {
               if (!Object.hasOwn(v57, "name")) e.push({ p: "", k: "required", r: "Instance does not have required property \"name\".", d: null });
               if (!Object.hasOwn(v57, "parameters")) e.push({ p: "", k: "required", r: "Instance does not have required property \"parameters\".", d: null });
               if (Object.hasOwn(v57, "key")) s1(v57["key"], "/key", e, null);
+              if (Object.hasOwn(v57, "after")) s3(v57["after"], "/after", e, null);
+              if (Object.hasOwn(v57, "provides")) s2(v57["provides"], "/provides", e, null);
+              if (Object.hasOwn(v57, "uses")) s6(v57["uses"], "/uses", e, null);
               if (Object.hasOwn(v57, "name")) s1(v57["name"], "/name", e, null);
               if (Object.hasOwn(v57, "parameters")) s4(v57["parameters"], "/parameters", e, null);
             }
