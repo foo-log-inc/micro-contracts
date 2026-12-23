@@ -55,8 +55,7 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | --- | --- | --- |
 | TypeScript | Node.js 22.23.5（下限 22.5.0） | Fastify 5.12.8。従来の出力で Ajv と ajv-formats を import する場合は両方を追加 |
 | Go | Go 1.25 | 標準ライブラリと生成したパッケージ |
-| Python | Python 3.11.2（下限 3.11） | Starlette 1.11.2 |
-| Python | Python 3.13.18 | FastAPI 0.168.4 |
+| Python | Python 3.11.2（下限 3.11） | Starlette 1.11.2（HTTP 10件・競合経路4件合格） |
 | PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
 | Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
@@ -318,7 +317,7 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 ### サーバーコードの生成（preset）
 
 `micro-contracts generate` で経路、overlay、入力検査をまとめて生成できます。
-`preset` は `ts`（Fastify）、`go`（net/http）、`python`（Starlette、FastAPI）、`php`（Slim）、`rust`（axum）から選びます。
+`preset` は `ts`（Fastify）、`go`（net/http）、`python`（Starlette）、`php`（Slim）、`rust`（axum）から選びます。
 
 ```yaml
 modules:
@@ -344,25 +343,6 @@ modules:
 - OpenAPI 3.0 の `nullable: true` は、`$ref` や `allOf` などの外側に指定した場合も `null` を許可します。
 - 引数の型に文字列を含む場合は文字列を優先し、`integer` と `boolean` など文字列以外の型が複数ある場合は、`null` を除いて先頭の型に変換します。
 - query の配列は `style: form` のカンマ区切り（`explode: false`）と同名パラメーターの繰り返し（`explode: true`）に対応します。`spaceDelimited`、`pipeDelimited`、`deepObject` は未対応です。
-
-#### Python の経路登録
-
-`preset: python` で生成した `gen/user/routes.py` は、Starlette と FastAPI で同じ入力検査と overlay を使います。
-Starlette では従来どおり `Starlette(routes=routes(services, handlers))` で登録できます。FastAPI を使う場合は `fastapi` をインストールし、用意した `services` と `handlers` を次のように渡します。
-
-```python
-from fastapi import FastAPI
-from gen.user.routes import router, with_components
-
-app = FastAPI()
-app.include_router(router(services, handlers))
-app.openapi = with_components(app.openapi)
-```
-
-契約が OpenAPI 3.0 の場合は `app.openapi_version = "3.0.3"` を指定してください。
-
-`with_components` は、生成した経路が参照する OpenAPI の `components` をアプリの定義と合成します。既存の同名定義と内容が異なる場合は、OpenAPI 文書の生成時に `ValueError` が発生します。
-FastAPI の経路では、Starlette に直接登録した場合に比べて、FastAPI の依存関係の解決などに処理時間がかかります。
 
 ### defaults
 

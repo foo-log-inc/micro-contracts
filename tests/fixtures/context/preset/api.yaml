@@ -1,9 +1,6 @@
 openapi: 3.1.0
 info: { title: T, version: '1' }
-security: [{ ApiKey: [] }]
 components:
-  securitySchemes:
-    ApiKey: { type: apiKey, in: header, name: X-Key }
   schemas:
     Ten: { type: integer }
     Limit: { type: integer, minimum: 1 }
@@ -79,13 +76,11 @@ paths:
   /open/{id}:
     get:
       operationId: openOp
-      security: []
       x-micro-contracts-service: A
       x-micro-contracts-method: openOp
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
-      responses:
-        default: { description: fallback, content: { application/json: { schema: { type: string } } } }
+      responses: { '204': { description: none } }
   /extra:
     get:
       operationId: extra
@@ -97,8 +92,7 @@ paths:
         - { name: code, in: query, schema: { type: string, pattern: '^[A-Z]{2}$' } }
         - { name: one, in: query, schema: { allOf: [ { $ref: '#/components/schemas/Ten' } ] } }
         - { name: refs, in: query, schema: { type: array, items: { $ref: '#/components/schemas/Ten' } } }
-      responses:
-        2XX: { description: success, content: { application/json: { schema: { type: integer } } } }
+      responses: { '204': { description: none } }
   /extra/{id}:
     get:
       operationId: getExtra
