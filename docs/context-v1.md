@@ -63,6 +63,6 @@ params を省略した画面表示とリンクでは、それぞれ自画面と�
 
 ## 共通試験
 
-- [coercion.json](../tests/fixtures/context/coercion.json) は Ajv の coerceTypes が array、useDefaults が true のときの入力 in と変換結果 out。in の省略は欠落を表す。error は拒否、nonFinite は JSON で表せない数を文字列で表す。referenceOnly は言語ごとに数値範囲が異なるため、従来の TS での実測記録に限る。
+- [coercion.json](../tests/fixtures/context/coercion.json) は Ajv の coerceTypes が array、useDefaults が true のときの入力 in と変換結果 out。in の省略は欠落を表す。error は拒否、nonFinite は JSON で表せない数を文字列で表す。referenceOnly は言語ごとに数値範囲が異なるため、従来の TS での実測記録に限る。typedInt64・typedSafeInteger・bodyPython・bodyPhp は、言語と形（Rust の引数、Rust の本文、Python の本文、PHP の本文）ごとに受け取る整数の文字列で、拒否は null。
 - [http.json](../tests/fixtures/context/http.json) は上記 API に送る method、url、cookie、headers、body と、選択する operationId、呼び出す順序 calls、変換後の params、応答 status の組。body は JSON 本文の生の文字列。session は sid が deny なら 401 を返し、ok なら続行する。tenant は整数の x-tenant を受け取る。posts は空配列を返し、ほかの service は 204 を返す。
 - `npm test -- tests/composition/context.test.ts` は投影と生成した検査、既存の画面出力、Ajv の変換、Fastify の経路選択を照合する。HTTP 応答と handler の実行順は生成した各アプリで照合する。

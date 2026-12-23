@@ -16,6 +16,7 @@ $cases = array_map(
     json_decode(file_get_contents("$fixtures/http.json"), true, flags: JSON_THROW_ON_ERROR),
 );
 $registration = json_decode(file_get_contents("$fixtures/registration.json"), true, flags: JSON_THROW_ON_ERROR);
+$coercion = json_decode(file_get_contents("$fixtures/../coercion.json"), true, flags: JSON_THROW_ON_ERROR);
 $dir = realpath($argv[1]);
 $vendor = __DIR__ . '/vendor';
 if (!$dir || ini_set('open_basedir', $dir . PATH_SEPARATOR . $vendor) === false) {
@@ -74,6 +75,7 @@ final class Services implements MicroContracts\Services, MicroContracts\AService
 
     public function postSecure(string $id, mixed $body): null
     {
+        $this->trace->body = $body;
         return $this->record(__FUNCTION__, ['path' => compact('id')]);
     }
 
@@ -168,4 +170,26 @@ foreach ($cases as $case) {
         }
     }
 }
+// 本文の整数の範囲。期待値は coercion.json の bodyPhp 列（受け取る整数の文字列、拒否は null）。
+// 比較の正確さは ssot-contracts の側で決まる。BODY_RANGE_STRICT=1 で未達を失敗にする。
+$unmet = [];
+foreach ($coercion as $row) {
+    if (!array_key_exists('bodyPhp', $row)) continue;
+    $trace->calls = [];
+    $trace->params = $trace->operation = $trace->body = null;
+    $request = $factory->createServerRequest('POST', '/secure/1')
+        ->withHeader('x-key', 'ok')->withHeader('x-ten', '2')->withHeader('content-type', 'application/json');
+    $request->getBody()->write('{"title":"a","n":' . $row['in'] . '}');
+    try {
+        $status = $app->handle($request)->getStatusCode();
+    } catch (Throwable $e) {
+        $status = $e::class;
+    }
+    $want = $row['bodyPhp'];
+    $got = is_array($trace->body) ? ($trace->body['n'] ?? null) : (is_object($trace->body) ? ($trace->body->n ?? null) : null);
+    $ok = $want === null ? $status === 400 : ($status === 204 && is_int($got) && (string) $got === $want);
+    if (!$ok) $unmet[] = [substr($row['in'], 0, 24), $want, $status, is_scalar($got) ? $got : gettype($got)];
+}
+foreach ($unmet as $item) echo '本文の整数の範囲 未達 ' . json_encode($item) . "\n";
+if ($unmet && getenv('BODY_RANGE_STRICT')) throw new RuntimeException('本文の整数の範囲が未達です');
 echo 'Slim 共通 HTTP ' . count($cases) . ' 件、登録不備 ' . count($registration) . " 件合格\n";

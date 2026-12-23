@@ -10,6 +10,7 @@ import { projectApi } from '../src/composition/api.js';
 import { planStaticServer } from '../src/generator/staticServer.js';
 import { planRoutes } from '../src/generated/routing/index.js';
 import { planInputValidation } from '../src/generator/preset.js';
+import { paramIndex } from '../src/generator/presetHelpers.js';
 
 const root = join(import.meta.dirname, 'fixtures/static-server');
 const doc = loadOpenAPISpec(join(root, 'api.yaml'));
@@ -219,5 +220,43 @@ describe('整数の範囲の生成', () => {
       expect(p.plain.$ref).toBe('#/$defs/Ten');
       expect($defs).not.toHaveProperty('Ten.integer');
     }
+  });
+});
+
+describe('Python・PHP の本文の整数の範囲の生成', () => {
+  const preset = join(import.meta.dirname, 'fixtures/context/preset');
+  const doc = loadOpenAPISpec(join(preset, 'api.yaml'));
+  const applied = processOverlays(doc, { files: ['ov.yaml'] }, preset);
+  const api = projectApi(applied.spec, 'preset', applied.extensionInfo);
+  const limit = 2 ** 63;
+  function schemas(lang: 'python' | 'php') {
+    const captured: Record<string, any>[] = [];
+    const plan = planInputValidation(api, lang, schema => { captured.push(schema); return ''; });
+    plan.requests.find(r => r.op === 'postSecure')!.bodies[0].emit('v', 'return');
+    const body = captured.at(-1)!.$defs.Post.properties;
+    captured.length = 0;
+    const lim = api.routes.find(r => r.operationId === 'q')!.parameters.find(p => p.name === 'lim')!;
+    plan.fieldChecks[paramIndex(lim, api)].emit('v', 'return', 'integer');
+    return { body, parameter: captured.at(-1)!.$defs.Limit };
+  }
+
+  it('Python は minimum と exclusiveMaximum を足し、契約の境界は残す', () => {
+    const { body, parameter } = schemas('python');
+    expect(body.n).toEqual({ type: 'integer', minimum: -limit, exclusiveMaximum: limit });
+    // 契約に maximum だけがある時は exclusiveMaximum を足して両方を残す。
+    expect(body.narrow).toEqual({ type: 'integer', maximum: 100, minimum: -limit, exclusiveMaximum: limit });
+    // 契約の境界が狭ければ、その境界を残す。
+    expect(body.open).toMatchObject({ exclusiveMaximum: 9007199254740992, minimum: -limit });
+    expect(body.excluded.not).toEqual({ type: 'integer' });
+    expect(parameter).toEqual({ type: 'integer', minimum: 1 });
+  });
+
+  it('PHP は exclusiveMinimum と exclusiveMaximum を足す', () => {
+    const { body, parameter } = schemas('php');
+    expect(body.n).toEqual({ type: 'integer', exclusiveMinimum: -limit, exclusiveMaximum: limit });
+    expect(body.narrow).toEqual({ type: 'integer', maximum: 100, exclusiveMinimum: -limit, exclusiveMaximum: limit });
+    expect(body.open).toMatchObject({ exclusiveMaximum: 9007199254740992, exclusiveMinimum: -limit });
+    expect(body.either.oneOf[0]).toEqual({ type: 'integer' });
+    expect(parameter).toEqual({ type: 'integer', minimum: 1 });
   });
 });

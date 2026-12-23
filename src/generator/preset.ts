@@ -23,9 +23,16 @@ type IntegerRange = Partial<Record<Bound, number>>;
 
 // 値の判定が正確にできる整数の範囲を、生成時に schema へ足す。実行時の検査は足さない。
 // TypeScript の整数は number なので ±(2^53−1) までで、引数も本文も同じ範囲にする。
+// Python・PHP の本文は 64 bit に限る。±2^63 は number で正確に表せるが 2^63−1 は表せないので、上端は exclusiveMaximum 2^63 にする。
+// Python は int の −2^63 を受けるので minimum、PHP は範囲外の値が float の −2^63 になるので exclusiveMinimum を使う。
+// 引数は変換の段で範囲を判定し、Go・Rust の本文は型付きの Handler が扱う。
 const SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
-function integerRange(lang: NonNullable<ResolvedOutputConfig['preset']>): IntegerRange | undefined {
-  return lang === 'ts' ? { minimum: -SAFE_INTEGER, maximum: SAFE_INTEGER } : undefined;
+const INT64_LIMIT = 2 ** 63;
+function integerRange(lang: NonNullable<ResolvedOutputConfig['preset']>, scope: 'parameter' | 'body'): IntegerRange | undefined {
+  if (lang === 'ts') return { minimum: -SAFE_INTEGER, maximum: SAFE_INTEGER };
+  if (scope !== 'body') return undefined;
+  if (lang === 'python') return { minimum: -INT64_LIMIT, exclusiveMaximum: INT64_LIMIT };
+  return lang === 'php' ? { exclusiveMinimum: -INT64_LIMIT, exclusiveMaximum: INT64_LIMIT } : undefined;
 }
 
 // 否定・排他・条件の中では範囲を足さない。意味が逆になる（not の中で足すと、範囲外の整数を通してしまう）。
@@ -98,8 +105,8 @@ type EmitValidation = (schema: Record<string, unknown>, options: {
 // 検査の意味は SSOT が決める。テンプレートは値の式と失敗時の文を指定する。
 export function planInputValidation(context: ContextV1, lang: NonNullable<ResolvedOutputConfig['preset']>,
   emitValidation: EmitValidation) {
-  function bind(schema: object, prefix: string) {
-    const resolved = resolveInputSchema(context, schema, integerRange(lang));
+  function bind(schema: object, prefix: string, scope: 'parameter' | 'body') {
+    const resolved = resolveInputSchema(context, schema, integerRange(lang, scope));
     return (value: string, invalid: string, knownType?: string) => emitValidation(resolved, {
       lang: lang === 'ts' ? 'javascript' : lang, value, invalid, prefix,
       ...(typeof knownType === 'string' ? { knownType } : {}),
@@ -110,7 +117,7 @@ export function planInputValidation(context: ContextV1, lang: NonNullable<Resolv
     for (const { parameters } of group) {
       for (const parameter of parameters) {
         const id = paramIndex(parameter, context);
-        fieldChecks[id] ??= { id, emit: bind(parameter.schema, 'field' + id) };
+        fieldChecks[id] ??= { id, emit: bind(parameter.schema, 'field' + id, 'parameter') };
       }
     }
   }
@@ -118,7 +125,7 @@ export function planInputValidation(context: ContextV1, lang: NonNullable<Resolv
     op: route.operationId,
     required: route.body?.required ?? false,
     bodies: route.body?.content.map((content, i) => ({
-      media: content.mediaType, emit: bind(content.schema ?? {}, 'body' + i),
+      media: content.mediaType, emit: bind(content.schema ?? {}, 'body' + i, 'body'),
     })) ?? [],
   }));
   return { fieldChecks, requests };

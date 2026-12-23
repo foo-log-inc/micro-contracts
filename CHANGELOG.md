@@ -11,6 +11,7 @@
 - `content` を持つ引数（path・query・header・cookie）は対応していないため、生成時にエラーにするようになりました。エラーには操作・引数名・`in` を示します。`content` の代わりに `schema` で型を宣言してください。
 - 整数の引数の範囲の扱いを 5 言語でそろえました。Go・Python・PHP・Rust では 64 bit に入る整数を正確に渡し、入らない値は 400 にします（500 を返しません）。
 - TypeScript（Fastify）の生成コードでは、`integer` の引数と JSON の本文の項目が ±(2^53−1) を超えると 400 を返すようになりました。`number` の項目は変わりません。
+- Python・PHP の生成コードでは、JSON の本文の `integer` の項目が 64 bit の範囲を超えると 400 を返すようになりました。
 - TypeScript（Fastify）の生成コードでは、空の必須の path の引数（例: `/items` と `/items/{id}` を持つ契約での `GET /items/`）に 400 を返すようになりました。以前は service を空文字で呼んでいました。
 
 ## 0.21.4
