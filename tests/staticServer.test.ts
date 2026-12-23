@@ -9,7 +9,7 @@ import { planRoutes } from '../src/generated/routing/index.js';
 const root = join(import.meta.dirname, 'fixtures/static-server');
 const doc = loadOpenAPISpec(join(root, 'api.yaml'));
 const applied = processOverlays(doc, { files: ['overlay.yaml'] }, root);
-const context = projectApi(applied.spec, 'example', applied.extensionInfo, true);
+const context = projectApi(applied.spec, 'example', applied.extensionInfo);
 const plan = planStaticServer(context, 16);
 
 describe('静的サーバーの生成', () => {
@@ -29,11 +29,6 @@ describe('静的サーバーの生成', () => {
     } })).toThrow(/bodyLimit/);
   });
 
-  it('同名の query と cookie を別々に保持し、平坦な入力の診断を残す', () => {
-    const params = context.routes.find(r => r.path === '/input')!.parameters;
-    expect(params.filter(p => p.name === 'tag').map(p => p.in)).toEqual(['query', 'cookie']);
-    expect(() => projectApi(applied.spec, 'flat', applied.extensionInfo)).toThrow(/both in query and in cookie/);
-  });
 
   it('操作で先行する提供元を参照する', () => {
     expect(plan.operations.find(o => o.route.operationId === 'submit')?.hooks).toMatchObject([

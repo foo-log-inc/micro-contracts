@@ -562,7 +562,7 @@ async function generateFromOutputs(
   const formsSpec = splitDirections(spec);
   let selected = 0;
   const plans = new Map<ReturnType<typeof projectApi>, StaticPlan>();
-  const projections = new Map<string, ReturnType<typeof projectApi>>();
+  const projections = new Map<boolean, ReturnType<typeof projectApi>>();
 
   for (const output of config.outputs) {
     // Skip disabled outputs
@@ -605,9 +605,8 @@ async function generateFromOutputs(
     const renderedSpec = output.condition === 'hasPublicEndpoints' ? splitDirections(filterPublicSpec(spec)) : formsSpec;
     if (output.preset) {
       const published = output.condition === "hasPublicEndpoints";
-      const key = published + ':' + (output.server ?? '');
-      const context = projections.get(key) ?? projectApi(renderedSpec, config.name, overlayResult?.extensionInfo, output.server === 'static');
-      projections.set(key, context);
+      const context = projections.get(published) ?? projectApi(renderedSpec, config.name, overlayResult?.extensionInfo);
+      projections.set(published, context);
       await renderPreset(output, context, options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text), plans);
       continue;
     }

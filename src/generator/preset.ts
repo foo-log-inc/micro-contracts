@@ -7,6 +7,7 @@ import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
 import { presetHelpers } from './presetHelpers.js';
 import { planStaticServer, type StaticPlan } from './staticServer.js';
+import { staticTsHelpers } from './staticTsHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -82,12 +83,13 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   } else if (context.overlays.some(o => o.after !== undefined || o.provides || o.uses)) {
     throw new Error(`${output.id}: overlay after, provides and uses require server: static`);
   }
+  const extraHelpers = staticPlan && lang === 'ts' ? staticTsHelpers(reserved) : undefined;
   const data = staticPlan ? { ...context, staticPlan } : context;
   const template = output.template ? path.resolve(inputDir, output.template)
     : path.join(root, 'templates', lang, output.part === 'validators' ? '' : variant, output.part + '.hbs');
   const modulePath = String(output.config.modulePath ?? context.moduleName);
   if (output.part !== 'validators') {
-    write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved));
+    write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
     if (output.part === 'routes') {
       const names = [leaf[lang]];
       if (!variant && lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
@@ -121,5 +123,5 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     const name = path.relative(base, file);
     emit(lang === 'go' || lang === 'rust' ? path.join('input', name) : name, fs.readFileSync(file, 'utf8'));
   }
-  write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved));
+  write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved, extraHelpers));
 }

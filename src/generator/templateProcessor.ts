@@ -456,6 +456,7 @@ export function renderTemplate(
   label: string,
   output?: string,
   reserved?: readonly string[],
+  extraHelpers?: Record<string, Handlebars.HelperDelegate>,
 ): string {
   let template: Handlebars.TemplateDelegate;
   try {
@@ -468,7 +469,7 @@ export function renderTemplate(
   }
 
   try {
-    return reserved ? template(context, { helpers: { ...presetHelpers(reserved), fastifyPath: toFastifyPath } }) : template(context);
+    return reserved ? template(context, { helpers: { ...presetHelpers(reserved), ...extraHelpers, fastifyPath: toFastifyPath } }) : template(context);
   } catch (error) {
     throw new Error(
       `Cannot render template '${templatePath}' for ${label}: ` +

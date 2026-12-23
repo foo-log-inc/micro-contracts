@@ -76,7 +76,7 @@ function content(media: Record<string, MediaTypeObject> = {}): ContentV1 {
 }
 
 /** lint と overlay 適用後の文書を受け取る。適用対象は合成結果だけから引く。 */
-export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: ReadonlyMap<string, ExtensionInfo>, byLocation = false): ContextV1 {
+export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: ReadonlyMap<string, ExtensionInfo>): ContextV1 {
   const common = commonContext(spec, moduleName);
   const schemas = Object.fromEntries(Object.entries(common.schemas).map(([name, schema]) => [name, normalizeSchema(schema)]));
   function parameter(p: ParameterObject): ParameterV1 {
@@ -109,14 +109,14 @@ export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: R
       responses: Object.entries(responses).map(([status, response]) => ({ status, media: content(response.content) })),
       overlays: byOperation.get(operationKey(path, method)) ?? [],
     }) as RouteV1;
-  }, byLocation);
+  });
   return { ...common, schemas, routes, services, overlays };
 }
 
 /** 既存テンプレートと preset で対象操作・引数の解決・service の順序を共有する。 */
 export function collectApiRoutes<T>(spec: OpenAPISpec, project: (route: {
   path: string; method: HttpMethod; operation: OperationObject; service: string; serviceMethod: string; resolved: ResolvedOperation;
-}) => T, byLocation = false) {
+}) => T) {
   const routes: T[] = [];
   const byService = new Map<string, Set<string>>();
   for (const [path, item] of Object.entries(spec.paths)) {
@@ -125,7 +125,7 @@ export function collectApiRoutes<T>(spec: OpenAPISpec, project: (route: {
       const service = op?.['x-micro-contracts-service'];
       const serviceMethod = op?.['x-micro-contracts-method'];
       if (!op || !service || !serviceMethod) continue;
-      routes.push(project({ path, method, operation: op, service, serviceMethod, resolved: resolveOperation(spec, path, method, byLocation) }));
+      routes.push(project({ path, method, operation: op, service, serviceMethod, resolved: resolveOperation(spec, path, method) }));
       const group = byService.get(service);
       if (group) group.add(serviceMethod);
       else byService.set(service, new Set([serviceMethod]));

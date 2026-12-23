@@ -1438,8 +1438,7 @@ function selectSuccessResponse(
 export function resolveOperation(
   spec: OpenAPISpec,
   apiPath: string,
-  method: HttpMethod,
-  byLocation = false
+  method: HttpMethod
 ): ResolvedOperation {
   const pathItem = spec.paths[apiPath];
   const operation = pathItem?.[method];
@@ -1469,19 +1468,16 @@ export function resolveOperation(
   }
 
   // The service's input holds the path, query and cookie parameters by name (headers are left out)
-  if (!byLocation) {
-    const inputs = new Map<string, ParameterObject['in']>();
-    for (const { name, in: at } of parameters) {
-      if (at === 'header') continue;
-      const other = inputs.get(name);
-      if (other !== undefined) {
-        throw new Error(
-          `Parameter '${name}' is declared both in ${other} and in ${at} at ${location}, and the service's input ` +
-          `holds one value under the name. Rename one of them.`
-        );
-      }
-      inputs.set(name, at);
+  const inputs = new Map<string, ParameterObject['in']>();
+  for (const { name, in: at } of parameters.filter(p => p.in !== 'header')) {
+    const other = inputs.get(name);
+    if (other !== undefined) {
+      throw new Error(
+        `Parameter '${name}' is declared both in ${other} and in ${at} at ${location}, and the service's input ` +
+        `holds one value under the name. Rename one of them.`
+      );
     }
+    inputs.set(name, at);
   }
 
   const requestBody = operation.requestBody
