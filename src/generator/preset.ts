@@ -57,11 +57,14 @@ function validationPlan(context: ContextV1, helpers: ReturnType<typeof presetHel
     return ref;
   }
   const handlers = context.overlays.map(o => ({ key: o.key, check: add(parameterSchema(o.parameters)) }));
-  const requests = context.routes.map(r => ({
-    op: r.operationId, check: add(parameterSchema(helpers.remainingParameters(r, context.overlays))),
-    required: r.body?.required ?? false,
-    bodies: r.body?.content.map(c => ({ media: c.mediaType, check: add(c.schema ?? {}) })) ?? [],
-  }));
+  const requests = context.routes.map(r => {
+    const parameters = helpers.remainingParameters(r, context.overlays);
+    return {
+      op: r.operationId, check: add(parameterSchema(parameters)), hasParameters: parameters.length > 0,
+      required: r.body?.required ?? false,
+      bodies: r.body?.content.map(c => ({ media: c.mediaType, check: add(c.schema ?? {}) })) ?? [],
+    };
+  });
   return { files, handlers, requests };
 }
 

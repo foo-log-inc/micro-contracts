@@ -16,7 +16,9 @@ export function validateRequest(op: string, params: Params, body: unknown, media
   switch (op) {
 {{#each requests}}
     case {{json op}}:
+{{#if hasParameters}}
       if (validators[{{json check}}](params).length) invalidInput();
+{{/if}}
 {{#unless required}}
       if (body === undefined) return;
 {{/unless}}
