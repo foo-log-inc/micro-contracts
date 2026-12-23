@@ -1,19 +1,35 @@
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import { bodyMedia } from '../generated/input/ts/input.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
-import { type inputDeclarations, pythonConstant } from './inputDeclarations.js';
+import type { HandlerPlan } from './handlerPlan.js';
+import { canonicalMedia, type inputDeclarations, pythonConstant } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
 import type { planInputValidation } from './preset.js';
 
-type Plan = ContextV1 & ReturnType<typeof planInputValidation> & { inputs: ReturnType<typeof inputDeclarations> };
+type TypedContext = ContextV1 & { handlerPlan?: HandlerPlan };
+type Plan = TypedContext & ReturnType<typeof planInputValidation> & { inputs: ReturnType<typeof inputDeclarations> };
 
 const invalid = 'return Response(status_code=400)';
 const sources = { query: 'query_params.getlist', header: 'headers.get', cookie: 'cookies.get' };
-const types: Record<string, string> = { string: 'str', integer: 'int | float', number: 'int | float', boolean: 'bool' };
-
-function annotation(p: ParameterV1) {
-  const base = p.kind === 'array' ? 'list[' + (types[p.itemKind] ?? 'object') + ']' : types[p.kind] ?? 'object';
-  return base + (p.nullable || (!p.required && !p.hasDefault) ? ' | None' : '');
+function annotations(context: TypedContext) {
+  const parameters = new Map<ParameterV1,string>();
+  const imports = new Map<string,string>();
+  const bodies = new Map(context.handlerPlan?.operations.map(o => [o.route, o.body]));
+  for (const op of [...context.handlerPlan?.operations ?? [], ...context.handlerPlan?.hooks ?? []]) {
+    for (const { parameter, type, optional, nullable } of op.parameters) {
+      if (type.module) imports.set(type.module, type.name);
+      parameters.set(parameter, type.name + (optional || nullable ? ' | None' : ''));
+    }
+  }
+  return {
+    parameter: (p: ParameterV1) => parameters.get(p) ?? 'object',
+    body(route: ContextV1['routes'][number]) {
+      const type = bodies.get(route);
+      if (type?.module) imports.set(type.module, type.name);
+      return (type?.name ?? 'object') + (route.body?.required ? '' : ' | None');
+    },
+    imports: () => Array.from(imports, ([module, name]) => ({ module, name })),
+  };
 }
 
 function symbolFor(reserved: readonly string[]) {
@@ -21,9 +37,10 @@ function symbolFor(reserved: readonly string[]) {
     ? name : identifier(name, 'snake', reserved);
 }
 
-export function pythonHooks(context: ContextV1, reserved: readonly string[]) {
+export function pythonHooks(context: TypedContext, reserved: readonly string[], types = annotations(context)) {
+  const annotation = types.parameter;
   const symbol = symbolFor(reserved);
-  return context.overlays.map(o => {
+  const hooks = context.overlays.map(o => {
     const names = new Set(['self', 'request']);
     const fields = o.parameters.map(p => {
       let name = symbol(p.name);
@@ -33,12 +50,15 @@ export function pythonHooks(context: ContextV1, reserved: readonly string[]) {
     });
     return { key: o.key, name: symbol(o.name), fields };
   });
+  return { hooks, imports: types.imports() };
 }
 
 export function pythonPlan(context: Plan, reserved: readonly string[]) {
   const symbol = symbolFor(reserved);
   const { remainingParameters } = presetHelpers(reserved);
-  const hooks = new Map(pythonHooks(context, reserved).map(h => [h.key, h]));
+  const types = annotations(context);
+  const annotation = types.parameter;
+  const hooks = new Map(pythonHooks(context, reserved, types).hooks.map(h => [h.key, h]));
   const requests = new Map(context.requests.map(r => [r.op, r]));
   let hasJson = false;
   const endpoints = planRoutes(context.routes).map(({ route }) => {
@@ -95,9 +115,12 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     args.push(...forwarded.values());
     if (route.body) {
       const request = requests.get(route.operationId)!;
-      args.push({ name: 'body', type: 'object' });
+      args.push({ name: 'body', type: types.body(route) });
       steps.push('raw = await request.body()', 'if not raw:', request.required ? '    ' + invalid : '    body = None',
-        'else:', '    media = request.headers.get("content-type", "application/octet-stream").partition(";")[0].strip().lower()');
+        'else:', '    media = request.headers.get("content-type", "application/octet-stream")');
+      const exact = request.bodies.filter(b => canonicalMedia(b.media));
+      if (exact.length) steps.push('    if ' + exact.map(b => 'media != ' + JSON.stringify(b.media)).join(' and ') + ':');
+      steps.push((exact.length ? '        ' : '    ') + 'media = media.partition(";")[0].strip().lower()');
       for (const [i, b] of request.bodies.entries()) {
         const decoder = bodyMedia(true, b.media).decoder;
         steps.push((i ? '    elif ' : '    if ') + 'media == ' + JSON.stringify(b.media) + ':');
@@ -126,5 +149,5 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     methods.set(endpoint.method, endpoint);
     services.set(endpoint.service, methods);
   }
-  return { endpoints, hasJson, services: Array.from(services, ([name, methods]) => ({ name, methods: [...methods.values()] })) };
+  return { endpoints, imports: types.imports(), hasJson, services: Array.from(services, ([name, methods]) => ({ name, methods: [...methods.values()] })) };
 }

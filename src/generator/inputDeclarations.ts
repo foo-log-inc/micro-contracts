@@ -2,6 +2,11 @@ import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import { coerce } from '../generated/input/ts/input.js';
 import { paramIndex } from './presetHelpers.js';
 
+// 宣言と生のヘッダーの一致で正規化を省略できるのは、正規化しても変わらない宣言だけ。
+export function canonicalMedia(media: string) {
+  return media.length > 0 && !/[^!-~]|[A-Z;]/.test(media);
+}
+
 // HTTP 層は取得した値を渡す。型・既定値・単複・空文字の扱いは宣言ごとに確定する。
 function declaration(p: ParameterV1, id: number) {
   const array = p.kind === 'array';

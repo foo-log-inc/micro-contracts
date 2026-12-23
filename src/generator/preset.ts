@@ -147,7 +147,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       };
       const emitter = createValidationEmitter({ lang, scope: "request" });
       const plan = planInputValidation(context, lang, emitter.emitValidation);
-      const direct = helpers.phpPreset({ ...context, ...plan, inputs: inputDeclarations(context) });
+      const direct = helpers.phpPreset({ ...data, ...plan, inputs: inputDeclarations(context) });
       write(output.output, renderTemplate(template, { ...data, modulePath, direct, support: emitter.finish() },
         output.id, output.output, reserved, extraHelpers));
     } else if ((lang === "rust" || lang === "go" || lang === "python") && output.part === "routes") {
@@ -183,11 +183,12 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
         write(output.output, [support.imports, support.declarations, routes].filter(Boolean).join("\n"));
       }
     } else {
-      const hooks = lang === 'python' ? pythonHooks(context, reserved) : undefined;
-      write(output.output, renderTemplate(template, { ...data, modulePath, hooks }, output.id, output.output, reserved, extraHelpers));
+      const hookPlan = lang === 'python' ? pythonHooks(data, reserved) : undefined;
+      write(output.output, renderTemplate(template, { ...data, modulePath, hooks: hookPlan?.hooks, hookImports: hookPlan?.imports }, output.id, output.output, reserved, extraHelpers));
     }
-    if (output.part === 'routes' && lang !== 'python') {
+    if (output.part === 'routes') {
       for (const [name, text] of compiled?.output ?? []) write(path.join(dir, name), text);
+      if (lang === 'python') return;
       if (handlerMode === 'adapter') {
         const file = path.join(dir, 'adapter' + path.extname(leaf[lang]));
         write(file, renderTemplate(path.join(templates, 'typed', 'adapter.hbs'), { ...data, modulePath },
