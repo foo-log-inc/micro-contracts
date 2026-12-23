@@ -81,6 +81,14 @@ async def integration(basic, extra):
     assert set(doc["paths"]["/v1/q"]["get"]["responses"]) == {"204"}
     assert doc["paths"]["/v1/secure/{id}"]["post"]["requestBody"]["content"]
     assert any(p["name"] == "lim" for p in doc["paths"]["/v1/q"]["get"]["parameters"])
+    ranged = doc["paths"]["/v1/extra"]["get"]
+    fallback = doc["paths"]["/v1/open/{id}"]["get"]
+    for operation, key, kind in [(ranged, "2XX", "integer"), (fallback, "default", "string")]:
+        responses = operation["responses"]
+        assert responses["200"] == responses[key]
+        assert responses[key]["content"]["application/json"]["schema"]["type"] == kind
+    assert ranged["security"] == [{"ApiKey": []}]
+    assert fallback["security"] == []
     check_refs(doc, doc)
     assert extra.with_components(app.openapi)() == doc
     conflict = extra.with_components(lambda: {"components": {"schemas": {"Limit": {"type": "string"}}}})

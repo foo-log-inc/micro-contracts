@@ -80,7 +80,14 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
         const op = pythonSpec.paths[path][method]!;
         const { parameters } = resolveOperation(pythonSpec, path, method);
         const status = lowestSuccess(Object.keys(op.responses));
-        return [operationId, { status, extra: { ...op, parameters, operationId } }];
+        const extra = { ...op, parameters, operationId };
+        if (!status) {
+          extra.responses = { ...op.responses, '200': op.responses['2XX'] ?? op.responses.default };
+        }
+        if (op.security === undefined && pythonSpec.security !== undefined) {
+          extra.security = pythonSpec.security;
+        }
+        return [operationId, { status, extra }];
       })),
     };
     write(output.output, renderTemplate(template, { ...context, modulePath, ...docs }, output.id, output.output, reserved));
