@@ -4,7 +4,33 @@ components:
   schemas:
     Ten: { type: integer }
     Limit: { type: integer, minimum: 1 }
-    Post: { type: object, required: [title], properties: { title: { type: string }, n: { type: integer } } }
+    Owner:
+      allOf:
+        - { type: object, required: [id], properties: { id: { type: integer } } }
+        - { type: object, required: [name], properties: { name: { type: string } } }
+    Base:
+      type: object
+      required: [name]
+      properties: { name: { type: string } }
+    Pet:
+      oneOf:
+        - { type: object, required: [kind], properties: { kind: { const: cat } }, allOf: [{ $ref: '#/components/schemas/Base' }] }
+        - { type: object, required: [kind], properties: { kind: { const: dog } }, allOf: [{ $ref: '#/components/schemas/Base' }] }
+    Post:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        n: { type: integer }
+        pet: { $ref: '#/components/schemas/Pet' }
+        nested: { allOf: [{ allOf: [{ $ref: '#/components/schemas/Limit' }] }] }
+        parent: { allOf: [{ $ref: '#/components/schemas/Post' }] }
+        owner: { allOf: [{ $ref: '#/components/schemas/Owner' }], description: owner }
+        nullable: { allOf: [{ $ref: '#/components/schemas/Limit' }], nullable: true }
+        closed:
+          type: object
+          allOf: [{ type: object, properties: { inner: { type: integer } } }]
+          additionalProperties: false
 paths:
   /q:
     get:
@@ -15,6 +41,12 @@ paths:
         - { name: ids, in: query, schema: { type: array, items: { type: integer } } }
         - { name: lim, in: query, schema: { $ref: '#/components/schemas/Limit' } }
         - { name: opt, in: query, schema: { type: [integer, 'null'] } }
+        - { name: composed, in: query, schema: { allOf: [{ $ref: '#/components/schemas/Limit' }], nullable: true } }
+        - { name: maybe, in: query, schema: { $ref: '#/components/schemas/Limit', nullable: true } }
+        - { name: choice, in: query, schema: { anyOf: [{ type: integer }, { type: 'null' }] } }
+        - { name: single, in: query, schema: { oneOf: [{ type: 'null' }, { type: integer }] } }
+        - { name: mixed, in: query, schema: { anyOf: [{ type: integer }, { type: boolean }] } }
+        - { name: choices, in: query, schema: { type: array, items: { anyOf: [{ type: integer }, { type: 'null' }] } } }
         - { name: flag, in: query, schema: { type: boolean } }
         - { name: user.name, in: query, schema: { type: integer } }
         - { name: s, in: query, schema: { type: string } }
@@ -53,6 +85,8 @@ paths:
       x-micro-contracts-method: extra
       parameters:
         - { name: ids, in: query, explode: false, schema: { type: array, items: { type: integer } } }
+        - { name: limit, in: query, schema: { type: integer, default: 10 } }
+        - { name: code, in: query, schema: { type: string, pattern: '^[A-Z]{2}$' } }
         - { name: one, in: query, schema: { allOf: [ { $ref: '#/components/schemas/Ten' } ] } }
         - { name: refs, in: query, schema: { type: array, items: { $ref: '#/components/schemas/Ten' } } }
       responses: { '204': { description: none } }

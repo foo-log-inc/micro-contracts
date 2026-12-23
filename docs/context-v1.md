@@ -29,7 +29,7 @@ preset の標準テンプレートと差し替えテンプレートは、同じ 
 
 `parameters` は Path Item と操作の引数を解決した列。同じ name と in の組は操作側を採用する。
 in は path、query、cookie、header のいずれか。必須は required、型・既定値は schema で示す。
-操作・overlay ともに検査用の schema は保持し、生成時に $ref・allOf・type 配列を解決して変換型 kind、配列の要素型 itemKind（該当なしは空文字）、nullable を確定する。文字列を許す型は文字列を優先する。
+操作・overlay ともに `nullable: true` の単純な型には `type` 配列で `null` を加え、参照・合成や型指定がない場合は `anyOf` の独立した枝で `null` を許可する。各枝の制約は保持する。生成時に検査と同じ schema から `$ref`・`allOf`・`anyOf`・`oneOf`・`type` 配列を解決して変換型 kind、配列の要素型 itemKind（該当なしは空文字）、nullable を確定する。文字列を許す型は文字列を優先する。
 直接指定した既定値を hasDefault と defaultValue（省略時は false と null）で表す。style の既定は query・cookie が form、path・header が simple。effectiveExplode は明示値を優先し、省略時は form のみ true。
 explode は明示時だけ保持する。本文がある場合の `body` には required と content がある。
 `responses` の status は範囲や default を保持するため文字列。両方の content は mediaType、
