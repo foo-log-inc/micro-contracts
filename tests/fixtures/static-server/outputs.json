@@ -1,0 +1,4 @@
+{
+  "http": { "server": "static", "output": "gen", "config": { "bodyLimit": 16 } },
+  "integer": { "server": "static", "output": "gen-integer", "config": { "bodyLimit": 32 } }
+}

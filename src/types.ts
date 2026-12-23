@@ -629,6 +629,9 @@ export function expandPlaceholders(template: string, moduleName: string): string
  * Resolve outputs configuration
  */
 type Preset = "go" | "python" | "php" | "rust" | "ts";
+const staticBases: Partial<Record<Preset, readonly string[]>> = {
+  rust: ['hyper'],
+};
 const extensions = { go: "go", python: "py", php: "php", rust: "rs", ts: "ts" };
 
 function resolveOutputs(
@@ -666,9 +669,15 @@ function resolveOutputs(
     const preset = moduleOverride?.preset ?? defaultConfig?.preset;
     const server = moduleOverride?.server ?? defaultConfig?.server;
     const config = { ...defaultConfig?.config, ...moduleOverride?.config };
+    const bases = preset && staticBases[preset];
+    const selectedBase = config.base ?? bases?.[0];
     function checkServer(key: string, variant: unknown, settings: Record<string, unknown>) {
-      if (variant !== undefined && (variant !== 'static' || !preset || !['go', 'ts', 'rust'].includes(preset))) {
-        throw new Error(`outputs.${key}.server requires static and a go, ts or rust preset`);
+      if (variant !== undefined && (variant !== 'static' || !bases)) {
+        throw new Error(`outputs.${key}.server requires static and a rust preset`);
+      }
+      if (preset && Object.hasOwn(settings, 'base') && (!variant || typeof settings.base !== 'string' ||
+          !bases?.includes(settings.base) || settings.base !== selectedBase)) {
+        throw new Error(`outputs.${key}.config.base must use the parent static server base (${bases?.join(', ') ?? 'unsupported'})`);
       }
       if (Object.hasOwn(settings, 'handler') && preset && settings.handler !== 'typed' && settings.handler !== 'adapter') {
         throw new Error(`outputs.${key}.config.handler must be typed or adapter`);
@@ -685,7 +694,7 @@ function resolveOutputs(
         const base = { ...defaultConfig, ...moduleOverride };
         const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
         const variant = child.server ?? server;
-        const settings = { ...(variant ? { bodyLimit: 1048576, handler: 'typed', ...config } : base.config), ...child.config };
+        const settings = { ...(variant ? { base: selectedBase, bodyLimit: 1048576, handler: 'typed', ...config } : base.config), ...child.config };
         if (child.server !== undefined || child.config) checkServer(key, variant, settings);
         const name = preset === "php" && part === "validators" ? "Validators" : part;
         resolvedOutputs.push({

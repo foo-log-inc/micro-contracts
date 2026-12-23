@@ -46,6 +46,25 @@ function alias(lang: Language, text: string) {
   return value;
 }
 
+// Schema の数値は既に number。境界そのものに丸まった値は範囲内と断定しない。
+export function int64Bounded(parameter: ParameterV1, schemas: ContextV1['schemas']): boolean {
+  if (parameter.kind !== 'integer') return false;
+  const seen = new Set<SchemaV1>();
+  function bounded(schema: SchemaV1): boolean {
+    if (seen.has(schema)) return false;
+    seen.add(schema);
+    const { minimum, maximum, $ref, allOf } = schema;
+    if (typeof minimum === 'number' && typeof maximum === 'number' &&
+        minimum > -(2 ** 63) && minimum <= maximum && maximum < 2 ** 63) return true;
+    if (typeof $ref === 'string' && $ref.startsWith('#/components/schemas/')) {
+      const target = schemas[$ref.slice(21).replaceAll('~1', '/').replaceAll('~0', '~')];
+      if (target && bounded(target)) return true;
+    }
+    return Array.isArray(allOf) && allOf.some(child => child && typeof child === 'object' && bounded(child));
+  }
+  return bounded(parameter.schema);
+}
+
 export async function compileHandlerPlan(context: ContextV1, lang: Language, modulePath: string) {
   const files: Record<string, string> = {};
   const units = new Map<string, { ref: TypeRef; schema: SchemaV1; id: string; name: string }>();
@@ -67,7 +86,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   }
   const field = (parameter: ParameterV1) => ({
     parameter, type: add(parameter.schema), optional: !parameter.required && !parameter.hasDefault,
-    nullable: parameter.nullable,
+    nullable: parameter.nullable, int64Bounded: int64Bounded(parameter, context.schemas),
   });
   const { remainingParameters } = presetHelpers([]);
   const plan: HandlerPlan = {

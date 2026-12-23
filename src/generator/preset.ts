@@ -8,7 +8,6 @@ import { mapSchema } from '../composition/schema.js';
 import { presetHelpers } from './presetHelpers.js';
 import { planStaticServer, type StaticPlan } from './staticServer.js';
 import { compileHandlerPlan } from './handlerTypes.js';
-import { staticTsHelpers } from './staticTsHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -103,26 +102,25 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       cache.set(key, compiled);
     }
   }
-  const extraHelpers = handlerMode && lang === 'ts' ? staticTsHelpers(reserved) : undefined;
-  const data = handlerMode ? { ...context, handlerMode, staticPlan, handlerPlan: compiled?.plan,
+  const data = handlerMode ? { ...context, handlerMode, base: output.config.base, staticPlan, handlerPlan: compiled?.plan,
     hasHandlerTypes: Boolean(compiled?.output.size) } : context;
   const templates = path.join(root, 'templates', lang);
   let folder: string = variant;
   if (output.part === 'validators') folder = '';
-  else if (handlerMode && lang === 'go') folder = output.part === 'overlay' ? 'static' : variant;
+  else if (handlerMode && lang === 'go' && !variant) folder = output.part === 'overlay' ? 'typed' : '';
   else if (handlerMode && (!variant || lang === 'rust' && output.part === 'overlay')) folder = 'typed';
   const template = output.template ? path.resolve(inputDir, output.template)
     : path.join(templates, folder, output.part + '.hbs');
   if (output.part !== 'validators') {
-    write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
+    write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved));
     if (output.part === 'routes') {
       for (const [name, text] of compiled?.output ?? []) write(path.join(dir, name), text);
       if (handlerMode === 'adapter') {
         const file = path.join(dir, 'adapter' + path.extname(leaf[lang]));
         write(file, renderTemplate(path.join(templates, 'typed', 'adapter.hbs'), { ...data, modulePath },
-          output.id, file, reserved, extraHelpers));
+          output.id, file, reserved));
       }
-      const leafFolder = handlerMode && lang === 'go' ? 'static' : variant;
+      const leafFolder = handlerMode && lang === 'go' && !variant ? 'typed' : variant;
       const names = [leaf[lang]];
       if (!variant && lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
       for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, leafFolder, name), 'utf8'));
@@ -155,5 +153,5 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     const name = path.relative(base, file);
     emit(lang === 'go' || lang === 'rust' ? path.join('input', name) : name, fs.readFileSync(file, 'utf8'));
   }
-  write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved, extraHelpers));
+  write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved));
 }

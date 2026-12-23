@@ -18,6 +18,7 @@ export interface TypeRef {
 
 export interface Field {
   parameter: ParameterV1;
+  int64Bounded: boolean;
   type: TypeRef;
   optional: boolean;
   nullable: boolean;
