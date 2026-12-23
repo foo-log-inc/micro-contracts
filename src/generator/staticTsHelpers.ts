@@ -84,7 +84,7 @@ export function staticTsHelpers(reserved: readonly string[]) {
   return {
     tsSchema: schemaType,
     tsReverse: (hooks: Hook[]) => hooks.map((h,i) => ({ ...h, i })).reverse(),
-    tsServices: (ops: Operation[]) => [...new Set(ops.map(o => o.route.service))].map(name => ({ name, methods: ops.filter(o => o.route.service === name) })),
+    tsServices: (ops: Operation[]): { name: string; methods: Operation[] }[] => [...new Set(ops.map(o => o.route.service))].map(name => ({ name, methods: ops.filter(o => o.route.service === name) })),
     tsGet: (method: string) => method === "GET",
     tsInput: inputType,
     tsProvided: (hooks: Hook[]) => provided(hooks, true),
