@@ -6,12 +6,21 @@ export interface ApiParameter {
   in: string;
   required?: boolean;
   explode?: boolean;
+  style?: string;
+  types: string[];
+  itemTypes: string[];
+  hasDefault: boolean;
+  defaultValue: WireValue;
   schema: WireValue;
   [key: string]: WireValue | undefined;
 }
 export declare class ApiParameter {
   private constructor();
-  static project(self: Self): { name: string; in: string; required: boolean; explode?: boolean; schema: WireValue };
+  static project(self: Self): {
+    name: string; in: string; required: boolean; explode?: boolean; schema: WireValue;
+    kind: string; itemKind: string; nullable: boolean; style: string; effectiveExplode: boolean;
+    hasDefault: boolean; defaultValue: WireValue;
+  };
 }
 export declare const operationLeaves: {
 };

@@ -225,7 +225,7 @@ export const compiledBehaviors = {
   "micro.dependencies@1.0.0": { digest: "sha256:08980e61dbbcf6d826039958b14d1390e81433e8f785c2b6b1b9af883bf537e3", load: () => import("./micro.dependencies@1.0.0.js") },
   "micro.event@1.0.0": { digest: "sha256:a2ad43a5817854a6588bf5813bcc1c2e599cd2d14399b8ab2f47e56d152a1015", load: () => import("./micro.event@1.0.0.js") },
   "micro.operation@1.0.0": { digest: "sha256:2cec0acc99642c48f89e922b6304c266ff1d41c587d77c3d7aced0270524ea68", load: () => import("./micro.operation@1.0.0.js") },
-  "micro.parameter@1.0.0": { digest: "sha256:b7e10fcf0d79c4517faf63116fd049df2b22140d5a93d12f98389c7660d7a143", load: () => import("./micro.parameter@1.0.0.js") },
+  "micro.parameter@1.0.0": { digest: "sha256:5a85ece6ec6b37020cb6a3731de0748b280761b16237f40a4c6fe3cc3282a9c1", load: () => import("./micro.parameter@1.0.0.js") },
   "micro.view@1.0.0": { digest: "sha256:1889c467e0000bb887631663a80c7bed120d5e70694f74dcd979b673dc2da3e2", load: () => import("./micro.view@1.0.0.js") },
 };
 

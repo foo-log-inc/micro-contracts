@@ -12,12 +12,19 @@ $defs:
     additionalProperties: true
   ParameterV1:
     type: object
-    required: [name, in, required, schema]
+    required: [name, in, required, schema, kind, itemKind, nullable, style, effectiveExplode, hasDefault, defaultValue]
     properties:
       name: { type: string }
       in: { enum: [path, query, header, cookie] }
       required: { type: boolean }
       explode: { type: boolean }
+      kind: { type: string }
+      itemKind: { type: string }
+      nullable: { type: boolean }
+      style: { type: string }
+      effectiveExplode: { type: boolean }
+      hasDefault: { type: boolean }
+      defaultValue: {}
       schema: { $ref: '#/$defs/SchemaV1' }
   MediaV1:
     type: object
