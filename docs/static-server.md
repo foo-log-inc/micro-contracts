@@ -68,6 +68,8 @@ Rust の静的出力では hyper 1、http-body-util、serde、serde_json、form_
 
 同じ query 名の反復と同じ cookie 名の反復は別々に扱う。query と cookie に同じ名前を宣言する契約は従来どおり生成時に拒否する。`streamEvent` のある操作は静的出力に対応していない。
 
+配列でない header 引数が複数行ある要求は 400 とする（axum の標準の preset は先頭の値を使う）。
+
 ## 運用上の注意
 
 - 前段のプロキシでパス文字列に基づいて認証や遮断を行う場合は、両者のパス解釈を一致させる。
