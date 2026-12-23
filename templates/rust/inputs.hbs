@@ -137,6 +137,12 @@ fn text_integer(raw: &str) -> Option<i64> {
 
 {{/if}}
 {{/inline}}
+{{#if visitors.length}}
+// serde_json の arbitrary_precision が有効な build だけ、数を map として受ける。判定は process で 1 回。
+#[allow(dead_code)]
+static ARBITRARY_PRECISION: std::sync::LazyLock<bool> =
+    std::sync::LazyLock::new(|| serde_json::from_str::<serde_json::Number>("1e400").is_ok());
+{{/if}}
 {{#each visitors}}
 {{> scalarVisitor kind=this}}
 {{/each}}
@@ -186,9 +192,9 @@ impl<'de> serde::de::Visitor<'de> for {{> reader}} {
     }
     fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> std::result::Result<Self::Value, M::Error> {
         {{#if (or (eq kind "integer") (eq kind "number"))}}
-        // serde_json の arbitrary_precision が有効な build は、数を 1 つのキーの map として渡す。
+        // arbitrary_precision が有効な build は、数を 1 つのキーの map として渡す。
         let Some(key) = map.next_key::<String>()? else { return Ok(None) };
-        if key == "$serde_json::private::Number" {
+        if key == "$serde_json::private::Number" && *ARBITRARY_PRECISION {
             let text = map.next_value::<String>()?;
             {{#if (eq kind "integer")}}
             return Ok(text.parse::<i64>().ok().or_else(|| {
