@@ -1,0 +1,333 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: view-contracts admin sample v0.1.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const AdminDashboardViewModel = {
+    "$id": "AdminDashboardViewModel",
+    "type": "object",
+    "required": [
+      "screenId",
+      "title",
+      "navigation",
+      "status",
+      "kpis",
+      "projects",
+      "form"
+    ],
+    "properties": {
+      "screenId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "navigation": {
+        "type": "array",
+        "items": {
+          "$ref": "NavItemViewModel#"
+        }
+      },
+      "status": {
+        "$ref": "StatusMessageViewModel#"
+      },
+      "kpis": {
+        "type": "array",
+        "items": {
+          "$ref": "KpiCardViewModel#"
+        }
+      },
+      "projects": {
+        "$ref": "ProjectTableViewModel#"
+      },
+      "form": {
+        "$ref": "CreateProjectFormViewModel#"
+      }
+    }
+  } as const;
+
+export const NavItemViewModel = {
+    "$id": "NavItemViewModel",
+    "type": "object",
+    "required": [
+      "id",
+      "label",
+      "active",
+      "navVariant"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "label": {
+        "type": "string"
+      },
+      "active": {
+        "type": "boolean"
+      },
+      "navVariant": {
+        "type": "string",
+        "enum": [
+          "nav",
+          "nav-active"
+        ]
+      }
+    }
+  } as const;
+
+export const StatusMessageViewModel = {
+    "$id": "StatusMessageViewModel",
+    "type": "object",
+    "required": [
+      "id",
+      "visible",
+      "tone",
+      "boxVariant",
+      "title",
+      "message"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "visible": {
+        "type": "boolean"
+      },
+      "tone": {
+        "$ref": "Tone#"
+      },
+      "boxVariant": {
+        "type": "string",
+        "enum": [
+          "alert-success",
+          "alert-warning",
+          "alert-danger",
+          "alert"
+        ]
+      },
+      "title": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const KpiCardViewModel = {
+    "$id": "KpiCardViewModel",
+    "type": "object",
+    "required": [
+      "id",
+      "label",
+      "value",
+      "tone",
+      "note"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "label": {
+        "type": "string"
+      },
+      "value": {
+        "type": "string"
+      },
+      "tone": {
+        "$ref": "Tone#"
+      },
+      "note": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const ProjectTableViewModel = {
+    "$id": "ProjectTableViewModel",
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "description",
+      "rows"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "$ref": "ProjectRowViewModel#"
+        }
+      }
+    }
+  } as const;
+
+export const ProjectRowViewModel = {
+    "$id": "ProjectRowViewModel",
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "owner",
+      "status",
+      "statusTone",
+      "amount",
+      "updatedAt"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "owner": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "statusTone": {
+        "$ref": "Tone#"
+      },
+      "amount": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const CreateProjectFormViewModel = {
+    "$id": "CreateProjectFormViewModel",
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "statusOptions"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "statusOptions": {
+        "type": "array",
+        "items": {
+          "$ref": "OptionViewModel#"
+        }
+      }
+    }
+  } as const;
+
+export const CreateProjectInput = {
+    "$id": "CreateProjectInput",
+    "type": "object",
+    "required": [
+      "projectName",
+      "owner",
+      "status"
+    ],
+    "properties": {
+      "projectName": {
+        "type": "string"
+      },
+      "owner": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "memo": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const OptionViewModel = {
+    "$id": "OptionViewModel",
+    "type": "object",
+    "required": [
+      "label",
+      "value"
+    ],
+    "properties": {
+      "label": {
+        "type": "string"
+      },
+      "value": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const ExportResult = {
+    "$id": "ExportResult",
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Tone = {
+    "$id": "Tone",
+    "type": "string",
+    "enum": [
+      "default",
+      "muted",
+      "primary",
+      "success",
+      "warning",
+      "danger"
+    ]
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const approveProjectPathParams = {
+    "$id": "approveProjectPathParams",
+    "type": "object",
+    "properties": {
+      "projectId": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "projectId"
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  AdminDashboardViewModel,
+  NavItemViewModel,
+  StatusMessageViewModel,
+  KpiCardViewModel,
+  ProjectTableViewModel,
+  ProjectRowViewModel,
+  CreateProjectFormViewModel,
+  CreateProjectInput,
+  OptionViewModel,
+  ExportResult,
+  Tone,
+  approveProjectPathParams,
+] as const;

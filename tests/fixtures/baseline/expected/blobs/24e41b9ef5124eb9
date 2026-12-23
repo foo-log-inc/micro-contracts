@@ -1,0 +1,21 @@
+package generated
+
+
+
+
+import "net/http"
+
+func NewHandler(svc Service, _ Hooks) http.Handler {
+	mux := http.NewServeMux()
+	{
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			result := svc.Read(r)
+				if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+				w.WriteHeader(result.Status)
+				if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+		})
+		mux.Handle("GET " + "/p", handler)
+	}
+	return mux
+}
+

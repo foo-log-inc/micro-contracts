@@ -1,0 +1,201 @@
+package generated
+
+
+
+
+import "net/http"
+import "user/types/field2"
+import "user/input/ssotcheck"
+import "bytes"
+import "user/input"
+import "encoding/json"
+import "io"
+import "errors"
+
+// @implements FR-123
+func readRequestBody(r *http.Request, status int) ([]byte, int) {
+	if r.Body == nil || r.Body == http.NoBody { return nil, 0 }
+	if status != 0 && r.ContentLength > 0 { return nil, status }
+	var src io.Reader = r.Body
+	if status != 0 {
+		// 長さが不明な場合だけ、本文の有無を確かめる。
+		src = io.LimitReader(src, 1)
+	}
+	data, err := io.ReadAll(src)
+	if err != nil {
+		var limit *http.MaxBytesError
+		if errors.As(err, &limit) { return nil, http.StatusRequestEntityTooLarge }
+		return nil, http.StatusBadRequest
+	}
+	if len(data) == 0 { return nil, 0 }
+	return data, status
+}
+
+func decodeActivate(data []byte) (result field2.Self, status int) {
+    decoder := json.NewDecoder(bytes.NewReader(data))
+    decoder.UseNumber()
+    var raw any
+    if decoder.Decode(&raw) != nil || len(bytes.Trim(data[decoder.InputOffset():], " \t\r\n")) != 0 { return result, http.StatusBadRequest }
+    
+v1, ok := raw.(map[string]any)
+      if !ok { return result, http.StatusBadRequest }
+
+seen1 := 0
+result.Rest = make(map[string]ssotcheck.WireValue)
+for key, item1 := range v1 {
+      switch key {
+        case "title":
+        seen1++
+        v2, ok := item1.(string)
+      if !ok { return result, http.StatusBadRequest }
+      
+      result.Title = v2
+default:
+        
+        value, ok := input.Wire(item1)
+        if !ok { return result, http.StatusBadRequest }
+        result.Rest[key] = value
+      }
+    }
+if seen1 != 1 { return result, http.StatusBadRequest }
+    return result, 0
+  }
+func NewHandler(svc Service, hooks Hooks) http.Handler {
+	if hooks == nil { panic("フックが未登録です") }
+	mux := http.NewServeMux()
+	var matches []pathMatcher
+	{
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var sid string
+				if raw, _ := r.Cookie("sid"); raw != nil {
+					sid = raw.Value
+				} else {
+					w.WriteHeader(http.StatusBadRequest); return	}
+			if result := hooks.Session(r, sid); result != nil {
+					if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+					w.WriteHeader(result.Status)
+					if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+				return
+			}
+				tab := r.PathValue("tab")
+			result := svc.MyTab(r, tab, sid)
+				if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+				w.WriteHeader(result.Status)
+				if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+		})
+		matches = append(matches, compilePath("GET", "^/users/me/([^/]+)$", handler, "tab"))
+	}
+	{
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var sid string
+				if raw, _ := r.Cookie("sid"); raw != nil {
+					sid = raw.Value
+				} else {
+					w.WriteHeader(http.StatusBadRequest); return	}
+			if result := hooks.Session(r, sid); result != nil {
+					if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+					w.WriteHeader(result.Status)
+					if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+				return
+			}
+				var xTenant int64
+				{
+					raw := r.Header.Values("x-tenant")
+					if len(raw) != 1 { w.WriteHeader(http.StatusBadRequest); return }
+					var ok bool
+					xTenant, ok = integerInput(input.CoerceInteger(raw[0]))
+					if !ok { w.WriteHeader(http.StatusBadRequest); return }
+				}
+			if result := hooks.Tenant(r, xTenant); result != nil {
+					if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+					w.WriteHeader(result.Status)
+					if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+				return
+			}
+				id := r.PathValue("id")
+			contentType := r.Header.Get("Content-Type")
+			media, _, err := input.BodyMedia(contentType != "", contentType, "application/json")
+			status := 0
+			if contentType == "" {
+				status = http.StatusBadRequest
+			} else if err != nil || (media != "application/json") {
+				status = http.StatusUnsupportedMediaType
+			}
+			data, status := readRequestBody(r, status)
+			if status != 0 { w.WriteHeader(status); return }
+			if len(data) == 0 { w.WriteHeader(http.StatusBadRequest); return }
+			var body field2.Self
+			{
+				parsed, status := decodeActivate(data)
+				if status != 0 { w.WriteHeader(status); return }
+				body = parsed
+			}
+			result := svc.Activate(r, id, sid, body)
+				if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+				w.WriteHeader(result.Status)
+				if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+		})
+		matches = append(matches, compilePath("POST", "^/items/([^/]+):activate$", handler, "id"))
+	}
+	{
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				id := r.PathValue("id")
+				query := r.URL.Query()
+				var limit int64
+				if raw := query["limit"]; len(raw) != 0 {
+					if len(raw) != 1 { w.WriteHeader(http.StatusBadRequest); return }
+					var ok bool
+					limit, ok = integerInput(input.CoerceInteger(raw[0]))
+					if !ok { w.WriteHeader(http.StatusBadRequest); return }
+				} else {
+					limit = 10
+				}
+			result := svc.Posts(r, id, limit)
+				if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+				w.WriteHeader(result.Status)
+				if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+		})
+		matches = append(matches, compilePath("GET", "^/users/([^/]+)/posts$", handler, "id"))
+	}
+	{
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				var sid string
+				if raw, _ := r.Cookie("sid"); raw != nil {
+					sid = raw.Value
+				} else {
+					w.WriteHeader(http.StatusBadRequest); return	}
+			if result := hooks.Session(r, sid); result != nil {
+					if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+					w.WriteHeader(result.Status)
+					if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+				return
+			}
+				page := r.PathValue("page")
+			result := svc.AdminPage(r, page, sid)
+				if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+				w.WriteHeader(result.Status)
+				if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+		})
+		matches = append(matches, compilePath("GET", "^/admin/([^/]+)$", handler, "page"))
+	}
+	{
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				org := r.PathValue("org")
+			result := svc.OrgSettings(r, org)
+				if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+				w.WriteHeader(result.Status)
+				if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+		})
+		matches = append(matches, compilePath("GET", "^/([^/]+)/settings$", handler, "org"))
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, match := range matches {
+			if handler := match(r); handler != nil {
+				handler.ServeHTTP(w, r)
+				return
+			}
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
+

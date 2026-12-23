@@ -1,0 +1,116 @@
+/**
+ * Auto-generated Fastify routes
+ * Generated from: Orders v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { allSchemas } from '../contract/m/schemas/index.js';
+import * as types from '../contract/m/schemas/types.js';
+import { } from '../contract/m/schemas/validators.js';
+
+export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
+  // A component referenced from a shared file is a schema of every module that
+  // references it: the first module registers it, and a module defining a
+  // different schema under the same id is an error.
+  for (const schema of allSchemas) {
+    const registered = fastify.getSchema(schema.$id);
+    if (registered === undefined) {
+      fastify.addSchema(schema);
+    } else if (JSON.stringify(registered) !== JSON.stringify(schema)) {
+      throw new Error(`Schema '${schema.$id}' is already registered with a different definition`);
+    }
+  }
+
+  const { order } = fastify.services.m;
+
+  // POST /orders
+  fastify.post('/orders', {
+    schema: {
+      body: { $ref: 'Order_createOrderBody#' },
+      response: { '201': { $ref: 'Order#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Order_createOrderInput = {
+      data: req.body as types.CreateOrder,
+    };
+    const output = await order.createOrder(input);
+    reply.code(201);
+    return output;
+  });
+
+  // GET /orders/{id}
+  fastify.get('/orders/:id', {
+    schema: {
+      params: { $ref: 'Order_getOrderPathParams#' },
+      response: { '200': { $ref: 'Order#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Order_getOrderInput = {
+      ...(req.params as types.Order_getOrderParams),
+    };
+    const output = await order.getOrder(input);
+    reply.code(200);
+    return output;
+  });
+
+  // DELETE /orders/{id}
+  fastify.delete('/orders/:id', {
+    schema: {
+      params: { $ref: 'Order_deleteOrderPathParams#' },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Order_deleteOrderInput = {
+      ...(req.params as types.Order_deleteOrderParams),
+    };
+    await order.deleteOrder(input);
+    reply.code(204);
+    return;
+  });
+
+  // GET /stats
+  fastify.get('/stats', {
+    schema: {
+      response: { '200': { $ref: 'Order_getStatsResponse#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Order_getStatsInput = {
+    };
+    const output = await order.getStats(input);
+    reply.code(200);
+    return output;
+  });
+
+  // POST /jobs
+  fastify.post('/jobs', {
+    schema: {
+      response: { '202': { $ref: 'Job#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Order_startJobInput = {
+    };
+    const output = await order.startJob(input);
+    reply.code(202);
+    return output;
+  });
+
+  // GET /things
+  fastify.get('/things', {
+    schema: {
+      response: { '400': { $ref: 'Problem#' }, '200': { $ref: 'Things#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Order_listThingsInput = {
+    };
+    const output = await order.listThings(input);
+    reply.code(200);
+    return output;
+  });
+
+}

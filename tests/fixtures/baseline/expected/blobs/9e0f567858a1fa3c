@@ -1,0 +1,17 @@
+use axum::response::Response;
+pub type Error = Box<dyn std::error::Error + Send + Sync>;
+pub type Result<T> = std::result::Result<T, Error>;
+use std::future::Future;
+
+
+pub struct Input0 {
+}
+
+
+pub trait ServicePage0: Send + Sync {
+    fn read_0(&self, input: Input0) -> impl Future<Output = Result<Response>> + Send;
+}
+
+pub trait Handlers: Send + Sync + 'static + ServicePage0 {
+}
+

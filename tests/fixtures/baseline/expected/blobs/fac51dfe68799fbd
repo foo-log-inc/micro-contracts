@@ -1,0 +1,63 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Item = {
+    "$id": "Item",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer"
+      }
+    }
+  } as const;
+
+export const ProblemDetails = {
+    "$id": "ProblemDetails",
+    "type": "object",
+    "required": [
+      "type",
+      "title",
+      "status"
+    ],
+    "properties": {
+      "type": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer"
+      },
+      "detail": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const Item_getItemPathParams = {
+    "$id": "Item_getItemPathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Item,
+  ProblemDetails,
+  Item_getItemPathParams,
+] as const;

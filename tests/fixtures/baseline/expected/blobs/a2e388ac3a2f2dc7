@@ -1,0 +1,4 @@
+import typing as _bc_typing
+
+Field2 = _bc_typing.TypedDict("Field2", {"title": str})
+Self = Field2

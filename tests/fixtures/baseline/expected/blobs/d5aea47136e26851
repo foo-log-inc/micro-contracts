@@ -1,0 +1,10 @@
+"""経路に適用するフックの型。"""
+
+from typing import Protocol
+from starlette.requests import Request
+from starlette.responses import Response
+
+
+class Handlers(Protocol):
+    async def session(self, request: Request, sid: str) -> Response | None: ...
+    async def tenant(self, request: Request, x_tenant: int) -> Response | None: ...

@@ -1,0 +1,10 @@
+package field2
+
+import "user/input/ssotcheck"
+
+type Field2 struct {
+	Title string                         // "title"
+	Rest  map[string]ssotcheck.WireValue // "*"
+}
+
+type Self = Field2

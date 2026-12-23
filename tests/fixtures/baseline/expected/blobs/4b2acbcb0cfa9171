@@ -1,0 +1,25 @@
+package generated
+
+import "net/http"
+
+import "user/types/field2"
+type Response struct {
+	Status int
+	MediaType string
+	Body []byte
+}
+
+type Service interface {
+	MyTab(*http.Request, string, string) Response
+	Activate(*http.Request, string, string, field2.Self) Response
+	Posts(*http.Request, string, int64) Response
+	AdminPage(*http.Request, string, string) Response
+	OrgSettings(*http.Request, string) Response
+}
+
+type Hooks interface {
+	// session
+	Session(*http.Request, string) *Response
+	// tenant
+	Tenant(*http.Request, int64) *Response
+}

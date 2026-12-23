@@ -46,7 +46,7 @@
     "out/schemas/": null,
     "out/schemas/index.ts": "7bc8d5ef473d819f",
     "out/schemas/types.ts": "a76674d30f9e5e71",
-    "out/schemas/validators.ts": "ea02fd6c04fc81d7",
+    "out/schemas/validators.ts": "d16c0ccef1e70058",
     "out/services/": null,
     "out/services/ExampleServiceApi.ts": "0ee240fbda3f7253",
     "out/services/index.ts": "b2499ba2d62ad997"
@@ -100,7 +100,7 @@
     ""
    ],
    "files": {
-    "context.txt": "47b41444fe80c487",
+    "context.txt": "50bafb747aa644e0",
     "out/": null,
     "out/docs/": null,
     "out/docs/openapi.generated.yaml": "5cdc21bb1b2e9f34",
@@ -114,7 +114,7 @@
     "out/schemas/": null,
     "out/schemas/index.ts": "7bc8d5ef473d819f",
     "out/schemas/types.ts": "fe15d82e97607a5d",
-    "out/schemas/validators.ts": "2de7c930fd517a86",
+    "out/schemas/validators.ts": "2efd3fe50957beb0",
     "out/services/": null,
     "out/services/ExampleServiceApi.ts": "0ee240fbda3f7253",
     "out/services/index.ts": "b2499ba2d62ad997"
@@ -138,37 +138,7 @@
  ],
  "resolveModuleConfig-0b1013ad": [
   {
-   "exit": 1,
-   "stdout": [
-    "Using config: <DIR>/micro-contracts.config.yaml",
-    "Generating for modules: m",
-    ""
-   ],
-   "stderr": [
-    "Generation failed: outputs.backend.config.handler must be typed or adapter",
-    ""
-   ],
-   "files": {}
-  }
- ],
- "resolveModuleConfig-0ff2fe05": [
-  {
-   "exit": 1,
-   "stdout": [
-    "Using config: <DIR>/micro-contracts.config.yaml",
-    "Generating for modules: m",
-    ""
-   ],
-   "stderr": [
-    "Generation failed: outputs.backend.config.bodyLimit requires server: static and a positive integer",
-    ""
-   ],
-   "files": {}
-  }
- ],
- "resolveModuleConfig-154a7f9d": [
-  {
-   "exit": 1,
+   "exit": 0,
    "stdout": [
     "Using config: <DIR>/micro-contracts.config.yaml",
     "Generating for modules: m",
@@ -212,13 +182,157 @@
     "",
     "Generating from outputs configuration...",
     "  Generating backend.routes...",
+    "    Written: gen/routes.py",
+    "  Generating backend.overlay...",
+    "    Written: gen/overlay.py",
+    "  Generating backend.validators...",
+    "    Written: gen/gen.py",
+    "    Written: gen/input.py",
+    "    Written: gen/text_input.py",
+    "    Written: gen/validators.py",
+    "",
+    "Generation complete!",
     ""
    ],
    "stderr": [
-    "Generation failed: createValidationEmitter is not a function",
     ""
    ],
    "files": {
+    "gen/": null,
+    "gen/gen.py": "3b0128db5b2cca1e",
+    "gen/input.py": "9c49140bda276cad",
+    "gen/overlay.py": "c00786a4ff6cbdc0",
+    "gen/routes.py": "8c56560c3240825c",
+    "gen/text_input.py": "a374c6d464182d45",
+    "gen/validators.py": "aee6950b69368f0b",
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/m/": null,
+    "packages/contract-published/m/docs/": null,
+    "packages/contract-published/m/docs/openapi.generated.yaml": "8e75f1140288d81f",
+    "packages/contract-published/m/errors/": null,
+    "packages/contract-published/m/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/m/http/": null,
+    "packages/contract-published/m/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/m/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/m/schemas/": null,
+    "packages/contract-published/m/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/m/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/m/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/m/services/": null,
+    "packages/contract-published/m/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/m/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/m/": null,
+    "packages/contract/m/docs/": null,
+    "packages/contract/m/docs/openapi.generated.yaml": "dc9230c02d184e7e",
+    "packages/contract/m/errors/": null,
+    "packages/contract/m/errors/index.ts": "580385488c70f807",
+    "packages/contract/m/http/": null,
+    "packages/contract/m/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/m/index.ts": "50f49555781e77ee",
+    "packages/contract/m/schemas/": null,
+    "packages/contract/m/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/m/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/m/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/m/services/": null,
+    "packages/contract/m/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/m/services/index.ts": "a72d1dc9b7d0324f"
+   }
+  }
+ ],
+ "resolveModuleConfig-0ff2fe05": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: outputs.backend.config.bodyLimit requires server: static and a positive integer",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "resolveModuleConfig-154a7f9d": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    "",
+    "============================================================",
+    "Module: m",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/api.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/m/services/PageServiceApi.ts",
+    "    Written: packages/contract/m/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/m/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/m/schemas/validators.ts",
+    "    Written: packages/contract/m/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/m/errors/index.ts",
+    "    Written: packages/contract/m/http/index.ts",
+    "    Written: packages/contract/m/index.ts",
+    "    Written: packages/contract/m/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/m/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/m/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/m/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/m/schemas/validators.ts",
+    "    Written: packages/contract-published/m/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/m/errors/index.ts",
+    "    Written: packages/contract-published/m/http/index.ts",
+    "    Written: packages/contract-published/m/index.ts",
+    "    Written: packages/contract-published/m/docs/openapi.generated.yaml",
+    "",
+    "Generating from outputs configuration...",
+    "  Generating backend.routes...",
+    "    Written: gen/routes.go",
+    "    Written: gen/http.go",
+    "  Generating backend.overlay...",
+    "    Written: gen/overlay.go",
+    "  Generating backend.validators...",
+    "    Written: gen/input/input.go",
+    "    Written: gen/input/inputvalue/gen.go",
+    "    Written: gen/input/ssotcheck/wire.go",
+    "    Written: gen/input/textinput/gen.go",
+    "    Written: gen/validators.go",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "gen/": null,
+    "gen/http.go": "917ce16946e59405",
+    "gen/input/": null,
+    "gen/input/input.go": "c2f607db19ecc2ac",
+    "gen/input/inputvalue/": null,
+    "gen/input/inputvalue/gen.go": "aab6ec97c0144577",
+    "gen/input/ssotcheck/": null,
+    "gen/input/ssotcheck/wire.go": "45563d442bfe0ae5",
+    "gen/input/textinput/": null,
+    "gen/input/textinput/gen.go": "2986929e95a355e0",
+    "gen/overlay.go": "b894266dbe9cf18b",
+    "gen/routes.go": "24e41b9ef5124eb9",
+    "gen/validators.go": "328b930d9b122cd7",
     "packages/": null,
     "packages/contract-published/": null,
     "packages/contract-published/m/": null,
@@ -302,7 +416,7 @@
  ],
  "resolveModuleConfig-38817c30": [
   {
-   "exit": 1,
+   "exit": 0,
    "stdout": [
     "Using config: <DIR>/micro-contracts.config.yaml",
     "Generating for modules: m",
@@ -346,13 +460,28 @@
     "",
     "Generating from outputs configuration...",
     "  Generating backend.routes...",
+    "    Written: gen/routes.rs",
+    "    Written: gen/http.rs",
+    "  Generating backend.overlay...",
+    "    Written: gen/overlay.rs",
+    "  Generating backend.validators...",
+    "    Written: gen/input/mod.rs",
+    "    Written: gen/validators.rs",
+    "",
+    "Generation complete!",
     ""
    ],
    "stderr": [
-    "Generation failed: createValidationEmitter is not a function",
     ""
    ],
    "files": {
+    "gen/": null,
+    "gen/http.rs": "d0c78eb26989438a",
+    "gen/input/": null,
+    "gen/input/mod.rs": "e3b0c44298fc1c14",
+    "gen/overlay.rs": "9e0f567858a1fa3c",
+    "gen/routes.rs": "1b44b066b2545d28",
+    "gen/validators.rs": "18c8b4edee89a07c",
     "packages/": null,
     "packages/contract-published/": null,
     "packages/contract-published/m/": null,
@@ -421,7 +550,7 @@
  ],
  "resolveModuleConfig-560ef50d": [
   {
-   "exit": 1,
+   "exit": 0,
    "stdout": [
     "Using config: <DIR>/micro-contracts.config.yaml",
     "Generating for modules: m",
@@ -465,13 +594,29 @@
     "",
     "Generating from outputs configuration...",
     "  Generating backend.routes...",
+    "    Written: gen/routes.py",
+    "  Generating backend.overlay...",
+    "    Written: gen/overlay.py",
+    "  Generating backend.validators...",
+    "    Written: gen/gen.py",
+    "    Written: gen/input.py",
+    "    Written: gen/text_input.py",
+    "    Written: gen/validators.py",
+    "",
+    "Generation complete!",
     ""
    ],
    "stderr": [
-    "Generation failed: createValidationEmitter is not a function",
     ""
    ],
    "files": {
+    "gen/": null,
+    "gen/gen.py": "3b0128db5b2cca1e",
+    "gen/input.py": "9c49140bda276cad",
+    "gen/overlay.py": "c00786a4ff6cbdc0",
+    "gen/routes.py": "8c56560c3240825c",
+    "gen/text_input.py": "a374c6d464182d45",
+    "gen/validators.py": "aee6950b69368f0b",
     "packages/": null,
     "packages/contract-published/": null,
     "packages/contract-published/m/": null,
@@ -570,7 +715,7 @@
  ],
  "resolveModuleConfig-864aaa91": [
   {
-   "exit": 1,
+   "exit": 0,
    "stdout": [
     "Using config: <DIR>/micro-contracts.config.yaml",
     "Generating for modules: example",
@@ -614,13 +759,28 @@
     "",
     "Generating from outputs configuration...",
     "  Generating backend.routes...",
+    "    Written: generated/routes.rs",
+    "    Written: generated/http.rs",
+    "  Generating backend.overlay...",
+    "    Written: generated/overlay.rs",
+    "  Generating backend.validators...",
+    "    Written: generated/input/mod.rs",
+    "    Written: generated/validators.rs",
+    "",
+    "Generation complete!",
     ""
    ],
    "stderr": [
-    "Generation failed: createValidationEmitter is not a function",
     ""
    ],
    "files": {
+    "generated/": null,
+    "generated/http.rs": "d0c78eb26989438a",
+    "generated/input/": null,
+    "generated/input/mod.rs": "e3b0c44298fc1c14",
+    "generated/overlay.rs": "6bbdaa9e7d97303b",
+    "generated/routes.rs": "1acdf660ee492129",
+    "generated/validators.rs": "18c8b4edee89a07c",
     "packages/": null,
     "packages/contract-published/": null,
     "packages/contract-published/example/": null,
@@ -704,7 +864,7 @@
  ],
  "resolveModuleConfig-c222f12b": [
   {
-   "exit": 1,
+   "exit": 0,
    "stdout": [
     "Using config: <DIR>/micro-contracts.config.yaml",
     "Generating for modules: m",
@@ -748,13 +908,29 @@
     "",
     "Generating from outputs configuration...",
     "  Generating backend.routes...",
+    "    Written: gen/routes.py",
+    "  Generating backend.overlay...",
+    "    Written: gen/overlay.py",
+    "  Generating backend.validators...",
+    "    Written: gen/gen.py",
+    "    Written: gen/input.py",
+    "    Written: gen/text_input.py",
+    "    Written: gen/validators.py",
+    "",
+    "Generation complete!",
     ""
    ],
    "stderr": [
-    "Generation failed: createValidationEmitter is not a function",
     ""
    ],
    "files": {
+    "gen/": null,
+    "gen/gen.py": "3b0128db5b2cca1e",
+    "gen/input.py": "9c49140bda276cad",
+    "gen/overlay.py": "c00786a4ff6cbdc0",
+    "gen/routes.py": "8c56560c3240825c",
+    "gen/text_input.py": "a374c6d464182d45",
+    "gen/validators.py": "aee6950b69368f0b",
     "packages/": null,
     "packages/contract-published/": null,
     "packages/contract-published/m/": null,
@@ -793,7 +969,7 @@
  ],
  "resolveModuleConfig-cd0f7d13": [
   {
-   "exit": 1,
+   "exit": 0,
    "stdout": [
     "Using config: <DIR>/micro-contracts.config.yaml",
     "Generating for modules: m",
@@ -837,13 +1013,29 @@
     "",
     "Generating from outputs configuration...",
     "  Generating backend.routes...",
+    "    Written: gen/routes.py",
+    "  Generating backend.overlay...",
+    "    Written: gen/overlay.py",
+    "  Generating backend.validators...",
+    "    Written: gen/gen.py",
+    "    Written: gen/input.py",
+    "    Written: gen/text_input.py",
+    "    Written: gen/validators.py",
+    "",
+    "Generation complete!",
     ""
    ],
    "stderr": [
-    "Generation failed: createValidationEmitter is not a function",
     ""
    ],
    "files": {
+    "gen/": null,
+    "gen/gen.py": "3b0128db5b2cca1e",
+    "gen/input.py": "9c49140bda276cad",
+    "gen/overlay.py": "c00786a4ff6cbdc0",
+    "gen/routes.py": "8c56560c3240825c",
+    "gen/text_input.py": "a374c6d464182d45",
+    "gen/validators.py": "aee6950b69368f0b",
     "packages/": null,
     "packages/contract-published/": null,
     "packages/contract-published/m/": null,

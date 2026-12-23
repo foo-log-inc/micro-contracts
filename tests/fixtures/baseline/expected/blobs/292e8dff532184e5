@@ -1,0 +1,1 @@
+#[path = "field2/gen.rs"] pub mod field2;

@@ -1,0 +1,20 @@
+pub use super::http::{Request, Response, Error};
+pub type Result<T> = std::result::Result<T, Error>;
+
+pub struct Call<'a> {
+    pub request: &'a Request,
+}
+use std::future::Future;
+
+
+pub struct Input0 {
+}
+
+
+pub trait ServicePage0: Send + Sync {
+    fn read_0(&self, call: Call<'_>, input: Input0) -> impl Future<Output = Result<Response>> + Send;
+}
+
+pub trait Handlers: Send + Sync + 'static + ServicePage0 {
+}
+

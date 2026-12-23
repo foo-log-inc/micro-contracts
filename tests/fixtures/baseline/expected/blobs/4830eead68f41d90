@@ -1,0 +1,2 @@
+export declare function coerceNumber(text: string): number | string;
+export declare function coerceBoolean(text: string): boolean | string;

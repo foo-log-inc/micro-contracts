@@ -1,0 +1,57 @@
+pub(crate) mod ssotcheck;
+mod text;
+
+use serde_json::Value;
+// 1〜15 桁の ASCII の数字（先頭の - は 1 つまで）は i64 にも安全な整数にも必ず入る。標準の変換 1 回で整数にする。
+// それ以外は None を返して従来の変換に渡す。
+fn fast_integer(text: &str) -> Option<i64> {
+    let bytes = text.as_bytes();
+    let digits = bytes.strip_prefix(b"-").unwrap_or(bytes);
+    if digits.is_empty() || digits.len() > 15 || !digits.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    text.parse().ok()
+}
+
+pub fn coerce_number(text: &str) -> Value {
+    if let Some(n) = fast_integer(text) {
+        return n.into();
+    }
+    let Ok(parsed) = text::parseNumber(text.into()) else {
+        return Value::Null;
+    };
+    match parsed.integer {
+        Some(n) => n.into(),
+        None => decimal_value(text, &parsed.decimal),
+    }
+}
+
+fn decimal_value(text: &str, decimal: &str) -> Value {
+    if decimal.is_empty() {
+        return text.into();
+    }
+    // 有限の f64 に直せない数は数でない値として返し、型の検査で拒否させる。
+    match decimal.parse::<f64>() {
+        Ok(n) if n.is_finite() => Value::from(n),
+        _ => text.into(),
+    }
+}
+
+// integer の引数の変換。指数の形は float にし、整数値かどうかと ±(2^53−1) の範囲は integer() が判定する。
+#[allow(dead_code)]
+pub fn coerce_integer(text: &str) -> Value {
+    if let Some(n) = fast_integer(text) {
+        return n.into();
+    }
+    let Ok(parsed) = text::parseNumber(text.into()) else {
+        return Value::Null;
+    };
+    match parsed.integer {
+        Some(n) => n.into(),
+        None => decimal_value(text, &parsed.decimal),
+    }
+}
+
+pub fn body_media(content_type: Option<&str>) -> Option<String> {
+    content_type.map(|v| v.split(';').next().unwrap_or_default().trim().to_ascii_lowercase())
+}

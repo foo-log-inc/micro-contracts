@@ -1,0 +1,16 @@
+package generated
+
+import "net/http"
+
+type Response struct {
+	Status int
+	MediaType string
+	Body []byte
+}
+
+type Service interface {
+	Read(*http.Request) Response
+}
+
+type Hooks interface {
+}

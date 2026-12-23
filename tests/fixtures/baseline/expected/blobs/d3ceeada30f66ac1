@@ -1,0 +1,95 @@
+pub use super::http::{Request, Response, Error};
+pub type Result<T> = std::result::Result<T, Error>;
+
+pub struct Call<'a> {
+    pub request: &'a Request,
+}
+use hyper::{HeaderMap, StatusCode};
+use serde_json::Value;
+use std::future::Future;
+
+
+pub struct Input0 {
+}
+
+pub struct Input1 {
+        pub path_id: String,
+}
+
+pub struct Input2 {
+        pub path_id: String,
+}
+
+pub struct Input3 {
+        pub path_id: String,
+}
+
+pub struct Input4 {
+        pub path_id: String,
+}
+
+pub struct Input5 {
+}
+
+pub struct Input6 {
+        pub query_tag: Option<Vec<String>>,
+        pub cookie_label: Option<String>,
+        pub query_proto: Option<String>,
+        pub query_limit: i64,
+}
+
+pub struct Input7 {
+        pub cookie_sid: String,
+    pub body: crate::validators::types::field3::Self_,
+    pub provided: Provided7,
+}
+
+pub struct Provided7 {
+    pub session: String,
+    pub tenant: String,
+}
+pub struct Hook7_0 {
+        pub cookie_sid: String,
+}
+pub struct Hook7_1 {
+}
+
+pub trait ServiceExample0: Send + Sync {
+    fn me_0(&self, call: Call<'_>, input: Input0) -> impl Future<Output = Result<Response>> + Send;
+    fn activate_1(&self, call: Call<'_>, input: Input1) -> impl Future<Output = Result<Response>> + Send;
+    fn user_2(&self, call: Call<'_>, input: Input2) -> impl Future<Output = Result<Response>> + Send;
+    fn item_3(&self, call: Call<'_>, input: Input3) -> impl Future<Output = Result<Response>> + Send;
+    fn output_value_4(&self, call: Call<'_>, input: Input4) -> impl Future<Output = Result<Response>> + Send;
+    fn abc_5(&self, call: Call<'_>, input: Input5) -> impl Future<Output = Result<Response>> + Send;
+    fn input_values_6(&self, call: Call<'_>, input: Input6) -> impl Future<Output = Result<Response>> + Send;
+    fn submit_7(&self, call: Call<'_>, input: Input7) -> impl Future<Output = Result<Response>> + Send;
+}
+
+pub trait Handlers: Send + Sync + 'static + ServiceExample0 {
+    fn before_session_7_0(&self, call: Call<'_>, params: Hook7_0)
+        -> impl Future<Output = Result<std::result::Result<String, Response>>> + Send;
+    fn after_session_7_0(&self, call: Call<'_>, status: &mut StatusCode, headers: &mut HeaderMap, error: Option<&Error>)
+        -> impl Future<Output = Result<()>> + Send;
+    fn before_tenant_7_1(&self, call: Call<'_>, params: Hook7_1, source_0: &str)
+        -> impl Future<Output = Result<std::result::Result<String, Response>>> + Send;
+    fn after_tenant_7_1(&self, call: Call<'_>, status: &mut StatusCode, headers: &mut HeaderMap, error: Option<&Error>)
+        -> impl Future<Output = Result<()>> + Send;
+}
+
+// 検査では借用した本文のうち、構造体で表せない追加プロパティだけを移す。
+pub(super) fn wire_value(value: Value) -> Option<crate::input::ssotcheck::WireValue> {
+    use crate::input::ssotcheck::{WireList, WireRow, WireValue as W};
+    Some(match value {
+        Value::Null => W::Null,
+        Value::Bool(b) => W::Bool(b),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => W::Int(i),
+            None => W::Float(n.as_f64()?),
+        },
+        Value::String(s) => W::Str(s.into()),
+        Value::Array(a) => W::List(WireList { items: a.into_iter().map(wire_value).collect::<Option<_>>()? }),
+        Value::Object(o) => W::Row(WireRow {
+            entries: o.into_iter().map(|(key, val)| Some((key.into(), wire_value(val)?))).collect::<Option<_>>()?,
+        }),
+    })
+}

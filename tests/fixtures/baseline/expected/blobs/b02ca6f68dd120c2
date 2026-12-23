@@ -1,0 +1,137 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Orders v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const CreateOrder = {
+    "$id": "CreateOrder",
+    "type": "object",
+    "required": [
+      "qty"
+    ],
+    "properties": {
+      "qty": {
+        "type": "integer"
+      }
+    }
+  } as const;
+
+export const Order = {
+    "$id": "Order",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Job = {
+    "$id": "Job",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Things = {
+    "$id": "Things",
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  } as const;
+
+export const Problem = {
+    "$id": "Problem",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const Order_createOrderBody = {
+    "$id": "Order_createOrderBody",
+    "$ref": "#/$defs/CreateOrder",
+    "$defs": {
+      "CreateOrder": {
+        "type": "object",
+        "required": [
+          "qty"
+        ],
+        "properties": {
+          "qty": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        }
+      }
+    }
+  } as const;
+
+export const Order_getOrderPathParams = {
+    "$id": "Order_getOrderPathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+export const Order_deleteOrderPathParams = {
+    "$id": "Order_deleteOrderPathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+export const Order_getStatsResponse = {
+    "$id": "Order_getStatsResponse",
+    "type": "object",
+    "required": [
+      "count"
+    ],
+    "properties": {
+      "count": {
+        "type": "integer"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  CreateOrder,
+  Order,
+  Job,
+  Things,
+  Problem,
+  Order_createOrderBody,
+  Order_getOrderPathParams,
+  Order_deleteOrderPathParams,
+  Order_getStatsResponse,
+] as const;

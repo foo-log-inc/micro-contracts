@@ -1,0 +1,187 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: User v1
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Post = {
+    "$id": "Post",
+    "type": "object",
+    "required": [
+      "title"
+    ],
+    "properties": {
+      "title": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Count = {
+    "$id": "Count",
+    "type": "integer",
+    "minimum": 1
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const User_postsPathParams = {
+    "$id": "User_postsPathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+export const User_postsQueryParams = {
+    "$id": "User_postsQueryParams",
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "default": 10,
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    }
+  } as const;
+
+export const User_postsResponse = {
+    "$id": "User_postsResponse",
+    "type": "array",
+    "items": {
+      "$ref": "Post#"
+    }
+  } as const;
+
+export const User_myTabPathParams = {
+    "$id": "User_myTabPathParams",
+    "type": "object",
+    "properties": {
+      "tab": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "tab"
+    ]
+  } as const;
+
+export const User_myTabCookieParams = {
+    "$id": "User_myTabCookieParams",
+    "type": "object",
+    "properties": {
+      "sid": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "sid"
+    ]
+  } as const;
+
+export const Item_activatePathParams = {
+    "$id": "Item_activatePathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+export const Item_activateHeaderParams = {
+    "$id": "Item_activateHeaderParams",
+    "type": "object",
+    "properties": {
+      "x-tenant": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "x-tenant"
+    ]
+  } as const;
+
+export const Item_activateCookieParams = {
+    "$id": "Item_activateCookieParams",
+    "type": "object",
+    "properties": {
+      "sid": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "sid"
+    ]
+  } as const;
+
+export const User_orgSettingsPathParams = {
+    "$id": "User_orgSettingsPathParams",
+    "type": "object",
+    "properties": {
+      "org": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "org"
+    ]
+  } as const;
+
+export const User_adminPagePathParams = {
+    "$id": "User_adminPagePathParams",
+    "type": "object",
+    "properties": {
+      "page": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "page"
+    ]
+  } as const;
+
+export const User_adminPageCookieParams = {
+    "$id": "User_adminPageCookieParams",
+    "type": "object",
+    "properties": {
+      "sid": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "sid"
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Post,
+  Count,
+  User_postsPathParams,
+  User_postsQueryParams,
+  User_postsResponse,
+  User_myTabPathParams,
+  User_myTabCookieParams,
+  Item_activatePathParams,
+  Item_activateCookieParams,
+  User_orgSettingsPathParams,
+  User_adminPagePathParams,
+  User_adminPageCookieParams,
+] as const;

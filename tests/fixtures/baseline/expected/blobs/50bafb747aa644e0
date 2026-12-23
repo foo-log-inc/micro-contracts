@@ -1,0 +1,788 @@
+{
+  "moduleName": "m",
+  "spec": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "静的サーバー",
+      "version": "1"
+    },
+    "paths": {
+      "/users/me": {
+        "get": {
+          "operationId": "me",
+          "x-micro-contracts-service": "Example",
+          "x-micro-contracts-method": "me",
+          "responses": {
+            "200": {
+              "description": "成功",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/users/{id}": {
+        "post": {
+          "operationId": "user",
+          "x-micro-contracts-service": "Example",
+          "x-micro-contracts-method": "user",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "成功",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/items/{id}": {
+        "post": {
+          "operationId": "item",
+          "x-micro-contracts-service": "Example",
+          "x-micro-contracts-method": "item",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "成功",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/items/{id}:activate": {
+        "post": {
+          "operationId": "activate",
+          "x-micro-contracts-service": "Example",
+          "x-micro-contracts-method": "activate",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "成功",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/abc": {
+        "get": {
+          "operationId": "abc",
+          "x-micro-contracts-service": "Example",
+          "x-micro-contracts-method": "abc",
+          "responses": {
+            "200": {
+              "description": "成功",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/input": {
+        "get": {
+          "operationId": "inputValues",
+          "x-micro-contracts-service": "Example",
+          "x-micro-contracts-method": "inputValues",
+          "parameters": [
+            {
+              "name": "tag",
+              "in": "query",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "name": "label",
+              "in": "cookie",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "__proto__",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "schema": {
+                "type": "integer",
+                "default": 10
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "成功",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/submit": {
+        "post": {
+          "operationId": "submit",
+          "x-micro-contracts-service": "Example",
+          "x-micro-contracts-method": "submit",
+          "x-middleware": [
+            "session",
+            "tenant"
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "n"
+                  ],
+                  "properties": {
+                    "n": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "成功",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "parameters": [
+            {
+              "name": "sid",
+              "in": "cookie",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "/output/{id}": {
+        "get": {
+          "operationId": "outputValue",
+          "x-micro-contracts-service": "Example",
+          "x-micro-contracts-method": "outputValue",
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "成功",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "静的サーバー",
+  "version": "1",
+  "baseUrl": "",
+  "extensionInfo": [
+    {
+      "name": "session",
+      "marker": "x-middleware",
+      "appliesTo": {},
+      "injectedParameters": [
+        {
+          "name": "sid",
+          "in": "cookie",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "injectedResponses": {},
+      "after": true,
+      "provides": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "tenant",
+      "marker": "x-middleware",
+      "appliesTo": {},
+      "injectedParameters": [],
+      "injectedResponses": {},
+      "after": true,
+      "provides": {
+        "type": "string"
+      },
+      "uses": [
+        "session"
+      ]
+    }
+  ],
+  "appliedOverlays": [
+    "overlay.yaml"
+  ],
+  "servicesPath": "fastify.services.m",
+  "contractPackage": "@project/contract/m",
+  "routes": [
+    {
+      "path": "/users/me",
+      "fastifyPath": "/users/me",
+      "clientUrlPattern": "/users/me",
+      "clientUrlPatternInput": "/users/me",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "me",
+      "service": "Example",
+      "serviceKey": "example",
+      "serviceMethod": "me",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Example_meResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Example_meResponse"
+        }
+      ],
+      "typeNameBase": "Example_me",
+      "successStatus": 200,
+      "responseType": "Example_meResponse",
+      "inputType": "Example_meInput",
+      "clientInputType": "Example_meInput"
+    },
+    {
+      "path": "/users/{id}",
+      "fastifyPath": "/users/:id",
+      "clientUrlPattern": "/users/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(params.id))}`)}",
+      "clientUrlPatternInput": "/users/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}",
+      "method": "post",
+      "httpMethod": "POST",
+      "operationId": "user",
+      "service": "Example",
+      "serviceKey": "example",
+      "serviceMethod": "user",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [
+        {
+          "name": "id",
+          "required": true
+        }
+      ],
+      "cookieParams": [],
+      "parameterSchemas": {
+        "path": "Example_userPathParams"
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Example_userResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Example_userResponse"
+        }
+      ],
+      "typeNameBase": "Example_user",
+      "successStatus": 200,
+      "responseType": "Example_userResponse",
+      "paramsType": "Example_userParams",
+      "inputType": "Example_userInput",
+      "clientInputType": "Example_userInput"
+    },
+    {
+      "path": "/items/{id}",
+      "fastifyPath": "/items/:id",
+      "clientUrlPattern": "/items/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(params.id))}`)}",
+      "clientUrlPatternInput": "/items/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}",
+      "method": "post",
+      "httpMethod": "POST",
+      "operationId": "item",
+      "service": "Example",
+      "serviceKey": "example",
+      "serviceMethod": "item",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [
+        {
+          "name": "id",
+          "required": true
+        }
+      ],
+      "cookieParams": [],
+      "parameterSchemas": {
+        "path": "Example_itemPathParams"
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Example_itemResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Example_itemResponse"
+        }
+      ],
+      "typeNameBase": "Example_item",
+      "successStatus": 200,
+      "responseType": "Example_itemResponse",
+      "paramsType": "Example_itemParams",
+      "inputType": "Example_itemInput",
+      "clientInputType": "Example_itemInput"
+    },
+    {
+      "path": "/items/{id}:activate",
+      "fastifyPath": "/items/:id(.+)::activate",
+      "clientUrlPattern": "/items/${encodeURIComponent(String(params.id))}:activate",
+      "clientUrlPatternInput": "/items/${encodeURIComponent(String(input.id))}:activate",
+      "method": "post",
+      "httpMethod": "POST",
+      "operationId": "activate",
+      "service": "Example",
+      "serviceKey": "example",
+      "serviceMethod": "activate",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [
+        {
+          "name": "id",
+          "required": true
+        }
+      ],
+      "cookieParams": [],
+      "parameterSchemas": {
+        "path": "Example_activatePathParams"
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Example_activateResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Example_activateResponse"
+        }
+      ],
+      "typeNameBase": "Example_activate",
+      "successStatus": 200,
+      "responseType": "Example_activateResponse",
+      "paramsType": "Example_activateParams",
+      "inputType": "Example_activateInput",
+      "clientInputType": "Example_activateInput"
+    },
+    {
+      "path": "/abc",
+      "fastifyPath": "/abc",
+      "clientUrlPattern": "/abc",
+      "clientUrlPatternInput": "/abc",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "abc",
+      "service": "Example",
+      "serviceKey": "example",
+      "serviceMethod": "abc",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Example_abcResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Example_abcResponse"
+        }
+      ],
+      "typeNameBase": "Example_abc",
+      "successStatus": 200,
+      "responseType": "Example_abcResponse",
+      "inputType": "Example_abcInput",
+      "clientInputType": "Example_abcInput"
+    },
+    {
+      "path": "/input",
+      "fastifyPath": "/input",
+      "clientUrlPattern": "/input",
+      "clientUrlPatternInput": "/input",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "inputValues",
+      "service": "Example",
+      "serviceKey": "example",
+      "serviceMethod": "inputValues",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [
+        {
+          "name": "tag",
+          "required": false,
+          "explode": true
+        },
+        {
+          "name": "__proto__",
+          "required": false,
+          "explode": true
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "explode": true
+        }
+      ],
+      "pathParams": [],
+      "cookieParams": [
+        {
+          "name": "label",
+          "required": false
+        }
+      ],
+      "parameterSchemas": {
+        "query": "Example_inputValuesQueryParams",
+        "cookie": "Example_inputValuesCookieParams"
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Example_inputValuesResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Example_inputValuesResponse"
+        }
+      ],
+      "typeNameBase": "Example_inputValues",
+      "successStatus": 200,
+      "responseType": "Example_inputValuesResponse",
+      "paramsType": "Example_inputValuesParams",
+      "inputType": "Example_inputValuesInput",
+      "clientInputType": "Example_inputValuesClientInput"
+    },
+    {
+      "path": "/submit",
+      "fastifyPath": "/submit",
+      "clientUrlPattern": "/submit",
+      "clientUrlPatternInput": "/submit",
+      "method": "post",
+      "httpMethod": "POST",
+      "operationId": "submit",
+      "service": "Example",
+      "serviceKey": "example",
+      "serviceMethod": "submit",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [
+        {
+          "marker": "x-middleware",
+          "value": "session"
+        },
+        {
+          "marker": "x-middleware",
+          "value": "tenant"
+        }
+      ],
+      "extensionParams": [
+        {
+          "extensionName": "session",
+          "name": "sid",
+          "location": "cookies",
+          "tsType": "string",
+          "required": true
+        }
+      ],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [
+        {
+          "name": "sid",
+          "required": true
+        }
+      ],
+      "parameterSchemas": {
+        "cookie": "Example_submitCookieParams"
+      },
+      "requestBody": {
+        "schemaName": "Example_submitBody",
+        "validatorName": "Example_submitBody",
+        "required": true
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Example_submitResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Example_submitResponse"
+        }
+      ],
+      "typeNameBase": "Example_submit",
+      "successStatus": 200,
+      "responseType": "Example_submitResponse",
+      "requestType": "Example_submitBody",
+      "paramsType": "Example_submitParams",
+      "inputType": "Example_submitInput",
+      "clientInputType": "Example_submitClientInput"
+    },
+    {
+      "path": "/output/{id}",
+      "fastifyPath": "/output/:id",
+      "clientUrlPattern": "/output/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(params.id))}`)}",
+      "clientUrlPatternInput": "/output/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "outputValue",
+      "service": "Example",
+      "serviceKey": "example",
+      "serviceMethod": "outputValue",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [
+        {
+          "name": "id",
+          "required": true
+        }
+      ],
+      "cookieParams": [],
+      "parameterSchemas": {
+        "path": "Example_outputValuePathParams"
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Example_outputValueResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Example_outputValueResponse"
+        }
+      ],
+      "typeNameBase": "Example_outputValue",
+      "successStatus": 200,
+      "responseType": "Example_outputValueResponse",
+      "paramsType": "Example_outputValueParams",
+      "inputType": "Example_outputValueInput",
+      "clientInputType": "Example_outputValueInput"
+    }
+  ],
+  "services": [
+    {
+      "name": "Example",
+      "key": "example",
+      "methods": [
+        "me",
+        "user",
+        "item",
+        "activate",
+        "abc",
+        "inputValues",
+        "submit",
+        "outputValue"
+      ]
+    }
+  ],
+  "serviceTypes": [
+    "ExampleServiceApi"
+  ],
+  "schemaTypes": [
+    "Example_abcInput",
+    "Example_abcResponse",
+    "Example_activateInput",
+    "Example_activateParams",
+    "Example_activateResponse",
+    "Example_inputValuesClientInput",
+    "Example_inputValuesInput",
+    "Example_inputValuesParams",
+    "Example_inputValuesResponse",
+    "Example_itemInput",
+    "Example_itemParams",
+    "Example_itemResponse",
+    "Example_meInput",
+    "Example_meResponse",
+    "Example_outputValueInput",
+    "Example_outputValueParams",
+    "Example_outputValueResponse",
+    "Example_submitBody",
+    "Example_submitClientInput",
+    "Example_submitInput",
+    "Example_submitParams",
+    "Example_submitResponse",
+    "Example_userInput",
+    "Example_userParams",
+    "Example_userResponse",
+    "ProblemDetails"
+  ],
+  "schemaNames": [],
+  "uniqueOverlays": [
+    {
+      "name": "session",
+      "params": [
+        {
+          "extensionName": "session",
+          "name": "sid",
+          "location": "cookies",
+          "tsType": "string",
+          "required": true
+        }
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "sid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sid"
+        ]
+      }
+    },
+    {
+      "name": "tenant",
+      "params": []
+    }
+  ],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": true,
+  "fastifyReadsCookies": true,
+  "fastifyValidatesInRoute": true,
+  "readsCookies": true,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": true,
+  "validatesInRoute": true,
+  "screens": [],
+  "outputConfig": {}
+}

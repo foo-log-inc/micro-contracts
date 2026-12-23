@@ -1,0 +1,335 @@
+
+
+
+
+use super::{http, input, overlay::*};
+use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
+use serde_json::Value;
+use std::sync::Arc;
+
+fn integer(value: Value) -> Option<i64> {
+    if let Some(n) = value.as_i64() { return Some(n); }
+    value.as_f64().filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0)
+        .map(|n| n as i64)
+}
+
+// 共通変換で絶対値の累積があふれた整数だけ、符号込みで読む。
+fn text_integer(raw: &str) -> Option<i64> {
+    let value = input::coerce_integer(raw);
+    if !value.is_null() { return integer(value); }
+    let s = raw.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}');
+    let whole = s.split_once('.').filter(|(_, tail)| tail.bytes().all(|b| b == b'0'))
+        .map_or(s, |(whole, _)| whole);
+    whole.parse().ok()
+}
+
+fn invalid() -> Result<Response> { Ok(StatusCode::BAD_REQUEST.into_response()) }
+
+pub fn router(app: impl Handlers) -> Router {
+    let app = Arc::new(app);
+    let mut routes = Vec::new();
+    {
+        let app = app.clone();
+        let method = axum::routing::get(move |mut req: Request| {
+            let app = app.clone();
+            async move {
+                let path = req.extensions_mut().remove::<super::suffix::Params>().unwrap().0;
+                async move {
+                            let mut cookie_0 = None;
+                            for (key, value) in http::cookies(&req) {
+                                match key {
+                                    "sid" if cookie_0.is_none() => cookie_0 = Some(value),
+                                    _ => (),
+                                }
+                            }
+                            let v = match cookie_0 {
+                                Some(raw) => {
+                                    let v = raw;
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_0 = {
+                                
+                                
+                                v.to_owned()
+                                
+                            };
+                        let hook = Hook0_0 {
+                            cookie_sid: arg_0.clone(),
+                        };
+                        let _ = match app.before_session_0_0(hook).await? {
+                            Ok(value) => value,
+                            Err(response) => return Ok(response),
+                        };
+                            let v = match path.get(0).map(String::as_str) {
+                                Some(raw) => {
+                                    let v = raw;
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_4 = {
+                                
+                                
+                                v.to_owned()
+                                
+                            };
+                        let input = Input0 {
+                            path_tab: arg_4,
+                            cookie_sid: arg_0,
+                        };
+                        app.my_tab_0(input).await
+                }.await.unwrap_or_else(|_: Error| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+            }
+        });
+        routes.push(("/users/me/{tab}", method));
+    }
+    {
+        let app = app.clone();
+        let method = axum::routing::post(move |mut req: Request| {
+            let app = app.clone();
+            async move {
+                let path = req.extensions_mut().remove::<super::suffix::Params>().unwrap().0;
+                async move {
+                            let mut cookie_0 = None;
+                            for (key, value) in http::cookies(&req) {
+                                match key {
+                                    "sid" if cookie_0.is_none() => cookie_0 = Some(value),
+                                    _ => (),
+                                }
+                            }
+                            let v = match cookie_0 {
+                                Some(raw) => {
+                                    let v = raw;
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_0 = {
+                                
+                                
+                                v.to_owned()
+                                
+                            };
+                        let hook = Hook1_0 {
+                            cookie_sid: arg_0.clone(),
+                        };
+                        let _ = match app.before_session_1_0(hook).await? {
+                            Ok(value) => value,
+                            Err(response) => return Ok(response),
+                        };
+                            let raw = http::header_text(&req, "x-tenant");
+                            let v = match raw.as_deref() {
+                                Some(raw) => {
+                                    let Some(v) = text_integer(raw) else { return invalid(); };
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_1 = {
+                                
+                                
+                                v
+                                
+                            };
+                        let hook = Hook1_1 {
+                            header_x_tenant: arg_1,
+                        };
+                        let _ = match app.before_tenant_1_1(hook).await? {
+                            Ok(value) => value,
+                            Err(response) => return Ok(response),
+                        };
+                            let v = match path.get(0).map(String::as_str) {
+                                Some(raw) => {
+                                    let v = raw;
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_6 = {
+                                
+                                
+                                v.to_owned()
+                                
+                            };
+                            let normalized;
+                            let media = match req.headers().get("content-type").map(|h| h.to_str()) {
+                                None | Some(Ok("")) => None,
+                                Some(Err(_)) => Some(""),
+                                Some(Ok("application/json")) => Some("application/json"),
+                                Some(Ok(other)) => {
+                                    normalized = input::body_media(Some(other));
+                                    normalized.as_deref()
+                                }
+                            };
+                        let bytes = match <axum::body::Bytes as axum::extract::FromRequest<()>>::from_request(req, &()).await {
+                            Ok(bytes) => (!bytes.is_empty()).then_some(bytes),
+                            Err(error) => return Ok(error.into_response()),
+                        };
+                        let body = match bytes {
+                            None => return invalid(),
+                            Some(bytes) => {
+                                let Some(media) = media else { return invalid(); };
+                                match media {
+                                "application/json" => {
+                                let Ok(item) = serde_json::from_slice::<Value>(&bytes) else { return invalid(); };
+                                { let Value::Object(object) = item else { return invalid(); }; let mut field_0 = None; let mut rest = std::collections::BTreeMap::new(); for (key, item) in object { match key.as_str() { "title" => field_0 = Some({ let Value::String(decoded) = item else { return invalid(); };  decoded }), _ => { let Some(w) = wire_value(item) else { return invalid(); }; rest.insert(key, w); } } } crate::validators::types::field2::Self_ { title: match field_0 { Some(value) => value, None => return invalid() }, rest: rest } }
+                                }
+                                _ => return Ok(StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response()),
+                                }
+                            }
+                        };
+                        let input = Input1 {
+                            path_id: arg_6,
+                            cookie_sid: arg_0,
+                            body,
+                        };
+                        app.activate_1(input).await
+                }.await.unwrap_or_else(|_: Error| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+            }
+        });
+        routes.push(("/items/{id}:activate", method));
+    }
+    {
+        let app = app.clone();
+        let method = axum::routing::get(move |mut req: Request| {
+            let app = app.clone();
+            async move {
+                let path = req.extensions_mut().remove::<super::suffix::Params>().unwrap().0;
+                async move {
+                            let mut query_3 = None;
+                            let mut duplicate_3 = false;
+                            if let Some(query) = req.uri().query() {
+                                for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+                                    match key.as_ref() {
+                                        "limit" => if query_3.is_none() { query_3 = Some(value); } else { duplicate_3 = true; },
+                                        _ => (),
+                                    }
+                                }
+                            }
+                            let v = match path.get(0).map(String::as_str) {
+                                Some(raw) => {
+                                    let v = raw;
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_2 = {
+                                
+                                
+                                v.to_owned()
+                                
+                            };
+                            if duplicate_3 { return invalid(); }
+                                let v = match query_3.as_deref() {
+                                Some(raw) => {
+                                    let Some(v) = text_integer(raw) else { return invalid(); };
+                                    v
+                                }
+                                None => 10,
+                            };
+                            let arg_3 = {
+                                
+                                
+                                v
+                                
+                            };
+                        let input = Input2 {
+                            path_id: arg_2,
+                            query_limit: arg_3,
+                        };
+                        app.posts_2(input).await
+                }.await.unwrap_or_else(|_: Error| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+            }
+        });
+        routes.push(("/users/{id}/posts", method));
+    }
+    {
+        let app = app.clone();
+        let method = axum::routing::get(move |mut req: Request| {
+            let app = app.clone();
+            async move {
+                let path = req.extensions_mut().remove::<super::suffix::Params>().unwrap().0;
+                async move {
+                            let mut cookie_0 = None;
+                            for (key, value) in http::cookies(&req) {
+                                match key {
+                                    "sid" if cookie_0.is_none() => cookie_0 = Some(value),
+                                    _ => (),
+                                }
+                            }
+                            let v = match cookie_0 {
+                                Some(raw) => {
+                                    let v = raw;
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_0 = {
+                                
+                                
+                                v.to_owned()
+                                
+                            };
+                        let hook = Hook3_0 {
+                            cookie_sid: arg_0.clone(),
+                        };
+                        let _ = match app.before_session_3_0(hook).await? {
+                            Ok(value) => value,
+                            Err(response) => return Ok(response),
+                        };
+                            let v = match path.get(0).map(String::as_str) {
+                                Some(raw) => {
+                                    let v = raw;
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_10 = {
+                                
+                                
+                                v.to_owned()
+                                
+                            };
+                        let input = Input3 {
+                            path_page: arg_10,
+                            cookie_sid: arg_0,
+                        };
+                        app.admin_page_3(input).await
+                }.await.unwrap_or_else(|_: Error| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+            }
+        });
+        routes.push(("/admin/{page}", method));
+    }
+    {
+        let app = app.clone();
+        let method = axum::routing::get(move |mut req: Request| {
+            let app = app.clone();
+            async move {
+                let path = req.extensions_mut().remove::<super::suffix::Params>().unwrap().0;
+                async move {
+                            let v = match path.get(0).map(String::as_str) {
+                                Some(raw) => {
+                                    let v = raw;
+                                    v
+                                }
+                                None => return invalid(),
+                            };
+                            let arg_9 = {
+                                
+                                
+                                v.to_owned()
+                                
+                            };
+                        let input = Input4 {
+                            path_org: arg_9,
+                        };
+                        app.org_settings_4(input).await
+                }.await.unwrap_or_else(|_: Error| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+            }
+        });
+        routes.push(("/{org}/settings", method));
+    }
+    super::suffix::router(routes)
+}

@@ -1,0 +1,6 @@
+import type { FastifyRequest, FastifyReply } from 'fastify';
+
+export interface Handlers {
+  "session"(req: FastifyRequest, reply: FastifyReply, sid: import('./handlerTypes.js').Field0): Promise<void> | void;
+  "tenant"(req: FastifyRequest, reply: FastifyReply, xTenant: import('./handlerTypes.js').Field1): Promise<void> | void;
+}

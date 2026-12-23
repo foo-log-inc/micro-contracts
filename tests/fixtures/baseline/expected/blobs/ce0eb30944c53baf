@@ -1,0 +1,58 @@
+/**
+ * Auto-generated Fastify routes
+ * Generated from: Users v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { allSchemas } from '../contract/m/schemas/index.js';
+import * as types from '../contract/m/schemas/types.js';
+import { } from '../contract/m/schemas/validators.js';
+import { runOverlays, type HttpRequest } from './overlayAdapter.generated.js';
+
+/** 引数のないフックは要求の値を読まない。フックに渡す入力は呼び出しごとに作る。 */
+const emptyOverlayRequest: HttpRequest = {
+  headers: {}, params: {}, query: {}, cookies: new Map(), body: undefined,
+};
+/** Answer with an overlay's refusal */
+function sendError(reply: FastifyReply, error: types.ProblemDetails): FastifyReply {
+  return reply.status(error.status).send(error);
+}
+
+export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
+  // A component referenced from a shared file is a schema of every module that
+  // references it: the first module registers it, and a module defining a
+  // different schema under the same id is an error.
+  for (const schema of allSchemas) {
+    const registered = fastify.getSchema(schema.$id);
+    if (registered === undefined) {
+      fastify.addSchema(schema);
+    } else if (JSON.stringify(registered) !== JSON.stringify(schema)) {
+      throw new Error(`Schema '${schema.$id}' is already registered with a different definition`);
+    }
+  }
+
+  const { user } = fastify.services.m;
+  const handlers = fastify.overlayHandlers;
+
+  // GET /users/{id}
+  fastify.get('/users/:id', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const result = await runOverlays('getUser', ['requireAuth'], handlers, emptyOverlayRequest);
+      if (!result.success) return sendError(reply, result.error);
+    },
+    schema: {
+      params: { $ref: 'User_getUserPathParams#' },
+      response: { '200': { $ref: 'User#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.User_getUserInput = {
+      ...(req.params as types.User_getUserParams),
+    };
+    const output = await user.getUser(input);
+    reply.code(200);
+    return output;
+  });
+
+}

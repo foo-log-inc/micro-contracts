@@ -1,0 +1,20 @@
+#![allow(dead_code, unused_imports, unused_variables, non_snake_case)]
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct Field2 {
+    pub title: String, // "title"
+    pub rest: std::collections::BTreeMap<String, WireValue>, // "*"
+}
+
+use crate::input::ssotcheck::*;
+
+// Exported type aliases (--exported-types: an export of the --from module that is not a struct of its own name).
+pub type Self_ = Field2;
+
+#[rustfmt::skip]
+// COMPONENT_NAMES_NATIVE_RAW — covered reads exposed on the combined struct-native path. Each is a
+// 1:1 entry <method>(<positional params>) -> Result<T, BehaviorError>: a STRUCT return (the consumer calls
+// it with the authored args + supplies the op-agnostic leaf transport symbols the entry calls).
+// See INTEGRATION.md §6.
+pub const COMPONENT_NAMES_NATIVE_RAW: [&str; 0] = [];

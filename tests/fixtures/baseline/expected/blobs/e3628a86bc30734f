@@ -1,0 +1,42 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+// Operation parameter, request body and response schemas
+export const Cart_getCartCookieParams = {
+    "$id": "Cart_getCartCookieParams",
+    "type": "object",
+    "properties": {
+      "cart_id": {
+        "type": "string",
+        "minLength": 2
+      },
+      "page": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "cart_id"
+    ]
+  } as const;
+
+export const Cart_getCartResponse = {
+    "$id": "Cart_getCartResponse",
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Cart_getCartCookieParams,
+  Cart_getCartResponse,
+] as const;

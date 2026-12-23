@@ -1,0 +1,565 @@
+
+// serde_json の arbitrary_precision が有効な build だけ、数を map として受ける。判定は process で 1 回。
+#[allow(dead_code)]
+static ARBITRARY_PRECISION: std::sync::LazyLock<bool> =
+    std::sync::LazyLock::new(|| serde_json::from_str::<serde_json::Number>("1e400").is_ok());
+
+// 型違いは最後の同名欄で上書きできる。JSON の構文・数値エラーはその場で返す。
+struct ReadInteger;
+
+impl<'de> serde::de::DeserializeSeed<'de> for ReadInteger {
+    type Value = <Self as serde::de::Visitor<'de>>::Value;
+    fn deserialize<D: serde::Deserializer<'de>>(self, de: D) -> std::result::Result<Self::Value, D::Error> {
+        de.deserialize_any(self)
+    }
+}
+
+impl<'de> serde::de::Visitor<'de> for ReadInteger {
+    type Value = Option<i64>;
+    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("integer")
+    }
+    fn visit_unit<E>(self) -> std::result::Result<Self::Value, E> { Ok(None) }
+    fn visit_bool<E>(self, _value: bool) -> std::result::Result<Self::Value, E> {
+        Ok(None)
+    }
+    fn visit_str<E>(self, _value: &str) -> std::result::Result<Self::Value, E> {
+        Ok(None)
+    }
+    fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E> { Ok(Some(v)) }
+    fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E> { Ok(i64::try_from(v).ok()) }
+    fn visit_f64<E>(self, v: f64) -> std::result::Result<Self::Value, E> {
+        Ok((v.fract() == 0.0 && v.abs() <= 9_007_199_254_740_991.0).then_some(v as i64))
+    }
+    fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<Self::Value, A::Error> {
+        while seq.next_element_seed(Self)?.is_some() {}
+        Ok(None)
+    }
+    fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> std::result::Result<Self::Value, M::Error> {
+        // arbitrary_precision が有効な build は、数を 1 つのキーの map として渡す。
+        let Some(key) = map.next_key::<String>()? else { return Ok(None) };
+        if key == "$serde_json::private::Number" && *ARBITRARY_PRECISION {
+            let text = map.next_value::<String>()?;
+            return Ok(text.parse::<i64>().ok().or_else(|| {
+                text.parse::<f64>().ok().filter(|v| v.fract() == 0.0 && v.abs() <= 9_007_199_254_740_991.0).map(|v| v as i64)
+            }));
+        }
+        map.next_value_seed(Self)?;
+        while map.next_key::<String>()?.is_some() { map.next_value_seed(Self)?; }
+        Ok(None)
+    }
+}
+
+
+
+use super::{http::{self, Request, Response, Outcome, Segment}, input, overlay::*};
+use hyper::{header, StatusCode};
+use serde_json::Value;
+
+fn integer(value: Value) -> Option<i64> {
+    if let Some(n) = value.as_i64() { return Some(n); }
+    value.as_f64().filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0)
+        .map(|n| n as i64)
+}
+
+// 共通変換で絶対値の累積があふれた整数だけ、符号込みで読む。
+fn text_integer(raw: &str) -> Option<i64> {
+    let value = input::coerce_integer(raw);
+    if !value.is_null() { return integer(value); }
+    let s = raw.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}');
+    let whole = s.split_once('.').filter(|(_, tail)| tail.bytes().all(|b| b == b'0'))
+        .map_or(s, |(whole, _)| whole);
+    whole.parse().ok()
+}
+
+fn invalid() -> Result<Response> { Ok(http::status(StatusCode::BAD_REQUEST)) }
+
+struct Hit {
+    id: usize,
+    captures: Vec<String>,
+}
+
+impl Hit {
+    fn new(id: usize) -> Self { Self { id, captures: Vec::new() } }
+}
+
+fn node_0(parts: &[Segment<'_>]) -> Option<Hit> {
+    let (part, tail) = parts.split_first()?;
+    let fixed = match part.decoded.as_ref() {
+        "users" => node_1(tail),
+        "output" => node_9(tail),
+        "abc" => node_11(tail),
+        "input" => node_12(tail),
+        _ => None,
+    };
+    if fixed.is_some() { return fixed; }
+    None
+}
+fn node_1(parts: &[Segment<'_>]) -> Option<Hit> {
+    let (part, tail) = parts.split_first()?;
+    let fixed = match part.decoded.as_ref() {
+        "me" => node_2(tail),
+        _ => None,
+    };
+    if fixed.is_some() { return fixed; }
+    None
+}
+fn node_2(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(0)); }
+    None
+}
+fn node_3(parts: &[Segment<'_>]) -> Option<Hit> {
+    let (part, tail) = parts.split_first()?;
+    let fixed = match part.decoded.as_ref() {
+        "items" => node_4(tail),
+        "users" => node_6(tail),
+        "submit" => node_13(tail),
+        _ => None,
+    };
+    if fixed.is_some() { return fixed; }
+    None
+}
+fn node_4(parts: &[Segment<'_>]) -> Option<Hit> {
+    let (part, tail) = parts.split_first()?;
+    if let Some(value) = part.capture("", ":activate") {
+        if let Some(mut hit) = node_5(tail) {
+            hit.captures.push(value.to_owned());
+            return Some(hit);
+        }
+    }
+    if let Some(value) = part.capture("", "") {
+        if let Some(mut hit) = node_8(tail) {
+            hit.captures.push(value.to_owned());
+            return Some(hit);
+        }
+    }
+    None
+}
+fn node_5(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(1)); }
+    None
+}
+fn node_6(parts: &[Segment<'_>]) -> Option<Hit> {
+    let (part, tail) = parts.split_first()?;
+    if let Some(value) = part.capture("", "") {
+        if let Some(mut hit) = node_7(tail) {
+            hit.captures.push(value.to_owned());
+            return Some(hit);
+        }
+    }
+    None
+}
+fn node_7(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(2)); }
+    None
+}
+fn node_8(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(3)); }
+    None
+}
+fn node_9(parts: &[Segment<'_>]) -> Option<Hit> {
+    let (part, tail) = parts.split_first()?;
+    if let Some(value) = part.capture("", "") {
+        if let Some(mut hit) = node_10(tail) {
+            hit.captures.push(value.to_owned());
+            return Some(hit);
+        }
+    }
+    None
+}
+fn node_10(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(4)); }
+    None
+}
+fn node_11(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(5)); }
+    None
+}
+fn node_12(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(6)); }
+    None
+}
+fn node_13(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(7)); }
+    None
+}
+
+fn select(method: &str, path: &str) -> std::result::Result<Hit, Response> {
+    if !path.contains('%') {
+        match (method, path) {
+            ("GET", "/users/me") => return Ok(Hit::new(0)),
+            ("GET", "/abc") => return Ok(Hit::new(5)),
+            ("GET", "/input") => return Ok(Hit::new(6)),
+            ("POST", "/submit") => return Ok(Hit::new(7)),
+            _ => (),
+        }
+    }
+    let parts = http::segments(path).ok_or_else(|| http::status(StatusCode::BAD_REQUEST))?;
+    let selected = match method {
+        "GET" => node_0(&parts),
+        "POST" => node_3(&parts),
+        _ => None,
+    };
+    if let Some(mut hit) = selected {
+        hit.captures.reverse();
+        return Ok(hit);
+    }
+    let mut allow = Vec::new();
+    if method != "GET" && node_0(&parts).is_some() {
+        allow.push("GET");
+        allow.push("HEAD");
+    }
+    if method != "POST" && node_3(&parts).is_some() {
+        allow.push("POST");
+    }
+    if allow.is_empty() { return Err(http::status(StatusCode::NOT_FOUND)); }
+    let mut response = http::status(StatusCode::METHOD_NOT_ALLOWED);
+    response.headers_mut().insert(header::ALLOW, allow.join(", ").parse().unwrap());
+    Err(response)
+}
+
+pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
+    let head = req.method() == hyper::Method::HEAD;
+    let method = if head { "GET" } else { req.method().as_str() };
+    let outcome = match select(method, req.uri().path()) {
+        Err(response) => Outcome::new(Ok(response)),
+        Ok(hit) => match hit.id {
+            0 => operation_0(app, hit.captures, &mut req).await,
+            1 => operation_1(app, hit.captures, &mut req).await,
+            2 => operation_2(app, hit.captures, &mut req).await,
+            3 => operation_3(app, hit.captures, &mut req).await,
+            4 => operation_4(app, hit.captures, &mut req).await,
+            5 => operation_5(app, hit.captures, &mut req).await,
+            6 => operation_6(app, hit.captures, &mut req).await,
+            7 => operation_7(app, hit.captures, &mut req).await,
+            _ => unreachable!(),
+        },
+    };
+    let close = http::unread(&req) || outcome.response.status() == StatusCode::PAYLOAD_TOO_LARGE;
+    outcome.finish(head, close)
+}
+
+
+async fn operation_0(app: &impl Handlers, _path: Vec<String>, req: &mut Request) -> Outcome {
+    let outcome = Outcome::new(http::invoke(async {
+            let input = Input0 {
+            };
+            app.me_0(Call { request: req }, input).await
+    }).await);
+    outcome
+}
+async fn operation_1(app: &impl Handlers, path: Vec<String>, req: &mut Request) -> Outcome {
+    let outcome = Outcome::new(http::invoke(async {
+                let v = match path.get(0).map(String::as_str) {
+                    Some(raw) => {
+                        let v = raw;
+                        v
+                    }
+                    None => return invalid(),
+                };
+                let arg_3 = {
+                    
+                    
+                    v.to_owned()
+                    
+                };
+            let input = Input1 {
+                path_id: arg_3,
+            };
+            app.activate_1(Call { request: req }, input).await
+    }).await);
+    outcome
+}
+async fn operation_2(app: &impl Handlers, path: Vec<String>, req: &mut Request) -> Outcome {
+    let outcome = Outcome::new(http::invoke(async {
+                let v = match path.get(0).map(String::as_str) {
+                    Some(raw) => {
+                        let v = raw;
+                        v
+                    }
+                    None => return invalid(),
+                };
+                let arg_1 = {
+                    
+                    
+                    v.to_owned()
+                    
+                };
+            let input = Input2 {
+                path_id: arg_1,
+            };
+            app.user_2(Call { request: req }, input).await
+    }).await);
+    outcome
+}
+async fn operation_3(app: &impl Handlers, path: Vec<String>, req: &mut Request) -> Outcome {
+    let outcome = Outcome::new(http::invoke(async {
+                let v = match path.get(0).map(String::as_str) {
+                    Some(raw) => {
+                        let v = raw;
+                        v
+                    }
+                    None => return invalid(),
+                };
+                let arg_2 = {
+                    
+                    
+                    v.to_owned()
+                    
+                };
+            let input = Input3 {
+                path_id: arg_2,
+            };
+            app.item_3(Call { request: req }, input).await
+    }).await);
+    outcome
+}
+async fn operation_4(app: &impl Handlers, path: Vec<String>, req: &mut Request) -> Outcome {
+    let outcome = Outcome::new(http::invoke(async {
+                let v = match path.get(0).map(String::as_str) {
+                    Some(raw) => {
+                        let v = raw;
+                        v
+                    }
+                    None => return invalid(),
+                };
+                let arg_9 = {
+                    
+                    
+                    v.to_owned()
+                    
+                };
+            let input = Input4 {
+                path_id: arg_9,
+            };
+            app.output_value_4(Call { request: req }, input).await
+    }).await);
+    outcome
+}
+async fn operation_5(app: &impl Handlers, _path: Vec<String>, req: &mut Request) -> Outcome {
+    let outcome = Outcome::new(http::invoke(async {
+            let input = Input5 {
+            };
+            app.abc_5(Call { request: req }, input).await
+    }).await);
+    outcome
+}
+async fn operation_6(app: &impl Handlers, _path: Vec<String>, req: &mut Request) -> Outcome {
+    let outcome = Outcome::new(http::invoke(async {
+                let mut query_4 = Vec::new();
+                let mut query_6 = None;
+                let mut duplicate_6 = false;
+                let mut query_7 = None;
+                let mut duplicate_7 = false;
+                if let Some(query) = req.uri().query() {
+                    for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+                        match key.as_ref() {
+                            "tag" => query_4.push(value),
+                            "__proto__" => if query_6.is_none() { query_6 = Some(value); } else { duplicate_6 = true; },
+                            "limit" => if query_7.is_none() { query_7 = Some(value); } else { duplicate_7 = true; },
+                            _ => (),
+                        }
+                    }
+                }
+                let mut cookie_5 = None;
+                for (key, value) in http::cookies(&req) {
+                    match key {
+                        "label" if cookie_5.is_none() => cookie_5 = Some(value),
+                        _ => (),
+                    }
+                }
+                    let v = match query_4.first().map(|v| v.as_ref()) {
+                    Some(raw) => {
+                        let v = if query_4.len() > 1 {
+                            Value::Array(query_4.iter().map(|s| { let raw = s.as_ref(); Value::from(raw) }).collect())
+                        } else { Value::Array(vec![Value::from(raw)]) };
+                        Some(v)
+                    }
+                    None => None,
+                };
+                let arg_4 = if let Some(v) = v {
+                    if !(v.is_array()) {
+                return invalid();
+            }
+            for field4_5_0 in 0..v.as_array().unwrap().len() {
+                let field4_5_1 = &v.as_array().unwrap()[field4_5_0];
+                if !(field4_5_1.is_string()) {
+                    return invalid();
+                }
+            }
+                    Some(
+                    match serde_json::from_value::<Vec<String>>(v) { Ok(value) => value, Err(_) => return invalid() }
+                            )
+                } else { None };
+                let v = match cookie_5 {
+                    Some(raw) => {
+                        let v = raw;
+                        Some(v)
+                    }
+                    None => None,
+                };
+                let arg_5 = if let Some(v) = v {
+                    
+                    Some(
+                    v.to_owned()
+                    )
+                } else { None };
+                if duplicate_6 { return invalid(); }
+                    let v = match query_6.as_deref() {
+                    Some(raw) => {
+                        let v = raw;
+                        Some(v)
+                    }
+                    None => None,
+                };
+                let arg_6 = if let Some(v) = v {
+                    
+                    Some(
+                    v.to_owned()
+                    )
+                } else { None };
+                if duplicate_7 { return invalid(); }
+                    let v = match query_7.as_deref() {
+                    Some(raw) => {
+                        let Some(v) = text_integer(raw) else { return invalid(); };
+                        v
+                    }
+                    None => 10,
+                };
+                let arg_7 = {
+                    
+                    
+                    v
+                    
+                };
+            let input = Input6 {
+                query_tag: arg_4,
+                cookie_label: arg_5,
+                query_proto: arg_6,
+                query_limit: arg_7,
+            };
+            app.input_values_6(Call { request: req }, input).await
+    }).await);
+    outcome
+}
+struct Decode7;
+
+impl<'de> serde::de::Visitor<'de> for Decode7 {
+    type Value = crate::validators::types::field3::Self_;
+    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("JSON object")
+    }
+    fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> std::result::Result<Self::Value, M::Error> {
+        let mut field_0 = None;
+        let mut rest = std::collections::BTreeMap::new();
+        while let Some(key) = map.next_key::<String>()? {
+            match key.as_str() {
+                "n" => field_0 = map.next_value_seed(ReadInteger)?,
+                _ => { rest.insert(key, wire_value(map.next_value()?).ok_or_else(|| serde::de::Error::custom("number out of range"))?); }
+            }
+        }
+        Ok(Self::Value {
+            n: field_0.ok_or_else(|| serde::de::Error::missing_field("n"))?,
+            rest: rest,
+        })
+    }
+}
+async fn operation_7(app: &impl Handlers, _path: Vec<String>, req: &mut Request) -> Outcome {
+    let mut completed = 0usize;
+    let mut outcome = Outcome::new(http::invoke(async {
+                let mut cookie_0 = None;
+                for (key, value) in http::cookies(&req) {
+                    match key {
+                        "sid" if cookie_0.is_none() => cookie_0 = Some(value),
+                        _ => (),
+                    }
+                }
+                let v = match cookie_0 {
+                    Some(raw) => {
+                        let v = raw;
+                        v
+                    }
+                    None => return invalid(),
+                };
+                let arg_0 = {
+                    
+                    
+                    v.to_owned()
+                    
+                };
+            let hook = Hook7_0 {
+                cookie_sid: arg_0.clone(),
+            };
+            let provided_0 = match app.before_session_7_0(Call { request: req }, hook).await? {
+                Ok(value) => value,
+                Err(response) => return Ok(response),
+            };
+            completed = 0 + 1;
+            let hook = Hook7_1 {
+            };
+            let provided_1 = match app.before_tenant_7_1(Call { request: req }, hook, &provided_0).await? {
+                Ok(value) => value,
+                Err(response) => return Ok(response),
+            };
+            completed = 1 + 1;
+            let bytes = match http::body(req, 1048576).await {
+                Ok(value) => value,
+                Err(status) => return Ok(http::status(status)),
+            };
+                let normalized;
+                let media = match req.headers().get("content-type").map(|h| h.to_str()) {
+                    None | Some(Ok("")) => None,
+                    Some(Err(_)) => Some(""),
+                    Some(Ok("application/json")) => Some("application/json"),
+                    Some(Ok(other)) => {
+                        normalized = input::body_media(Some(other));
+                        normalized.as_deref()
+                    }
+                };
+            let body = match bytes {
+                None => return invalid(),
+                Some(bytes) => {
+                    let Some(media) = media else { return invalid(); };
+                    match media {
+                    "application/json" => {
+                    let mut de = serde_json::Deserializer::from_slice(&bytes);
+                    let Ok(body) = serde::Deserializer::deserialize_map(&mut de, Decode7) else { return invalid(); };
+                    if de.end().is_err() { return invalid(); }
+                    body
+                    }
+                    _ => return Ok(http::status(StatusCode::UNSUPPORTED_MEDIA_TYPE)),
+                    }
+                }
+            };
+            let input = Input7 {
+                cookie_sid: arg_0,
+                body,
+                provided: Provided7 {
+                    session: provided_0,
+                    tenant: provided_1,
+                },
+            };
+            app.submit_7(Call { request: req }, input).await
+    }).await);
+    if completed > 1 {
+        let mut status = outcome.response.status();
+        if let Err(error) = http::invoke(async {
+            app.after_tenant_7_1(Call { request: req }, &mut status, outcome.response.headers_mut(), outcome.error.as_ref()).await
+        }).await {
+            outcome = Outcome::new(Err(error));
+        } else {
+            *outcome.response.status_mut() = status;
+        }
+    }
+    if completed > 0 {
+        let mut status = outcome.response.status();
+        if let Err(error) = http::invoke(async {
+            app.after_session_7_0(Call { request: req }, &mut status, outcome.response.headers_mut(), outcome.error.as_ref()).await
+        }).await {
+            outcome = Outcome::new(Err(error));
+        } else {
+            *outcome.response.status_mut() = status;
+        }
+    }
+    outcome
+}

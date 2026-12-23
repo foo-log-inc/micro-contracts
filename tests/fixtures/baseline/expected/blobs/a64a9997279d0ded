@@ -1,0 +1,212 @@
+function routes_finiteTree(v: unknown): boolean {
+    if (typeof v === "number") return Number.isFinite(v);
+    if (Array.isArray(v)) {
+        for (const item of v) if (!routes_finiteTree(item)) return false;
+    } else if (v !== null && typeof v === "object") {
+        for (const key in v) {
+            if (Object.hasOwn(v, key) && !routes_finiteTree((v as Record<string, unknown>)[key])) return false;
+        }
+    }
+    return true;
+}
+
+import type { FastifyInstance } from 'fastify';
+import type { Handlers } from './overlay.js';
+import * as http from './http.js';
+
+import * as input from './input.js';
+export interface Services {
+  "User": {
+    "myTab"(tab: import('./handlerTypes.js').Field0, sid: import('./handlerTypes.js').Field0): unknown;
+    "posts"(id: import('./handlerTypes.js').Field0, limit: import('./handlerTypes.js').Field1): unknown;
+    "adminPage"(page: import('./handlerTypes.js').Field0, sid: import('./handlerTypes.js').Field0): unknown;
+    "orgSettings"(org: import('./handlerTypes.js').Field0): unknown;
+  };
+  "Item": {
+    "activate"(id: import('./handlerTypes.js').Field0, sid: import('./handlerTypes.js').Field0, body: import('./handlerTypes.js').Field2): unknown;
+  };
+}
+
+export function registerRoutes(app: FastifyInstance, services: Services, handlers: Handlers) {
+  if (!handlers || typeof handlers.session !== 'function') throw new Error('Missing overlay handler: ' + "session");
+  if (!handlers || typeof handlers.tenant !== 'function') throw new Error('Missing overlay handler: ' + "tenant");
+  {
+    const slot0 = Symbol();
+    app.route({
+      method: "GET",
+      url: "/users/me/:tab",
+      async onRequest(req, reply) {
+        let sid: unknown = http.cookie(req, "sid");
+        if (sid === undefined) http.invalidInput();
+        if (!(typeof sid === "string")) {
+            throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+        }
+        const routes_result0 = handlers.session(req, reply, sid as import('./handlerTypes.js').Field0);
+        if (routes_result0) await routes_result0;
+        if (reply.sent) return reply;
+        (req as typeof req & { [slot0]: import('./handlerTypes.js').Field0 })[slot0] = sid as import('./handlerTypes.js').Field0;
+      },
+      async handler(req, reply) {
+        const tab = (req.params as Record<string, string>).tab || undefined;
+        if (tab === undefined) http.invalidInput();
+        const sid = (req as typeof req & { [slot0]: import('./handlerTypes.js').Field0 })[slot0];
+        if (req.body !== undefined) http.invalidInput();
+        const result = await services.User.myTab(tab, sid as import('./handlerTypes.js').Field0);
+        reply.code(204);
+        return result;
+      },
+    });
+  }
+  {
+    const slot6 = Symbol();
+    const slot0 = Symbol();
+    app.route({
+      method: "POST",
+      url: "/items/:id(.+)::activate",
+      async onRequest(req, reply) {
+        let sid: unknown = http.cookie(req, "sid");
+        if (sid === undefined) http.invalidInput();
+        if (!(typeof sid === "string")) {
+            throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+        }
+        const routes_result0 = handlers.session(req, reply, sid as import('./handlerTypes.js').Field0);
+        if (routes_result0) await routes_result0;
+        if (reply.sent) return reply;
+        let xTenant: unknown = req.headers["x-tenant"];
+        if (typeof xTenant === 'string') xTenant = input.coerceNumber(xTenant);
+        if (xTenant === undefined) http.invalidInput();
+        if (!((typeof xTenant === "number" && Number.isInteger(xTenant)))) {
+            throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+        }
+        if (xTenant < -9007199254740991) {
+            throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+        }
+        if (xTenant > 9007199254740991) {
+            throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+        }
+        const routes_result1 = handlers.tenant(req, reply, xTenant as import('./handlerTypes.js').Field1);
+        if (routes_result1) await routes_result1;
+        if (reply.sent) return reply;
+        const id = (req.params as Record<string, string>).id || undefined;
+        if (id === undefined) http.invalidInput();
+        if (req.headers['transfer-encoding'] === undefined && (!req.headers['content-length'] || req.headers['content-length'] === '0')) {
+          // Fastify は空の JSON でも parser を呼ぶ。本文が無い場合だけ parser の選択を省く。
+          if (req.headers['content-type'] !== undefined) req.headers = { 'content-type': undefined };
+        } else {
+        const contentType = req.headers['content-type'];
+        if (!contentType) http.invalidInput();
+        let media = contentType;
+        if (media !== "application/json") {
+          const separator = media.indexOf(';');
+          media = (separator < 0 ? media : media.slice(0, separator)).trim().toLowerCase();
+          if (media !== "application/json") throw Object.assign(new Error('Unsupported Media Type'), { statusCode: 415 });
+        }
+        }
+        (req as typeof req & { [slot6]: import('./handlerTypes.js').Field0 })[slot6] = id as import('./handlerTypes.js').Field0;
+        (req as typeof req & { [slot0]: import('./handlerTypes.js').Field0 })[slot0] = sid as import('./handlerTypes.js').Field0;
+      },
+      async handler(req, reply) {
+        const id = (req as typeof req & { [slot6]: import('./handlerTypes.js').Field0 })[slot6];
+        const sid = (req as typeof req & { [slot0]: import('./handlerTypes.js').Field0 })[slot0];
+        const body = req.body;
+        if (body === undefined) http.invalidInput();
+          try {
+              if (!((typeof body === "object" && body !== null && !Array.isArray(body)))) {
+                  throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+              }
+              if (!(Object.hasOwn((body as Record<string, unknown>), "title"))) {
+                  throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+              }
+              const body0_5_0 = (body as Record<string, unknown>)["title"];
+              if (!(typeof body0_5_0 === "string")) {
+                  throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+              }
+              for (const body0_5_1 of Object.keys((body as Record<string, unknown>))) {
+                  if (body0_5_1 === "title") {
+                      continue;
+                  }
+                  if (!(routes_finiteTree((body as Record<string, unknown>)[body0_5_1]))) {
+                      throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+                  }
+              }
+          } catch (limit) {
+              if (!(limit instanceof RangeError && limit.message.startsWith('Maximum call stack size exceeded'))) throw limit;
+              throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+          }
+        const result = await services.Item.activate(id, sid as import('./handlerTypes.js').Field0, body as import('./handlerTypes.js').Field2);
+        reply.code(204);
+        return result;
+      },
+    });
+  }
+  {
+    app.route({
+      method: "GET",
+      url: "/users/:id/posts",
+      async handler(req, reply) {
+        const id = (req.params as Record<string, string>).id || undefined;
+        if (id === undefined) http.invalidInput();
+        let limit: unknown = (req.query as Record<string, unknown>).limit;
+        if (limit === undefined) limit = 10;
+        else if (Array.isArray(limit) && limit.length === 1) limit = limit[0];
+        if (typeof limit === 'string') limit = input.coerceNumber(limit);
+        if (limit !== undefined) {
+          if (!((typeof limit === "number" && Number.isInteger(limit)))) {
+              throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+          }
+          if (limit < -9007199254740991) {
+              throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+          }
+          if (limit > 9007199254740991) {
+              throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+          }
+        }
+        if (req.body !== undefined) http.invalidInput();
+        const result = await services.User.posts(id, limit as import('./handlerTypes.js').Field1);
+        reply.code(200);
+        return result;
+      },
+    });
+  }
+  {
+    const slot0 = Symbol();
+    app.route({
+      method: "GET",
+      url: "/admin/:page",
+      async onRequest(req, reply) {
+        let sid: unknown = http.cookie(req, "sid");
+        if (sid === undefined) http.invalidInput();
+        if (!(typeof sid === "string")) {
+            throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+        }
+        const routes_result0 = handlers.session(req, reply, sid as import('./handlerTypes.js').Field0);
+        if (routes_result0) await routes_result0;
+        if (reply.sent) return reply;
+        (req as typeof req & { [slot0]: import('./handlerTypes.js').Field0 })[slot0] = sid as import('./handlerTypes.js').Field0;
+      },
+      async handler(req, reply) {
+        const page = (req.params as Record<string, string>).page || undefined;
+        if (page === undefined) http.invalidInput();
+        const sid = (req as typeof req & { [slot0]: import('./handlerTypes.js').Field0 })[slot0];
+        if (req.body !== undefined) http.invalidInput();
+        const result = await services.User.adminPage(page, sid as import('./handlerTypes.js').Field0);
+        reply.code(204);
+        return result;
+      },
+    });
+  }
+  {
+    app.route({
+      method: "GET",
+      url: "/:org/settings",
+      async handler(req, reply) {
+        const org = (req.params as Record<string, string>).org || undefined;
+        if (org === undefined) http.invalidInput();
+        if (req.body !== undefined) http.invalidInput();
+        const result = await services.User.orgSettings(org);
+        reply.code(204);
+        return result;
+      },
+    });
+  }
+}

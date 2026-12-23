@@ -1,0 +1,12 @@
+<?php
+declare(strict_types=1);
+
+namespace MicroContracts;
+
+use Psr\Http\Message\ResponseInterface as Response;
+
+interface Hooks
+{
+    public function session(string $sid): ?Response;
+    public function tenant(int|float $xTenant): ?Response;
+}

@@ -1,0 +1,81 @@
+
+
+
+
+use super::{http::{self, Request, Response, Outcome, Segment}, overlay::*};
+use hyper::{header, StatusCode};
+
+
+struct Hit {
+    id: usize,
+    captures: Vec<String>,
+}
+
+impl Hit {
+    fn new(id: usize) -> Self { Self { id, captures: Vec::new() } }
+}
+
+fn node_0(parts: &[Segment<'_>]) -> Option<Hit> {
+    let (part, tail) = parts.split_first()?;
+    let fixed = match part.decoded.as_ref() {
+        "p" => node_1(tail),
+        _ => None,
+    };
+    if fixed.is_some() { return fixed; }
+    None
+}
+fn node_1(parts: &[Segment<'_>]) -> Option<Hit> {
+    if parts.is_empty() { return Some(Hit::new(0)); }
+    None
+}
+
+fn select(method: &str, path: &str) -> std::result::Result<Hit, Response> {
+    if !path.contains('%') {
+        match (method, path) {
+            ("GET", "/p") => return Ok(Hit::new(0)),
+            _ => (),
+        }
+    }
+    let parts = http::segments(path).ok_or_else(|| http::status(StatusCode::BAD_REQUEST))?;
+    let selected = match method {
+        "GET" => node_0(&parts),
+        _ => None,
+    };
+    if let Some(mut hit) = selected {
+        hit.captures.reverse();
+        return Ok(hit);
+    }
+    let mut allow = Vec::new();
+    if method != "GET" && node_0(&parts).is_some() {
+        allow.push("GET");
+        allow.push("HEAD");
+    }
+    if allow.is_empty() { return Err(http::status(StatusCode::NOT_FOUND)); }
+    let mut response = http::status(StatusCode::METHOD_NOT_ALLOWED);
+    response.headers_mut().insert(header::ALLOW, allow.join(", ").parse().unwrap());
+    Err(response)
+}
+
+pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
+    let head = req.method() == hyper::Method::HEAD;
+    let method = if head { "GET" } else { req.method().as_str() };
+    let outcome = match select(method, req.uri().path()) {
+        Err(response) => Outcome::new(Ok(response)),
+        Ok(hit) => match hit.id {
+            0 => operation_0(app, hit.captures, &mut req).await,
+            _ => unreachable!(),
+        },
+    };
+    let close = http::unread(&req) || outcome.response.status() == StatusCode::PAYLOAD_TOO_LARGE;
+    outcome.finish(head, close)
+}
+
+
+async fn operation_0(app: &impl Handlers, _path: Vec<String>, req: &mut Request) -> Outcome {
+    let outcome = Outcome::new(http::invoke(async {
+            let input = Input0 {
+            };
+            app.read_0(Call { request: req }, input).await
+    }).await);
+    outcome
+}
