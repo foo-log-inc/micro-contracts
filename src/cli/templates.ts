@@ -28,7 +28,7 @@ import { encodeStream } from '{{contractPackage}}/streams/index.js';
 import type { Multipart } from '@fastify/multipart';
 import { readForm, type FormPart } from '{{contractPackage}}/forms/index.js';
 {{/if}}
-{{#if readsCookies}}
+{{#if fastifyReadsCookies}}
 import { parseCookies } from '{{contractPackage}}/http/index.js';
 {{/if}}
 {{#if forms}}
@@ -53,7 +53,7 @@ async function* formParts(parts: AsyncIterable<Multipart>): AsyncGenerator<FormP
   }
 }
 {{/if}}
-{{#if validatesInRoute}}
+{{#if fastifyValidatesInRoute}}
 
 /** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */
 function validatePart(req: FastifyRequest, schema: object, data: unknown, part: 'body' | 'cookies' | 'overlay'): void {
@@ -67,6 +67,13 @@ function validatePart(req: FastifyRequest, schema: object, data: unknown, part: 
 {{/if}}
 {{#if extensionInfo.length}}
 
+{{#if hasEmptyOverlayInput}}
+/** 引数のないフックは要求の値を読まない。フックに渡す入力は呼び出しごとに作る。 */
+const emptyOverlayRequest: HttpRequest = {
+  headers: {}, params: {}, query: {}, cookies: new Map(), body: undefined,
+};
+{{/if}}
+{{#if hasOverlayInput}}
 /** The request as the overlays read it */
 function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>): HttpRequest {
   return {
@@ -79,6 +86,7 @@ function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>
   };
 }
 
+{{/if}}
 /** Answer with an overlay's refusal */
 function sendError(reply: FastifyReply, error: types.ProblemDetails): FastifyReply {
   return reply.status(error.status).send(error);
@@ -138,8 +146,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       req.params = { {{#each pathParamAliases}}{{literal name}}: params.{{alias}}{{#unless @last}}, {{/unless}}{{/each}} };
 {{/if}}
 {{#if extensions.length}}
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], handlers, {{#if extensionParams.length}}toHttpRequest(req, parseCookies(req.headers.cookie)){{else}}emptyOverlayRequest{{/if}});
       if (!result.success) return sendError(reply, result.error);
 {{/if}}
     },
@@ -510,8 +517,10 @@ export async function runOverlays(
     const input = extract(req);
     const schema = inputSchemas[name];
     if (schema && req.validate) req.validate(schema, input);
-    const missing = req.validate ? [] : (requiredParams[name] ?? []).filter(param => input[param] === undefined);
-    if (missing.length > 0) {
+    const missing = !req.validate && requiredParams[name]?.length
+      ? requiredParams[name].filter(param => input[param] === undefined)
+      : undefined;
+    if (missing?.length) {
       return {
         success: false,
         error: toProblemDetails({

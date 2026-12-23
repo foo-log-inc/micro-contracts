@@ -56,6 +56,11 @@ export interface TemplateContext {
   uniqueOverlays: UniqueOverlayContext[];
   /** Some route reads the request's cookies: for a cookie parameter, or for its overlays */
   readsCookies: boolean;
+  /** Fastify 用。既存の利用者テンプレートの readsCookies は維持する。 */
+  hasEmptyOverlayInput?: boolean;
+  hasOverlayInput?: boolean;
+  fastifyReadsCookies?: boolean;
+  fastifyValidatesInRoute?: boolean;
   /** Some route's success response streams (see RouteContext.stream) */
   streams: boolean;
   /** Some route's request body is a form (see RouteContext.form) */
@@ -353,6 +358,10 @@ export function buildTemplateContext(
     schemaTypes,
     schemaNames,
     uniqueOverlays,
+    hasEmptyOverlayInput: routes.some(r => r.extensions.length && !r.extensionParams.length),
+    hasOverlayInput: routes.some(r => r.extensionParams.length),
+    fastifyReadsCookies: routes.some(r => r.cookieParams.length || r.extensionParams.length),
+    fastifyValidatesInRoute: routes.some(r => r.extensionParams.length || r.parameterSchemas.cookie || r.form || r.requestBody?.required === false),
     readsCookies: routes.some(r => r.cookieParams.length > 0 || r.extensions.length > 0),
     streams: routes.some(r => r.stream),
     forms: routes.some(r => r.form),

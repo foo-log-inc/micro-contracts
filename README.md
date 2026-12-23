@@ -804,6 +804,20 @@ templates — run `init` in an empty directory, with the `--lambda` or `--screen
 merge what changed into your copies — while
 fixes to the values a template is given come with the version.
 
+Fastify の既存プロジェクトでは、プロジェクトのルートで次の手順を実行します。
+`cli` には更新した CLI の絶対パスを指定してください。差分があると `git diff --no-index` は終了コード 1 を返します。
+
+```sh
+cli="$PWD/node_modules/.bin/micro-contracts"
+tmp=$(mktemp -d) || exit 1
+(cd "$tmp" && "$cli" init core) || exit 1
+for file in fastify-routes.hbs overlay-adapter.hbs; do
+  git diff --no-index -- "spec/default/templates/$file" "$tmp/spec/default/templates/$file" || test "$?" = 1 || exit 1
+done
+```
+
+独自の変更を残して必要な差分を取り込み、プロジェクトのルートで `"$cli" generate` を実行してから、既存の型検査と HTTP 試験を実行してください。
+
 In a template, `{{value}}` writes the value as it is, except in an output named `.html`, `.htm`,
 `.xhtml`, `.xml` or `.svg`, where it is escaped as HTML. A value of the contract may
 hold a quote, a line break or a `*/`; these helpers write it so that it stays a value:
