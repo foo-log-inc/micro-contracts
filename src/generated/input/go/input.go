@@ -22,6 +22,9 @@ func Wire(value any) (w.WireValue, bool) {
 	case int64:
 		return w.WireInt(v), true
 	case json.Number:
+		if i, err := v.Int64(); err == nil {
+			return w.WireInt(i), true
+		}
 		n, err := v.Float64()
 		return w.WireFloat(n), err == nil
 	case float64:
