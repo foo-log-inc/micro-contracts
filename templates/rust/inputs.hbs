@@ -232,6 +232,13 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{/if}}
 {{/inline}}
 
+{{#*inline "media"}}
+    {{#if @root.fullRustInput}}
+    let media = input::body_media(true, req.headers().get("content-type").and_then(|h| h.to_str().ok())).media;
+    {{else}}
+    let media = input::body_media(req.headers().get("content-type").and_then(|h| h.to_str().ok()));
+    {{/if}}
+{{/inline}}
 {{#*inline "typedCall"}}
     {{> collect args}}
     {{#if (eq @root.handlerMode "adapter")}}
@@ -283,15 +290,13 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{/if}}
     {{/each}}
     {{#if route.body}}
-    {{#if static}}
-    let media = input::body_media(req.headers().get("content-type").and_then(|h| h.to_str().ok()));
-    {{else}}
-    let media = input::body_media(true, req.headers().get("content-type").and_then(|h| h.to_str().ok())).media;
+    {{> media}}
+    {{#unless static}}
     let bytes = match http::json_body(req).await {
         Ok(body) => body,
         Err(status) => return Ok(status.into_response()),
     };
-    {{/if}}
+    {{/unless}}
     let body = match bytes {
         None => {{#if route.body.required}}return invalid(){{else}}None{{/if}},
         Some(bytes) => {

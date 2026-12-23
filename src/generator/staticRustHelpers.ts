@@ -1,4 +1,4 @@
-import type { RouteV1, SchemaV1 } from '../generated/composition/types.js';
+import type { ContextV1, RouteV1, SchemaV1 } from '../generated/composition/types.js';
 import type { rustPlan } from './rustPlan.js';
 import type { planInputValidation } from './preset.js';
 import type { HandlerPlan, Field, TypeRef } from './handlerPlan.js';
@@ -20,20 +20,20 @@ function rustBranches(edges: Edge[]) {
 }
 
 // フックでのみ参照する引数と配列の要素型も変換の対象にする。
-export function staticRustUsage(plan: StaticPlan, hasTypes: boolean) {
-  const params = plan.operations.flatMap(({ route, hooks }) =>
-    [...route.parameters, ...hooks.flatMap(h => h.parameters)]);
+export function rustUsage(context: ContextV1) {
+  const used = new Set(context.routes.flatMap(route => route.overlays));
+  const hooks = context.overlays.filter(h => used.has(h.key));
+  const params = [...context.routes, ...hooks].flatMap(group => group.parameters);
   const kinds = new Set(params.map(p => p.kind === 'array' ? p.itemKind : p.kind));
   const number = kinds.has('integer') || kinds.has('number');
   const boolean = kinds.has('boolean');
   const text = number || boolean;
-  const body = plan.operations.some(op => op.route.body);
+  const body = context.routes.some(route => route.body);
   return {
-    number, boolean, text, body, wire: text || hasTypes,
+    number, boolean, text, body,
     arrayHeader: params.some(p => p.in === 'header' && p.kind === 'array'),
     cookie: params.some(p => p.in === 'cookie'),
-    after: plan.operations.some(op => op.hooks.some(h => h.after)),
-    captures: plan.operations.some(op => op.captures.length > 0),
+    after: hooks.some(h => h.after),
     validate: body || params.length > 0,
   };
 }

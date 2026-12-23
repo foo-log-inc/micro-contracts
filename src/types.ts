@@ -392,6 +392,8 @@ export interface FrontendConfig {
  */
 export type ResolvedOutputConfig = PresetServer & {
   part?: "routes" | "overlay" | "validators";
+  /** 個別テンプレートを含む Rust preset では全出力で従来の入力 API を共有する。 */
+  fullRustInput?: boolean;
   /** Output ID */
   id: string;
   /** Output file/directory path (placeholders expanded) */
@@ -680,7 +682,12 @@ function resolveOutputs(
     checkServer(id, server, config);
     if (preset) {
       if (!Object.hasOwn(extensions, preset) || !output) throw new Error("Invalid preset or output for " + id);
-      for (const part of ["routes", "overlay", "validators"] as const) {
+      const parts = ["routes", "overlay", "validators"] as const;
+      const fullRustInput = preset === "rust" && !server && parts.some(part => {
+        const key = id + "." + part;
+        return moduleOutputs[key]?.template ?? defaultOutputs[key]?.template;
+      });
+      for (const part of parts) {
         const key = id + "." + part;
         const base = { ...defaultConfig, ...moduleOverride };
         const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
@@ -689,6 +696,7 @@ function resolveOutputs(
         if (child.server !== undefined || child.config) checkServer(key, variant, settings);
         const name = preset === "php" && part === "validators" ? "Validators" : part;
         resolvedOutputs.push({
+          ...(fullRustInput && !variant ? { fullRustInput } : {}),
           id: key, part, template: child.template ?? "",
           output: child.output ? expand(child.output) : output + "/" + name + "." + extensions[preset],
           overwrite: child.overwrite ?? base.overwrite ?? true,
