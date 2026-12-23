@@ -778,17 +778,15 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 		var ex_103 bool = ex_102
 		var ex_108 int64 = int64(0)
 		var ex_104 []int64 = []int64{}
-		for _, ex_105 := range bcExpr_chars(func() string {
-			if ex_99 || ex_103 {
-				return ex_94
+		if ex_99 || ex_103 {
+			for _, ex_105_r := range ex_94 {
+				ex_105 := string(ex_105_r)
+				ex_106, err_107 := bcExpr_codePoint(ex_105)
+				if err_107 != nil {
+					return T2{}, err_107
+				}
+				ex_104 = append(ex_104, ex_106)
 			}
-			return ""
-		}()) {
-			ex_106, err_107 := bcExpr_codePoint(ex_105)
-			if err_107 != nil {
-				return T2{}, err_107
-			}
-			ex_104 = append(ex_104, ex_106)
 		}
 		for _, ex_109 := range ex_104 {
 			var ex_128 int64
@@ -882,18 +880,16 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 			}
 			ex_139 = ex_137
 		}
-		for _, ex_141 := range bcExpr_chars(func() string {
-			if ex_139 {
-				return ex_94
-			}
-			return ""
-		}()) {
-			ex_142, err_143 := bcReTest_2(ex_141)
-			if err_143 != nil {
-				return T2{}, err_143
-			}
-			if !ex_142 {
-				ex_140 = append(ex_140, ex_141)
+		if ex_139 {
+			for _, ex_141_r := range ex_94 {
+				ex_141 := string(ex_141_r)
+				ex_142, err_143 := bcReTest_2(ex_141)
+				if err_143 != nil {
+					return T2{}, err_143
+				}
+				if !ex_142 {
+					ex_140 = append(ex_140, ex_141)
+				}
 			}
 		}
 		var ex_160 ssotcheck.WireValue

@@ -91,12 +91,6 @@ def _bc_i64(v):
     return v
 
 
-def _bc_code_point(s):
-    if not s:
-        raise BehaviorError("TYPE_MISMATCH", "codePoint: non-empty string expected")
-    return ord(s[0])
-
-
 # reTest patterns (expression-ir.md §2.4), compiled once on first use; an engine rejection is the failure REGEX_LIMIT.
 _bc_re_0_cache = []
 
@@ -187,37 +181,17 @@ _bc_list = list
 
 
 def parse_number(self):
-    t_n0 = None
-    produced_n0 = False
-    t_n1 = None
-    produced_n1 = False
-    t_n2 = None
-    produced_n2 = False
-    # map 'n0' (pure expression)
     x1 = _bc_re_0(self)
-    over_n0 = _bc_list((self if ((not x1) and _bc_re_1(self)) else ""))
-    col_n0 = []
-    for e_n0 in over_n0:
-        if (not (not _bc_re_3(e_n0))):
-            continue
-        col_n0.append(e_n0)
-    t_n0 = col_n0
-    produced_n0 = True
-    # map 'n1' (pure expression)
-    x2 = _bc_re_0(self)
-    x3 = _bc_re_2(self)
-    over_n1 = _bc_list((self if (x2 or x3) else ""))
-    col_n1 = []
-    for e_n1 in over_n1:
-        x4 = _bc_code_point(e_n1)
-        col_n1.append(x4)
-    t_n1 = col_n1
-    produced_n1 = True
-    # expr 'n2'
-    if produced_n1:
-        x5 = _bc_re_2(self)
-        x6 = 0
-        for x7 in t_n1:
+    x2 = ""
+    if ((not x1) and _bc_re_1(self)):
+        for x3 in self:
+            x2 = ((x2 + x3) if (not _bc_re_3(x3)) else x2)
+    x4 = x2
+    x5 = _bc_re_2(self)
+    x6 = 0
+    if (x1 or x5):
+        for x7 in self:
+            x7 = ord(x7)
             if (x6 < 0):
                 x19 = x6
             else:
@@ -246,27 +220,24 @@ def parse_number(self):
                     x18 = x17
                 x19 = x18
             x6 = x19
-        t_n2 = x6
-        produced_n2 = True
-    x20 = _bc_re_0(self)
-    x21 = _bc_re_2(self)
-    if (t_n2 < 0):
-        x22 = _bc_i64(-(t_n2))
-        x23 = _bc_i64(x22 - 1)
-        x24 = x23
+    x20 = x6
+    if (x20 < 0):
+        x21 = _bc_i64(-(x20))
+        x22 = _bc_i64(x21 - 1)
+        x23 = x22
     else:
-        x24 = t_n2
-    x25 = x24
-    if (x20 or x21):
+        x23 = x20
+    x24 = x23
+    if (x1 or x5):
         if _bc_re_4(self):
-            x26 = _bc_i64(-(x25))
-            x27 = x26
+            x25 = _bc_i64(-(x24))
+            x26 = x25
         else:
-            x27 = x25
-        x28 = x27
+            x26 = x24
+        x27 = x26
     else:
-        x28 = None
-    return {"decimal": "".join(t_n0), "integer": x28}
+        x27 = None
+    return {"decimal": x4, "integer": x27}
 
 
 def parse_number_wire(scope):

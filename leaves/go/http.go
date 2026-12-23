@@ -10,6 +10,7 @@ import (
 type requestInput struct {
 	request *http.Request
 	query   url.Values
+	shared  bool // フックと本体の間で変更可能な値を共有したか
 }
 
 // 欠落は nil、明示された空文字列は []string{""} として渡す。

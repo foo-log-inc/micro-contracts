@@ -1,7 +1,18 @@
 {{#*inline "readParameter"}}
-if value, present := input.Param{{id}}({{#if (eq in "path")}}in.request.PathValue({{{json name}}}){{else}}in.values({{{json in}}}, {{{json name}}}){{/if}}); present {
+if value, present, overflow := input.Param{{id}}({{#if (eq in "path")}}in.request.PathValue({{{json name}}}){{else}}in.values({{{json in}}}, {{{json name}}}){{/if}}); overflow {
+{{#if forward}}
+	return &Response{Status: http.StatusBadRequest}
+{{else}}
+	w.WriteHeader(http.StatusBadRequest)
+	return
+{{/if}}
+} else if present {
 	putParam(params, {{{json in}}}, {{{json name}}}, value)
 {{#if (and forward (ne in "header"))}}
+	switch value.(type) {
+	case []any, map[string]any:
+		in.shared = true
+	}
 	putParam(serviceParams, {{{json in}}}, {{{json name}}}, value)
 {{/if}}
 }
@@ -43,7 +54,7 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 					{{> readParameter id=(paramIndex this @root) forward=true}}
 {{/each}}
 {{#if parameters.length}}
-					if ValidateOverlay(id, {{{json key}}}, params) != nil {
+					if validateOverlay({{{json key}}}, params, true) != nil {
 						return &Response{Status: http.StatusBadRequest}
 					}
 {{/if}}
@@ -78,7 +89,7 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 {{#each (remainingParameters this @root.overlays)}}
 				{{> readParameter id=(paramIndex this @root)}}
 {{/each}}
-				if ValidateRequest(id, params, body, {{#if body}}mediaType{{else}}""{{/if}}) != nil {
+				if validateRequest(id, params, body, {{#if body}}mediaType{{else}}""{{/if}}, true, in.shared) != nil {
 					w.WriteHeader(http.StatusBadRequest)
 					return
 				}
