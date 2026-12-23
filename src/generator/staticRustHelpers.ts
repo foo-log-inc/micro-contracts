@@ -93,26 +93,31 @@ export function staticRustHelpers(reserved: readonly string[]) {
   function needsWire(type?: TypeRef): boolean {
     return (!!type?.inner && needsWire(type.inner)) || !!type?.wire || !!type?.rest || (!!type?.element && needsWire(type.element)) || !!type?.members?.some(m => needsWire(m.type));
   }
-  const rustHasRest = ({ handlerPlan }: RenderContext) => handlerPlan.operations.some(op => needsWire(op.body));
-  const rustNeedsValue = ({ handlerPlan }: RenderContext) =>
-    handlerPlan.operations.some(op => op.body?.json || needsWire(op.body) || op.parameters.some(f => f.type.json)) ||
-    handlerPlan.hooks.some(h => h.provides?.json || h.parameters.some(f => f.type.json));
+  const rustHasRest = ({ handlerPlan }: RenderContext) =>
+    [...handlerPlan.operations, ...handlerPlan.hooks].some(op => needsWire('body' in op ? op.body : undefined) || op.parameters.some(f => needsWire(f.type)));
+  const rustNeedsValue = (context: RenderContext) =>
+    rustHasRest(context) ||
+    context.handlerPlan.operations.some(op => op.body?.json || op.parameters.some(f => f.type.json)) ||
+    context.handlerPlan.hooks.some(h => h.provides?.json || h.parameters.some(f => f.type.json));
   return { rustHasRest, rustNeedsValue, rustBody, rustBranches, rustOperations, rustServices };
 }
 
 function customBody(type: TypeRef): boolean {
-  return type.name === 'i64' || !!type.wire || !!type.members || (!!type.inner && customBody(type.inner)) || (!!type.element && customBody(type.element));
+  return type.name === 'i64' || type.name === 'f64' || !!type.wire || !!type.members || (!!type.inner && customBody(type.inner)) || (!!type.element && customBody(type.element));
 }
 
 // 検査済みの本文から ssot の構造体へ移す。schema を実行時に解釈しない。
+// 型と検査がずれて移せない時は panic でなくエラーを返す（500）。f64 に直せない数は 400。
+const mismatch = 'return Err("request body does not match its type".into())';
 function rustBody(type: TypeRef, value: string): string {
   if (type.json) return value;
   if (type.name === 'i64') return 'match integer(' + value + ') { Some(n) => n, None => return invalid() }';
+  if (type.name === 'f64') return 'match ' + value + '.as_f64() { Some(n) => n, None => return invalid() }';
   if (type.inner) return 'if ' + value + '.is_null() { None } else { Some(' + rustBody(type.inner, value) + ') }';
-  if (type.wire) return 'wire_value(' + value + ')';
+  if (type.wire) return 'match wire_value(' + value + ') { Some(w) => w, None => return invalid() }';
   if (type.element && customBody(type.element)) {
     const inner = rustBody(type.element, 'item');
-    return '{ let Value::Array(items) = ' + value + ' else { unreachable!() }; '
+    return '{ let Value::Array(items) = ' + value + ' else { ' + mismatch + ' }; '
       + 'let mut values = Vec::with_capacity(items.len()); for item in items { values.push(' + inner + '); } values }';
   }
   if (!type.members) return 'serde_json::from_value(' + value + ')?';
@@ -121,14 +126,15 @@ function rustBody(type: TypeRef, value: string): string {
     const inner = rustBody(m.type, 'item');
     const mapped = m.nullable ? 'if item.is_null() { None } else { Some(' + inner + ') }' : inner;
     const expr = m.optional ? 'match ' + read + ' { Some(item) => Some(' + mapped + '), None => None }'
-      : '{ let item = ' + read + '.unwrap(); ' + mapped + ' }';
+      : 'match ' + read + ' { Some(item) => { ' + mapped + ' } None => { ' + mismatch + ' } }';
     return m.field + ': ' + expr;
   });
   if (type.rest) {
-    const extra = type.optionalRest ? 'Some(wire_value(v))' : 'wire_value(v)';
-    members.push(type.rest + ': object.into_iter().map(|(k,v)| (k, ' + extra + ')).collect()');
+    const extra = type.optionalRest ? 'Some(w)' : 'w';
+    members.push(type.rest + ': { let mut rest = std::collections::BTreeMap::new(); for (k, v) in object { '
+      + 'let Some(w) = wire_value(v) else { return invalid(); }; rest.insert(k, ' + extra + '); } rest }');
   }
-  return '{ let Value::Object(mut object) = ' + value + ' else { unreachable!() }; '
+  return '{ let Value::Object(mut object) = ' + value + ' else { ' + mismatch + ' }; '
     + type.name + ' { ' + members.join(', ') + ' } }';
 }
 

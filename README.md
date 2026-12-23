@@ -329,6 +329,7 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 
 経路の優先順、本文の上限、前後のフックと運用上の注意は[静的 HTTP サーバー](docs/static-server.md)を参照してください。
 Rust で小数の最終桁まで正確な読み取りが必要な場合は、serde_json の `float_roundtrip` を有効にしてください。整数表記の値は i64 の範囲内で正確に読み取れます。
+本文の `default` は値を補いません。省略した項目は、Rust では `Option` の `None` として届きます（引数の `default` は従来どおり値が入ります）。
 
 ```yaml
 modules:

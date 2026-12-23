@@ -1,0 +1,10 @@
+[
+  {"op": "scalars", "body": {"id": 1, "name": "n", "ratio": 2, "flag": true}},
+  {"op": "nullable", "body": {"a": "s", "b": 4, "c": ["x"], "d": "z"}},
+  {"op": "nested", "body": {"inner": {"name": "a", "size": 2}}},
+  {"op": "reference", "body": {"label": "a", "count": 2}},
+  {"op": "lists", "body": {"items": [{"label": "a", "count": 1}], "tags": ["t"], "rows": [{"n": 2}]}},
+  {"op": "extras", "body": {"known": 1.5, "more": {"deep": [1, 2.5, "s", true]}}},
+  {"op": "whole_list", "body": [{"label": "a", "count": 1}]},
+  {"op": "whole_nullable", "body": 7}
+]

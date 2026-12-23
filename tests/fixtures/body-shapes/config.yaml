@@ -1,0 +1,8 @@
+defaults:
+  contract: { output: "out/contract/{module}" }
+  contractPublic: { output: "out/contract-published/{module}" }
+modules:
+  shapes:
+    openapi: ./api.yaml
+    outputs:
+      rust: { preset: rust, server: static, output: out/shapes, config: { bodyLimit: 4096 } }

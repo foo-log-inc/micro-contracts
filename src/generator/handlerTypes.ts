@@ -7,25 +7,26 @@ const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: '
 const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
 
 // 型を共有するため、検査制約はplanInputValidation に残し、型を決める部分だけを集める。
-function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>(), preserveNull = false): SchemaV1 {
+// received: 受け取った本文をそのまま型にする（null を残し、default で必須にしない。本文には既定値が入らない）。
+function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>(), received = false): SchemaV1 {
   if (parents.has(schema)) return {};
   const seen = new Set(parents).add(schema);
   if (typeof schema.$ref === 'string' && schema.$ref.startsWith('#/components/schemas/')) {
     const name = schema.$ref.slice(21).replaceAll('~1', '/').replaceAll('~0', '~');
-    return shape(schemas[name] ?? {}, schemas, seen, preserveNull);
+    return shape(schemas[name] ?? {}, schemas, seen, received);
   }
-  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return shape(schema.allOf[0], schemas, seen, preserveNull);
+  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return shape(schema.allOf[0], schemas, seen, received);
   const type = Array.isArray(schema.type) ? schema.type.filter(t => t !== 'null') : [schema.type];
   if (type.length !== 1) return {};
-  const declared = preserveNull && Array.isArray(schema.type) && schema.type.includes('null') ? [type[0], 'null'] : type[0];
-  if (type[0] === 'array') return { type: declared, items: shape((schema.items ?? {}) as SchemaV1, schemas, seen, preserveNull) };
+  const declared = received && Array.isArray(schema.type) && schema.type.includes('null') ? [type[0], 'null'] : type[0];
+  if (type[0] === 'array') return { type: declared, items: shape((schema.items ?? {}) as SchemaV1, schemas, seen, received) };
   if (type[0] === 'object' && schema.properties) {
     const properties: SchemaV1 = {};
     const required = new Set(schema.required as string[] | undefined);
     for (const [key, child] of Object.entries(schema.properties as Record<string, SchemaV1>)) {
-      const field = shape(child, schemas, seen, preserveNull);
+      const field = shape(child, schemas, seen, received);
       const nullable = Array.isArray(field.type) || (Array.isArray(child.type) && child.type.includes('null'));
-      if (child.default !== undefined) required.add(key);
+      if (child.default !== undefined && !received) required.add(key);
       Object.defineProperty(properties, key, { enumerable: true,
         value: nullable && !required.has(key) ? {} : nullable && typeof field.type === 'string' ? { ...field, type: [field.type, 'null'] } : field });
     }
