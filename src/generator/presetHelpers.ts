@@ -1,5 +1,5 @@
 import { lowestSuccess } from "../types.js";
-import type { ContextV1, RouteV1 } from '../generated/composition/types.js';
+import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
 
 function remainingParameters(route: RouteV1, overlays: ContextV1['overlays']) {
@@ -38,6 +38,10 @@ export function presetHelpers(reserved: readonly string[]) {
     successStatus: (responses: RouteV1["responses"]) => lowestSuccess(responses.map(r => r.status)) ?? "200",
     identifier: (name: string, style: 'camel' | 'pascal' | 'snake') => identifier(name, style, reserved),
     remainingParameters,
+    forwardedLocations: (fields: ParameterV1[]) => [...new Set(fields.map(p => p.in).filter(loc => loc !== 'header'))],
+    tsFields: (fields: ParameterV1[]) => fields.map(({ name, in: location, kind, itemKind, nullable,
+      effectiveExplode, hasDefault, defaultValue }) =>
+      ({ name, in: location, kind, itemKind, nullable, effectiveExplode, hasDefault, defaultValue })),
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),
     hasPathSuffix: (routes: RouteV1[]) => routes.some(r => /}[^/]/.test(r.path)),
     goPathNames: (path: string) => Array.from(path.matchAll(variable), m => m[1]),
