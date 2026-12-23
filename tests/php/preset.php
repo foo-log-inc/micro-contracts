@@ -185,7 +185,10 @@ foreach ($cases as $case) {
         throw new RuntimeException($case['name'] . ' の応答と呼出順 ' . json_encode([$trace->operation, $status, $trace->calls]));
     }
     if ($case['operationId'] === 'postSecure' && $status === 204) {
-        $expected = $body === '' ? null : json_decode($body, flags: JSON_THROW_ON_ERROR);
+        $expectedJson = array_key_exists('expectedBody', $case)
+            ? json_encode($case['expectedBody'], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION)
+            : $body;
+        $expected = $expectedJson === '' ? null : json_decode($expectedJson, flags: JSON_THROW_ON_ERROR);
         if (serialize($canonical($trace->body)) !== serialize($canonical($expected))) {
             throw new RuntimeException($case['name'] . ' の本文が不一致 ' . var_export($trace->body, true));
         }
