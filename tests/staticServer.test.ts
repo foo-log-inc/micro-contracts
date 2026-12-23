@@ -9,6 +9,7 @@ import { resolveModuleConfig, type OutputConfig } from '../src/types.js';
 import { projectApi } from '../src/composition/api.js';
 import { planStaticServer } from '../src/generator/staticServer.js';
 import { planRoutes } from '../src/generated/routing/index.js';
+import { planInputValidation } from '../src/generator/preset.js';
 
 const root = join(import.meta.dirname, 'fixtures/static-server');
 const doc = loadOpenAPISpec(join(root, 'api.yaml'));
@@ -164,6 +165,59 @@ describe('静的サーバーの生成', () => {
     for (const path of paths) {
       const url = path.replaceAll('{x}', () => pick(['a', 'ax', 'xz', 'z', '']));
       expect(match(methods[0].root, url.slice(1).split('/')) ?? -1).toBe(all.findIndex(re => re.test(url)));
+    }
+  });
+});
+
+describe('整数の範囲の生成', () => {
+  const preset = join(import.meta.dirname, 'fixtures/context/preset');
+  const api = projectApi(...(() => {
+    const doc = loadOpenAPISpec(join(preset, 'api.yaml'));
+    const applied = processOverlays(doc, { files: ['ov.yaml'] }, preset);
+    return [applied.spec, 'preset', applied.extensionInfo] as const;
+  })());
+  /** postSecure の本文の schema（検査の生成へ渡す形）。 */
+  function bodySchema(lang: 'ts' | 'go' | 'python' | 'php' | 'rust') {
+    const schemas: Record<string, unknown>[] = [];
+    planInputValidation(api, lang, (schema) => { schemas.push(schema); return ''; }).requests
+      .find(r => r.op === 'postSecure')!.bodies[0].emit('v', 'return');
+    const { $defs } = schemas.at(-1) as { $defs: Record<string, any> };
+    return { properties: $defs.Post.properties as Record<string, Record<string, any>>, $defs };
+  }
+  const safe = Number.MAX_SAFE_INTEGER;
+
+  it('TypeScript の整数に ±(2^53−1) の範囲を足し、契約の範囲が狭ければ残す', () => {
+    const { properties: p } = bodySchema('ts');
+    expect(p.n).toMatchObject({ type: 'integer', minimum: -safe, maximum: safe });
+    expect(p.narrow).toMatchObject({ maximum: 100, minimum: -safe });
+    expect(p.open).toMatchObject({ exclusiveMaximum: 9007199254740992, maximum: safe, minimum: -safe });
+  });
+
+  it('否定・排他・条件・contains の中には範囲を足さない', () => {
+    const { properties: p } = bodySchema('ts');
+    expect(p.excluded.not).toEqual({ type: 'integer' });
+    expect(p.either.oneOf[0]).toEqual({ type: 'integer' });
+    expect(p.either.oneOf[0]).not.toHaveProperty('maximum');
+  });
+
+  it('範囲を足す側と足さない側から指される部品だけ、範囲を足した写しを置く', () => {
+    const { properties: p, $defs } = bodySchema('ts');
+    expect(p.plain.$ref).toBe('#/$defs/Ten.integer');
+    expect(p.negated.not.$ref).toBe('#/$defs/Ten');
+    expect($defs.Ten).toEqual({ type: 'integer' });
+    expect($defs['Ten.integer']).toMatchObject({ type: 'integer', minimum: -safe, maximum: safe });
+    // 範囲を足す側だけから指される部品は、元の名前のまま範囲を持つ。
+    expect(p.nested.allOf[0].allOf[0].$ref).toBe('#/$defs/Limit');
+    expect($defs.Limit).toMatchObject({ minimum: 1, maximum: safe });
+    expect($defs).not.toHaveProperty('Limit.integer');
+  });
+
+  it('TypeScript 以外の本文には範囲を足さず、部品の写しも作らない', () => {
+    for (const lang of ['go', 'rust'] as const) {
+      const { properties: p, $defs } = bodySchema(lang);
+      expect(p.n).toEqual({ type: 'integer' });
+      expect(p.plain.$ref).toBe('#/$defs/Ten');
+      expect($defs).not.toHaveProperty('Ten.integer');
     }
   });
 });

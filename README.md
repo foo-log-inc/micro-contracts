@@ -59,6 +59,13 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
 | Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
+整数の引数・本文の範囲は、生成した検査が言語ごとに次のとおり判定し、範囲外は 400 を返します。
+
+| 生成先 | 整数の範囲 |
+| --- | --- |
+| TypeScript | ±(2^53−1) まで（型は number）。引数も JSON の本文の `integer` も同じ範囲 |
+| Go・Python・PHP・Rust | 引数は 64 bit（−2^63〜2^63−1）まで |
+
 ```bash
 # 1. この例の開発依存を追加
 npm install --save-dev micro-contracts typescript

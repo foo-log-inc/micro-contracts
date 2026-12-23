@@ -14,7 +14,7 @@ it('引数と再帰する本文を別々に解決し、型が確定した値だ�
   const id = paramIndex(limit, context);
   expect(fieldChecks[id].emit('lim', 'throw invalid()', 'integer')).toBe('condition');
   expect(emit).toHaveBeenCalledWith(
-    expect.objectContaining({ $defs: { Limit: { type: 'integer', minimum: 1 } } }),
+    expect.objectContaining({ $defs: { Limit: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER } } }),
     { lang: 'javascript', value: 'lim', invalid: 'throw invalid()', prefix: 'field' + id, knownType: 'integer' },
   );
   const body = requests.find(r => r.op === 'postSecure')!.bodies[0];

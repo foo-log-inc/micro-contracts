@@ -18,20 +18,71 @@ const root = path.resolve(here, path.basename(here) === 'generator' ? '../..' : 
 const inputs = path.join(root, 'src/generated/input');
 const leaf = { go: 'http.go', python: 'http.py', php: 'Http.php', rust: 'http.rs', ts: 'http.ts' };
 
-function resolveInputSchema(context: ContextV1, schema: object) {
-  const defs: Record<string, unknown> = Object.create(null);
-  function resolveRef(node: Record<string, unknown>) {
+type Bound = 'minimum' | 'maximum' | 'exclusiveMinimum' | 'exclusiveMaximum';
+type IntegerRange = Partial<Record<Bound, number>>;
+
+// 値の判定が正確にできる整数の範囲を、生成時に schema へ足す。実行時の検査は足さない。
+// TypeScript の整数は number なので ±(2^53−1) までで、引数も本文も同じ範囲にする。
+const SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
+function integerRange(lang: NonNullable<ResolvedOutputConfig['preset']>): IntegerRange | undefined {
+  return lang === 'ts' ? { minimum: -SAFE_INTEGER, maximum: SAFE_INTEGER } : undefined;
+}
+
+// 否定・排他・条件の中では範囲を足さない。意味が逆になる（not の中で足すと、範囲外の整数を通してしまう）。
+const NEGATED = new Set(['not', 'if', 'then', 'else', 'oneOf', 'contains']);
+
+// 契約の境界が狭ければ残し、広ければ範囲に置き換える。別の形の境界（minimum と exclusiveMinimum）は両方を残す。
+function bounded(node: Record<string, unknown>, range: IntegerRange) {
+  const types = [node.type].flat();
+  if (!types.includes('integer') || types.includes('number')) return node;
+  for (const [key, limit] of Object.entries(range) as [Bound, number][]) {
+    const declared = node[key];
+    const lower = key === 'minimum' || key === 'exclusiveMinimum';
+    if (typeof declared !== 'number' || (lower ? declared < limit : declared > limit)) node[key] = limit;
+  }
+  return node;
+}
+
+function resolveInputSchema(context: ContextV1, schema: object, range?: IntegerRange) {
+  // 範囲を足す側と足さない側から同じ部品が指される時だけ、範囲を足した写しを別の名前で置く。
+  const variants: Record<string, { plain?: unknown; bound?: unknown }> = Object.create(null);
+  const refs: { node: Record<string, unknown>; ref: string; name: string; bound: boolean }[] = [];
+  function project(node: Record<string, unknown>, within: boolean) {
     const item = node.$ref;
-    if (typeof item !== 'string' || !item.startsWith('#/components/schemas/')) return node;
+    if (typeof item !== 'string' || !item.startsWith('#/components/schemas/')) {
+      return range && within ? bounded(node, range) : node;
+    }
     const ref = item.slice('#/components/schemas/'.length);
     const name = ref.split('/')[0].replaceAll('~1', '/').replaceAll('~0', '~');
-    if (!Object.hasOwn(defs, name)) {
-      defs[name] = null;
-      defs[name] = mapSchema(context.schemas[name], resolveRef);
+    const key = range && within ? 'bound' : 'plain';
+    const entry = variants[name] ??= {};
+    if (!(key in entry)) {
+      entry[key] = null;
+      entry[key] = mapSchema(context.schemas[name], project, key === 'bound', child => !NEGATED.has(child));
     }
-    return { ...node, $ref: '#/$defs/' + ref };
+    const result = { ...node };
+    refs.push({ node: result, ref, name, bound: key === 'bound' });
+    return result;
   }
-  const resolved = mapSchema(schema, resolveRef);
+  const resolved = mapSchema(schema, project, true, child => !NEGATED.has(child));
+  const defs: Record<string, unknown> = Object.create(null);
+  const copies = new Map<string, string>();
+  for (const [name, { plain, bound }] of Object.entries(variants)) {
+    if (plain !== undefined && bound !== undefined) {
+      let copy = name + '.integer';
+      while (Object.hasOwn(variants, copy) || Object.hasOwn(context.schemas, copy)) copy += '_';
+      defs[name] = plain;
+      defs[copy] = bound;
+      copies.set(name, copy);
+    } else {
+      defs[name] = plain ?? bound;
+    }
+  }
+  for (const { node, ref, name, bound } of refs) {
+    const copy = bound ? copies.get(name) : undefined;
+    const segment = ref.split('/')[0];
+    node.$ref = '#/$defs/' + (copy === undefined ? ref : copy.replaceAll('~', '~0').replaceAll('/', '~1') + ref.slice(segment.length));
+  }
   if (Object.keys(defs).length) resolved.$defs = { ...(resolved.$defs as object), ...defs };
   return resolved;
 }
@@ -48,7 +99,7 @@ type EmitValidation = (schema: Record<string, unknown>, options: {
 export function planInputValidation(context: ContextV1, lang: NonNullable<ResolvedOutputConfig['preset']>,
   emitValidation: EmitValidation) {
   function bind(schema: object, prefix: string) {
-    const resolved = resolveInputSchema(context, schema);
+    const resolved = resolveInputSchema(context, schema, integerRange(lang));
     return (value: string, invalid: string, knownType?: string) => emitValidation(resolved, {
       lang: lang === 'ts' ? 'javascript' : lang, value, invalid, prefix,
       ...(typeof knownType === 'string' ? { knownType } : {}),
