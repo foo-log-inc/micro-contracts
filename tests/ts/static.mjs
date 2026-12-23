@@ -1,4 +1,5 @@
-// node tests/ts/static.mjs <生成・コンパイル済みの routes.js>
+// bodyLimit=16（413 を含む） node tests/ts/static.mjs dist/static-js/routes.js
+// bodyLimit=32（整数境界） node tests/ts/static.mjs dist/static-integer-js/routes.js --integer-body
 import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { once } from 'node:events';
@@ -8,14 +9,45 @@ import { connect } from 'node:net';
 import { pathToFileURL } from 'node:url';
 
 const { createHandler } = await import(pathToFileURL(process.argv[2]));
-const rows = JSON.parse(readFileSync(new URL('../fixtures/static-server/http.json', import.meta.url)));
+const bodyOnly = process.argv.includes('--integer-body');
+const rows = bodyOnly ? [] : JSON.parse(readFileSync(new URL('../fixtures/static-server/http.json', import.meta.url)));
+const coercions = JSON.parse(readFileSync(new URL('../fixtures/context/coercion.json', import.meta.url)));
+const boundaries = coercions.filter(item => Object.hasOwn(item, 'typedSafeInteger'));
+assert.ok(boundaries.length, '型付き整数の境界例がありません');
+if (bodyOnly) {
+  // TS の本文は JSON 復号時の number をそのまま渡す。引数用の安全整数制約は適用しない。
+  for (const { in: raw } of boundaries) {
+    rows.push({
+      id: 'body-' + raw, method: 'POST', url: '/submit',
+      headers: { 'Content-Type': 'application/json', Cookie: 'sid=one' },
+      body: '{"n":' + raw + '}',
+      expect: {
+        status: 200, headers: {}, hasBody: true,
+        calls: ['session', 'tenant', 'submit', 'tenant:after', 'session:after'],
+        data: { n: JSON.parse(raw) },
+      },
+    });
+  }
+}
+// 整数の受理条件は共通の変換例から取り、HTTP 経由でサービスに届く number を照合する。
+if (!bodyOnly) for (const [index, item] of coercions.entries()) {
+  const boundary = Object.hasOwn(item, 'typedSafeInteger');
+  if (!boundary && (item.referenceOnly || item.schema.type !== 'integer' || typeof item.in !== 'string')) continue;
+  const limit = boundary ? item.typedSafeInteger : item.out;
+  rows.push({
+    id: 'integer-' + index, method: 'GET', url: '/input?limit=' + encodeURIComponent(item.in),
+    expect: (boundary ? limit === null : item.error)
+      ? { status: 400, calls: [], headers: {}, hasBody: false }
+      : { status: 200, calls: ['inputValues'], params: { query: { limit: Number(limit) } }, headers: {}, hasBody: true },
+  });
+}
 const traces = new Map();
 const current = new AsyncLocalStorage();
 const Example = Object.fromEntries(['me', 'user', 'item', 'activate', 'abc', 'inputValues', 'submit', 'outputValue']
   .map(name => [name, ({ data, ...params }, provided) => {
     const trace = current.getStore();
     trace.calls.push(name);
-    Object.assign(trace, { operationId: name, params, provided });
+    Object.assign(trace, { operationId: name, params, provided, data });
     if (provided.session === "handler") throw new Error("handler");
     if (name === "outputValue") {
       const headers = params.path.id === "newline" ? { "X-Test": "a\nb" }
@@ -78,7 +110,7 @@ async function check({ id, method, url, headers, body, chunks, expect }) {
     assert.notEqual(values.connection, 'bad');
   }
   assert.equal(Number(line.split(' ')[1]), expect.status, id);
-  for (const key of ['operationId', 'params', 'calls', 'provided', 'after']) {
+  for (const key of ['operationId', 'params', 'calls', 'provided', 'after', 'data']) {
     if (key in expect) assert.deepEqual(trace[key], expect[key], id + ' ' + key);
   }
   if (expect.allow) assert.deepEqual(values.allow.split(/,\s*/).sort(), [...expect.allow].sort(), id);

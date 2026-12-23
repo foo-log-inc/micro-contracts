@@ -1,7 +1,17 @@
+{{#*inline "readField"}}
+    {
+      const value = input.param{{number}}({{raw}});
+{{#if (tsOwnProperty name)}}
+      if (value !== undefined) Object.defineProperty(params.{{in}} ??= {}, {{json name}}, { value, enumerable: true, writable: true, configurable: true });
+{{else}}
+      if (value !== undefined) (params.{{in}} ??= {})[{{json name}}] = value;
+{{/if}}
+    }
+{{/inline}}
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Handlers, Schemas } from './overlay.js';
 import { cookie, failure, query, readBody, send, type MaybeAsync, type Outcome, type Params, type Reply } from './http.js';
-import { coerce } from './input.js';
+import * as input from './input.js';
 import { validateOverlay, validateRequest } from './validators.js';
 
 export interface Services {
@@ -72,8 +82,9 @@ export function createHandler(services: Services, handlers: Handlers) {
     const params{{i}}: Params = {};
     {
       const params = params{{i}};
-{{#if fields}}      {{fields}}
-{{/if}}
+{{#each parameters}}
+{{> readField this number=(paramIndex this @root) raw=(tsSource ../../route this)}}
+{{/each}}
 {{#if parameters.length}}
       validateOverlay({{json key}}, params);
 {{/if}}
@@ -89,13 +100,10 @@ export function createHandler(services: Services, handlers: Handlers) {
     const body = req.headers['transfer-encoding'] || Number(req.headers['content-length']) > 0
       ? await readBody(req, {{@root.staticPlan.bodyLimit}}) : undefined;
     const params: Params = {};
-{{#if fields}}    {{fields}}
-{{/if}}
-{{#if fields}}
-    validateRequest({{json route.operationId}}, params, body, req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase());
-{{else if route.body}}
-    validateRequest({{json route.operationId}}, params, body, req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase());
-{{/if}}
+{{#each fields}}
+{{> readField this number=(paramIndex this @root) raw=(tsSource ../route this)}}
+{{/each}}
+    validateRequest({{json route.operationId}}, params, body, input.bodyMedia(body !== undefined, req.headers['content-type']).media);
 
 {{#if route.body}}
     if (body !== undefined) (params as Record<string, unknown>).data = body;

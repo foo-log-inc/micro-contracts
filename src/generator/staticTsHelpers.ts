@@ -56,23 +56,6 @@ function source(route: RouteV1, p: ParameterV1) {
   }
 }
 
-function readFields(route: RouteV1, fields: ParameterV1[]) {
-  return fields.map((p, i) => {
-    const raw = 'raw' + i;
-    const value = p.in === 'query' && p.kind === 'array' && !p.effectiveExplode
-      ? "typeof " + raw + " === 'string' ? " + raw + ".split(',') : " + raw : raw;
-    const nullable = p.nullable && p.kind !== 'string' ? raw + " === '' ? null : " : '';
-    const converted = nullable + 'coerce(' + [quote(p.kind), quote(p.itemKind), raw + ' !== undefined',
-      value, p.hasDefault, JSON.stringify(p.defaultValue)].join(', ') + ')';
-    const group = '(params.' + p.in + ' ??= {})';
-    const assign = p.name === '__proto__'
-      ? 'Object.defineProperty(' + group + ', "__proto__", { value: ' + converted + ', enumerable: true, writable: true, configurable: true })'
-      : group + '[' + quote(p.name) + '] = ' + converted;
-    return 'const ' + raw + ' = ' + source(route, p) + ';\n    ' +
-      (p.hasDefault ? '' : 'if (' + raw + ' !== undefined) ') + assign + ';';
-  }).join('\n    ');
-}
-
 function provided(hooks: Hook[], type: boolean) {
   return '{ ' + hooks.flatMap((h, i) => h.provides
     ? [(type ? quote(h.name) : '[' + quote(h.name) + ']') + ': ' + (type ? schemaType(h.provides) : 'step' + i + '.value')]
@@ -83,6 +66,8 @@ export function staticTsHelpers(reserved: readonly string[]) {
   const { remainingParameters } = presetHelpers(reserved);
   return {
     tsSchema: schemaType,
+    tsSource: source,
+    tsOwnProperty: (name: string) => name === "__proto__",
     tsReverse: (hooks: Hook[]) => hooks.map((h,i) => ({ ...h, i })).reverse(),
     tsServices: (ops: Operation[]): { name: string; methods: Operation[] }[] => [...new Set(ops.map(o => o.route.service))].map(name => ({ name, methods: ops.filter(o => o.route.service === name) })),
     tsGet: (method: string) => method === "GET",
@@ -96,9 +81,9 @@ export function staticTsHelpers(reserved: readonly string[]) {
       return {
         ...op,
         search: [...fields, ...op.hooks.flatMap(h => h.parameters)].some(p => p.in === 'query'),
-        fields: readFields(op.route, fields),
+        fields,
         stages: op.hooks.map((h, i) => ({
-          ...h, i, fields: readFields(op.route, h.parameters),
+          ...h, i,
           dependencies: provided(op.hooks.slice(0, i).map(d => h.uses.includes(d.key) ? d : { ...d, provides: undefined }), false),
         })),
       };
