@@ -480,7 +480,7 @@ actions:
         path.join(tmpDir, 'server/src/core/routes.generated.ts'),
         'utf-8'
       );
-      expect(routesContent).toContain("runOverlays('getUsers', ['auth'], handlers, toHttpRequest(req, cookies))");
+      expect(routesContent).toContain("runOverlays('getUsers', ['auth'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)))");
     });
 
     it('should filter to specific modules', async () => {
