@@ -85,6 +85,9 @@ func TestHTTP(t *testing.T) {
 			}
 			w := httptest.NewRecorder()
 			router.ServeHTTP(w, r)
+			if c.Status == http.StatusBadRequest && (w.Code != c.Status || s.params != nil) {
+				t.Fatalf("入力エラー時の応答 %d、本体への引数 %v", w.Code, s.params)
+			}
 			if c.NotCalled {
 				if s.params != nil {
 					t.Fatalf("本体が呼ばれた %v", s.calls)

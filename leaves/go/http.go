@@ -1,13 +1,9 @@
 package generated
 
 import (
-	"encoding/json"
-	"io"
-	"mime"
 	"net/http"
 	"net/url"
 	"regexp"
-	"strings"
 )
 
 // 同じ要求の overlay と操作の間で query の解析結果を共有する。
@@ -20,8 +16,6 @@ type requestInput struct {
 func (in *requestInput) values(location, name string) []string {
 	r := in.request
 	switch location {
-	case "path":
-		return []string{r.PathValue(name)}
 	case "query":
 		if in.query == nil {
 			in.query = r.URL.Query()
@@ -35,36 +29,6 @@ func (in *requestInput) values(location, name string) []string {
 		}
 	}
 	return nil
-}
-
-// overlay の実行後に呼ぶ。本文の欠落と JSON の null を区別する。
-func (in *requestInput) body() (any, string, error) {
-	r := in.request
-	if r.Body == nil || r.Body == http.NoBody {
-		return nil, "", nil
-	}
-	data, err := io.ReadAll(r.Body)
-	if err != nil || len(data) == 0 {
-		return nil, "", err
-	}
-	contentType := r.Header.Get("Content-Type")
-	if contentType == "" {
-		contentType = "application/octet-stream"
-	}
-	mediaType, _, err := mime.ParseMediaType(contentType)
-	if err != nil {
-		return nil, "", err
-	}
-	switch {
-	case mediaType == "application/json" || strings.HasSuffix(mediaType, "+json"):
-		var value any
-		err = json.Unmarshal(data, &value)
-		return value, mediaType, err
-	case strings.HasPrefix(mediaType, "text/"):
-		return string(data), mediaType, nil
-	default:
-		return data, mediaType, nil
-	}
 }
 
 // 本文なしの応答には Content-Type を付けない。
