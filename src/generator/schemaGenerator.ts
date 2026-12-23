@@ -40,9 +40,17 @@ export function generateSchemas(spec: OpenAPISpec): string {
   const opSchemas = operationSchemas(spec);
   if (opSchemas.length > 0) {
     lines.push('// Operation parameter, request body and response schemas');
-    for (const { name, schema, registered } of opSchemas) {
+    for (const { name, schema, registered, query } of opSchemas) {
       lines.push(generateSchemaExport(name, schema, spec));
-      if (registered) registration.push(`  ${name},`);
+      if (query && schema.properties && Object.hasOwn(schema.properties, '__proto__')) {
+        // Fastify の登録時の複製で __proto__ が設定子として扱われる。公開する定義はそのまま残す。
+        const { ['__proto__']: field, ...properties } = schema.properties;
+        if (schema.required?.includes('__proto__') || Object.hasOwn(field, 'default')) {
+          throw new Error(`${name}: query の __proto__ は Ajv で必須判定と既定値の適用ができません`);
+        }
+        const registrationSchema = { ...schema, properties, patternProperties: { '^__proto__$': field } };
+        registration.push(`  ${schemaLiteral(name, registrationSchema, spec)},`);
+      } else if (registered) registration.push(`  ${name},`);
       lines.push('');
     }
   }
@@ -65,15 +73,17 @@ function generateSchemaExport(
   schema: SchemaObject | ReferenceObject,
   spec: OpenAPISpec
 ): string {
+  return `export const ${name} = ${schemaLiteral(name, schema, spec)} as const;`;
+}
+
+function schemaLiteral(name: string, schema: SchemaObject | ReferenceObject, spec: OpenAPISpec): string {
   const jsonSchema = { $id: name, ...convertSchemaValue(schema, spec) };
-  const schemaStr = JSON.stringify(jsonSchema, null, 2)
+  return JSON.stringify(jsonSchema, null, 2)
     // オブジェクトリテラルでも通常の自前のキーとして保持する。
     .replace(/^( +)"__proto__":/gm, '$1["__proto__"]:')
     .split('\n')
     .map((line, i) => i === 0 ? line : '  ' + line)
     .join('\n');
-  
-  return `export const ${name} = ${schemaStr} as const;`;
 }
 
 /**
@@ -138,8 +148,8 @@ function convertSchemaValue(
  * headers schema and, for one with its own `$id`, validates against the
  * registered copy.
  */
-function operationSchemas(spec: OpenAPISpec): Array<{ name: string; schema: SchemaObject; registered: boolean }> {
-  const schemas: Array<{ name: string; schema: SchemaObject; registered: boolean }> = [];
+function operationSchemas(spec: OpenAPISpec): Array<{ name: string; schema: SchemaObject; registered: boolean; query?: boolean }> {
+  const schemas: Array<{ name: string; schema: SchemaObject; registered: boolean; query?: boolean }> = [];
 
   for (const { resolved, names } of generatedOperations(spec)) {
     for (const [location, name] of Object.entries(names.parameterSchemas)) {
@@ -147,7 +157,7 @@ function operationSchemas(spec: OpenAPISpec): Array<{ name: string; schema: Sche
       if (location === 'header') {
         schemas.push({ name, schema: parametersSchema(params.map(p => ({ ...p, name: p.name.toLowerCase() }))), registered: false });
       } else {
-        schemas.push({ name, schema: parametersSchema(params), registered: true });
+        schemas.push({ name, schema: parametersSchema(params), registered: true, query: location === 'query' });
       }
     }
 

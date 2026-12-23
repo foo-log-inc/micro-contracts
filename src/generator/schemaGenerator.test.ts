@@ -215,3 +215,47 @@ describe('schema identity', () => {
     }
   });
 });
+
+describe('query の __proto__', () => {
+  function generate(required = false, schema = { type: 'integer' } as Record<string, unknown>) {
+    return generateSchemas({
+      ...spec,
+      paths: {
+        '/items': {
+          get: {
+            operationId: 'listItems',
+            parameters: [{ name: '__proto__', in: 'query', required, schema }],
+            responses: { '200': { description: 'ok' } },
+          },
+        },
+      },
+    } as OpenAPISpec);
+  }
+
+  it('必須の場合だけ欠落判定の制約を生成時に通知する', () => {
+    expect(() => generate(true)).toThrow(/__proto__.*必須/);
+  });
+
+  it('既定値が 0 でも生成時に通知する', () => {
+    expect(() => generate(false, { type: 'integer', default: 0 })).toThrow(/__proto__.*既定値/);
+  });
+
+  it('追加プロパティを許可しない場合も宣言した整数だけを変換する', async () => {
+    const file = path.join(tmpDir, 'query.ts');
+    fs.writeFileSync(file, generate());
+    const { allSchemas } = await import(file);
+    const query = allSchemas.find((s: { $id: string }) => s.$id === 'listItemsQueryParams');
+    const server = Fastify({ ajv: { customOptions: { removeAdditional: false } } });
+    try {
+      server.addSchema({ ...query, additionalProperties: false });
+      server.get('/', { schema: { querystring: { $ref: query.$id + '#' } } }, async req => req.query);
+      const response = await server.inject('/?__proto__=42');
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toStrictEqual({ ['__proto__']: 42 });
+      expect((await server.inject('/?__proto__=invalid')).statusCode).toBe(400);
+      expect((await server.inject('/?__proto__=42&other=0')).statusCode).toBe(400);
+    } finally {
+      await server.close();
+    }
+  });
+});

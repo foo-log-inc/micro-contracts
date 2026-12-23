@@ -159,13 +159,14 @@ paths:
       responses:
         '204': { description: ok }
 `);
-    const { allSchemas } = await import(path.join(tmpDir, 'contract/m/schemas/index.ts'));
-    const query = allSchemas.find((schema: { $id: string }) => schema.$id.endsWith('QueryParams'));
+    const { Item_listItemsQueryParams: query } = await import(path.join(tmpDir, 'contract/m/schemas/validators.ts'));
     expect(Object.hasOwn(query.properties, '__proto__')).toBe(true);
     expect(query.properties['__proto__'].type).toBe('string');
     const app = await serve({ item: { listItems: async () => undefined } });
     try {
       await app.ready();
+      expect((await app.inject('/items?__proto__=ok')).statusCode).toBe(204);
+      expect((await app.inject('/items?__proto__=x&__proto__=y')).statusCode).toBe(400);
     } finally {
       await app.close();
     }
