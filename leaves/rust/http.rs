@@ -101,17 +101,3 @@ pub fn method(name: &str) -> axum::routing::MethodFilter {
         _ => unreachable!(),
     }
 }
-
-pub fn router<F, Fut>(routes: &[(&str, &str, usize)], dispatch: F) -> axum::Router
-where
-    F: Fn(usize, Value, Request) -> Fut + Clone + Send + Sync + 'static,
-    Fut: std::future::Future<Output = Response> + Send,
-{
-    use axum::{extract::Path, routing::on};
-    routes.iter().fold(axum::Router::new(), |app, &(verb, path, id)| {
-        let call = dispatch.clone();
-        app.route(path, on(method(verb), move |Path(params): Path<serde_json::Map<String, Value>>, req: Request| {
-            call(id, Value::Object(params), req)
-        }))
-    })
-}

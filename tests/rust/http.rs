@@ -34,7 +34,7 @@ fn query_preserves_missing_empty_and_repeated_values() {
 
 #[tokio::test]
 async fn axum_request_response() {
-    let app = suffix::router(&[("post", "/items/{id}:activate", 0)],
+    let app = test_router(true, &[("post", "/items/{id}:activate", 0)],
         |_, path, req| async move {
             assert_eq!(path["id"], "1");
             assert_eq!(http::cookie(&req, "sid"), Some(json!("a=b")));
@@ -79,7 +79,7 @@ async fn overlapping_paths() {
         }
         http::response(StatusCode::OK, Some(json!([index, path])))
     };
-    for app in [http::router(&routes[..4], dispatch), suffix::router(&routes, dispatch)] {
+    for app in [test_router(false, &routes[..4], dispatch), test_router(true, &routes, dispatch)] {
         for (url, expected, protected) in [
             ("/users/me/posts", json!([0, {"tab": "posts"}]), true),
             ("/users/a%2Fb/posts", json!([1, {"id": "a/b"}]), false),
@@ -105,7 +105,7 @@ async fn overlapping_paths() {
 async fn unknown_path_and_wrong_method() {
     let paths = [("get", "/users/{id}/posts", 0), ("post", "/items/{id}:activate", 1)];
     let unexpected = |_, _, _| async { panic!("未登録の操作が実行された") };
-    for app in [http::router(&paths[..1], unexpected), suffix::router(&paths, unexpected)] {
+    for app in [test_router(false, &paths[..1], unexpected), test_router(true, &paths, unexpected)] {
         for (url, status) in [("/unknown", 404), ("/users/u1/posts", 405)] {
             let req = Request::post(url).body(Body::empty()).unwrap();
             let res = app.clone().oneshot(req).await.unwrap();
@@ -115,4 +115,31 @@ async fn unknown_path_and_wrong_method() {
             }
         }
     }
+}
+
+// 経路選択だけを両方のルーターで確かめる。試験中の動的パスはすべて引数が一つ。
+fn test_router<F, Fut>(suffix: bool, routes: &[(&str, &'static str, usize)], call: F) -> axum::Router
+where
+    F: Fn(usize, serde_json::Value, Request) -> Fut + Clone + Send + Sync + 'static,
+    Fut: std::future::Future<Output = axum::response::Response> + Send,
+{
+    let mut app = axum::Router::new();
+    let mut methods = Vec::new();
+    for &(verb, path, index) in routes {
+        let name = path.split_once('{').unwrap().1.split_once('}').unwrap().0;
+        let handler = call.clone();
+        if suffix {
+            let route = axum::routing::on(http::method(verb), move |mut req: Request| {
+                let path = req.extensions_mut().remove::<suffix::Params>().unwrap();
+                handler(index, json!({(name): path.0[0]}), req)
+            });
+            methods.push((path, route));
+        } else {
+            app = app.route(path, axum::routing::on(http::method(verb),
+                move |axum::extract::Path(value): axum::extract::Path<String>, req: Request| {
+                    handler(index, json!({(name): value}), req)
+                }));
+        }
+    }
+    if suffix { suffix::router(methods) } else { app }
 }
