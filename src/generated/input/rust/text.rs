@@ -277,18 +277,6 @@ fn bc_expr_str_ge(a: &str, b: &str) -> bool {
 }
 
 // native-expr library operators (expression-ir.md §3.1; runtime-free, local to this module).
-fn bc_expr_code_point(s: &str) -> Result<i64, BehaviorError> {
-    s.chars()
-        .next()
-        .map(|c| c as i64)
-        .ok_or_else(|| BehaviorError::new("TYPE_MISMATCH", "codePoint: non-empty string expected"))
-}
-fn bc_expr_chars(s: &str) -> Vec<String> {
-    s.chars().map(|c| c.to_string()).collect()
-}
-fn bc_expr_join(a: &[String], sep: &str) -> String {
-    a.join(sep)
-}
 #[rustfmt::skip]
 fn bc_re_0(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
@@ -372,84 +360,40 @@ fn bc_re_7(s: &str) -> Result<bool, BehaviorError> {
 pub fn parseNumber(
     self_: String,
 ) -> Result<T0, BehaviorError> {
-    let cell_n0: RefCell<Vec<String>> = RefCell::new(Default::default());
-    let produced_n0 = std::cell::Cell::new(false);
-    let _ = &produced_n0;
-    let cell_n1: RefCell<Vec<i64>> = RefCell::new(Default::default());
-    let produced_n1 = std::cell::Cell::new(false);
-    let _ = &produced_n1;
-    let cell_n2: RefCell<Vec<i64>> = RefCell::new(Default::default());
-    let produced_n2 = std::cell::Cell::new(false);
-    let _ = &produced_n2;
-    let cell_n3: RefCell<i64> = RefCell::new(Default::default());
-    let produced_n3 = std::cell::Cell::new(false);
-    let _ = &produced_n3;
-    // ── bc#87 real-concurrency stage {"n0", "n1"} — static parallel
-    // orchestration (scoped threads, bound=16); preflight+commit in ascending index order.
-    // ── map 'n0' (pure expression, per-element, into:null, guarded) ──
-    {
-        let ex_0 = bc_re_0(self_.as_str())?;
-        let ex_1: bool = ex_0;
-        let ex_3: bool = if !ex_1 { bc_re_1(self_.as_str())? } else { false };
-        let ov_n0 = bc_expr_chars((if ex_3 { self_.clone() } else { "".to_string() }).as_str());
-        let over_n0 = &ov_n0;
-        for oel_n0 in over_n0.iter() {
-            let ex_4 = bc_re_2(oel_n0.as_str())?;
-            let __keep = !ex_4;
-            if !__keep { continue; }
-            cell_n0.borrow_mut().push(oel_n0.clone());
-        }
-    }
-    produced_n0.set(true);
-    // ── map 'n1' (pure expression, per-element, into:null) ──
-    {
-        let ex_5 = bc_re_0(self_.as_str())?;
-        let ex_6: bool = ex_5;
-        let ex_7 = bc_re_3(self_.as_str())?;
-        let ex_8: bool = ex_7;
-        let ov_n1 = bc_expr_chars((if ex_6 || ex_8 { self_.clone() } else { "".to_string() }).as_str());
-        let over_n1 = &ov_n1;
-        for oel_n1 in over_n1.iter() {
-            let ex_9 = bc_expr_code_point(oel_n1.as_str())?;
-            cell_n1.borrow_mut().push(ex_9);
-        }
-    }
-    produced_n1.set(true);
-    // ── map 'n2' (pure expression, per-element, into:null, parent:n1) ──
-    if produced_n1.get() {
-        {
-            let over_n2 = cell_n1.borrow();
-            for oel_n2 in over_n2.iter() {
-                let ex_16: i64 = if *oel_n2 == 46i64 { -2i64 } else if ((*oel_n2 < 48i64) || (*oel_n2 >= 120i64)) || (*oel_n2 == 88i64) { -1i64 } else if *oel_n2 >= 97i64 { bc_expr_sub_i64(*oel_n2, 87i64)? } else if *oel_n2 >= 65i64 { bc_expr_sub_i64(*oel_n2, 55i64)? } else { bc_expr_sub_i64(*oel_n2, 48i64)? };
-                cell_n2.borrow_mut().push(ex_16);
+    let ex_0 = bc_re_0(self_.as_str())?;
+    let ex_1: bool = ex_0;
+    let mut ex_4: String = "".to_string();
+    let ex_3: bool = if !ex_1 { bc_re_1(self_.as_str())? } else { false };
+    if ex_3 {
+        let mut ex_5 = String::new();
+        for ex_7 in self_.as_str().chars() {
+            ex_5.clear();
+            ex_5.push(ex_7);
+            let ex_6 = bc_re_2(ex_5.as_str())?;
+            if !ex_6 {
+                ex_4 += ex_5.as_str();
             }
         }
-        produced_n2.set(true);
     }
-    // ── expr 'n3' (parent:n2) — pure Expression (no handler) ──
-    if produced_n2.get() {
-        let ex_17 = bc_re_3(self_.as_str())?;
-        let ex_18: bool = ex_17;
-        let ex_19: i64 = if ex_18 { 576460752303423487i64 } else { 922337203685477580i64 };
-        let mut ex_20: i64 = 0i64;
-        for ex_21 in cell_n2.borrow().iter() {
-            let ex_27: i64 = if (ex_20 < 0i64) || (*ex_21 == -1i64) { ex_20 } else if *ex_21 == -2i64 { bc_expr_sub_i64(0i64, ex_20)? } else if (ex_20 > ex_19) || ((ex_20 == ex_19) && (*ex_21 > (if ex_18 { 15i64 } else { 7i64 }))) { -9223372036854775808i64 } else { let ex_23 = bc_expr_mul_i64(ex_20, if ex_18 { 16i64 } else { 10i64 })?; bc_expr_add_i64(ex_23, *ex_21)? };
-            ex_20 = ex_27;
+    let ex_8: String = ex_4;
+    let ex_9 = bc_re_3(self_.as_str())?;
+    let ex_10: bool = ex_9;
+    let mut ex_11: i64 = 0i64;
+    if ex_1 || ex_10 {
+        for ex_32 in self_.as_str().chars() {
+            let ex_12 = i64::from(u32::from(ex_32));
+            let ex_31: i64 = if ex_11 < 0i64 { ex_11 } else if ex_12 == 46i64 { bc_expr_sub_i64(0i64, ex_11)? } else if ((ex_12 < 48i64) || (ex_12 >= 120i64)) || (ex_12 == 88i64) { ex_11 } else { let ex_20: bool = if ex_11 > (if ex_10 { 576460752303423487i64 } else { 922337203685477580i64 }) { true } else { if ex_11 == (if ex_10 { 576460752303423487i64 } else { 922337203685477580i64 }) { let ex_18: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; ex_18 > (if ex_10 { 15i64 } else { 7i64 }) } else { false } }; if ex_20 { -9223372036854775808i64 } else { let ex_21 = bc_expr_mul_i64(ex_11, if ex_10 { 16i64 } else { 10i64 })?; let ex_26: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; bc_expr_add_i64(ex_21, ex_26)? } };
+            ex_11 = ex_31;
         }
-        *cell_n3.borrow_mut() = ex_20;
-        produced_n3.set(true);
     }
-    let ex_28 = bc_re_0(self_.as_str())?;
-    let ex_29: bool = ex_28;
-    let ex_30 = bc_re_3(self_.as_str())?;
-    let ex_31: bool = ex_30;
-    let ex_32 = bc_re_4(self_.as_str())?;
-    let ex_33: bool = ex_32;
-    let ex_34: bool = (*cell_n3.borrow() == -9223372036854775808i64) && (!ex_33);
-    let ex_37: i64 = if *cell_n3.borrow() == -9223372036854775808i64 { 0i64 } else if *cell_n3.borrow() < 0i64 { bc_expr_sub_i64(0i64, *cell_n3.borrow())? } else { *cell_n3.borrow() };
-    let ex_38: i64 = ex_37;
-    let ex_44: Option<i64> = if (ex_29 || ex_31) && (!ex_34) { if ex_34 { Some(0i64) } else if ex_33 { Some(-9223372036854775808i64) } else { let ex_39 = bc_re_5(self_.as_str())?; if ex_39 { let ex_40 = bc_expr_sub_i64(0i64, ex_38)?; Some(ex_40) } else { Some(ex_38) } } } else { Option::<i64>::None };
-    let __out = T0 { decimal: bc_expr_join(cell_n0.take().as_slice(), ""), integer: ex_44 };
+    let ex_33: i64 = ex_11;
+    let ex_34 = bc_re_4(self_.as_str())?;
+    let ex_35: bool = ex_34;
+    let ex_36: bool = (ex_33 == -9223372036854775808i64) && (!ex_35);
+    let ex_39: i64 = if ex_33 == -9223372036854775808i64 { 0i64 } else if ex_33 < 0i64 { bc_expr_sub_i64(0i64, ex_33)? } else { ex_33 };
+    let ex_40: i64 = ex_39;
+    let ex_46: Option<i64> = if (ex_1 || ex_10) && (!ex_36) { if ex_36 { Some(0i64) } else if ex_35 { Some(-9223372036854775808i64) } else { let ex_41 = bc_re_5(self_.as_str())?; if ex_41 { let ex_42 = bc_expr_sub_i64(0i64, ex_40)?; Some(ex_42) } else { Some(ex_40) } } } else { Option::<i64>::None };
+    let __out = T0 { decimal: ex_8.clone(), integer: ex_46 };
     Ok(__out)
 }
 
@@ -490,9 +434,9 @@ pub fn parseBoolean(
 pub fn decoder(
     self_: String,
 ) -> Result<String, BehaviorError> {
-    let ex_46: bool = if self_.as_str() == "application/json" { true } else { bc_re_6(self_.as_str())? };
-    let ex_48: String = if ex_46 { "json".to_string() } else { let ex_47 = bc_re_7(self_.as_str())?; if ex_47 { "text".to_string() } else { "bytes".to_string() } };
-    let __out = ex_48;
+    let ex_48: bool = if self_.as_str() == "application/json" { true } else { bc_re_6(self_.as_str())? };
+    let ex_50: String = if ex_48 { "json".to_string() } else { let ex_49 = bc_re_7(self_.as_str())?; if ex_49 { "text".to_string() } else { "bytes".to_string() } };
+    let __out = ex_50;
     Ok(__out)
 }
 

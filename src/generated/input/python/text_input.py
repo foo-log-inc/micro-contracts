@@ -91,12 +91,6 @@ def _bc_i64(v):
     return v
 
 
-def _bc_code_point(s):
-    if not s:
-        raise BehaviorError("TYPE_MISMATCH", "codePoint: non-empty string expected")
-    return ord(s[0])
-
-
 # reTest patterns (expression-ir.md §2.4), compiled once on first use; an engine rejection is the failure REGEX_LIMIT.
 _bc_re_0_cache = []
 
@@ -199,117 +193,98 @@ _bc_list = list
 
 
 def parse_number(self):
-    t_n0 = None
-    produced_n0 = False
-    t_n1 = None
-    produced_n1 = False
-    t_n2 = None
-    produced_n2 = False
-    t_n3 = None
-    produced_n3 = False
-    # map 'n0' (pure expression)
     x1 = _bc_re_0(self)
-    over_n0 = _bc_list((self if ((not x1) and _bc_re_1(self)) else ""))
-    col_n0 = []
-    for e_n0 in over_n0:
-        if (not (not _bc_re_3(e_n0))):
-            continue
-        col_n0.append(e_n0)
-    t_n0 = col_n0
-    produced_n0 = True
-    # map 'n1' (pure expression)
-    x2 = _bc_re_0(self)
-    x3 = _bc_re_2(self)
-    over_n1 = _bc_list((self if (x2 or x3) else ""))
-    col_n1 = []
-    for e_n1 in over_n1:
-        x4 = _bc_code_point(e_n1)
-        col_n1.append(x4)
-    t_n1 = col_n1
-    produced_n1 = True
-    # map 'n2' (pure expression)
-    if produced_n1:
-        over_n2 = t_n1
-        col_n2 = []
-        for e_n2 in over_n2:
-            if (e_n2 == 46):
-                x11 = -2
+    x2 = ""
+    if ((not x1) and _bc_re_1(self)):
+        for x3 in self:
+            x2 = ((x2 + x3) if (not _bc_re_3(x3)) else x2)
+    x4 = x2
+    x5 = _bc_re_2(self)
+    x6 = 0
+    if (x1 or x5):
+        for x7 in self:
+            x7 = ord(x7)
+            if (x6 < 0):
+                x26 = x6
             else:
-                if (((e_n2 < 48) or (e_n2 >= 120)) or (e_n2 == 88)):
-                    x10 = -1
+                if (x7 == 46):
+                    x8 = _bc_i64(0 - x6)
+                    x25 = x8
                 else:
-                    if (e_n2 >= 97):
-                        x5 = _bc_i64(e_n2 - 87)
-                        x9 = x5
+                    if (((x7 < 48) or (x7 >= 120)) or (x7 == 88)):
+                        x24 = x6
                     else:
-                        if (e_n2 >= 65):
-                            x6 = _bc_i64(e_n2 - 55)
-                            x8 = x6
+                        if (x6 > (576460752303423487 if x5 else 922337203685477580)):
+                            x15 = True
                         else:
-                            x7 = _bc_i64(e_n2 - 48)
-                            x8 = x7
-                        x9 = x8
-                    x10 = x9
-                x11 = x10
-            col_n2.append(x11)
-        t_n2 = col_n2
-        produced_n2 = True
-    # expr 'n3'
-    if produced_n2:
-        x12 = _bc_re_2(self)
-        x13 = (576460752303423487 if x12 else 922337203685477580)
-        x14 = 0
-        for x15 in t_n2:
-            if ((x14 < 0) or (x15 == -1)):
-                x21 = x14
-            else:
-                if (x15 == -2):
-                    x16 = _bc_i64(0 - x14)
-                    x20 = x16
-                else:
-                    if ((x14 > x13) or ((x14 == x13) and (x15 > (15 if x12 else 7)))):
-                        x19 = -9223372036854775808
-                    else:
-                        x17 = _bc_i64(x14 * (16 if x12 else 10))
-                        x18 = _bc_i64(x17 + x15)
-                        x19 = x18
-                    x20 = x19
-                x21 = x20
-            x14 = x21
-        t_n3 = x14
-        produced_n3 = True
-    x22 = _bc_re_0(self)
-    x23 = _bc_re_2(self)
-    x24 = _bc_re_4(self)
-    x25 = ((t_n3 == -9223372036854775808) and (not x24))
-    if (t_n3 == -9223372036854775808):
-        x28 = 0
+                            if (x6 == (576460752303423487 if x5 else 922337203685477580)):
+                                if (x7 >= 97):
+                                    x9 = _bc_i64(x7 - 87)
+                                    x13 = x9
+                                else:
+                                    if (x7 >= 65):
+                                        x10 = _bc_i64(x7 - 55)
+                                        x12 = x10
+                                    else:
+                                        x11 = _bc_i64(x7 - 48)
+                                        x12 = x11
+                                    x13 = x12
+                                x14 = (x13 > (15 if x5 else 7))
+                            else:
+                                x14 = False
+                            x15 = x14
+                        if x15:
+                            x23 = -9223372036854775808
+                        else:
+                            x16 = _bc_i64(x6 * (16 if x5 else 10))
+                            if (x7 >= 97):
+                                x17 = _bc_i64(x7 - 87)
+                                x21 = x17
+                            else:
+                                if (x7 >= 65):
+                                    x18 = _bc_i64(x7 - 55)
+                                    x20 = x18
+                                else:
+                                    x19 = _bc_i64(x7 - 48)
+                                    x20 = x19
+                                x21 = x20
+                            x22 = _bc_i64(x16 + x21)
+                            x23 = x22
+                        x24 = x23
+                    x25 = x24
+                x26 = x25
+            x6 = x26
+    x27 = x6
+    x28 = _bc_re_4(self)
+    x29 = ((x27 == -9223372036854775808) and (not x28))
+    if (x27 == -9223372036854775808):
+        x32 = 0
     else:
-        if (t_n3 < 0):
-            x26 = _bc_i64(0 - t_n3)
-            x27 = x26
+        if (x27 < 0):
+            x30 = _bc_i64(0 - x27)
+            x31 = x30
         else:
-            x27 = t_n3
-        x28 = x27
-    x29 = x28
-    if ((x22 or x23) and (not x25)):
-        if x25:
-            x33 = 0
+            x31 = x27
+        x32 = x31
+    x33 = x32
+    if ((x1 or x5) and (not x29)):
+        if x29:
+            x37 = 0
         else:
-            if x24:
-                x32 = -9223372036854775808
+            if x28:
+                x36 = -9223372036854775808
             else:
                 if _bc_re_5(self):
-                    x30 = _bc_i64(0 - x29)
-                    x31 = x30
+                    x34 = _bc_i64(0 - x33)
+                    x35 = x34
                 else:
-                    x31 = x29
-                x32 = x31
-            x33 = x32
-        x34 = x33
+                    x35 = x33
+                x36 = x35
+            x37 = x36
+        x38 = x37
     else:
-        x34 = None
-    return {"decimal": "".join(t_n0), "integer": x34}
+        x38 = None
+    return {"decimal": x4, "integer": x38}
 
 
 def parse_number_wire(scope):

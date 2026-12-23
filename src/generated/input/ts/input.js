@@ -6,9 +6,8 @@ var Pure$Direct = class {
     const hex = /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
     const floating = !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0)).map((c) => c === 46 ? -2 : c < 48 || c >= 120 || c === 88 ? -1 : c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48);
-    const limit = hex ? 576460752303423487n : 922337203685477580n;
-    const parsed = digits.reduce((a, d) => a < 0 || d === -1 ? a : d === -2 ? 0 - a : a > limit || a === limit && d > (hex ? 15 : 7) ? -9223372036854775808n : a * (hex ? 16 : 10) + d, 0);
+    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
+    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
     const negative = /^\s*-/.test(text);
     const minimum = /^\s*-0*9223372036854775808(\.0*)?\s*$/.test(text);
     const wide = parsed === -9223372036854775808n && !minimum;
@@ -112,9 +111,8 @@ var Pure$Direct2 = class {
     const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
     const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0)).map((c) => c === 46 ? -2 : c < 48 || c >= 120 || c === 88 ? -1 : c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48);
-    const limit = hex ? 576460752303423487n : 922337203685477580n;
-    const parsed = digits.reduce((a, d) => a < 0 || d === -1 ? a : d === -2 ? 0 - a : a > limit || a === limit && d > (hex ? 15 : 7) ? -9223372036854775808n : a * (hex ? 16 : 10) + d, 0);
+    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
+    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
     const negative = /^\s*-/.test(text);
     const minimum = /^\s*-0*9223372036854775808(\.0*)?\s*$/.test(text);
     const wide = parsed === -9223372036854775808n && !minimum;
@@ -150,9 +148,8 @@ var Pure$Direct2 = class {
     const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
     const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0)).map((c) => c === 46 ? -2 : c < 48 || c >= 120 || c === 88 ? -1 : c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48);
-    const limit = hex ? 576460752303423487n : 922337203685477580n;
-    const parsed = digits.reduce((a, d) => a < 0 || d === -1 ? a : d === -2 ? 0 - a : a > limit || a === limit && d > (hex ? 15 : 7) ? -9223372036854775808n : a * (hex ? 16 : 10) + d, 0);
+    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
+    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
     const negative = /^\s*-/.test(text);
     const minimum = /^\s*-0*9223372036854775808(\.0*)?\s*$/.test(text);
     const wide = parsed === -9223372036854775808n && !minimum;

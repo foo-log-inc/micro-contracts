@@ -3,17 +3,16 @@ const hex = {{#unless typed}}numeric && {{/unless}}/^\s*0[xX][0-9a-fA-F]+\s*$/.t
 const floating = {{#unless typed}}numeric && {{/unless}}!integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
 // 小数・指数だけを空白除去後に各言語の数値変換に渡す。
 const decimal = Array.from(floating ? text : "").filter(c => !/\s/.test(c)).join("");
-// 整数・16進の正規表現が許す空白と符号は全て 48 未満または 120 以上で、数字ではない。小数点は -2、数字以外は -1 にする。
-const digits = Array.from(integer || hex ? text : "").map((c): Int => c.codePointAt(0)!)
-  .map((c): Int => c === 46 ? -2 : c < 48 || c >= 120 || c === 88 ? -1 : c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48);
-const limit = hex ? 576460752303423487n : 922337203685477580n;
+// 整数・16進の正規表現が許す空白と符号は全て 48 未満または 120 以上で、数字ではない。
 // 1 回の走査で絶対値を累積する。状態は、0 以上が累積中の絶対値、負が小数点以降（絶対値の符号を反転した値）、
 // i64 の下限が範囲外を表す。小数部がゼロだけの表記も整数にし、小数点以降は桁として数えない。
 // 加算の前に i64 の範囲を判定し、超える時は範囲外にする。
-const parsed = digits.reduce<Int>((a, d) => a < 0 || d === -1 ? a
-  : d === -2 ? 0 - a
-  : a > limit || (a === limit && d > (hex ? 15 : 7)) ? -9223372036854775808n
-  : a * (hex ? 16 : 10) + d, 0);
+const digits = Array.from(integer || hex ? text : "").map((c): Int => c.codePointAt(0)!);
+const parsed = digits
+  .reduce<Int>((a, c) => a < 0 ? a : c === 46 ? 0 - a
+    : c < 48 || c >= 120 || c === 88 ? a
+    : a > (hex ? 576460752303423487n : 922337203685477580n) || (a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7)) ? -9223372036854775808n
+    : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
 const negative = /^\s*-/.test(text);
 // 絶対値が 2^63 になる負の 10 進表記だけが i64 の下限に入る。
 const minimum = /^\s*-0*9223372036854775808(\.0*)?\s*$/.test(text);
