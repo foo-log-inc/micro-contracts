@@ -1,29 +1,69 @@
-{{#*inline "parameter"}}
-            let raw = {{#if (eq in "path")}}path.get({{{json name}}}).cloned(){{else}}http::{{in}}(&req, {{{json name}}}){{/if}};
-            {{#if (and (eq in "query") (eq kind "array") (eq effectiveExplode false))}}
-            let raw = raw.map(http::split_query_array);
-            {{/if}}
-            if let Some(value) = raw {
-                {{target}}["{{in}}"][{{{json name}}}] =
-                    {{#if (and nullable (ne kind "string"))}}
-                    if value == "" { Value::Null } else {
-                        input::coerce("{{kind}}", "{{itemKind}}", true, value, false, Value::Null)
-                    };
-                    {{else}}
-                    input::coerce("{{kind}}", "{{itemKind}}", true, value, false, Value::Null);
-                    {{/if}}
-            {{#if hasDefault}}
-            } else {
-                {{target}}["{{in}}"][{{{json name}}}] =
-                    input::coerce("{{kind}}", "{{itemKind}}", false, Value::Null, true, json!({{{json defaultValue}}}));
-            {{/if}}
+{{#*inline "extract"}}
+    {{#if (includes (forwardedLocations this) "query")}}
+    {{#each this}}
+    {{#if (eq in "query")}}
+    let mut query_{{@index}} = http::QueryValues::default();
+    {{/if}}
+    {{/each}}
+    if let Some(query) = req.uri().query() {
+        for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+            match key.as_ref() {
+                {{#each this}}
+                {{#if (eq in "query")}}
+                {{{json name}}} => query_{{@index}}.push(value),
+                {{/if}}
+                {{/each}}
+                _ => (),
             }
+        }
+    }
+    {{/if}}
+    {{#if (includes (forwardedLocations this) "cookie")}}
+    {{#each this}}
+    {{#if (eq in "cookie")}}
+    let mut cookie_{{@index}} = None;
+    {{/if}}
+    {{/each}}
+    for (key, value) in http::cookies(&req) {
+        match key {
+            {{#each this}}
+            {{#if (eq in "cookie")}}
+            {{{json name}}} if cookie_{{@index}}.is_none() => cookie_{{@index}} = Some(value),
+            {{/if}}
+            {{/each}}
+            _ => (),
+        }
+    }
+    {{/if}}
+{{/inline}}
+{{#*inline "parameter"}}
+    {{#if (and (eq in "path") required (or (eq kind "integer") (eq kind "number")) (ne nullable true) (ne hasDefault true))}}
+    if let Some(text) = path.get({{{json name}}}).and_then(Value::as_str) {
+        {{target}}["path"][{{{json name}}}] = input::coerce_number(text);
+    }
+    {{else}}
+    {{#if (eq in "query")}}
+    let value = query_{{@index}}.convert(input::param_{{n}});
+    {{else}}
+    let value = input::param_{{n}}({{#if (eq in "path")}}path.get({{{json name}}}).and_then(Value::as_str){{else if (eq in "cookie")}}cookie_{{@index}}{{else}}http::header_text(&req, {{{json name}}}).as_deref(){{/if}});
+    {{/if}}
+    if let Some(value) = value {
+        {{target}}["{{in}}"][{{{json name}}}] = value;
+    }
+    {{/if}}
 {{/inline}}
 {{#with (planRoutes routes) as |planned|}}
 use super::{http, input, overlay::{self, Handlers}, validators};
 use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
 use serde_json::{json, Value};
 use std::sync::Arc;
+{{#if @root.overlays}}
+
+// 先行フックが params に注入した値は、引数なしのフックには渡さない。
+#[allow(dead_code)]
+static EMPTY: std::sync::LazyLock<Value> = std::sync::LazyLock::new(||
+    json!({"path": {}, "query": {}, "header": {}, "cookie": {}}));
+{{/if}}
 
 pub fn router(handlers: impl Handlers) -> Router {
     let handlers = Arc::new(handlers);
@@ -66,9 +106,11 @@ async fn operation_{{entry.priority}}(handlers: &impl Handlers, path: Value, req
 {{#each @root.overlays as |handler|}}
 {{#if (eq handler.key key)}}
     {
-        let {{#if handler.parameters}}mut {{/if}}injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+    {{#if handler.parameters}}
+        let mut injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+        {{> extract handler.parameters}}
     {{#each handler.parameters}}
-        {{> parameter target="injected"}}
+        {{> parameter n=(paramIndex this @root) target="injected"}}
     {{/each}}
         overlay::apply_{{@index}}(handlers, op, &injected).await?;
     {{#each handler.parameters}}
@@ -78,22 +120,28 @@ async fn operation_{{entry.priority}}(handlers: &impl Handlers, path: Value, req
         }
         {{/unless}}
     {{/each}}
+    {{else}}
+        overlay::apply_{{@index}}(handlers, op, &EMPTY).await?;
+    {{/if}}
     }
 {{/if}}
 {{/each}}
 {{/each}}
+    {{> extract (remainingParameters entry.route @root.overlays)}}
 {{#each (remainingParameters entry.route @root.overlays)}}
-    {{> parameter target="params"}}
+    {{> parameter n=(paramIndex this @root) target="params"}}
 {{/each}}
 {{#if entry.route.body}}
-    let media = req.headers().get("content-type").and_then(|v| v.to_str().ok())
-        .and_then(|v| v.split(';').next()).map(|v| v.trim().to_ascii_lowercase());
+    let content_type = req.headers().get("content-type").cloned();
     let body = http::json_body(req).await.map_err(|status| status.into_response())?;
+    let media = input::body_media(body.is_some(), content_type.as_ref().and_then(|v| v.to_str().ok())).media;
 {{else}}
     let (body, media): (Option<Value>, Option<String>) = (None, None);
 {{/if}}
+    {{#if (or entry.route.body (length (remainingParameters entry.route @root.overlays)))}}
     validators::validate_request(op, &params, body.as_ref(), media.as_deref())
         .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
+    {{/if}}
     Ok(handlers.service(op, {{{json entry.route.service}}}, {{{json entry.route.serviceMethod}}}, params, body).await)
 }
 {{/each}}

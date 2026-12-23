@@ -16,9 +16,11 @@ pub trait Handlers: Send + Sync + 'static {
 pub async fn apply_{{@index}}(handlers: &impl Handlers, operation: &str, params: &Value)
     -> Result<(), Response>
 {
+    {{#if parameters}}
     use axum::{http::StatusCode, response::IntoResponse};
     super::validators::validate_overlay(operation, {{{json key}}}, params)
         .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
+    {{/if}}
     handlers.overlay_{{identifier name "snake"}}_{{@index}}(operation, params).await
 }
 {{/each}}

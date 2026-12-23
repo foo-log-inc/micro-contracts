@@ -6,19 +6,53 @@ use axum::{
     Json,
 };
 use serde_json::Value;
+use std::borrow::Cow;
 
-pub fn header(req: &Request, name: &str) -> Option<Value> {
+pub fn header_text<'a>(req: &'a Request, name: &str) -> Option<Cow<'a, str>> {
     let raw = req.headers().get(name)?;
-    Some(Value::String(String::from_utf8_lossy(raw.as_bytes()).into_owned()))
+    Some(String::from_utf8_lossy(raw.as_bytes()))
 }
 
-pub fn cookie(req: &Request, name: &str) -> Option<Value> {
+pub fn header(req: &Request, name: &str) -> Option<Value> {
+    header_text(req, name).map(|v| Value::String(v.into_owned()))
+}
+
+pub fn cookies(req: &Request) -> impl Iterator<Item = (&str, &str)> {
     req.headers().get_all(COOKIE).iter()
         .filter_map(|v| v.to_str().ok())
         .flat_map(|v| v.split(';'))
         .filter_map(|pair| pair.trim().split_once('='))
-        .find(|(key, _)| *key == name)
+}
+
+pub fn cookie(req: &Request, name: &str) -> Option<Value> {
+    cookies(req).find(|(key, _)| *key == name)
         .map(|(_, value)| Value::String(value.into()))
+}
+
+// 単一値では Vec の領域を確保せず、同名の値が続いたときだけ順番に保持する。
+#[derive(Default)]
+pub struct QueryValues<'a> {
+    first: Option<Cow<'a, str>>,
+    rest: Vec<Cow<'a, str>>,
+}
+
+impl<'a> QueryValues<'a> {
+    pub fn push(&mut self, value: Cow<'a, str>) {
+        if self.first.is_none() {
+            self.first = Some(value);
+        } else {
+            self.rest.push(value);
+        }
+    }
+
+    pub fn convert(&self, convert: impl FnOnce(Option<&[&str]>) -> Option<Value>) -> Option<Value> {
+        let Some(first) = self.first.as_deref() else { return convert(None) };
+        if self.rest.is_empty() {
+            return convert(Some(&[first]));
+        }
+        let values: Vec<_> = std::iter::once(first).chain(self.rest.iter().map(|v| v.as_ref())).collect();
+        convert(Some(&values))
+    }
 }
 
 pub fn query(req: &Request, name: &str) -> Option<Value> {
