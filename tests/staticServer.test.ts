@@ -31,8 +31,19 @@ describe('静的サーバーの生成', () => {
       'backend.routes': { template: 'custom.hbs' },
     } });
     expect(outputs).toHaveLength(3);
-    for (const output of outputs) expect(output).toMatchObject({ server: 'static', config: { bodyLimit: 1048576 } });
+    for (const output of outputs) expect(output).toMatchObject({ server: 'static', config: { bodyLimit: 1048576, handler: 'typed' } });
     expect(outputs[0].template).toBe('custom.hbs');
+  });
+
+  it('型付きと移行用の設定を区別し、未指定時は既存の設定を保つ', () => {
+    const resolve = (config: Record<string, unknown>) => resolveModuleConfig('m', { openapi: 'api.yaml' }, {
+      outputs: { backend: { preset: 'python', output: 'gen', config } },
+    }).outputs;
+    expect(resolve({})[0].config).not.toHaveProperty('handler');
+    for (const handler of ['typed', 'adapter']) {
+      expect(resolve({ handler }).map(o => o.config.handler)).toEqual([handler, handler, handler]);
+    }
+    expect(() => resolve({ handler: 'unknown' })).toThrow(/config.handler/);
   });
 
   it.each([0, -1, 1.5, '1', null, false])('上限 %j を拒否する', bodyLimit => {
