@@ -465,7 +465,7 @@ pub fn parseNumber(
     let ex_31 = bc_re_4(self_.as_str())?;
     let ex_32: bool = ex_31;
     let ex_33: bool = (*cell_n4.borrow() > 0i64) || ((!ex_32) && (*cell_n4.borrow() == -9223372036854775808i64));
-    let ex_37: Option<i64> = if (ex_28 || ex_30) && (!ex_33) { if ex_33 { Some(0i64) } else if ex_32 { Some(*cell_n4.borrow()) } else { let ex_34 = bc_expr_neg_i64(*cell_n4.borrow())?; Some(ex_34) } } else { Option::<i64>::None };
+    let ex_37: Option<i64> = if (ex_28 || ex_30) && (!ex_33) { if ex_33 { Some(0i64) } else if ex_32 { Some(*cell_n4.borrow()) } else { let ex_34 = bc_expr_sub_i64(0i64, *cell_n4.borrow())?; Some(ex_34) } } else { Option::<i64>::None };
     let __out = T0 { decimal: bc_expr_join(cell_n0.take().as_slice(), ""), integer: ex_37 };
     Ok(__out)
 }

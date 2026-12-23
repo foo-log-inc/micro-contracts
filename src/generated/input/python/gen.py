@@ -343,7 +343,7 @@ def scalar(self):
                         if x32:
                             x36 = t_n4
                         else:
-                            x35 = _bc_i64(-(t_n4))
+                            x35 = _bc_i64(0 - t_n4)
                             x36 = x35
                         x37 = x36
                     x38 = x37
@@ -537,7 +537,7 @@ def coerce(self):
                             if x36:
                                 x42 = x35
                             else:
-                                x41 = _bc_i64(-(x35))
+                                x41 = _bc_i64(0 - x35)
                                 x42 = x41
                             x43 = x42
                         x44 = x43

@@ -16,4 +16,4 @@ const parsed = digits.reduce<Int>((a, d) => a > 0 || d < 0 ? a
 const negative = /^\s*-/.test(text);
 // i64 に入らない整数は変換せず、元の入力を保持する。
 const wide = parsed > 0 || (!negative && parsed === -9223372036854775808n);
-const n = wide ? 0 : negative ? parsed : -parsed;
+const n = wide ? 0 : negative ? parsed : 0 - parsed;

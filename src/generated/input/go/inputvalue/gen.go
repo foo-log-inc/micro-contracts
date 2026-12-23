@@ -649,7 +649,7 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 						if ex_62 {
 							ex_67 = t_n4
 						} else {
-							ex_65, err_66 := bcExpr_negI64(t_n4)
+							ex_65, err_66 := bcExpr_subI64(int64(0), t_n4)
 							if err_66 != nil {
 								return T0{}, err_66
 							}
@@ -975,7 +975,7 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 							if ex_131 {
 								ex_143 = ex_128
 							} else {
-								ex_141, err_142 := bcExpr_negI64(ex_128)
+								ex_141, err_142 := bcExpr_subI64(int64(0), ex_128)
 								if err_142 != nil {
 									return T2{}, err_142
 								}

@@ -585,7 +585,7 @@ func ParseNumber(ctx context.Context, self string) (T0, error) {
 				ex_50 := t_n4
 				ex_54 = &ex_50
 			} else {
-				ex_51, err_52 := bcExpr_negI64(t_n4)
+				ex_51, err_52 := bcExpr_subI64(int64(0), t_n4)
 				if err_52 != nil {
 					return T0{}, err_52
 				}

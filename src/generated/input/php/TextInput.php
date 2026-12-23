@@ -181,7 +181,7 @@ namespace {
                     if ($x33) {
                         $x36 = $t_n4;
                     } else {
-                        $x35 = self::i64(-($t_n4));
+                        $x35 = self::i64(0 - $t_n4);
                         $x36 = $x35;
                     }
                     $x37 = $x36;

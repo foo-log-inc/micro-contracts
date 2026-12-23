@@ -12,7 +12,7 @@ var Pure$Direct = class {
     const parsed = digits.reduce((a, d) => a > 0 || d < 0 ? a : a > limit || a === limit && d <= (hex ? 0 : 8) ? a * (hex ? 16 : 10) - d : 1, 0);
     const negative = /^\s*-/.test(text);
     const wide = parsed > 0 || !negative && parsed === -9223372036854775808n;
-    const n = wide ? 0 : negative ? parsed : -parsed;
+    const n = wide ? 0 : negative ? parsed : 0 - parsed;
     return { integer: (integer || hex) && !wide ? n : null, decimal };
   }
   static parseBoolean(self) {
@@ -117,7 +117,7 @@ var Pure$Direct2 = class {
     const parsed = digits.reduce((a, d) => a > 0 || d < 0 ? a : a > limit || a === limit && d <= (hex ? 0 : 8) ? a * (hex ? 16 : 10) - d : 1, 0);
     const negative = /^\s*-/.test(text);
     const wide = parsed > 0 || !negative && parsed === -9223372036854775808n;
-    const n = wide ? 0 : negative ? parsed : -parsed;
+    const n = wide ? 0 : negative ? parsed : 0 - parsed;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
     const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : (integer || hex) && !wide ? Wire.of(n) : value;
     const whole = Wire.asInt(value);
@@ -154,7 +154,7 @@ var Pure$Direct2 = class {
     const parsed = digits.reduce((a, d) => a > 0 || d < 0 ? a : a > limit || a === limit && d <= (hex ? 0 : 8) ? a * (hex ? 16 : 10) - d : 1, 0);
     const negative = /^\s*-/.test(text);
     const wide = parsed > 0 || !negative && parsed === -9223372036854775808n;
-    const n = wide ? 0 : negative ? parsed : -parsed;
+    const n = wide ? 0 : negative ? parsed : 0 - parsed;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
     const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : (integer || hex) && !wide ? Wire.of(n) : value;
     const whole = Wire.asInt(value);

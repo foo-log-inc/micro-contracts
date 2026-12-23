@@ -257,7 +257,7 @@ namespace {
                                 if ($x48) {
                                     $x52 = $t_n4;
                                 } else {
-                                    $x51 = self::i64(-($t_n4));
+                                    $x51 = self::i64(0 - $t_n4);
                                     $x52 = $x51;
                                 }
                                 $x53 = $x52;
@@ -517,7 +517,7 @@ namespace {
                                     if ($x41) {
                                         $x50 = $x39;
                                     } else {
-                                        $x49 = self::i64(-($x39));
+                                        $x49 = self::i64(0 - $x39);
                                         $x50 = $x49;
                                     }
                                     $x51 = $x50;

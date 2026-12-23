@@ -293,7 +293,7 @@ def parse_number(self):
             if x23:
                 x26 = t_n4
             else:
-                x25 = _bc_i64(-(t_n4))
+                x25 = _bc_i64(0 - t_n4)
                 x26 = x25
             x27 = x26
         x28 = x27
