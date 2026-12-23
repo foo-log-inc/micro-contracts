@@ -288,7 +288,7 @@ fn bc_re_0(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_1(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*[+\\-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -312,7 +312,7 @@ fn bc_re_3(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-0*9223372036854775808(?:\\.0*)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -320,13 +320,21 @@ fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_5(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("\\+json$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
 }
 #[rustfmt::skip]
 fn bc_re_6(s: &str) -> Result<bool, BehaviorError> {
+    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
+    match RE.get_or_init(|| regex::Regex::new("\\+json$").map_err(|e| e.to_string())) {
+        Ok(re) => Ok(re.is_match(s)),
+        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
+    }
+}
+#[rustfmt::skip]
+fn bc_re_7(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
     match RE.get_or_init(|| regex::Regex::new("^text/").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
@@ -372,17 +380,17 @@ pub fn parseNumber(
     let ex_10: bool = ex_9;
     let mut ex_11: i64 = 0i64;
     if ex_1 || ex_10 {
-        for ex_25 in self_.as_str().chars() {
-            let ex_12 = i64::from(u32::from(ex_25));
-            let ex_24: i64 = if ex_11 < 0i64 { ex_11 } else if ex_12 == 46i64 { let ex_13 = bc_expr_neg_i64(ex_11)?; bc_expr_sub_i64(ex_13, 1i64)? } else if ((ex_12 < 48i64) || (ex_12 >= 120i64)) || (ex_12 == 88i64) { ex_11 } else { let ex_15 = bc_expr_mul_i64(ex_11, if ex_10 { 16i64 } else { 10i64 })?; let ex_20: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; bc_expr_add_i64(ex_15, ex_20)? };
-            ex_11 = ex_24;
+        for ex_33 in self_.as_str().chars() {
+            let ex_12 = i64::from(u32::from(ex_33));
+            let ex_32: i64 = if ex_11 < 0i64 { ex_11 } else if ex_12 == 46i64 { bc_expr_sub_i64(0i64, ex_11)? } else if ((ex_12 < 48i64) || (ex_12 >= 120i64)) || (ex_12 == 88i64) { ex_11 } else { let ex_21: bool = if ex_11 > 9007199254740991i64 { if ex_11 > (if ex_10 { 576460752303423487i64 } else { 922337203685477580i64 }) { true } else { if ex_11 == (if ex_10 { 576460752303423487i64 } else { 922337203685477580i64 }) { let ex_18: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; ex_18 > (if ex_10 { 15i64 } else { 7i64 }) } else { false } } } else { false }; if ex_21 { -9223372036854775808i64 } else { let ex_22 = bc_expr_mul_i64(ex_11, if ex_10 { 16i64 } else { 10i64 })?; let ex_27: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; bc_expr_add_i64(ex_22, ex_27)? } };
+            ex_11 = ex_32;
         }
     }
-    let ex_26: i64 = ex_11;
-    let ex_29: i64 = if ex_26 < 0i64 { let ex_27 = bc_expr_neg_i64(ex_26)?; bc_expr_sub_i64(ex_27, 1i64)? } else { ex_26 };
-    let ex_30: i64 = ex_29;
-    let ex_34: Option<i64> = if ex_1 || ex_10 { let ex_31 = bc_re_4(self_.as_str())?; if ex_31 { let ex_32 = bc_expr_neg_i64(ex_30)?; Some(ex_32) } else { Some(ex_30) } } else { Option::<i64>::None };
-    let __out = T0 { decimal: ex_8.clone(), integer: ex_34 };
+    let ex_34: i64 = ex_11;
+    let ex_36: bool = if ex_34 == -9223372036854775808i64 { let ex_35 = bc_re_4(self_.as_str())?; !ex_35 } else { false };
+    let ex_37: bool = ex_36;
+    let ex_45: Option<i64> = if (ex_1 || ex_10) && (!ex_37) { if ex_34 == -9223372036854775808i64 { if ex_37 { Some(0i64) } else { Some(-9223372036854775808i64) } } else { let ex_38 = bc_re_5(self_.as_str())?; if ex_38 { if ex_34 < 0i64 { Some(ex_34) } else { let ex_39 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_39) } } else if ex_34 < 0i64 { let ex_41 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_41) } else { Some(ex_34) } } } else { Option::<i64>::None };
+    let __out = T0 { decimal: ex_8.clone(), integer: ex_45 };
     Ok(__out)
 }
 
@@ -423,9 +431,9 @@ pub fn parseBoolean(
 pub fn decoder(
     self_: String,
 ) -> Result<String, BehaviorError> {
-    let ex_36: bool = if self_.as_str() == "application/json" { true } else { bc_re_5(self_.as_str())? };
-    let ex_38: String = if ex_36 { "json".to_string() } else { let ex_37 = bc_re_6(self_.as_str())?; if ex_37 { "text".to_string() } else { "bytes".to_string() } };
-    let __out = ex_38;
+    let ex_47: bool = if self_.as_str() == "application/json" { true } else { bc_re_6(self_.as_str())? };
+    let ex_49: String = if ex_47 { "json".to_string() } else { let ex_48 = bc_re_7(self_.as_str())?; if ex_48 { "text".to_string() } else { "bytes".to_string() } };
+    let __out = ex_49;
     Ok(__out)
 }
 

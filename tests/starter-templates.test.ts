@@ -172,6 +172,252 @@ paths:
     }
   });
 
+  // @verifies FR-205
+  it.each(['query', 'header', 'cookie'])('fail on a parameter declared by content (in: %s), for the server and the lambda handler', async at => {
+    await expect(generateProject(`
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /items:
+    get:
+      operationId: listItems
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: listItems
+      parameters:
+        - { name: filter, in: ${at}, content: { application/json: { schema: { type: string } } } }
+      responses:
+        '204': { description: ok }
+`)).rejects.toThrow(new RegExp(`GET /items.*'filter' \\(in: ${at}\\).*content.*schema`, 's'));
+    expect(fs.existsSync(path.join(tmpDir, 'server/routes.generated.ts'))).toBe(false);
+    expect(fs.existsSync(path.join(tmpDir, 'server/lambda.generated.ts'))).toBe(false);
+  });
+
+  describe('the range of an integer and an empty path parameter', () => {
+    const rangeSpec = `
+openapi: 3.0.3
+info: { title: Orders, version: 1.0.0 }
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: listOrders
+      parameters:
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: ids, in: query, schema: { type: array, items: { type: integer } } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '204': { description: ok }
+    post:
+      operationId: createOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: createOrder
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } }
+      responses:
+        '201': { description: created, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } }
+  /notes:
+    post:
+      operationId: createNote
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: createNote
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { n: { type: integer } } } } } }
+      responses:
+        '204': { description: ok }
+  /open/{id}:
+    get:
+      operationId: getOpen
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getOpen
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+  /code/{code}:
+    get:
+      operationId: getCode
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getCode
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, minLength: 0 } }
+      responses:
+        '204': { description: ok }
+  /seat/{seat}:
+    get:
+      operationId: getSeat
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getSeat
+      parameters:
+        - { name: seat, in: path, required: true, schema: { type: string, minLength: 3 } }
+      responses:
+        '204': { description: ok }
+  /alloc/{id}:
+    get:
+      operationId: getAlloc
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getAlloc
+      parameters:
+        - { name: id, in: path, required: true, schema: { allOf: [{ $ref: '#/components/schemas/IntId' }], description: id } }
+      responses:
+        '204': { description: ok }
+  /any/{id}:
+    get:
+      operationId: getAnyId
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getAnyId
+      parameters:
+        - { name: id, in: path, required: true, schema: { anyOf: [{ type: integer }, { type: string, format: uuid }] } }
+      responses:
+        '204': { description: ok }
+  /count/{id}:
+    get:
+      operationId: getCount
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getCount
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204': { description: ok }
+components:
+  schemas:
+    Ten: { type: integer }
+    IntId: { type: integer }
+    Order:
+      type: object
+      properties:
+        n: { type: integer }
+        plain: { $ref: '#/components/schemas/Ten' }
+        negated: { not: { $ref: '#/components/schemas/Ten' } }
+        excluded: { not: { type: integer } }
+        either: { oneOf: [{ type: integer }, { type: object }] }
+        narrow: { type: integer, maximum: 100 }
+        conditional: { if: { type: object }, then: { properties: { inner: { type: integer } } } }
+`;
+    const big = '9007199254740992';
+    const rows: Array<[string, string, string, string | undefined, number]> = [
+      ['整数の query が範囲内', 'GET', '/orders?limit=9007199254740991', undefined, 204],
+      ['整数の query が範囲の外', 'GET', `/orders?limit=${big}`, undefined, 400],
+      ['整数の query が範囲の外（丸められる値）', 'GET', '/orders?limit=9007199254740993', undefined, 400],
+      ['整数の query が範囲の外（20 桁）', 'GET', '/orders?limit=100000000000000000000', undefined, 400],
+      ['契約の狭い範囲の内側（上端）', 'GET', '/orders?page=100', undefined, 204],
+      ['契約の狭い範囲の外（上）', 'GET', '/orders?page=101', undefined, 400],
+      ['契約の狭い範囲の外（下）', 'GET', '/orders?page=0', undefined, 400],
+      ['配列の要素が範囲の外', 'GET', `/orders?ids=1&ids=${big}`, undefined, 400],
+      ['本文の整数が範囲内', 'POST', '/orders', '{"n":9007199254740991}', 201],
+      ['本文の整数が範囲の外', 'POST', '/orders', `{"n":${big}}`, 400],
+      ['参照した部品の整数が範囲の外', 'POST', '/orders', `{"plain":${big}}`, 400],
+      ['否定の中の参照は範囲を足さない', 'POST', '/orders', `{"negated":${big}}`, 400],
+      ['否定の中の参照が整数でない', 'POST', '/orders', '{"negated":1.5}', 201],
+      ['否定の中は範囲を足さない', 'POST', '/orders', `{"excluded":${big}}`, 400],
+      ['排他の中は範囲を足さない', 'POST', '/orders', `{"either":${big}}`, 201],
+      ['契約の狭い境界は残す', 'POST', '/orders', '{"narrow":101}', 400],
+      ['契約の狭い境界の内側', 'POST', '/orders', '{"narrow":100}', 201],
+      ['then の中の整数が範囲の外', 'POST', '/orders', `{"conditional":{"inner":${big}}}`, 400],
+      ['then の中の整数が範囲内', 'POST', '/orders', '{"conditional":{"inner":5}}', 201],
+      ['inline の本文の整数が範囲の外', 'POST', '/notes', `{"n":${big}}`, 400],
+      ['inline の本文の整数が範囲内', 'POST', '/notes', '{"n":1}', 204],
+    ];
+    const seen: unknown[] = [];
+    const services = {
+      order: {
+        listOrders: async (input: unknown) => { seen.push(input); },
+        createOrder: async (input: unknown) => { seen.push(input); return { n: 1 }; },
+        createNote: async (input: unknown) => { seen.push(input); },
+        getOpen: async (input: unknown) => { seen.push(input); },
+        getCount: async (input: unknown) => { seen.push(input); },
+        getCode: async (input: unknown) => { seen.push(input); },
+        getAlloc: async (input: unknown) => { seen.push(input); },
+        getAnyId: async (input: unknown) => { seen.push(input); },
+        getSeat: async (input: unknown) => { seen.push(input); },
+      },
+    };
+
+    it('Fastify と Lambda の handler は、範囲の外の整数に同じ判定をする', { timeout: 180_000 }, async () => {
+      await generateProject(rangeSpec);
+      const app = await serve({ order: services.order });
+      const { createHandler } = await import(path.join(tmpDir, 'server/lambda.generated.ts'));
+      const handle = createHandler({ services: { order: services.order } });
+      try {
+        for (const [name, method, url, body, status] of rows) {
+          seen.length = 0;
+          const reply = await app.inject({ method: method as 'GET', url, ...(body !== undefined && { headers: { 'content-type': 'application/json' }, payload: body }) });
+          expect(reply.statusCode, name).toBe(status);
+          const [rawPath, rawQueryString = ''] = url.split('?');
+          const event = await handle({
+            rawPath, rawQueryString, isBase64Encoded: false, requestContext: { http: { method } },
+            headers: body === undefined ? {} : { 'content-type': 'application/json' }, body,
+          });
+          expect(event.statusCode, name).toBe(status);
+          expect(seen, name).toHaveLength(status < 400 ? 2 : 0);
+        }
+      } finally {
+        await app.close();
+      }
+    });
+
+    it('空の必須の path の引数は service に届かず 400 になる（文字列の path の引数）', { timeout: 180_000 }, async () => {
+      await generateProject(rangeSpec);
+      const app = await serve({ order: services.order });
+      const { createHandler } = await import(path.join(tmpDir, 'server/lambda.generated.ts'));
+      const handle = createHandler({ services: { order: services.order } });
+      try {
+        seen.length = 0;
+        expect((await app.inject('/open/')).statusCode).toBe(400);
+        expect((await app.inject('/count/')).statusCode).toBe(400);
+        // 契約が minLength: 0 と書いていても、空は届かない。
+        expect((await app.inject('/code/')).statusCode).toBe(400);
+        expect((await app.inject('/seat/ab')).statusCode).toBe(400);
+        // Lambda の handler は、空の区間を route に一致させない。
+        for (const rawPath of ['/open/', '/count/', '/code/']) {
+          const refused = await handle({ rawPath, rawQueryString: '', isBase64Encoded: false, requestContext: { http: { method: 'GET' } }, headers: {} });
+          expect(refused.statusCode).toBe(404);
+        }
+        expect(seen).toEqual([]);
+        expect((await app.inject('/open/a')).statusCode).toBe(204);
+        expect(seen).toHaveLength(1);
+      } finally {
+        await app.close();
+      }
+    });
+
+    it('整数を allOf・anyOf で指す path の引数は、数のまま service に届く', { timeout: 180_000 }, async () => {
+      await generateProject(rangeSpec);
+      const app = await serve({ order: services.order });
+      const { createHandler } = await import(path.join(tmpDir, 'server/lambda.generated.ts'));
+      const handle = createHandler({ services: { order: services.order } });
+      try {
+        for (const rawPath of ['/alloc/5', '/any/5']) {
+          seen.length = 0;
+          expect((await app.inject(rawPath)).statusCode, rawPath).toBe(204);
+          const event = await handle({ rawPath, rawQueryString: '', isBase64Encoded: false, requestContext: { http: { method: 'GET' } }, headers: {} });
+          expect(event.statusCode, rawPath).toBe(204);
+          // 届いた値の型を見る: 数 5 であり、文字列 '5' ではない。
+          expect(seen.map(input => (input as { id: unknown }).id), rawPath).toEqual([5, 5]);
+        }
+        seen.length = 0;
+        expect((await app.inject('/any/00000000-0000-4000-8000-000000000000')).statusCode).toBe(204);
+        expect((seen[0] as { id: unknown }).id).toBe('00000000-0000-4000-8000-000000000000');
+      } finally {
+        await app.close();
+      }
+    });
+
+    it('応答の schema には範囲を足さず、$ref の本文は範囲を足した schema で検査する', { timeout: 180_000 }, async () => {
+      await generateProject(rangeSpec);
+      const validators = await import(path.join(tmpDir, 'contract/m/schemas/validators.ts'));
+      expect(validators.Order.properties.n).toEqual({ type: 'integer' });
+      expect(validators.Ten).toEqual({ $id: 'Ten', type: 'integer' });
+      const own = validators.Order_createOrderBody;
+      expect(own.$defs['Ten.integer']).toMatchObject({ type: 'integer', minimum: -Number.MAX_SAFE_INTEGER, maximum: Number.MAX_SAFE_INTEGER });
+      expect(own.$defs.Ten).toEqual({ type: 'integer' });
+      expect(validators.Order_getOpenPathParams.properties.id).toEqual({ type: 'string', minLength: 1 });
+      // 契約の境界が狭ければ残る。minLength: 0 は空を許すので 1 に置き換わる。
+      expect(validators.Order_getCodePathParams.properties.code).toEqual({ type: 'string', minLength: 1 });
+      expect(validators.Order_getSeatPathParams.properties.seat).toEqual({ type: 'string', minLength: 3 });
+      expect(validators.Order_listOrdersQueryParams.properties.page).toEqual({ type: 'integer', minimum: 1, maximum: 100 });
+      expect(validators.Order_getCountPathParams.properties.id).toEqual({ type: 'integer', minimum: -Number.MAX_SAFE_INTEGER, maximum: Number.MAX_SAFE_INTEGER });
+    });
+  });
+
   it('are exactly the templates in examples/spec/default/templates', () => {
     // The example project is generated with what init --lambda writes, so the
     // code it type-checks is the code every new project starts from.
@@ -344,6 +590,7 @@ actions:
       }
     });
 
+    // @verifies FR-111
     it('refuse an operation whose overlay handler is not registered', async () => {
       await generateProject(userSpec, { 'auth.overlay.yaml': authOverlay });
       // requireAuth is not registered: the operation must not run without it.
@@ -378,6 +625,7 @@ actions:
       }
     });
 
+    // @verifies FR-108
     it('build the service input from where each parameter is declared, never from a query key of its name', async () => {
       await generateProject(
         userSpec.replace(
@@ -496,6 +744,7 @@ actions:
       expect(typecheck()).toBe('');
     });
 
+    // @verifies FR-110
     it('refuse a request without a required overlay parameter before the overlay runs', async () => {
       await generateProject(userSpec, {
         'session.overlay.yaml': `
@@ -630,6 +879,8 @@ components:
     Problem: { type: object, properties: { title: { type: string } } }
 `;
 
+    // @verifies FR-106
+    // @verifies FR-114
     it('answer with the declared status, the body shaped by the schema declared for it', async () => {
       await generateProject(orderSpec);
       const app = await serve({
@@ -1117,6 +1368,7 @@ components:
       }
     });
 
+    // @verifies FR-118
     it('end the stream at an event the contract does not declare, and close the service', async () => {
       const { app, base } = await listen();
       try {
@@ -1132,6 +1384,7 @@ components:
       }
     });
 
+    // @verifies FR-119
     it('close the service when the client goes away', async () => {
       const { app, base } = await listen();
       try {
@@ -1145,6 +1398,7 @@ components:
       }
     });
 
+    // @verifies FR-117
     it('fail before the first event through the error handler, as a JSON operation does', async () => {
       const { app, base } = await listen();
       try {
@@ -1301,6 +1555,7 @@ components:
         'These routes read multipart/form-data bodies with @fastify/multipart: register it before them');
     });
 
+    // @verifies FR-115
     it('read each field and file into the service input, typed by the schema, a file as its bytes', async () => {
       const { app, base } = await listen();
       try {
@@ -1338,6 +1593,7 @@ components:
       }
     });
 
+    // @verifies FR-116
     it('refuse a file @fastify/multipart cut at its size limit with 413, before the service', async () => {
       const { app, base } = await listen({ throwFileSizeLimit: false, limits: { fileSize: 8 } });
       try {
@@ -1388,6 +1644,7 @@ components:
         expect(calls.map(plain)).toEqual([plain(expectedUpload)]);
       });
 
+      // @verifies FR-115
       it('refuse a form its schema refuses with 400, and a body that is not a form with 415, before the service', async () => {
         const handle = await handler();
         const refused = await handle(await formEvent('/albums/a1/photos', formOf([['caption', 'a cat'], ['photo', 'not a file']])));
@@ -1570,6 +1827,7 @@ actions:
       log = [];
     });
 
+    // @verifies FR-106
     it('route each event to its operation, answering with its success status and the body its schema shapes', { timeout: 180_000 }, async () => {
       const handle = await handler();
 
@@ -1602,6 +1860,7 @@ actions:
       expect(calls).toEqual([{ id: 7, fields: 'name', cart_id: 'c1' }]);
     });
 
+    // @verifies FR-121
     it('answer a path no route has with 404, and another method of a route\'s path with 405 and Allow', async () => {
       const handle = await handler();
       expect(await handle(event('GET', '/nope'))).toEqual({
@@ -1652,6 +1911,7 @@ actions:
       expect(calls).toEqual([]);
     });
 
+    // @verifies FR-122
     it('answer a service\'s error with the status it carries, else 500', async () => {
       const handle = await handler();
       const failure = vi.spyOn(console, 'error').mockImplementation(() => {});

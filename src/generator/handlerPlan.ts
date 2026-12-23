@@ -14,6 +14,10 @@ export interface TypeRef {
     nullable: boolean;
   }[];
   rest?: string;
+  optionalRest?: boolean;
+  element?: TypeRef;
+  inner?: TypeRef;
+  wire?: boolean;
 }
 
 export interface Field {

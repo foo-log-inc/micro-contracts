@@ -354,7 +354,7 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       params: ajv.compile({ $ref: '{{parameterSchemas.path}}#' }),
 {{/if}}
 {{#if requestBody}}
-      body: ajv.compile({ $ref: '{{requestBody.schemaName}}#' }),
+      body: ajv.compile({ $ref: '{{requestBody.validatorName}}#' }),
 {{#unless requestBody.required}}
       optionalBody: true,
 {{/unless}}

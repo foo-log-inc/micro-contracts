@@ -54,10 +54,29 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | 生成先 | 実行環境（試験版） | フレームワークと依存 |
 | --- | --- | --- |
 | TypeScript | Node.js 22.23.5（下限 22.5.0） | Fastify 5.12.8。従来の出力で Ajv と ajv-formats を import する場合は両方を追加 |
-| Go | Go 1.25 | 標準ライブラリと生成したパッケージ |
+| Go | Go 1.27 | 標準ライブラリと生成したパッケージ |
 | Python | Python 3.11.2（下限 3.11） | Starlette 1.11.2（HTTP 10件・競合経路4件合格） |
 | PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
 | Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
+
+Go の生成サーバーは本文の大きさに上限を設けません。上限は前段のプロキシか利用者の middleware で設定してください。例えば `handler := http.MaxBytesHandler(generated.NewHandler(svc, hooks), maxBytes)` とすると、上限を超えたときに 413 を返します。
+
+Go の `Service` と `Hooks` は型付きの引数を受け取ります。省略可能な引数と null を許す引数はそれぞれポインタで表し、両方を許す場合は二重ポインタで区別します。JSON 本文の型を一意に決められない欄（省略と null の両方を許す欄を含む）には `ssotcheck.WireValue` を使います。本文の既定値は補いません。本文全体の型が決まらない場合や複数の媒体を受け付ける場合は、従来どおり `any` で受け取り、JSON の数は `float64` になります。
+
+型付き Handler の JSON 本文で省略と `null` の両方を許す欄には、検査済みの値が汎用の型（Go は `*ssotcheck.WireValue`、Rust は `Option<WireValue>`、TypeScript は `unknown`、Python は `Any`、PHP は `mixed`）で届き、次の版で契約に対応する型に変わる予定です。Python と PHP では型表記が許していても、必須欄の欠落や `null` を許さない欄への `null` は入力検査で 400 になります。
+
+整数の引数・本文の範囲は、生成した検査が言語ごとに次のとおり判定し、範囲外は 400 を返します。
+
+| 生成先 | 整数の範囲 |
+| --- | --- |
+| TypeScript | ±(2^53−1) まで（型は number）。引数も JSON の本文の `integer` も同じ範囲 |
+| Go・Python・PHP・Rust | 引数は 64 bit（−2^63〜2^63−1）まで。query・path・header の `1.0` のような小数点付きの形は、文字から正確に読み、64 bit に入れば受ける。指数の形（`1e3` など）は、±(2^53−1) 以内の整数値だけ受ける |
+| Python・PHP | 本文の `integer` も 64 bit まで。±(2^53−1) の決めは、JSON の解析で浮動小数になる本文の値と指数の形の引数に当たる。型付き本文の `integer` 欄は `1.0` のような表記でも検査後に整数で渡す |
+| Go | 型付き本文の `integer` は符号付き 64 bit。小数点または指数を含む整数表記は ±(2^53−1) まで |
+| 従来の出力（Fastify と Lambda の雛形） | 整数の引数と JSON の本文は TypeScript と同じ ±(2^53−1) まで。空の path の引数（文字列）は 400 |
+| 全言語 | `number` の引数の、64 bit に入らない整数の表記（30 桁など）は、TypeScript だけ数として受け、ほかの言語は 400 を返す |
+
+Go で本文全体を型の無い値（`any`）として受ける操作と、TypeScript では、JSON の数は ±(2^53−1) まで正確です。Go では、`properties` に `type: integer` の欄として書くと 64 bit まで正確です。TypeScript では、`type: integer` の欄の ±(2^53−1) の外は 400 になります。型付きの本文の、型を一意に決められない欄は、Go でも整数を正確に受けます。
 
 ```bash
 # 1. この例の開発依存を追加
@@ -328,6 +347,9 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 | php | Slim | 非対応 |
 
 経路の優先順、本文の上限、前後のフックと運用上の注意は[静的 HTTP サーバー](docs/static-server.md)を参照してください。
+Rust のサービスとフックには、操作ごとの `Input` と `Hook` を渡します。型が未指定の配列要素は `WireValue`、本文で省略と `null` の両方を許す欄は `Option<WireValue>` で表します。
+Rust で小数の最終桁まで正確な読み取りが必要な場合は、serde_json の `float_roundtrip` を有効にしてください。整数表記の値は i64 の範囲内で正確に読み取れます。
+本文の `default` は値を補いません。省略した項目は、Rust では `Option` の `None` として届きます（引数の `default` は従来どおり値が入ります）。
 
 ```yaml
 modules:
@@ -342,7 +364,39 @@ modules:
 
 この例では `gen/user/routes.ts` の `registerRoutes(app, services, handlers)` を呼びます。
 たとえば overlay 名が `session` と `tenant` なら、第3引数に `{ session, tenant }` を渡します。
-各 handler は `(request, reply, params)` を受け取り、応答を返すと後続の処理を終了します。必要な handler が欠けていると経路の登録時に例外になります。
+各 handler は `(req, reply, <overlay の引数>...)` を受け取ります。overlay の引数は宣言順に別々の引数で渡り、型は生成する `Handlers` で確認できます。handler が応答を返すと後続の処理を終了します。必要な handler が欠けていると経路の登録時に例外になります。
+
+Python の Starlette では、フックがある場合は `routes(services, handlers)`、ない場合は `routes(services)` で登録します。本文の上限は前段のサーバーかアプリケーションの middleware で決めます。生成した経路に既定の上限はありません。
+
+次の例では、Starlette のアプリケーション `app` に上限をバイト数 `limit_bytes` で設定します。`Content-Length` の有無にかかわらず、受信した本文の累計が上限を超えると 413 を返します。
+
+```python
+from starlette.exceptions import HTTPException
+
+class BodyLimit:
+    def __init__(self, app, limit):
+        self.app = app
+        self.limit = limit
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        size = 0
+
+        async def limited_receive():
+            nonlocal size
+            message = await receive()
+            if message["type"] == "http.request":
+                size += len(message.get("body", b""))
+                if size > self.limit:
+                    raise HTTPException(status_code=413)
+            return message
+
+        await self.app(scope, limited_receive, send)
+
+app.add_middleware(BodyLimit, limit=limit_bytes)
+```
 
 経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
 `backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。
@@ -353,6 +407,7 @@ modules:
 - OpenAPI 3.0 の `nullable: true` は、`$ref` や `allOf` などの外側に指定した場合も `null` を許可します。
 - 引数の型に文字列を含む場合は文字列を優先し、`integer` と `boolean` など文字列以外の型が複数ある場合は、`null` を除いて先頭の型に変換します。
 - query の配列は `style: form` のカンマ区切り（`explode: false`）と同名パラメーターの繰り返し（`explode: true`）に対応します。`spaceDelimited`、`pipeDelimited`、`deepObject` は未対応です。
+- 有限でない数を 400 とするのは、`integer`・`number` の型を書いた所の決めです。型を書いていない値（serde_json の `arbitrary_precision` を有効にした build で届く 1e400 など）は対象外です。
 
 ### defaults
 

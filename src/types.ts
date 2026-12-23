@@ -87,6 +87,8 @@ export interface ParameterObject {
   style?: string;
   explode?: boolean;
   schema?: SchemaObject | ReferenceObject;
+  /** A parameter declared by media type; generated code does not take one (see `resolveParameter`) */
+  content?: Record<string, MediaTypeObject>;
 }
 
 export interface RequestBodyObject {
@@ -392,6 +394,8 @@ export interface FrontendConfig {
  */
 export type ResolvedOutputConfig = PresetServer & {
   part?: "routes" | "overlay" | "validators";
+  /** 個別テンプレートを含む Rust preset では全出力で従来の入力 API を共有する。 */
+  fullRustInput?: boolean;
   /** Output ID */
   id: string;
   /** Output file/directory path (placeholders expanded) */
@@ -600,6 +604,7 @@ function collectUnknownKeys(value: unknown, spec: KeySpec, trail: string, found:
  * Reject unknown config keys. A mistyped or removed key must fail loudly:
  * silently ignoring it looks like the setting was honored.
  */
+// @implements FR-401
 export function validateConfigKeys(config: unknown): void {
   const unknown: string[] = [];
   collectUnknownKeys(config, CONFIG_KEYS, '', unknown);
@@ -670,9 +675,7 @@ function resolveOutputs(
       if (variant !== undefined && (variant !== "static" || preset !== "rust")) {
         throw new Error(`outputs.${key}.server requires static and a rust preset`);
       }
-      if (Object.hasOwn(settings, 'handler') && preset && settings.handler !== 'typed' && settings.handler !== 'adapter') {
-        throw new Error(`outputs.${key}.config.handler must be typed or adapter`);
-      }
+      // @implements FR-706
       if (Object.hasOwn(settings, 'bodyLimit') && (!variant || !Number.isInteger(settings.bodyLimit) || Number(settings.bodyLimit) < 1)) {
         throw new Error(`outputs.${key}.config.bodyLimit requires server: static and a positive integer`);
       }
@@ -680,15 +683,21 @@ function resolveOutputs(
     checkServer(id, server, config);
     if (preset) {
       if (!Object.hasOwn(extensions, preset) || !output) throw new Error("Invalid preset or output for " + id);
-      for (const part of ["routes", "overlay", "validators"] as const) {
+      const parts = ["routes", "overlay", "validators"] as const;
+      const fullRustInput = preset === "rust" && !server && parts.some(part => {
+        const key = id + "." + part;
+        return moduleOutputs[key]?.template ?? defaultOutputs[key]?.template;
+      });
+      for (const part of parts) {
         const key = id + "." + part;
         const base = { ...defaultConfig, ...moduleOverride };
         const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
         const variant = child.server ?? server;
-        const settings = { ...(variant ? { bodyLimit: 1048576, handler: 'typed', ...config } : base.config), ...child.config };
+        const settings = { ...(variant ? { bodyLimit: 1048576, ...config } : base.config), ...child.config };
         if (child.server !== undefined || child.config) checkServer(key, variant, settings);
         const name = preset === "php" && part === "validators" ? "Validators" : part;
         resolvedOutputs.push({
+          ...(fullRustInput && !variant ? { fullRustInput } : {}),
           id: key, part, template: child.template ?? "",
           output: child.output ? expand(child.output) : output + "/" + name + "." + extensions[preset],
           overwrite: child.overwrite ?? base.overwrite ?? true,
@@ -795,6 +804,7 @@ export function resolveModuleConfig(
   } : null;
 
   // Overlays (shared + module-specific)
+  // @implements FR-213
   const overlays: string[] = [
     ...(defaults.overlays?.shared || []),
     ...(moduleConfig.overlays || []),
@@ -959,6 +969,7 @@ export function extractDependencies(spec: OpenAPISpec): ModuleDependencies {
  * `visit` sees each definition (excluding literal data), with the component that holds it (none for
  * what `root` holds itself), so a check of what is published reads exactly that.
  */
+// @implements FR-302
 export function collectReachableComponents(
   root: unknown,
   spec: OpenAPISpec,
@@ -1057,6 +1068,7 @@ export function parseComponentRef(ref: string): { section: string; name?: string
  * A reference that points elsewhere or at nothing is an error, never skipped:
  * a skipped parameter, body or response silently vanishes from every artifact.
  */
+// @implements FR-210
 export function resolveComponent<T extends object>(
   value: T | ReferenceObject,
   section: string,
@@ -1089,13 +1101,26 @@ export function resolveComponent<T extends object>(
   return current as T;
 }
 
-/** A parameter, with its $ref resolved. */
+/**
+ * A parameter, with its $ref resolved. The one place a parameter is read from
+ * the contract, so a parameter declared by `content` (not by `schema`) is an
+ * error here for every artifact: generated code would pass its text through
+ * undecoded and unchecked.
+ */
+// @implements FR-205
 export function resolveParameter(
   param: ParameterObject | ReferenceObject,
   spec: OpenAPISpec,
   location: string
 ): ParameterObject {
-  return resolveComponent<ParameterObject>(param, 'parameters', spec, location);
+  const resolved = resolveComponent<ParameterObject>(param, 'parameters', spec, location);
+  if (resolved.content !== undefined) {
+    throw new Error(
+      `${location}: parameter '${resolved.name}' (in: ${resolved.in}) declares content, which is not supported. ` +
+      `Declare its type with schema instead.`
+    );
+  }
+  return resolved;
 }
 
 /** How a stream response frames its events: server-sent events, or one JSON value per line. */
@@ -1223,6 +1248,7 @@ function jsonBody(content: Record<string, MediaTypeObject> | undefined): JsonBod
  * A stream body: its events' schema (`x-stream-event`) and the property that
  * names each event's type, both of which a stream cannot be generated without.
  */
+// @implements FR-207
 function streamBody(
   mediaType: string,
   format: StreamFormat,
@@ -1304,6 +1330,7 @@ function formPart(
  * that is not an object of properties, or a property that is neither a field
  * nor a file, is an error: generated code could not carry it.
  */
+// @implements FR-115
 function formBody(
   mediaType: string,
   media: MediaTypeObject,
@@ -1404,6 +1431,7 @@ export function lowestSuccess(codes: string[]): string | undefined {
  * answers with one status and a service returns one value, so this is the one
  * response both are generated for.
  */
+// @implements FR-206
 function selectSuccessResponse(
   responses: Record<string, ResponseObject>,
   spec: OpenAPISpec,
@@ -1438,6 +1466,7 @@ function selectSuccessResponse(
  * request body and success response each artifact is generated for are the
  * same ones.
  */
+// @implements FR-204
 export function resolveOperation(
   spec: OpenAPISpec,
   apiPath: string,

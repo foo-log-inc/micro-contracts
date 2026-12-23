@@ -9,9 +9,10 @@ import type {
   ReferenceObject,
   ParameterObject,
 } from '../types.js';
-import { getRefName } from '../types.js';
+import { getRefName, isReference } from '../types.js';
 import { normalizeOpenApiConstraints, rewriteSubschemas } from './subschemas.js';
 import { commentText, generatedOperations } from './typeGenerator.js';
+import { integerRange, resolveInputSchema, type ComponentRefs } from './integerRange.js';
 
 /**
  * Generate JSON Schema TypeScript file from OpenAPI spec
@@ -40,8 +41,8 @@ export function generateSchemas(spec: OpenAPISpec): string {
   const opSchemas = operationSchemas(spec);
   if (opSchemas.length > 0) {
     lines.push('// Operation parameter, request body and response schemas');
-    for (const { name, schema, registered, query } of opSchemas) {
-      lines.push(generateSchemaExport(name, schema, spec));
+    for (const { name, schema, registered, query, scope, ranged } of opSchemas) {
+      lines.push(ranged ? `export const ${name} = ${jsonLiteral(name, ranged)} as const;` : generateSchemaExport(name, schema, spec, scope));
       if (query && schema.properties && Object.hasOwn(schema.properties, '__proto__')) {
         // Fastify の登録時の複製で __proto__ が設定子として扱われる。公開する定義はそのまま残す。
         const { ['__proto__']: field, ...properties } = schema.properties;
@@ -49,7 +50,7 @@ export function generateSchemas(spec: OpenAPISpec): string {
           throw new Error(`${name}: query の __proto__ は Ajv で必須判定と既定値の適用ができません`);
         }
         const registrationSchema = { ...schema, properties, patternProperties: { '^__proto__$': field } };
-        registration.push(`  ${schemaLiteral(name, registrationSchema, spec)},`);
+        registration.push(`  ${schemaLiteral(name, registrationSchema, spec, scope)},`);
       } else if (registered) registration.push(`  ${name},`);
       lines.push('');
     }
@@ -71,13 +72,44 @@ export function generateSchemas(spec: OpenAPISpec): string {
 function generateSchemaExport(
   name: string,
   schema: SchemaObject | ReferenceObject,
-  spec: OpenAPISpec
+  spec: OpenAPISpec,
+  scope?: RequestScope
 ): string {
-  return `export const ${name} = ${schemaLiteral(name, schema, spec)} as const;`;
+  return `export const ${name} = ${schemaLiteral(name, schema, spec, scope)} as const;`;
 }
 
-function schemaLiteral(name: string, schema: SchemaObject | ReferenceObject, spec: OpenAPISpec): string {
-  const jsonSchema = { $id: name, ...convertSchemaValue(schema, spec) };
+/** What of a request a schema validates: its parameters or its body */
+type RequestScope = 'parameter' | 'body';
+
+/** Shared components as a converted schema names them (`Name#`) */
+function registeredRefs(spec: OpenAPISpec): ComponentRefs {
+  return {
+    parse: ref => ref.endsWith('#') && !ref.startsWith('#')
+      ? { name: ref.slice(0, -1), segment: ref.slice(0, -1).replaceAll('~', '~0').replaceAll('/', '~1'), rest: '' }
+      : undefined,
+    component: name => Object.hasOwn(spec.components?.schemas ?? {}, name)
+      ? convertSchemaValue(spec.components!.schemas![name], spec)
+      : undefined,
+  };
+}
+
+/**
+ * The range of the integers of a request, added to the converted schema. A
+ * schema without an integer to add it to stays as it is. A response's schema
+ * is never given one.
+ */
+function withRange(converted: Record<string, unknown>, spec: OpenAPISpec, scope: RequestScope) {
+  const { resolved, ranged } = resolveInputSchema(registeredRefs(spec), converted, integerRange('ts', scope));
+  return ranged > 0 ? resolved : undefined;
+}
+
+function schemaLiteral(name: string, schema: SchemaObject | ReferenceObject, spec: OpenAPISpec, scope?: RequestScope): string {
+  const converted = convertSchemaValue(schema, spec);
+  return jsonLiteral(name, (scope && withRange(converted, spec, scope)) || converted);
+}
+
+function jsonLiteral(name: string, converted: Record<string, unknown>): string {
+  const jsonSchema = { $id: name, ...converted };
   return JSON.stringify(jsonSchema, null, 2)
     // オブジェクトリテラルでも通常の自前のキーとして保持する。
     .replace(/^( +)"__proto__":/gm, '$1["__proto__"]:')
@@ -130,6 +162,17 @@ function convertSchemaValue(
   return normalizeOpenApiConstraints(result);
 }
 
+interface OperationSchema {
+  name: string;
+  schema: SchemaObject;
+  registered: boolean;
+  query?: boolean;
+  /** For a request's schema: what it validates, which is what takes the range of an integer */
+  scope?: RequestScope;
+  /** For the body a $ref names: the schema with the range, which the body is validated by */
+  ranged?: Record<string, unknown>;
+}
+
 /**
  * The schemas operations need beyond components.schemas:
  *
@@ -148,38 +191,81 @@ function convertSchemaValue(
  * headers schema and, for one with its own `$id`, validates against the
  * registered copy.
  */
-function operationSchemas(spec: OpenAPISpec): Array<{ name: string; schema: SchemaObject; registered: boolean; query?: boolean }> {
-  const schemas: Array<{ name: string; schema: SchemaObject; registered: boolean; query?: boolean }> = [];
+function operationSchemas(spec: OpenAPISpec): OperationSchema[] {
+  const schemas: OperationSchema[] = [];
 
   for (const { resolved, names } of generatedOperations(spec)) {
     for (const [location, name] of Object.entries(names.parameterSchemas)) {
       const params = resolved.parameters.filter(p => p.in === location);
       if (location === 'header') {
-        schemas.push({ name, schema: parametersSchema(params.map(p => ({ ...p, name: p.name.toLowerCase() }))), registered: false });
+        schemas.push({ name, schema: parametersSchema(params.map(p => ({ ...p, name: p.name.toLowerCase() })), spec), registered: false, scope: 'parameter' });
       } else {
-        schemas.push({ name, schema: parametersSchema(params), registered: true, query: location === 'query' });
+        schemas.push({ name, schema: parametersSchema(params, spec, location === 'path'), registered: true, query: location === 'query', scope: 'parameter' });
       }
     }
 
     for (const { name, schema } of names.inline) {
-      schemas.push({ name, schema, registered: true });
+      schemas.push({ name, schema, registered: true, ...(name === names.body && { scope: 'body' as const }) });
     }
+
+    const body = rangedBody(spec, resolved, names);
+    if (body) schemas.push({ name: body.name, schema: {}, registered: true, ranged: body.schema });
   }
 
   return schemas;
 }
 
+/**
+ * A request body a $ref names is validated by the component's schema, which a
+ * response may share. When the body has an integer to give a range, the body
+ * is validated by a schema of its own, with the component carried in it.
+ */
+export function rangedBody(
+  spec: OpenAPISpec,
+  resolved: ReturnType<typeof generatedOperations>[number]['resolved'],
+  names: { base: string; body?: string },
+): { name: string; schema: Record<string, unknown> } | undefined {
+  const body = resolved.body;
+  if (body?.kind !== 'json' || !isReference(body.schema) || names.body === undefined) return undefined;
+  const schema = withRange(convertSchemaValue(body.schema, spec), spec, 'body');
+  return schema && { name: `${names.base}Body`, schema };
+}
+
 /** 各 overlay に渡す引数だけを、通常の route と同じ規則で検証する。 */
 export function overlaySchema(params: ParameterObject[], spec: OpenAPISpec): object {
-  return convertSchemaValue(parametersSchema(params), spec);
+  const converted = convertSchemaValue(parametersSchema(params, spec), spec);
+  return withRange(converted, spec, 'parameter') ?? converted;
 }
 
 /** The object schema the parameters of one request location form. */
-function parametersSchema(params: ParameterObject[]): SchemaObject {
+function parametersSchema(params: ParameterObject[], spec: OpenAPISpec, path = false): SchemaObject {
   const required = params.filter(p => p.required).map(p => p.name);
   return {
     type: 'object',
-    properties: Object.fromEntries(params.map(p => [p.name, p.schema ?? { type: 'string' }])),
+    properties: Object.fromEntries(params.map(p => [p.name, path ? nonEmpty(p.schema ?? { type: 'string' }, spec) : p.schema ?? { type: 'string' }])),
     ...(required.length > 0 ? { required } : {}),
   };
+}
+
+/**
+ * A path parameter that is text must not be empty: the router matches an empty
+ * segment, and the service would be called with ''. A number or a boolean is
+ * not coerced from '' by the validator, so it is left as it is.
+ * The string check comes first: a later one would turn a value the schema coerced to a number back into text.
+ */
+function nonEmpty(schema: SchemaObject | ReferenceObject, spec: OpenAPISpec): SchemaObject | ReferenceObject {
+  if (!isText(schema, spec, 0)) return schema;
+  return !isReference(schema) && [schema.type].flat().includes('string')
+    ? { ...schema, minLength: Math.max(schema.minLength ?? 0, 1) }
+    : { allOf: [{ type: 'string', minLength: 1 }, schema] };
+}
+
+function isText(schema: SchemaObject | ReferenceObject, spec: OpenAPISpec, depth: number): boolean {
+  if (isReference(schema)) {
+    const target = spec.components?.schemas?.[getRefName(schema.$ref)];
+    return target === undefined || depth > 8 || isText(target, spec, depth + 1);
+  }
+  if (schema.enum !== undefined || schema.const !== undefined) return false;
+  const types = [schema.type].flat();
+  return types[0] === undefined || types.includes('string');
 }

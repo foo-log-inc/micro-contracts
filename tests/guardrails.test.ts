@@ -88,6 +88,7 @@ describe('matchWithNegation', () => {
     expect(matchWithNegation(patterns, 'server/src/_shared/overlays/index.ts')).toBe(false);
   });
   
+  // @verifies FR-504
   it('should use last match wins', () => {
     const patterns = [
       '**/*.ts',      // Include all .ts
@@ -221,6 +222,7 @@ describe('verifyAllowlist', () => {
     expect(result.violations).toHaveLength(0);
   });
   
+  // @verifies FR-504
   it('should reject protected files', () => {
     const result = verifyAllowlist(['guardrails.yaml'], config);
     expect(result.valid).toBe(false);
@@ -241,6 +243,7 @@ describe('verifyAllowlist', () => {
     expect(result.violations[0].reason).toBe('not-in-allowlist');
   });
   
+  // @verifies FR-505
   it('lets an approval through a protected path, and names what it let through', () => {
     // `protected` means "requires special approval". Without a way to record one, a pull
     // request touching such a path failed a gate it had no way to satisfy.
@@ -316,13 +319,31 @@ describe('the shipped default allowlist', () => {
 });
 
 describe('loadGuardrailsConfig', () => {
-  it('should return default config when no file exists', () => {
-    const config = loadGuardrailsConfig('/nonexistent/guardrails.yaml');
-    expect(config.allowed).toEqual(DEFAULT_GUARDRAILS.allowed);
-    expect(config.protected).toEqual(DEFAULT_GUARDRAILS.protected);
-    expect(config.generated).toEqual(DEFAULT_GUARDRAILS.generated);
+  it('should return default config when no path is given and no file exists', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guardrails-none-'));
+    const previous = process.cwd();
+    process.chdir(dir);
+    try {
+      const config = loadGuardrailsConfig();
+      expect(config.allowed).toEqual(DEFAULT_GUARDRAILS.allowed);
+      expect(config.protected).toEqual(DEFAULT_GUARDRAILS.protected);
+      expect(config.generated).toEqual(DEFAULT_GUARDRAILS.generated);
+    } finally {
+      process.chdir(previous);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
+  it('should fail when the given path does not exist', () => {
+    expect(() => loadGuardrailsConfig('/nonexistent/guardrails.yaml')).toThrowError(
+      expect.objectContaining({
+        message: 'guardrails.yaml not found: /nonexistent/guardrails.yaml',
+        exitCode: 3,
+      }),
+    );
+  });
+
+  // @verifies FR-508
   describe('a config that no longer protects itself', () => {
     let dir: string;
     beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guardrails-config-')); });
@@ -429,6 +450,7 @@ describe('manifest', () => {
     expect(changedAgain).toBe(false);
   });
   
+  // @verifies FR-501
   it('should detect modified files', async () => {
     // Create files and manifest
     const filePath = path.join(tempDir, 'file.ts');
@@ -449,6 +471,7 @@ describe('manifest', () => {
     expect(result.mismatches[0].reason).toBe('hash-mismatch');
   });
   
+  // @verifies FR-501
   it('should detect missing files', async () => {
     // Create files and manifest
     const filePath = path.join(tempDir, 'file.ts');
@@ -469,6 +492,7 @@ describe('manifest', () => {
     expect(result.mismatches[0].reason).toBe('missing');
   });
   
+  // @verifies FR-501
   it('should detect extra files', async () => {
     // Create files and manifest
     fs.writeFileSync(path.join(tempDir, 'file.ts'), 'content');
@@ -529,6 +553,7 @@ describe('checkUncommittedChanges', () => {
     expect(result.changedFiles).toEqual([]);
   });
 
+  // @verifies FR-502
   it('detects an unstaged edit to a generated file', () => {
     fs.appendFileSync(path.join(repo, 'packages/types.ts'), '// hand edit\n');
 
@@ -538,6 +563,7 @@ describe('checkUncommittedChanges', () => {
     expect(result.changedFiles).toContain('packages/types.ts');
   });
 
+  // @verifies FR-502
   it('detects a staged edit to a generated file', () => {
     // A pre-commit run stages first: comparing the worktree to the index would
     // report nothing here.
@@ -550,6 +576,7 @@ describe('checkUncommittedChanges', () => {
     expect(result.changedFiles).toContain('packages/types.ts');
   });
 
+  // @verifies FR-502
   it('detects an untracked generated file', () => {
     fs.writeFileSync(path.join(repo, 'packages/new.generated.ts'), 'export const x = 1;\n');
 
@@ -620,6 +647,7 @@ describe('gate 3 against a missing generated directory', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
+  // @verifies FR-503
   it('fails drift instead of reading an absent path as unchanged', async () => {
     const results = await runAllChecks({
       only: ['drift'],
@@ -642,6 +670,7 @@ describe('gate 3 against a missing generated directory', () => {
     expect(manifest?.message).toMatch(/Generated directory not found/);
   });
 
+  // @verifies FR-503
   it('does not report success when every check skipped', () => {
     const output = formatCheckResults({
       passed: 0,
@@ -733,6 +762,7 @@ describe('custom command checks', () => {
     fs.rmSync(projectDir, { recursive: true, force: true });
   });
 
+  // @verifies FR-507
   it('fails instead of running a command with an unexpanded {files}', async () => {
     // No project config and no specs under spec/**: the command used to receive
     // the literal "{files}" and could report success having inspected nothing.
@@ -761,6 +791,7 @@ describe('custom command checks', () => {
     }
   });
 
+  // @verifies FR-507
   it('reports a failed command by its exit code, not by counting words in its output', async () => {
     // One problem, reported the way linters do: the word "error" twice.
     fs.writeFileSync(
@@ -869,6 +900,7 @@ describe('getChangedFiles', () => {
     expect(inRepo(() => getChangedFiles({}))).toEqual(['.github/workflow.yml']);
   });
 
+  // @verifies FR-506
   it('fails instead of passing when the base branch is missing from the checkout', () => {
     // A shallow checkout has no origin/main. Reading that as "nothing to compare against,
     // so nothing changed" is the pass that inspected nothing.
@@ -879,6 +911,7 @@ describe('getChangedFiles', () => {
     );
   });
 
+  // @verifies FR-506
   it('fails instead of reporting no changes when git cannot run', () => {
     const notARepo = fs.mkdtempSync(path.join(os.tmpdir(), 'not-a-repo-'));
     const previous = process.cwd();
@@ -1013,6 +1046,7 @@ describe('the approval a pull request carries for its protected paths', () => {
     expect(result.details).toBeUndefined();
   });
 
+  // @verifies FR-505
   it('stays strict in a working copy, whatever an event payload lying around says', async () => {
     // The approval is a fact about a pull request. Outside one there is nothing to read, and
     // no local switch of ours says otherwise.

@@ -1,6 +1,13 @@
 """経路に適用するフックの型。"""
 
+{{#if hooks.length}}
 from typing import Protocol
+{{#if hookTyping}}
+import typing as _bc_typing
+{{/if}}
+{{#each hookImports}}
+from .types.{{module}}.gen import Self as {{name}}
+{{/each}}
 from starlette.requests import Request
 from starlette.responses import Response
 
@@ -8,6 +15,5 @@ from starlette.responses import Response
 class Handlers(Protocol):
 {{#each hooks}}
     async def {{name}}(self, request: Request{{#each fields}}, {{name}}: {{type}}{{/each}}) -> Response | None: ...
-{{else}}
-    pass
 {{/each}}
+{{/if}}

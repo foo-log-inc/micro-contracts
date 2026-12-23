@@ -544,6 +544,7 @@ function generateOperationTypes(spec: OpenAPISpec): string {
  *   - Params + Body: type Input = Params & { data: Body };
  *   - Optional body: type Input = { data?: Body };
  */
+// @implements FR-112
 function generateInputType(
   name: string,
   paramsType: string | undefined,

@@ -2,12 +2,20 @@ import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import { coerce } from '../generated/input/ts/input.js';
 import { paramIndex } from './presetHelpers.js';
 
+// 宣言と生のヘッダーの一致で正規化を省略できるのは、正規化しても変わらない宣言だけ。
+export function canonicalMedia(media: string) {
+  return media.length > 0 && !/[^!-~]|[A-Z;]/.test(media);
+}
+
 // HTTP 層は取得した値を渡す。型・既定値・単複・空文字の扱いは宣言ごとに確定する。
 function declaration(p: ParameterV1, id: number) {
   const array = p.kind === 'array';
   const kind = array ? p.itemKind : p.kind;
   return {
     id, array, location: p.in,
+    headerArray: p.in === 'header' && p.name.toLowerCase() === 'set-cookie',
+    // integer の引数は、小数・指数の形の整数の範囲を入口の変換が判定する。
+    integer: kind === 'integer',
     conversion: kind === 'integer' || kind === 'number' ? 'number' : kind === 'boolean' ? 'boolean' : 'identity',
     split: array && p.in === 'query' && !p.effectiveExplode,
     emptyAsNull: p.nullable && p.kind !== 'string',
@@ -69,7 +77,8 @@ export function tsParameter(p: Declaration, name: string, raw: string) {
     }
     lines.push('}');
   } else {
-    if (p.location !== 'cookie') lines.push(`${branch}if (Array.isArray(${name}) && ${name}.length === 1) ${name} = ${name}[0];`);
+    if (p.location === 'query' || (p.location === 'header' && p.headerArray))
+      lines.push(`${branch}if (Array.isArray(${name}) && ${name}.length === 1) ${name} = ${name}[0];`);
     if (p.conversion !== 'identity') lines.push(`if (typeof ${name} === 'string') ${name} = ${convert}(${name});`);
   }
   return lines.join('\n        ');

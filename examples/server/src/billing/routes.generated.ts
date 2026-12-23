@@ -76,7 +76,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       })) as unknown as types.Billing_getInvoicesParams),
     };
     const output = await billing.getInvoices(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // POST /api/billing/invoices [PUBLISHED]
@@ -96,7 +97,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       data: req.body as types.CreateInvoiceRequest,
     };
     const output = await billing.createInvoice(input);
-    return reply.code(201).send(output);
+    reply.code(201);
+    return output;
   });
 
   // GET /api/billing/invoices/{id} [PUBLISHED]
@@ -116,7 +118,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(req.params as types.Billing_getInvoiceByIdParams),
     };
     const output = await billing.getInvoiceById(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // GET /api/billing/invoices/{id}/events
@@ -161,7 +164,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       data: req.body as types.PayInvoiceRequest,
     };
     const output = await billing.payInvoice(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
 }

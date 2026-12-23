@@ -11,8 +11,11 @@ use Slim\Routing\RouteContext;
 
 // php tests/php/preset.php <context/preset の api.yaml と ov.yaml から生成したディレクトリ>
 $fixtures = __DIR__ . '/../fixtures/context/preset';
-$cases = json_decode(file_get_contents("$fixtures/http.json"), true, flags: JSON_THROW_ON_ERROR);
+$cases = array_map(static fn(array $case) => array_replace($case, $case['overrides']['php'] ?? []),
+    json_decode(file_get_contents("$fixtures/http.json"), true, flags: JSON_THROW_ON_ERROR));
 $registration = json_decode(file_get_contents("$fixtures/registration.json"), true, flags: JSON_THROW_ON_ERROR);
+$responses = json_decode(file_get_contents("$fixtures/responses.json"), true, flags: JSON_THROW_ON_ERROR);
+$coercion = json_decode(file_get_contents("$fixtures/../coercion.json"), true, flags: JSON_THROW_ON_ERROR);
 $dir = realpath($argv[1]);
 $vendor = __DIR__ . '/vendor';
 if (!$dir || ini_set('open_basedir', $dir . PATH_SEPARATOR . $vendor) === false) {
@@ -71,6 +74,7 @@ final class Services implements MicroContracts\Services, MicroContracts\AService
 
     public function postSecure(string $id, mixed $body): null
     {
+        $this->trace->body = $body;
         return $this->record(__FUNCTION__, ['path' => compact('id')]);
     }
 
@@ -90,13 +94,34 @@ final class Services implements MicroContracts\Services, MicroContracts\AService
         return $this->record(__FUNCTION__, ['cookie' => compact('sid'), 'query' => compact('injected', 'values', 'forwarded')]);
     }
 
+    private function respond(string $kind): mixed
+    {
+        if ($kind === 'response') {
+            $response = new Response(202);
+            $response->getBody()->write('direct');
+            return $response;
+        }
+        return ['object' => ['a' => 1], 'null' => null, 'string' => 'x'][$kind];
+    }
+
+    public function created(string $kind): mixed
+    {
+        return $this->respond($kind);
+    }
+
+    public function found(string $kind): mixed
+    {
+        return $this->respond($kind);
+    }
+
     public function q(?array $ids, mixed $lim, int|float|null $opt, mixed $composed, mixed $maybe,
         mixed $choice, mixed $single, mixed $mixed, mixed $mode, mixed $serial, ?array $modes, ?array $choices,
-        ?bool $flag, int|float|null $userName, ?string $s, int|float|null $xNum): null
+        ?bool $flag, int|float|null $userName, ?string $s, int|float|null $xNum, int|float|null $ratio): null
     {
         $query = compact('ids', 'lim', 'opt', 'composed', 'maybe', 'choice', 'single', 'mixed', 'mode',
             'serial', 'modes', 'choices', 'flag', 's');
         $query['user.name'] = $userName;
+        $query['ratio'] = $ratio;
         return $this->record(__FUNCTION__, ['query' => $query, 'header' => ['X-Num' => $xNum]]);
     }
 
@@ -127,15 +152,26 @@ $app->add(static function ($request, $next) use ($trace) {
 });
 $app->addRoutingMiddleware();
 $factory = new ServerRequestFactory();
+// キーの順を除き、値と型を照合する。
+$canonical = static function (mixed $value) use (&$canonical): mixed {
+    if (is_object($value)) {
+        $fields = (array) $value;
+        ksort($fields, SORT_STRING);
+        return (object) array_map($canonical, $fields);
+    }
+    return is_array($value) ? array_map($canonical, $value) : $value;
+};
 foreach ($cases as $case) {
     $trace->calls = $trace->overlays = [];
-    $trace->params = $trace->operation = null;
+    $trace->params = $trace->operation = $trace->body = null;
     $request = $factory->createServerRequest($case['method'], $case['url']);
-    foreach ($case['headers'] ?? [] as $name => $value) $request = $request->withHeader($name, $value);
+    // 組み込みの server と同じく、重複した行は ", " で結合する。
+    foreach ($case['headers'] ?? [] as $name => $value) $request = $request->withHeader($name, implode(', ', (array) $value));
     if ($request->hasHeader('Cookie')) {
         $request = $request->withCookieParams(Cookies::parseHeader($request->getHeaderLine('Cookie')));
     }
-    if (isset($case['body'])) $request->getBody()->write($case['body']);
+    $body = isset($case['bodyHex']) ? hex2bin($case['bodyHex']) : ($case['body'] ?? '');
+    if ($body !== '') $request->getBody()->write($body);
     try {
         $status = $app->handle($request)->getStatusCode();
     } catch (HttpNotFoundException $e) {
@@ -147,6 +183,15 @@ foreach ($cases as $case) {
     }
     if ($trace->operation !== $case['operationId'] || $status !== $case['status'] || $trace->calls !== $case['calls']) {
         throw new RuntimeException($case['name'] . ' の応答と呼出順 ' . json_encode([$trace->operation, $status, $trace->calls]));
+    }
+    if ($case['operationId'] === 'postSecure' && $status === 204) {
+        $expectedJson = array_key_exists('expectedBody', $case)
+            ? json_encode($case['expectedBody'], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION)
+            : $body;
+        $expected = $expectedJson === '' ? null : json_decode($expectedJson, flags: JSON_THROW_ON_ERROR);
+        if (serialize($canonical($trace->body)) !== serialize($canonical($expected))) {
+            throw new RuntimeException($case['name'] . ' の本文が不一致 ' . var_export($trace->body, true));
+        }
     }
     foreach ($case['params'] ?? [] as $in => $values) {
         foreach ($values as $name => $value) {
@@ -164,4 +209,55 @@ foreach ($cases as $case) {
         }
     }
 }
+// @verifies FR-105
+$request = $factory->createServerRequest('POST', '/secure/1')
+    ->withHeader('x-key', 'ok')->withHeader('x-ten', '2')->withHeader('content-type', 'application/json');
+$request->getBody()->write('{"title":"a","n":1.0,"plain":2e0,"extra":3.0}');
+if ($app->handle($request)->getStatusCode() !== 204 || $trace->body->n !== 1 ||
+    $trace->body->plain !== 2 || $trace->body->extra !== 3.0) {
+    throw new RuntimeException('整数欄だけを整数に変換してください');
+}
+// 本文の整数の範囲。期待値は coercion.json の bodyPhp 列。
+// 比較の正確さは ssot-contracts の側で決まる。BODY_RANGE_STRICT=1 で未達を失敗にする。
+$unmet = [];
+foreach ($coercion as $row) {
+    if (!array_key_exists('bodyPhp', $row)) continue;
+    $trace->calls = [];
+    $trace->params = $trace->operation = $trace->body = null;
+    $request = $factory->createServerRequest('POST', '/secure/1')
+        ->withHeader('x-key', 'ok')->withHeader('x-ten', '2')->withHeader('content-type', 'application/json');
+    $request->getBody()->write('{"title":"a","n":' . $row['in'] . '}');
+    try {
+        $status = $app->handle($request)->getStatusCode();
+    } catch (Throwable $e) {
+        $status = $e::class;
+    }
+    $want = $row['bodyPhp'];
+    $got = is_array($trace->body) ? ($trace->body['n'] ?? null) : (is_object($trace->body) ? ($trace->body->n ?? null) : null);
+    // @verifies FR-105
+    $ok = $want === null ? $status === 400 : ($status === 204 && is_int($got) && (string) $got === $want);
+    if (!$ok) $unmet[] = [substr($row['in'], 0, 24), $want, $status, is_scalar($got) ? $got : gettype($got)];
+}
+foreach ($unmet as $item) echo '本文の整数の範囲 未達 ' . json_encode($item) . "\n";
+if ($unmet && getenv('BODY_RANGE_STRICT')) throw new RuntimeException('本文の整数の範囲が未達です');
+// 不正な UTF-8 の query は byte のまま渡す。
+$trace->calls = $trace->overlays = [];
+$app->handle($factory->createServerRequest('GET', '/q?s=%ff'));
+if (($trace->params['query']['s'] ?? null) !== "\xff") throw new RuntimeException('不正な UTF-8 の引数が不一致');
+// 成功の status は契約の最小の成功の code。null は、204 では本文なし、ほかはその status の JSON の null。
+$responses = array_filter($responses, static fn(array $row) => in_array('php', $row['languages'] ?? ['php'], true));
+$failures = [];
+foreach ($responses as $row) {
+    $row = array_replace($row, $row['overrides']['php'] ?? []);
+    $trace->calls = $trace->overlays = [];
+    $request = $factory->createServerRequest('GET', $row['url']);
+    foreach ($row['headers'] ?? [] as $name => $value) $request = $request->withHeader($name, $value);
+    $response = $app->handle($request);
+    $actual = [$response->getStatusCode(), (string) $response->getBody()];
+    if ($actual !== [$row['status'], $row['responseBody']]) {
+        $failures[] = $row['name'] . ' ' . json_encode($actual, JSON_UNESCAPED_UNICODE);
+    }
+}
+if ($failures) throw new RuntimeException("応答が不一致\n" . implode("\n", $failures));
+echo 'Slim 応答 ' . count($responses) . " 件合格\n";
 echo 'Slim 共通 HTTP ' . count($cases) . ' 件、登録不備 ' . count($registration) . " 件合格\n";

@@ -74,7 +74,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       })) as unknown as types.User_getUsersParams),
     };
     const output = await user.getUsers(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // POST /api/users [PUBLISHED]
@@ -94,7 +95,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       data: req.body as types.CreateUserRequest,
     };
     const output = await user.createUser(input);
-    return reply.code(201).send(output);
+    reply.code(201);
+    return output;
   });
 
   // GET /api/users/{id} [PUBLISHED]
@@ -114,7 +116,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(req.params as types.User_getUserByIdParams),
     };
     const output = await user.getUserById(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // PUT /api/users/{id}
@@ -136,7 +139,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       data: req.body as types.UpdateUserRequest,
     };
     const output = await user.updateUser(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // DELETE /api/users/{id}
@@ -155,7 +159,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(req.params as types.User_deleteUserParams),
     };
     await user.deleteUser(input);
-    return reply.code(204).send();
+    reply.code(204);
+    return;
   });
 
   // GET /api/tenant/data
@@ -173,7 +178,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     const input: types.Tenant_getDataInput = {
     };
     const output = await tenant.getData(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // POST /api/tenant/data
@@ -193,7 +199,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       data: req.body as types.CreateTenantDataRequest,
     };
     const output = await tenant.createData(input);
-    return reply.code(201).send(output);
+    reply.code(201);
+    return output;
   });
 
   // GET /api/admin/stats
@@ -211,7 +218,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     const input: types.Admin_getStatsInput = {
     };
     const output = await admin.getStats(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // POST /api/admin/users/{id}/suspend
@@ -233,7 +241,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       data: req.body as types.SuspendUserRequest,
     };
     const output = await admin.suspendUser(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // GET /api/session
@@ -256,7 +265,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(cookieParams as unknown as types.User_getSessionParams),
     };
     const output = await user.getSession(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
   // GET /api/health [PUBLISHED]
@@ -270,7 +280,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     const input: types.Health_checkInput = {
     };
     const output = await health.check(input);
-    return reply.code(200).send(output);
+    reply.code(200);
+    return output;
   });
 
 }

@@ -1,0 +1,12 @@
+# speckeeper の走査の設定。仕様は ssot.config.yaml の Instance にある。
+ssot:
+  root: .
+sources:
+  - type: annotation
+    relation: implements
+    paths: [src/**/*.ts, templates/**/*.hbs]
+    exclude: ['**/*.test.ts', 'src/generated/**']
+  - type: annotation
+    relation: verifiedBy
+    paths: [tests/**/*.ts, tests/**/*.mjs, tests/**/*.go, tests/**/*.py, tests/**/*.php, tests/**/*.rs]
+    exclude: ['**/target/**', '**/vendor/**', '**/node_modules/**']

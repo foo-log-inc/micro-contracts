@@ -25,6 +25,7 @@ hyper-util = { version = "0.1", features = ["tokio"] }
 
 [features]
 generated = []
+handler-shapes = []
 suffix = ["generated"]
 preset = []
 static-server = ["tokio/net"]
@@ -43,3 +44,13 @@ required-features = ["preset"]
 name = "static_server"
 path = "static.rs"
 required-features = ["static-server"]
+
+[[test]]
+name = "body_shapes"
+path = "body_shapes.rs"
+required-features = ["static-server"]
+
+[[test]]
+name = "handler_shapes"
+path = "handler_shapes.rs"
+required-features = ["handler-shapes"]

@@ -120,6 +120,7 @@ impl ServiceExample0 for App {
         self.success("inputValues", p)
     }
     async fn submit_7(&self, _: Call<'_>, input: Input7) -> http::Result<Response> {
+        assert_eq!(input.cookie_sid, input.provided.session);
         let r = self.success("submit", json!({}))?;
         self.0.lock().unwrap()["receivedN"] = json!(input.body.n);
         self.0.lock().unwrap()["provided"] =
@@ -141,14 +142,14 @@ impl Handlers for App {
         &self,
         _: Call<'_>,
         _: Hook7_1,
-        sid: &String,
+        sid: &str,
     ) -> http::Result<std::result::Result<String, Response>> {
         self.record("tenant");
         self.0.lock().unwrap()["sid"] = json!(sid);
-        match sid.as_str() {
+        match sid {
             "stop" => Ok(Err(http::status(StatusCode::FORBIDDEN))),
             "before" => Err("before".into()),
-            _ => Ok(Ok(sid.clone())),
+            _ => Ok(Ok(sid.to_owned())),
         }
     }
     async fn after_tenant_7_1(
@@ -336,6 +337,8 @@ async fn run_with_limit<const LIMIT: usize>(case: Value) {
 }
 
 #[tokio::test]
+// @verifies FR-101, FR-103, FR-104
+// @verifies FR-702, FR-703
 async fn static_server() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../fixtures/static-server/http.json")).unwrap();
@@ -354,6 +357,7 @@ async fn static_server() {
 
 // 型付きメソッドには検査を通った引数だけを渡す。
 #[tokio::test]
+// @verifies FR-102
 async fn invalid_integer_does_not_call_handler() {
     run(json!({
         "id": "invalid-integer",
@@ -369,6 +373,7 @@ async fn invalid_integer_does_not_call_handler() {
 
 // 期待値は JSON 数値を経由させず、符号付き十進文字列から直接読む。
 #[tokio::test]
+// @verifies FR-105
 async fn typed_integer_boundaries() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../fixtures/context/coercion.json")).unwrap();
@@ -396,6 +401,7 @@ async fn typed_integer_boundaries() {
 }
 
 #[tokio::test]
+// @verifies FR-105
 async fn typed_body_integer_boundaries() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../fixtures/context/coercion.json")).unwrap();
@@ -450,10 +456,43 @@ async fn signed_integer_with_padding() {
 }
 
 #[tokio::test]
+async fn body_media_before_json() {
+    for (media, body, status) in [
+        (None, "{", 400),
+        (Some(""), "{", 400),
+        (Some("text/plain"), "", 400),
+        (Some("text/plain"), "{", 415),
+        (Some("application/example+json"), "{}", 415),
+        (Some("invalid"), "{}", 415),
+        (Some(";"), "{}", 415),
+        (Some("application/json"), "{", 400),
+        (Some("text/plain"), "01234567890123456", 413),
+    ] {
+        let mut headers = json!({"Cookie":"sid=one"});
+        if let Some(value) = media { headers["Content-Type"] = json!(value); }
+        run(json!({"id":"本文の種類", "method":"POST", "url":"/submit", "body":body,
+            "headers":headers, "expect":{"status":status, "headers":{}, "hasBody":false,
+            "calls":["session","tenant","tenant:after","session:after"]}})).await;
+    }
+}
+
+#[tokio::test]
 async fn typed_body_uses_last_member() {
+    // arbitrary_precision では範囲外の数も解析でき、同名の後続欄で上書きできる。
+    let arbitrary_precision = serde_json::from_str::<serde_json::Number>("1e999").is_ok();
     for (body, valid) in [
         (r#"{"n":false,"n":1.0,"x":true}"#, true),
+        (r#"{"n":[{"a":1}],"n":1}"#, true),
+        (r#"{"n":{"a":[1]},"n":1}"#, true),
+        (r#"{"n":"x","n":1}"#, true),
         (r#"{"n":1,"n":false}"#, false),
+        (r#"{"n":1,"n":[]}"#, false),
+        (r#"{"n":1e999,"n":1}"#, arbitrary_precision),
+        (r#"{"n":[1e999],"n":1}"#, arbitrary_precision),
+        (r#"{"n":{"x":1e999},"n":1}"#, arbitrary_precision),
+        (r#"{"n":[1,],"n":1}"#, false),
+        (r#"{"n":1e999}"#, false),
+        (r#"{"n":1,"x":1e999}"#, false),
         (r#"{"n":null}"#, false),
         (r#"{"n":1}{}"#, false),
     ] {

@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import Handlebars from 'handlebars';
 import { presetHelpers } from './presetHelpers.js';
-import { overlaySchema } from './schemaGenerator.js';
+import { overlaySchema, rangedBody } from './schemaGenerator.js';
 import type { OpenAPISpec, ParameterObject, ScreenEventDefinition, InlineEventDefinition, StreamFormat } from '../types.js';
 import { operationKey, overlayTypeName } from './overlayProcessor.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
@@ -182,9 +182,10 @@ interface RouteContext {
    * headers in lower case and is not registered: a route gives it inline.
    */
   parameterSchemas: { path?: string; query?: string; header?: string; cookie?: string };
-  /** A JSON request body: its schema, which is also its type */
+  /** A JSON request body: its schema, which is also its type, and the schema it is validated by (its own when the range of an integer is added) */
   requestBody?: {
     schemaName: string;
+    validatorName: string;
     required: boolean;
   };
   /**
@@ -523,6 +524,7 @@ function toFastifyPath(apiPath: string): { path: string; aliases?: Array<{ name:
 }
 
 /** The path of a request, as the text of a template literal: each parameter one encoded segment, read from `object` */
+// @implements FR-120
 function toUrlPattern(apiPath: string, object: string): string {
   return apiPath.split('/').map(segment => {
     const parts = pathParts(segment);
@@ -616,7 +618,7 @@ function extractRoutes(
           files: resolved.body.files.map(({ name, many }) => ({ name, many })),
         };
       } else {
-        requestBody = { schemaName: typeNames.body, required };
+        requestBody = { schemaName: typeNames.body, validatorName: rangedBody(spec, resolved, typeNames)?.name ?? typeNames.body, required };
       }
     }
 
@@ -746,6 +748,7 @@ Handlebars.registerHelper('values', (obj) => Object.values(obj || {}));
 
 // String helpers
 // Text from the spec inside a generated comment: {{comment summary}}
+// @implements FR-802
 Handlebars.registerHelper('comment', (str) => (typeof str === 'string' ? commentText(str) : str));
 // A value from the spec as a TypeScript literal, quotes included: fastify.get({{literal path}}, ...)
 Handlebars.registerHelper('literal', (value) => literalType(value));

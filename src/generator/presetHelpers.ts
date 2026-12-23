@@ -1,3 +1,4 @@
+import type { Field, HandlerPlan } from './handlerPlan.js';
 import { phpPreset } from './phpPreset.js';
 import { goDirect } from "./goDirect.js";
 import { rustPlan } from "./rustPlan.js";
@@ -64,13 +65,14 @@ export function presetHelpers(reserved: readonly string[]) {
     planRoutes,
     rustPlan: (context: ContextV1) => rustPlan(context, reserved, paramIndex, remainingParameters),
     paramIndex,
+    // @implements FR-106
     successStatus: (responses: RouteV1["responses"]) => lowestSuccess(responses.map(r => r.status)) ?? "200",
     identifier: (name: string, style: 'camel' | 'pascal' | 'snake') => identifier(name, style, reserved),
     remainingParameters,
     hasPathParameter: (fields: ParameterV1[]) => fields.some(p => p.in === 'path'),
     forwardedLocations: (fields: ParameterV1[]) => [...new Set(fields.map(p => p.in).filter(loc => loc !== 'header'))],
     tsPlan: (context: TsContext) => tsPlan(context, reserved),
-    tsHooks: (context: ParameterContext) => context.overlays.map(h => ({
+    tsHooks: (context: ParameterContext & { handlerPlan: HandlerPlan }) => context.handlerPlan.hooks.map(h => ({
       ...h, fields: tsFields(context, reserved, h.parameters),
     })),
     tsRead: (field: { p: ParameterV1; id: number; local: string; raw?: string }, path: Parameters<typeof tsRaw>[1], context: TsContext) =>
@@ -88,10 +90,11 @@ export function presetHelpers(reserved: readonly string[]) {
   };
 }
 
-type TsCheck = { emit(value: string, invalid: string): string };
+type TsCheck = { emit(value: string, invalid: string, knownType?: string): string };
 const invalid = "throw Object.assign(new Error('Invalid input'), { statusCode: 400 });";
 
 type TsContext = ParameterContext & {
+  handlerPlan: HandlerPlan;
   convert(id: number, name: string, raw: string): string;
   requests: { op: string; bodies: (TsCheck & { media: string })[] }[];
   fieldChecks: TsCheck[];
@@ -103,31 +106,32 @@ function tsRaw(p: ParameterV1, path: { aliases?: { name: string; alias: string }
     : p.in === 'header' ? p.name.toLowerCase() : p.name;
   const from = p.in === 'header' ? 'req.headers'
     : p.in === 'path' ? '(req.params as Record<string, string>)' : '(req.query as Record<string, unknown>)';
-  return from + (isTsIdentifier(name) ? '.' + name : '[' + JSON.stringify(name) + ']');
+  const read = from + (isTsIdentifier(name) ? '.' + name : '[' + JSON.stringify(name) + ']');
+  // Fastify は空の区間にも path の引数を一致させる。空は未指定として、必須の検査で 400 にする。
+  // 数値・真偽値・配列は変換後の型の検査で 400 になる。
+  return p.in === 'path' && !['integer', 'number', 'boolean', 'array'].includes(p.kind) ? read + ' || undefined' : read;
 }
 
-function tsFields(context: ParameterContext, reserved: readonly string[], parameters: ParameterV1[], used = new Set<string>()) {
+function tsFields(context: ParameterContext, reserved: readonly string[], parameters: Field[], used = new Set<string>()) {
   const blocked = [...reserved, 'req', 'reply', 'body', 'media', 'contentType', 'separator', 'services', 'handlers', 'input', 'http', 'result', 'converted', 'item', 'Object', 'Number', 'Array', 'Error', 'undefined', 'eval', 'arguments'];
-  return parameters.map(p => {
+  return parameters.map(({ parameter: p, type: ref, nullable, optional }) => {
     const id = paramIndex(p, context);
     const base = isTsIdentifier(p.name) && !blocked.includes(p.name) ? p.name : identifier(p.name, 'camel', blocked);
     let local = base;
     if (/^(?:slot\d+$|routes_|field\d+_|body\d+_)/.test(local)) local = '_' + local;
     while (used.has(local) || blocked.includes(local)) local += '_';
     used.add(local);
-    const kind = p.kind === 'array' ? p.itemKind : p.kind;
-    const scalar = kind === 'integer' || kind === 'number' ? 'number'
-      : kind === 'boolean' || kind === 'string' ? kind : 'unknown';
-    const type = (p.kind === 'array' ? 'Array<' + scalar + '>' : scalar)
-      + (p.nullable ? ' | null' : '') + (p.required || p.hasDefault ? '' : ' | undefined');
+    const type = ref.name + (nullable ? ' | null' : '') + (optional ? ' | undefined' : '');
     return { p, id, local, type };
   });
 }
 
 function tsPlan(context: TsContext, reserved: readonly string[]) {
   const requests = new Map(context.requests.map(r => [r.op, r]));
-  function fields(parameters: ParameterV1[], used: Set<string>) {
+  let usesInput = false;
+  function fields(parameters: Field[], used: Set<string>) {
     const group = tsFields(context, reserved, parameters, used);
+    usesInput ||= group.some(({p}) => ['integer', 'number', 'boolean'].includes(p.kind === 'array' ? p.itemKind : p.kind));
     // hook ごとにヘッダーが変わり得るため、同じ段の最初の cookie でだけまとめて読む。
     const cookies = group.filter(f => f.p.in === 'cookie');
     const batch = cookies.length > 1 ? cookies.map(f => ({
@@ -136,30 +140,36 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
     return group.map(field => ({
       ...field, cookies: field === cookies[0] ? batch : undefined,
       raw: batch && field.p.in === 'cookie' ? 'routes_cookie_' + field.local : undefined,
-      check: context.fieldChecks[field.id].emit(field.local, invalid)
+      // path と通常の header は Fastify が文字列で渡す。set-cookie は配列にもなる。
+      check: context.fieldChecks[field.id].emit(field.local, invalid,
+        field.p.kind === 'string' && !field.p.hasDefault && (field.p.in === 'path' ||
+          (field.p.in === 'header' && field.p.name.toLowerCase() !== 'set-cookie')) ? 'string' : undefined)
         .replaceAll('\n', field.p.required ? '\n        ' : '\n          '),
     }));
   }
-  const hooks = context.overlays;
+  const { hooks, operations } = context.handlerPlan;
+  const byOperation = new Map(operations.map(op => [op.route.operationId, op]));
   const byKey = new Map(hooks.map(h => [h.key, h]));
   const groups = new Map<string, { method: string; signature: string }[]>();
   const routes = planRoutes(context.routes).map(({ route }) => {
     const used = new Set<string>();
-    const args = fields(remainingParameters(route, context.overlays), used);
-    const injected = new Map<string, typeof args[number]>();
+    const op = byOperation.get(route.operationId)!;
+    const injected = new Map<ParameterV1, ReturnType<typeof fields>[number]>();
     const overlays = route.overlays.map(key => {
       const hook = byKey.get(key)!;
       const params = fields(hook.parameters, used);
-      for (const field of params) if (field.p.in !== 'header') injected.set(field.p.in + ':' + field.p.name, field);
+      for (const field of params) if (field.p.in !== 'header') injected.set(field.p, field);
       return { ...hook, fields: params };
     });
-    const forwarded = [...injected.values()];
+    const args = fields(op.parameters.filter(f => !injected.has(f.parameter)), used);
+    const forwarded = op.parameters.flatMap(f => injected.get(f.parameter) ?? []);
     const all = [...args, ...forwarded];
     const signature = all.map(f => f.local + ': ' + f.type);
     const values = all.map(f => f.p.in === 'path' && !f.p.nullable && f.p.kind !== 'array' ? f.local : f.local + ' as ' + f.type);
-    if (route.body) {
-      signature.push('body: unknown');
-      values.push('body');
+    if (op.body) {
+      const type = op.body.name + (route.body!.required ? '' : ' | undefined');
+      signature.push('body: ' + type);
+      values.push('body as ' + type);
     }
     const methods = groups.get(route.service) ?? [];
     methods.push({ method: route.serviceMethod, signature: signature.join(', ') });
@@ -167,7 +177,11 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
     const bodies = requests.get(route.operationId)!.bodies.map(b => ({
       media: b.media, check: b.emit('body', invalid).replaceAll('\n', '\n          '),
     }));
-    return { route, args, overlays, forwarded, values: values.join(', '), bodies };
+    const exactTest = bodies.map(b => 'media !== ' + JSON.stringify(b.media)).join(' && ');
+    // 本文のある経路は Fastify の parser より前に引数を確定する。
+    const early = route.body ? args : [];
+    return { route, args: route.body ? [] : args, early, overlays, forwarded: route.body ? all : forwarded,
+      onRequest: route.body || overlays.length, values: values.join(', '), bodies, exactTest, multiple: bodies.length > 1 };
   });
-  return { hooks, routes, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
+  return { hooks, routes, usesInput, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
 }

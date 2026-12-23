@@ -11,7 +11,7 @@ behaviors:
       @behavior static parseNumber(self: Self): { integer: Int | null; decimal: string } {
         const text = self;
         {{> numeric}}
-        return { integer: integer || hex ? ({{> signed}}) : null, decimal: decimal };
+        return { integer: (integer || hex) && !wide ? ({{> signed}}) : null, decimal: decimal };
       }
   parseBoolean:
     kind: operation

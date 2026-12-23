@@ -176,6 +176,26 @@ function parseListOption(value?: string | string[]): string[] | null {
 }
 
 /**
+ * A template written before `requestBody.validatorName` validates a body by its
+ * type's schema, which carries no range of an integer. The generation goes on:
+ * only that range is not checked, until the template names the validator.
+ */
+function warnOutdatedBodyValidator(
+  templatePath: string,
+  routes: ReadonlyArray<{ requestBody?: { schemaName: string; validatorName: string } }>,
+  outputId: string,
+): void {
+  if (!routes.some(r => r.requestBody && r.requestBody.validatorName !== r.requestBody.schemaName)) return;
+  const text = fs.readFileSync(templatePath, 'utf8');
+  if (!text.includes("{{requestBody.schemaName}}#'") || text.includes('requestBody.validatorName')) return;
+  console.warn(
+    `Warning: output '${outputId}': template ${templatePath} validates a request body by requestBody.schemaName; ` +
+    `replace \`{ $ref: '{{requestBody.schemaName}}#' }\` with \`{ $ref: '{{requestBody.validatorName}}#' }\`, ` +
+    `or the range of an integer in the body is not checked.`
+  );
+}
+
+/**
  * Generate all files from config
  */
 export async function generate(
@@ -388,6 +408,7 @@ function someOperation(spec: OpenAPISpec, test: (resolved: ResolvedOperation) =>
  * document among them names this module's spec as its source: several modules
  * may share a directory, and a person may keep files of their own there.
  */
+// @implements FR-303
 function removePublishedContract(config: ResolvedModuleConfig): void {
   const dir = config.contractPublicOutput;
   const document = path.join(dir, 'docs', 'openapi.generated.yaml');
@@ -534,6 +555,7 @@ ${publicOnly ? '# Filtered for public endpoints only\n' : ''}
 /**
  * Generate using flexible outputs configuration
  */
+// @implements FR-402
 async function generateFromOutputs(
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
@@ -625,7 +647,9 @@ async function generateFromOutputs(
 
     // Failures propagate: a template that cannot be found, parsed or rendered
     // leaves the previous generated file in place, so the run must not succeed.
-    const content = renderTemplate(path.resolve(options.inputDir ?? process.cwd(), output.template), extendedContext, `output '${output.id}'`, output.output);
+    const templatePath = path.resolve(options.inputDir ?? process.cwd(), output.template);
+    warnOutdatedBodyValidator(templatePath, templateContext.routes, output.id);
+    const content = renderTemplate(templatePath, extendedContext, `output '${output.id}'`, output.output);
 
     // Write output file (only if content changed)
     writeAndLog(options, output.output, content);
@@ -712,6 +736,7 @@ ${Array.from(depsByModule.keys()).map(m => `export * from './${m}.js';`).join('\
  * published contract would hand over every type it has, which is not what
  * declaring `{module}.{service}.{method}` asks for.
  */
+// @implements FR-304
 function declaredDependencyTypes(
   sourceModule: string,
   targetModule: string,

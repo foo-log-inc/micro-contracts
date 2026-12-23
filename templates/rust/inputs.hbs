@@ -1,4 +1,4 @@
-{{#*inline "convert"}}{{#if (eq input.conversion "identity")}}Value::from(raw){{else}}input::coerce_{{input.conversion}}(raw){{/if}}{{/inline}}
+{{#*inline "convert"}}{{#if (eq input.conversion "identity")}}Value::from(raw){{else}}input::coerce_{{#if input.integer}}integer{{else}}{{input.conversion}}{{/if}}(raw){{/if}}{{/inline}}
 {{#*inline "field"}}
     {{#if (and (and directPath (ne suffix true)) (and native (eq raw "String")))}}
     {{#if check}}
@@ -8,12 +8,12 @@
     let {{local}} = path;
     {{else}}
     {{#if (eq in "header")}}
-    {{#if input.array}}
-    let raw = http::header_text(&req, {{{json name}}});
-    {{else}}
+    {{#if (and @root.staticPlan (ne input.array true))}}
     let mut headers = req.headers().get_all({{{json name}}}).iter();
     let raw = headers.next().map(|h| String::from_utf8_lossy(h.as_bytes()));
     if headers.next().is_some() { return invalid(); }
+    {{else}}
+    let raw = http::header_text(&req, {{{json name}}});
     {{/if}}
     {{else if (eq in "query")}}
     {{#unless input.array}}
@@ -67,6 +67,12 @@
             let Some(values) = items.into_iter().map(integer).collect::<Option<Vec<_>>>() else { return invalid(); };
             values
         }
+        {{else if (eq raw "Vec<Value>")}}
+        {
+            let Value::Array(items) = v else { return invalid(); };
+            let Some(values) = items.into_iter().map(wire_value).collect::<Option<Vec<_>>>() else { return invalid(); };
+            values
+        }
         {{else}}
         match serde_json::from_value::<{{{raw}}}>(v) { Ok(value) => value, Err(_) => return invalid() }
         {{/if}}
@@ -109,23 +115,103 @@
     }
     {{/if}}
 {{/inline}}
-#[allow(dead_code)]
+{{#*inline "integers"}}
+{{#if integer}}
+{{!-- @implements FR-105 --}}
 fn integer(value: Value) -> Option<i64> {
     if let Some(n) = value.as_i64() { return Some(n); }
     value.as_f64().filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0)
         .map(|n| n as i64)
 }
 
+{{/if}}
+{{#if textInteger}}
 // 共通変換で絶対値の累積があふれた整数だけ、符号込みで読む。
-#[allow(dead_code)]
 fn text_integer(raw: &str) -> Option<i64> {
-    let value = input::coerce_number(raw);
+    let value = input::coerce_integer(raw);
     if !value.is_null() { return integer(value); }
     let s = raw.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}');
     let whole = s.split_once('.').filter(|(_, tail)| tail.bytes().all(|b| b == b'0'))
         .map_or(s, |(whole, _)| whole);
     whole.parse().ok()
 }
+
+{{/if}}
+{{/inline}}
+{{#if visitors.length}}
+// serde_json の arbitrary_precision が有効な build だけ、数を map として受ける。判定は process で 1 回。
+#[allow(dead_code)]
+static ARBITRARY_PRECISION: std::sync::LazyLock<bool> =
+    std::sync::LazyLock::new(|| serde_json::from_str::<serde_json::Number>("1e400").is_ok());
+{{/if}}
+{{#each visitors}}
+{{> scalarVisitor kind=this}}
+{{/each}}
+
+{{#*inline "scalarVisitor"}}
+{{#*inline "reader"}}Read{{identifier kind "pascal"}}{{/inline}}
+// 型違いは最後の同名欄で上書きできる。JSON の構文・数値エラーはその場で返す。
+struct {{> reader}};
+
+impl<'de> serde::de::DeserializeSeed<'de> for {{> reader}} {
+    type Value = <Self as serde::de::Visitor<'de>>::Value;
+    fn deserialize<D: serde::Deserializer<'de>>(self, de: D) -> std::result::Result<Self::Value, D::Error> {
+        de.deserialize_any(self)
+    }
+}
+
+impl<'de> serde::de::Visitor<'de> for {{> reader}} {
+    type Value = Option<{{#if (eq kind "integer")}}i64{{else if (eq kind "number")}}f64{{else if (eq kind "string")}}String{{else}}bool{{/if}}>;
+    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("{{kind}}")
+    }
+    fn visit_unit<E>(self) -> std::result::Result<Self::Value, E> { Ok(None) }
+    fn visit_bool<E>(self, _value: bool) -> std::result::Result<Self::Value, E> {
+        Ok({{#if (eq kind "boolean")}}Some(_value){{else}}None{{/if}})
+    }
+    fn visit_str<E>(self, _value: &str) -> std::result::Result<Self::Value, E> {
+        Ok({{#if (eq kind "string")}}Some(_value.to_owned()){{else}}None{{/if}})
+    }
+    {{#if (eq kind "integer")}}
+    fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E> { Ok(Some(v)) }
+    fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E> { Ok(i64::try_from(v).ok()) }
+    fn visit_f64<E>(self, v: f64) -> std::result::Result<Self::Value, E> {
+        Ok((v.fract() == 0.0 && v.abs() <= 9_007_199_254_740_991.0).then_some(v as i64))
+    }
+    {{else if (eq kind "number")}}
+    fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E> { Ok(Some(v as f64)) }
+    fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E> { Ok(Some(v as f64)) }
+    fn visit_f64<E>(self, v: f64) -> std::result::Result<Self::Value, E> { Ok(Some(v)) }
+    {{else}}
+    fn visit_i64<E>(self, _: i64) -> std::result::Result<Self::Value, E> { Ok(None) }
+    fn visit_u64<E>(self, _: u64) -> std::result::Result<Self::Value, E> { Ok(None) }
+    fn visit_f64<E>(self, _: f64) -> std::result::Result<Self::Value, E> { Ok(None) }
+    {{/if}}
+    fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<Self::Value, A::Error> {
+        while seq.next_element_seed(Self)?.is_some() {}
+        Ok(None)
+    }
+    fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> std::result::Result<Self::Value, M::Error> {
+        {{#if (or (eq kind "integer") (eq kind "number"))}}
+        // arbitrary_precision が有効な build は、数を 1 つのキーの map として渡す。
+        let Some(key) = map.next_key::<String>()? else { return Ok(None) };
+        if key == "$serde_json::private::Number" && *ARBITRARY_PRECISION {
+            let text = map.next_value::<String>()?;
+            {{#if (eq kind "integer")}}
+            return Ok(text.parse::<i64>().ok().or_else(|| {
+                text.parse::<f64>().ok().filter(|v| v.fract() == 0.0 && v.abs() <= 9_007_199_254_740_991.0).map(|v| v as i64)
+            }));
+            {{else}}
+            return Ok(text.parse::<f64>().ok().filter(|v| v.is_finite()));
+            {{/if}}
+        }
+        map.next_value_seed(Self)?;
+        {{/if}}
+        while map.next_key::<String>()?.is_some() { map.next_value_seed(Self)?; }
+        Ok(None)
+    }
+}
+{{/inline}}
 
 {{#*inline "objectDecoder"}}
 struct Decode{{id}};
@@ -145,10 +231,10 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         while let Some(key) = map.next_key::<String>()? {
             match key.as_str() {
                 {{#each fields}}
-                {{{json name}}} => field_{{@index}} = {{#if (eq kind "integer")}}integer(map.next_value()?){{else if (eq kind "string")}}match map.next_value()? { Value::String(s) => Some(s), _ => None }{{else if (eq kind "boolean")}}map.next_value::<Value>()?.as_bool(){{else}}map.next_value::<Value>()?.as_f64(){{/if}},
+                {{{json name}}} => field_{{@index}} = map.next_value_seed(Read{{identifier kind "pascal"}})?,
                 {{/each}}
                 {{#if rest}}
-                _ => { rest.insert(key, wire_value(map.next_value()?)); }
+                _ => { rest.insert(key, wire_value(map.next_value()?).ok_or_else(|| serde::de::Error::custom("number out of range"))?); }
                 {{else}}
                 _ => return Err(serde::de::Error::custom("additional property")),
                 {{/if}}
@@ -166,42 +252,34 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
 }
 {{/inline}}
 
-{{#*inline "adapterField"}}
-    {{#if arg.required}}
-    {{target}}["{{in}}"][{{{json name}}}] = serde_json::json!({{arg.local}});
-    {{else}}
-    if let Some(value) = &{{arg.local}} { {{target}}["{{in}}"][{{{json name}}}] = serde_json::json!(value); }
-    {{/if}}
+{{#*inline "media"}}
+    let normalized;
+    let media = match req.headers().get("content-type").map(|h| h.to_str()) {
+        None | Some(Ok("")) => None,
+        Some(Err(_)) => Some(""),
+        {{#each args.exactMedia}}
+        Some(Ok({{{json this}}})) => Some({{{json this}}}),
+        {{/each}}
+        Some(Ok(other)) => {
+            {{#if @root.fullRustInput}}
+            normalized = input::body_media(true, Some(other)).media;
+            {{else}}
+            normalized = input::body_media(Some(other));
+            {{/if}}
+            normalized.as_deref()
+        }
+    };
 {{/inline}}
-
 {{#*inline "typedCall"}}
     {{> collect args}}
-    {{#if (eq @root.handlerMode "adapter")}}
-    let mut params = serde_json::json!({"path":{},"query":{},"header":{},"cookie":{}});
-    {{/if}}
     {{#each hooks}}
-    {{#if (and (eq @root.handlerMode "adapter") (ne ../static true))}}
-    let mut injected = serde_json::json!({"path":{},"query":{},"header":{},"cookie":{}});
-    {{/if}}
     {{#each fields}}
     {{> field arg suffix=../../suffix}}
-    {{#if (eq @root.handlerMode "adapter")}}
-    {{#unless ../../static}}
-    {{> adapterField target="injected"}}
-    {{/unless}}
-    {{#unless (eq in "header")}}
-    {{> adapterField target="params"}}
-    {{/unless}}
-    {{/if}}
     {{/each}}
     let hook = Hook{{../index}}_{{slot}} {
-        {{#if (and (eq @root.handlerMode "adapter") (ne ../static true))}}
-        original: injected,
-        {{else}}
         {{#each fields}}
-        {{field}}: {{arg.local}},
+        {{field}}: {{arg.local}}{{#if clone}}.clone(){{/if}},
         {{/each}}
-        {{/if}}
     };
     let {{#if provides}}provided_{{slot}}{{else}}_{{/if}} = match app.before_{{fn}}({{#if ../static}}Call { request: req }, {{/if}}hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
         Ok(value) => value,
@@ -218,29 +296,29 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     };
     {{> collect args.afterBody}}
     {{/if}}
-    {{#each fields}}
-    {{> field arg suffix=../suffix}}
-    {{#if (eq @root.handlerMode "adapter")}}
-    {{> adapterField target="params"}}
-    {{/if}}
+    {{#each args.own}}
+    {{> field this suffix=../suffix}}
     {{/each}}
     {{#if route.body}}
-    let media = input::body_media(true, req.headers().get("content-type").and_then(|h| h.to_str().ok())).media;
+    {{> media}}
     {{#unless static}}
-    let bytes = match http::json_body(req).await {
-        Ok(body) => body,
-        Err(status) => return Ok(status.into_response()),
+    let bytes = match <axum::body::Bytes as axum::extract::FromRequest<()>>::from_request(req, &()).await {
+        Ok(bytes) => (!bytes.is_empty()).then_some(bytes),
+        Err(error) => return Ok(error.into_response()),
     };
     {{/unless}}
     let body = match bytes {
         None => {{#if route.body.required}}return invalid(){{else}}None{{/if}},
         Some(bytes) => {
-            {{#if args.object}}
-            if media.as_deref() != Some({{{json (lowercase args.bodies.0.media)}}}) { return invalid(); }
+            let Some(media) = media else { return invalid(); };
+            {{#unless route.body.required}}Some({{/unless}}match media {
+            {{#each args.bodies}}
+            {{{json (lowercase media)}}} => {
+            {{#if ../args.object}}
             let mut de = serde_json::Deserializer::from_slice(&bytes);
-            let Ok(body) = serde::Deserializer::deserialize_map(&mut de, Decode{{index}}) else { return invalid(); };
+            let Ok(body) = serde::Deserializer::deserialize_map(&mut de, Decode{{../index}}) else { return invalid(); };
             if de.end().is_err() { return invalid(); }
-            {{#each args.object.fields}}
+            {{#each ../args.object.fields}}
             {{#if check}}
             {
                 let v = body.{{field}}{{#if (eq kind "string")}}.as_str(){{/if}};
@@ -248,44 +326,24 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
             }
             {{/if}}
             {{/each}}
-            {{#if route.body.required}}body{{else}}Some(body){{/if}}
+            body
             {{else}}
-            {{#if static}}
-            let Ok(value) = serde_json::from_slice::<Value>(&bytes) else { return invalid(); };
-            {{else}}
-            let value = bytes;
+            let Ok(item) = serde_json::from_slice::<Value>(&bytes) else { return invalid(); };
+            {{{decode}}}
             {{/if}}
-            let v = &value;
-            match media.as_deref() {
-                {{#each args.bodies}}
-                Some({{{json (lowercase media)}}}) => { {{{check}}} }
-                {{/each}}
-                _ => return invalid(),
             }
-            {{#if (eq @root.handlerMode "adapter")}}
-            Some(value)
-            {{else if route.body.required}}
-            {{rustBody bodyRef "value"}}
-            {{else}}
-            Some({{rustBody bodyRef "value"}})
-            {{/if}}
-            {{/if}}
+            {{/each}}
+            _ => return Ok({{#if static}}http::status(StatusCode::UNSUPPORTED_MEDIA_TYPE){{else}}StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response(){{/if}}),
+            }{{#unless route.body.required}}){{/unless}}
         }
     };
     {{/if}}
     let input = Input{{index}} {
-        {{#if (eq @root.handlerMode "adapter")}}
-        original: params,
-        {{#if route.body}}
-        original_body: body,
-        {{/if}}
-        {{else}}
         {{#each fields}}
         {{field}}: {{arg.local}},
         {{/each}}
         {{#if route.body}}
         body,
-        {{/if}}
         {{/if}}
         {{#if provided}}
         provided: Provided{{index}} {

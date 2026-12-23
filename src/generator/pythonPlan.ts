@@ -1,19 +1,30 @@
-import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
+import type { ContextV1 } from '../generated/composition/types.js';
+import { bodyIntegers } from './handlerTypes.js';
+import { lowestSuccess } from '../types.js';
 import { bodyMedia } from '../generated/input/ts/input.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
-import { type inputDeclarations, pythonConstant } from './inputDeclarations.js';
-import { paramIndex, presetHelpers } from './presetHelpers.js';
+import type { Field, HandlerPlan, TypeRef } from './handlerPlan.js';
+import { canonicalMedia, type inputDeclarations, pythonConstant } from './inputDeclarations.js';
+import { paramIndex } from './presetHelpers.js';
 import type { planInputValidation } from './preset.js';
 
-type Plan = ContextV1 & ReturnType<typeof planInputValidation> & { inputs: ReturnType<typeof inputDeclarations> };
+type TypedContext = ContextV1 & { handlerPlan?: HandlerPlan };
+type Plan = TypedContext & ReturnType<typeof planInputValidation> & { inputs: ReturnType<typeof inputDeclarations> };
 
 const invalid = 'return Response(status_code=400)';
 const sources = { query: 'query_params.getlist', header: 'headers.get', cookie: 'cookies.get' };
-const types: Record<string, string> = { string: 'str', integer: 'int | float', number: 'int | float', boolean: 'bool' };
-
-function annotation(p: ParameterV1) {
-  const base = p.kind === 'array' ? 'list[' + (types[p.itemKind] ?? 'object') + ']' : types[p.kind] ?? 'object';
-  return base + (p.nullable || (!p.required && !p.hasDefault) ? ' | None' : '');
+function annotations() {
+  let typing = false;
+  const imports = new Map<string, string>();
+  const annotation = (type: TypeRef, optional: boolean) => {
+    if (type.name.includes('_bc_typing.')) typing = true;
+    if (type.module) imports.set(type.module, type.name);
+    return type.name + (optional ? ' | None' : '');
+  };
+  return {
+    annotation, typing: () => typing,
+    imports: () => Array.from(imports, ([module, name]) => ({ module, name })),
+  };
 }
 
 function symbolFor(reserved: readonly string[]) {
@@ -21,41 +32,49 @@ function symbolFor(reserved: readonly string[]) {
     ? name : identifier(name, 'snake', reserved);
 }
 
-export function pythonHooks(context: ContextV1, reserved: readonly string[]) {
+export function pythonHooks(context: TypedContext, reserved: readonly string[]) {
+  const types = annotations();
   const symbol = symbolFor(reserved);
-  return context.overlays.map(o => {
+  const hooks = context.handlerPlan!.hooks.map(o => {
     const names = new Set(['self', 'request']);
-    const fields = o.parameters.map(p => {
+    const fields = o.parameters.map(({parameter: p, type, optional, nullable}) => {
       let name = symbol(p.name);
       while (names.has(name)) name = p.in + '_' + name;
       names.add(name);
-      return { name, type: annotation(p), p };
+      return { name, type: types.annotation(type, optional || nullable) };
     });
     return { key: o.key, name: symbol(o.name), fields };
   });
+  return { hooks, typing: types.typing(), imports: types.imports() };
 }
 
 export function pythonPlan(context: Plan, reserved: readonly string[]) {
   const symbol = symbolFor(reserved);
-  const { remainingParameters } = presetHelpers(reserved);
-  const hooks = new Map(pythonHooks(context, reserved).map(h => [h.key, h]));
+  const types = annotations();
+  const operations = new Map(context.handlerPlan!.operations.map(op => [op.route, op]));
+  const hooks = new Map(context.handlerPlan!.hooks.map(h => [h.key, h]));
   const requests = new Map(context.requests.map(r => [r.op, r]));
-  let hasJson = false;
+  let hasJson = false, usesInput = false;
   const endpoints = planRoutes(context.routes).map(({ route }) => {
     const steps: string[] = [];
     const names = new Set(['request', 'handlers', 'services', 'body', 'media', 'raw', 'refusal', 'result',
       'self', 'input', 'json', '_JsonNumber', '_finite', '_number', 'float', 'int', 'type', 'bool', 'str',
-      'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError']);
-    function read(p: ParameterV1) {
+      'range', 'enumerate', 'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError', 'RecursionError', 'OverflowError']);
+    const operation = operations.get(route)!;
+    const values = new Map<Field['parameter'], string>();
+    function read({parameter: p}: Field) {
+      const existing = values.get(p);
+      if (existing) return existing;
       const id = paramIndex(p, context);
       const d = context.inputs[id];
       let name = symbol(p.name);
-      while (names.has(name)) name = p.in + '_' + name;
+      while (names.has(name) || /^_body(?:Index|Item)\d+$/.test(name)) name = p.in + '_' + name;
       names.add(name);
+      if (d.conversion !== 'identity') usesInput = true;
       const query = p.in === 'query';
       const key = JSON.stringify(p.name);
       const source = p.in === 'path' ? 'request.path_params[' + key + ']' : 'request.' + sources[p.in] + '(' + key + ')';
-      const convert = (v: string) => d.conversion === 'identity' ? v : 'input.coerce_' + d.conversion + '(' + v + ')';
+      const convert = (v: string) => d.conversion === 'identity' ? v : 'input.coerce_' + (d.integer ? 'integer' : d.conversion) + '(' + v + ')';
       const raw = query ? 'raw[0]' : 'raw';
       let value = convert(raw);
       if (d.array) {
@@ -78,26 +97,30 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
         }
         steps.push(pad + name + ' = ' + value);
       }
-      const check = context.fieldChecks[id].emit(name, invalid);
+      const string = (p.in === 'path' || p.in === 'header') && d.conversion === 'identity' && !d.array && !d.emptyAsNull && !p.hasDefault;
+      const check = context.fieldChecks[id].emit(name, invalid, string ? 'string' : undefined);
       for (const line of check.trimEnd().split('\n')) if (line) steps.push((p.hasDefault ? '' : pad) + line);
-      return { name, type: annotation(p), p };
+      values.set(p, name);
+      return name;
     }
 
-    const forwarded = new Map<string, ReturnType<typeof read>>();
     for (const key of route.overlays) {
       const hook = hooks.get(key)!;
-      const fields = hook.fields.map(({ p }) => read(p));
-      for (const f of fields) if (f.p.in !== 'header') forwarded.set(f.p.in + ':' + f.p.name, f);
-      steps.push('refusal = await handlers.' + hook.name + '(request' + fields.map(f => ', ' + f.name).join('') + ')',
+      const fields = hook.parameters.map(read);
+      steps.push('refusal = await handlers.' + symbol(hook.name) + '(request' + fields.map(name => ', ' + name).join('') + ')',
         'if refusal is not None:', '    return refusal');
     }
-    const args: { name: string; type: string }[] = remainingParameters(route, context.overlays).map(read);
-    args.push(...forwarded.values());
+    const args = operation.parameters.map(field => ({
+      name: read(field), type: types.annotation(field.type, field.optional || field.nullable),
+    }));
     if (route.body) {
       const request = requests.get(route.operationId)!;
-      args.push({ name: 'body', type: 'object' });
+      args.push({ name: 'body', type: types.annotation(operation.body!, !route.body.required) });
       steps.push('raw = await request.body()', 'if not raw:', request.required ? '    ' + invalid : '    body = None',
-        'else:', '    media = request.headers.get("content-type", "application/octet-stream").partition(";")[0].strip().lower()');
+        'else:', '    media = request.headers.get("content-type")', '    if not media:', '        ' + invalid);
+      const exact = request.bodies.filter(b => canonicalMedia(b.media));
+      if (exact.length) steps.push('    if ' + exact.map(b => 'media != ' + JSON.stringify(b.media)).join(' and ') + ':');
+      steps.push((exact.length ? '        ' : '    ') + 'media = media.partition(";")[0].strip().lower()');
       for (const [i, b] of request.bodies.entries()) {
         const decoder = bodyMedia(true, b.media).decoder;
         steps.push((i ? '    elif ' : '    if ') + 'media == ' + JSON.stringify(b.media) + ':');
@@ -110,13 +133,16 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
           }
           steps.push('        try:', '            body = ' + (json
             ? 'json.loads(raw, parse_float=_number, parse_constant=_number)' : 'raw.decode()'),
-            '        except ValueError:', '            ' + invalid);
-          if (json) steps.push('        if _number.nonfinite and not _finite(body):', '            ' + invalid);
+            ...(json ? ['            if _number.nonfinite and not _finite(body):', '                ' + invalid] : []),
+            json ? '        except (ValueError, RecursionError):' : '        except ValueError:', '            ' + invalid);
         }
         for (const line of b.emit('body', invalid).trimEnd().split('\n')) if (line) steps.push('        ' + line);
+        if (decoder === 'json') {
+          for (const line of bodyIntegers(route.body.content[i].schema ?? {}, context.schemas)) steps.push('        ' + line);
+        }
       }
-      if (request.bodies.length) steps.push('    else:', '        ' + invalid);
-      else steps.push('    ' + invalid);
+      if (request.bodies.length) steps.push('    else:', '        return Response(status_code=415)');
+      else steps.push('    return Response(status_code=415)');
     }
     return { route, service: symbol(route.service), method: symbol(route.serviceMethod), args, steps };
   });
@@ -126,5 +152,9 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     methods.set(endpoint.method, endpoint);
     services.set(endpoint.service, methods);
   }
-  return { endpoints, hasJson, services: Array.from(services, ([name, methods]) => ({ name, methods: [...methods.values()] })) };
+  const jsonResponse = endpoints.some(({route}) => lowestSuccess(route.responses.map(r => r.status)) !== '204');
+  return {
+    endpoints, usesInput, jsonResponse, typing: types.typing(), hasHooks: hooks.size > 0, imports: types.imports(), hasJson,
+    services: Array.from(services, ([name, methods]) => ({ name, methods: [...methods.values()] })),
+  };
 }

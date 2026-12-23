@@ -78,6 +78,7 @@ export function documentSource() {
   };
 }
 
+// @implements FR-208, FR-209
 export function composed(result: ReturnType<typeof composeDocuments>) {
   if ('errors' in result) {
     const { code, message, path: location } = result.errors[0];

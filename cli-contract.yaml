@@ -436,6 +436,11 @@ command_sets:
               required: false
               format: text
 
+          '3':
+            description: The file given with --guardrails was not found.
+            stderr:
+              format: text
+
         x-agent:
           risk_level: low
           requires_confirmation: false
@@ -560,6 +565,11 @@ command_sets:
               format: text
             stderr:
               required: false
+              format: text
+
+          '3':
+            description: The file given with --guardrails was not found.
+            stderr:
               format: text
 
         x-agent:

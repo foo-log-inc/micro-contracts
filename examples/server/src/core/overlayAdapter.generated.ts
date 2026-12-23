@@ -81,10 +81,14 @@ const inputSchemas: Record<string, object> = {
   "type": "object",
   "properties": {
     "X-RateLimit-Limit": {
-      "type": "integer"
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
     },
     "X-RateLimit-Remaining": {
-      "type": "integer"
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
     }
   }
 },

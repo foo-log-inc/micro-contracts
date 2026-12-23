@@ -18,6 +18,7 @@ import { isGeneratedFile } from './manifest.js';
 /**
  * Get list of changed files, filtered to a specific base directory
  */
+// @implements FR-506
 export function getChangedFiles(options: {
   /** Path to file containing list of changed files */
   changedFilesPath?: string;
@@ -123,6 +124,7 @@ const APPROVAL_LABEL = 'guardrails-approved';
  * Outside a pull request there is no approval to read, and a working copy stays strict: no
  * local flag or variable of ours says otherwise.
  */
+// @implements FR-505
 function pullRequestApproval(): string | undefined {
   if (process.env.GITHUB_EVENT_NAME !== 'pull_request') {
     return undefined;
@@ -174,6 +176,7 @@ function pullRequestApproval(): string | undefined {
 /**
  * Verify changed files against allowlist
  */
+// @implements FR-504
 export function verifyAllowlist(
   changedFiles: string[],
   config: GuardrailsConfig,

@@ -9,16 +9,38 @@ import { renderPreset } from '../../src/generator/preset.js';
 import { resolveModuleConfig } from '../../src/types.js';
 
 const context: ContextV1 = {
-  contextVersion: 1, moduleName: 'media', schemas: {}, overlays: [],
-  services: [{ name: 'Media', methods: ['receive'] }],
+  contextVersion: 1, moduleName: 'media', schemas: {}, overlays: [{
+    name: 'edit', key: 'edit', parameters: [{
+      name: 'list', in: 'query', required: true, kind: 'array', itemKind: 'integer', nullable: false,
+      style: 'form', effectiveExplode: true, hasDefault: false, defaultValue: null,
+      schema: { type: 'array', items: { type: 'integer', minimum: 0 } },
+    }],
+  }],
+  services: [{ name: 'Media', methods: ['receive', 'create', 'save', 'opaque'] }],
   routes: [{
     method: 'post', path: '/media', operationId: 'receive', service: 'Media', serviceMethod: 'receive',
     published: false, parameters: [], overlays: [], responses: [{ status: '204', content: [] }],
     body: { required: true, content: [
+      { mediaType: 'application/json', schema: { type: 'number' } },
+      { mediaType: 'Application/Other' },
       { mediaType: 'text/plain', schema: { type: 'string' } },
       { mediaType: 'application/problem+json', schema: { type: 'number' } },
       { mediaType: 'application/octet-stream' },
     ] },
+  }, {
+    method: 'post', path: '/create', operationId: 'create', service: 'Media', serviceMethod: 'create',
+    published: false, parameters: [], overlays: [], responses: [{ status: '204', content: [] }],
+    body: { required: true, content: [{ mediaType: 'application/json', schema: {
+      type: 'object', required: ['name', 'count', 'ratio'],
+      properties: { name: { type: 'string', minLength: 1 }, count: { type: 'integer', minimum: 0 }, ratio: { type: 'number' } },
+    } }] },
+  }, {
+    method: 'get', path: '/save', operationId: 'save', service: 'Media', serviceMethod: 'save',
+    published: false, parameters: [], overlays: ['edit'], responses: [{ status: '204', content: [] }],
+  }, {
+    method: 'post', path: '/opaque', operationId: 'opaque', service: 'Media', serviceMethod: 'opaque',
+    published: false, parameters: [], overlays: [], responses: [{ status: '204', content: [] }],
+    body: { required: true, content: [{ mediaType: 'application/json', schema: {} }] },
   }],
 };
 

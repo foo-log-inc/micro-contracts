@@ -28,7 +28,7 @@ behaviors:
           : {{> falsity}} || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
         const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0)
           : Wire.asBool(value) === true ? Wire.of(1)
-          : integer || hex ? Wire.of({{> signed}}) : value;
+          : (integer || hex) && !wide ? Wire.of({{> signed}}) : value;
         const whole = Wire.asInt(value);
         const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false")
           : whole != null ? Wire.of((whole ?? 0).toString()) : value;
