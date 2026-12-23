@@ -29,6 +29,8 @@ preset の標準テンプレートと差し替えテンプレートは、同じ 
 
 `parameters` は Path Item と操作の引数を解決した列。同じ name と in の組は操作側を採用する。
 in は path、query、cookie、header のいずれか。必須は required、型・既定値は schema で示す。
+操作・overlay ともに検査用の schema は保持し、生成時に $ref・allOf・type 配列を解決して変換型 kind、配列の要素型 itemKind（該当なしは空文字）、nullable を確定する。文字列を許す型は文字列を優先する。
+直接指定した既定値を hasDefault と defaultValue（省略時は false と null）で表す。style の既定は query・cookie が form、path・header が simple。effectiveExplode は明示値を優先し、省略時は form のみ true。
 explode は明示時だけ保持する。本文がある場合の `body` には required と content がある。
 `responses` の status は範囲や default を保持するため文字列。両方の content は mediaType、
 任意の schema と streamEvent の列で、本文なしは空配列。
@@ -36,6 +38,7 @@ explode は明示時だけ保持する。本文がある場合の `body` には 
 route の `overlays` は適用順の key の列。トップレベルの overlays を key で引く。
 対象は合成結果で確定し、handler 名とマーカーの値を比較して再判定しない。
 overlay の parameters も name と in の組で区別する。同名の query と header は宣言順に両方を保持する。
+Fastify の本体 params には合成後の path・query・cookie を含める。overlay から追加した query・cookie も含み、overlay の header は含めない。
 各 handler の直前にその引数のみを変換・検査する。すべて通った後で本文と残りの引数を処理する。
 
 公開契約の対象は投影前に paths と webhooks の両方から決まる。

@@ -314,6 +314,29 @@ generation fails, since `contract-published` would not carry it.
 
 Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 
+### サーバーコードの生成（preset）
+
+`micro-contracts generate` で経路、overlay、入力検査をまとめて生成できます。
+`preset` は `ts`（Fastify）、`go`（net/http）、`python`（Starlette）、`php`（Slim）、`rust`（axum）から選びます。
+
+```yaml
+modules:
+  user:
+    openapi: api.yaml
+    overlays: [handlers.yaml]
+    outputs:
+      backend:
+        preset: ts
+        output: gen/{module}
+```
+
+この例では `gen/user/routes.ts` の `registerRoutes(app, services, handlers)` を呼びます。
+たとえば overlay 名が `session` と `tenant` なら、第3引数に `{ session, tenant }` を渡します。
+各 handler は `(request, reply, params)` を受け取り、応答を返すと後続の処理を終了します。必要な handler が欠けていると経路の登録時に例外になります。
+
+経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
+`backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。
+
 ### defaults
 
 | Key | Type | Required | Description |
@@ -321,8 +344,8 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 | `contract.output` | string | yes | Output directory for contract packages |
 | `contract.serviceTemplate` | string | no | Custom Handlebars template for service interface generation |
 | `contractPublic.output` | string | yes | Output directory for public contract packages |
-| `outputs.<id>.output` | string | yes | Output file path |
-| `outputs.<id>.template` | string | yes | Handlebars template file path, used as written (resolved from the working directory) |
+| `outputs.<id>.output` | string | yes | 通常は出力ファイル、preset では出力ディレクトリ |
+| `outputs.<id>.template` | string | preset 以外で必須 | 通常の出力では作業ディレクトリを基準に解決する Handlebars テンプレートのパス |
 | `outputs.<id>.overwrite` | boolean | no | Overwrite existing files (default: `true`) |
 | `outputs.<id>.condition` | string | no | `hasPublicEndpoints` \| `hasOverlays` \| `always` (default: `always`). An output under `hasPublicEndpoints` is generated for a module with published operations, and rendered over what `contract-published` carries: those operations and their schemas |
 | `outputs.<id>.enabled` | boolean | no | Enable/disable this output (default: `true`) |

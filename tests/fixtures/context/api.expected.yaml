@@ -12,11 +12,11 @@ overlays:
   - key: x-middleware:session
     name: session
     parameters:
-      - { name: sid, in: cookie, required: true, schema: { type: string } }
+      - { name: sid, in: cookie, required: true, style: form, effectiveExplode: true, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
   - key: x-middleware:tenant
     name: tenant
     parameters:
-      - { name: x-tenant, in: header, required: true, schema: { type: integer } }
+      - { name: x-tenant, in: header, required: true, style: simple, effectiveExplode: false, kind: integer, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: integer } }
 routes:
   - method: get
     path: /users/{id}/posts
@@ -25,8 +25,8 @@ routes:
     serviceMethod: posts
     published: false
     parameters:
-      - { name: id, in: path, required: true, schema: { type: string } }
-      - { name: limit, in: query, required: false, schema: { type: integer, default: 10 } }
+      - { name: id, in: path, required: true, style: simple, effectiveExplode: false, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
+      - { name: limit, in: query, required: false, style: form, effectiveExplode: true, kind: integer, itemKind: "", nullable: false, hasDefault: true, defaultValue: 10, schema: { type: integer, default: 10 } }
     responses:
       - status: '200'
         content:
@@ -40,8 +40,8 @@ routes:
     serviceMethod: myTab
     published: true
     parameters:
-      - { name: tab, in: path, required: true, schema: { type: string } }
-      - { name: sid, in: cookie, required: true, schema: { type: string } }
+      - { name: tab, in: path, required: true, style: simple, effectiveExplode: false, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
+      - { name: sid, in: cookie, required: true, style: form, effectiveExplode: true, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
     responses:
       - { status: '204', content: [] }
       - { status: '401', content: [] }
@@ -53,9 +53,9 @@ routes:
     serviceMethod: activate
     published: false
     parameters:
-      - { name: id, in: path, required: true, schema: { type: string } }
-      - { name: sid, in: cookie, required: true, schema: { type: string } }
-      - { name: x-tenant, in: header, required: true, schema: { type: integer } }
+      - { name: id, in: path, required: true, style: simple, effectiveExplode: false, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
+      - { name: sid, in: cookie, required: true, style: form, effectiveExplode: true, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
+      - { name: x-tenant, in: header, required: true, style: simple, effectiveExplode: false, kind: integer, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: integer } }
     body:
       required: true
       content:
@@ -71,7 +71,7 @@ routes:
     serviceMethod: orgSettings
     published: false
     parameters:
-      - { name: org, in: path, required: true, schema: { type: string } }
+      - { name: org, in: path, required: true, style: simple, effectiveExplode: false, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
     responses:
       - { status: '204', content: [] }
     overlays: []
@@ -82,8 +82,8 @@ routes:
     serviceMethod: adminPage
     published: false
     parameters:
-      - { name: page, in: path, required: true, schema: { type: string } }
-      - { name: sid, in: cookie, required: true, schema: { type: string } }
+      - { name: page, in: path, required: true, style: simple, effectiveExplode: false, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
+      - { name: sid, in: cookie, required: true, style: form, effectiveExplode: true, kind: string, itemKind: "", nullable: false, hasDefault: false, defaultValue: null, schema: { type: string } }
     responses:
       - { status: '204', content: [] }
       - { status: '401', content: [] }

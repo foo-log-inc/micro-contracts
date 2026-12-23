@@ -1,0 +1,67 @@
+openapi: 3.1.0
+info: { title: T, version: '1' }
+components:
+  schemas:
+    Ten: { type: integer }
+    Limit: { type: integer, minimum: 1 }
+    Post: { type: object, required: [title], properties: { title: { type: string }, n: { type: integer } } }
+paths:
+  /q:
+    get:
+      operationId: q
+      x-micro-contracts-service: A
+      x-micro-contracts-method: q
+      parameters:
+        - { name: ids, in: query, schema: { type: array, items: { type: integer } } }
+        - { name: lim, in: query, schema: { $ref: '#/components/schemas/Limit' } }
+        - { name: opt, in: query, schema: { type: [integer, 'null'] } }
+        - { name: flag, in: query, schema: { type: boolean } }
+        - { name: user.name, in: query, schema: { type: integer } }
+        - { name: s, in: query, schema: { type: string } }
+        - { name: X-Num, in: header, schema: { type: integer } }
+      responses: { '204': { description: none } }
+  /secure/{id}:
+    get:
+      operationId: getSecure
+      x-micro-contracts-service: A
+      x-micro-contracts-method: getSecure
+      x-middleware: [first, second]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { '204': { description: none } }
+    post:
+      operationId: postSecure
+      x-micro-contracts-service: A
+      x-micro-contracts-method: postSecure
+      x-middleware: [second, first]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Post' } } } }
+      responses: { '204': { description: none } }
+  /open/{id}:
+    get:
+      operationId: openOp
+      x-micro-contracts-service: A
+      x-micro-contracts-method: openOp
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { '204': { description: none } }
+  /extra:
+    get:
+      operationId: extra
+      x-micro-contracts-service: A
+      x-micro-contracts-method: extra
+      parameters:
+        - { name: ids, in: query, explode: false, schema: { type: array, items: { type: integer } } }
+        - { name: one, in: query, schema: { allOf: [ { $ref: '#/components/schemas/Ten' } ] } }
+        - { name: refs, in: query, schema: { type: array, items: { $ref: '#/components/schemas/Ten' } } }
+      responses: { '204': { description: none } }
+  /extra/{id}:
+    get:
+      operationId: getExtra
+      x-micro-contracts-service: A
+      x-micro-contracts-method: getExtra
+      x-middleware: [injected]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { '204': { description: none } }

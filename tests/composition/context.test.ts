@@ -14,6 +14,28 @@ const spec = (name: string) => loadOpenAPISpec(join(root, name + '.yaml'));
 const expected = (name: string) => parseYaml(readFileSync(join(root, name + '.expected.yaml'), 'utf8'));
 
 describe('context v1', () => {
+  it('操作と overlay の参照型を解決し、明示した explode と実効値を区別する', () => {
+    const input = spec('api');
+    const ref = { $ref: '#/components/schemas/Count' };
+    input.components!.schemas = { ...input.components!.schemas,
+      Count: { allOf: [{ $ref: '#/components/schemas/Value' }] },
+      Value: { allOf: [{ type: ['integer', 'null'] }, { minimum: 0 }] } };
+    input.paths['/users/{id}/posts'].get!.parameters!.push(
+      { name: 'counts', in: 'query', explode: false, schema: { type: 'array', items: ref } },
+      { name: 'count', in: 'query', style: 'spaceDelimited', schema: ref });
+    const { spec: merged, extensionInfo } = processOverlays(input, { files: ['handlers.yaml'] }, root);
+    const [info] = extensionInfo.values();
+    (info.parametersByLocation ?? info.injectedParameters)[0].schema = ref;
+    const { routes, overlays } = projectApi(merged, 'user', extensionInfo);
+    const params = routes[0].parameters;
+    expect(params.find(p => p.name === 'counts')).toMatchObject({
+      kind: 'array', itemKind: 'integer', explode: false, effectiveExplode: false });
+    const count = params.find(p => p.name === 'count');
+    expect(count).toMatchObject({ kind: 'integer', nullable: true, schema: ref, effectiveExplode: false });
+    expect(count).not.toHaveProperty('explode');
+    expect(overlays[0].parameters[0]).toMatchObject({ kind: 'integer', nullable: true });
+  });
+
   it('解決済みの overlay の適用先・引数・順序を保持する', () => {
     const input = spec('api');
     expect(lintSpec(input).valid).toBe(true);

@@ -1,5 +1,6 @@
 import type { HttpMethod, OperationObject, ResolvedOperation, MediaTypeObject, OpenAPISpec, ParameterObject } from '../types.js';
-import { resolveOperation } from '../types.js';
+import type { SchemaObject, ReferenceObject, OpenAPIType } from '../types.js';
+import { isReference, parseComponentRef, resolveOperation } from '../types.js';
 import { operationKey, type ExtensionInfo } from '../generator/overlayProcessor.js';
 import { ApiParameter } from '../generated/composition/micro.parameter@1.0.0.js';
 import { ApiOperation } from '../generated/composition/micro.operation@1.0.0.js';
@@ -12,9 +13,36 @@ export function validateDependsOn(declared: string[], configured: string[], modu
   return { valid: errors.length === 0, errors };
 }
 
-function parameter(p: ParameterObject): ParameterV1 {
-  return ApiParameter.project({ name: p.name, in: p.in, required: p.required,
-    explode: p.explode, schema: p.schema ?? {} }) as ParameterV1;
+type Schema = SchemaObject | ReferenceObject;
+
+// 変換に必要な型だけを取り出す。検査用 schema の参照と制約はそのまま残す。
+function inputTypes(roots: Schema[], spec: OpenAPISpec, items?: Schema[]): OpenAPIType[] {
+  let types: OpenAPIType[] | undefined;
+  const seen = new Set<Schema>();
+  function visit(node: Schema) {
+    if (seen.has(node)) return;
+    seen.add(node);
+    if (isReference(node)) {
+      const ref = parseComponentRef(node.$ref);
+      if (ref?.section === 'schemas' && ref.name && Object.hasOwn(spec.components?.schemas ?? {}, ref.name)) {
+        visit(spec.components!.schemas![ref.name]);
+      }
+    }
+    const schema = node as SchemaObject;
+    if (schema.type) {
+      const local = Array.isArray(schema.type) ? [...schema.type] : [schema.type];
+      if (schema.nullable && !local.includes('null')) local.push('null');
+      if (!types) types = local;
+      else types = types.flatMap(t => {
+        if (local.includes(t) || (t === 'integer' && local.includes('number'))) return [t];
+        return t === 'number' && local.includes('integer') ? ['integer' as const] : [];
+      });
+    }
+    if (schema.items) items?.push(schema.items);
+    schema.allOf?.forEach(visit);
+  }
+  roots.forEach(visit);
+  return types ?? [];
 }
 
 function content(media: Record<string, MediaTypeObject> = {}): ContentV1 {
@@ -27,6 +55,15 @@ function content(media: Record<string, MediaTypeObject> = {}): ContentV1 {
 
 /** lint と overlay 適用後の文書を受け取る。適用対象は合成結果だけから引く。 */
 export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: ReadonlyMap<string, ExtensionInfo>): ContextV1 {
+  function parameter(p: ParameterObject): ParameterV1 {
+    const schema = p.schema ?? {};
+    const items: Schema[] = [];
+    const types = inputTypes([schema], spec, items);
+    return ApiParameter.project({ name: p.name, in: p.in, required: p.required, style: p.style,
+      explode: p.explode, types, itemTypes: items.length ? inputTypes(items, spec) : [],
+      hasDefault: Object.hasOwn(schema, 'default'), defaultValue: ((schema as SchemaObject).default ?? null) as ApiParameter['defaultValue'],
+      schema }) as ParameterV1;
+  }
   const overlays: ContextV1['overlays'] = [];
   const byOperation = new Map<string, string[]>();
   for (const [key, info] of extensions ?? []) {
