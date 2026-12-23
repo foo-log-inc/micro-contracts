@@ -38,6 +38,7 @@ describe('validateConfigKeys', () => {
     })).not.toThrow();
   });
 
+  // @verifies FR-401
   it('rejects an unknown module key', () => {
     expect(() => validateConfigKeys({
       modules: { bff: { openapi: 'a.yaml', serverr: { template: 't.hbs' } } },
@@ -64,6 +65,7 @@ describe('validateConfigKeys', () => {
     }
   });
 
+  // @verifies FR-401
   it('points removed keys at their replacement', () => {
     expect(() => validateConfigKeys({
       defaults: { templates: { server: 't.hbs' } },
@@ -259,6 +261,7 @@ describe('public surface reachability', () => {
     } as unknown as OpenAPISpec;
   }
 
+  // @verifies FR-301
   it('detects a private schema behind a $ref request body', () => {
     const result = lintSpec(spec({ requestBody: { $ref: '#/components/requestBodies/SecretBody' } }));
 
@@ -323,6 +326,7 @@ describe('non-exportable guardrail', () => {
     } as unknown as OpenAPISpec;
   }
 
+  // @verifies FR-301
   it('rejects a non-exportable schema reachable from a published endpoint', () => {
     const result = lintSpec(specWith({ 'x-micro-contracts-non-exportable': true }));
 
@@ -365,6 +369,7 @@ describe('lintSpec identifier rules', () => {
     } as unknown as OpenAPISpec;
   }
 
+  // @verifies FR-201
   it('rejects extension values that are not valid TypeScript identifiers', () => {
     const result = lintSpec(specWith({
       'x-micro-contracts-service': 'Item-Service',

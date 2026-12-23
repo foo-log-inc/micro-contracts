@@ -29,6 +29,7 @@ export interface StaticPlan {
   nodes: Node[];
 }
 
+// @implements FR-705
 function resolveHooks(route: RouteV1, overlays: Map<string, Overlay>): Hook[] {
   const providers = new Map<string, string>();
   return route.overlays.map(key => {
@@ -48,6 +49,7 @@ function resolveHooks(route: RouteV1, overlays: Map<string, Overlay>): Hook[] {
 }
 
 // planRoutes の順で挿入する。引数名は枝で共有せず、選択した操作の captures で復元する。
+// @implements FR-701, FR-704
 export function planStaticServer(context: ContextV1, bodyLimit: number): StaticPlan {
   const overlays = new Map(context.overlays.map(o => [o.key, o]));
   const methods = new Map<string, Method>();

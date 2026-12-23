@@ -388,6 +388,7 @@ function someOperation(spec: OpenAPISpec, test: (resolved: ResolvedOperation) =>
  * document among them names this module's spec as its source: several modules
  * may share a directory, and a person may keep files of their own there.
  */
+// @implements FR-303
 function removePublishedContract(config: ResolvedModuleConfig): void {
   const dir = config.contractPublicOutput;
   const document = path.join(dir, 'docs', 'openapi.generated.yaml');
@@ -534,6 +535,7 @@ ${publicOnly ? '# Filtered for public endpoints only\n' : ''}
 /**
  * Generate using flexible outputs configuration
  */
+// @implements FR-402
 async function generateFromOutputs(
   spec: OpenAPISpec,
   config: ResolvedModuleConfig,
@@ -712,6 +714,7 @@ ${Array.from(depsByModule.keys()).map(m => `export * from './${m}.js';`).join('\
  * published contract would hand over every type it has, which is not what
  * declaring `{module}.{service}.{method}` asks for.
  */
+// @implements FR-304
 function declaredDependencyTypes(
   sourceModule: string,
   targetModule: string,

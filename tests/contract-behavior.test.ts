@@ -332,6 +332,7 @@ actions:
     expect(check).toHaveBeenCalledWith({ count: 2 });
   });
 
+  // @verifies FR-109
   it('認証の拒否を本文の解析・検証より先に返す', async () => {
     generated(spec(`  /p:
     post:
@@ -496,6 +497,7 @@ describe('paths', () => {
     expect(cli('lint', 'spec.yaml').status).toBe(0);
   });
 
+  // @verifies FR-203
   it('refuses an operation of a method no route is generated for', () => {
     write({
       'spec.yaml': spec(`  /ping:\n    head: { ${op('Ping', 'ping')}, ${DONE} }`),
@@ -509,6 +511,7 @@ describe('paths', () => {
 });
 
 describe('operations', () => {
+  // @verifies FR-202
   it('refuses two operations generated under one name, naming both', () => {
     const path = (at: string, schema: string) =>
       `  ${at}:\n    get: { operationId: get${at.length}, x-micro-contracts-service: Doc, x-micro-contracts-method: get, ` +
@@ -541,6 +544,7 @@ describe('operations', () => {
     generated(read('spec.yaml'));
   });
 
+  // @verifies FR-204
   it('refuses a parameter name declared in two places the input is built from', () => {
     const { status, output } = generate(spec(
       `  /same/{id}:\n    get: { ${op('Same', 'same')}, parameters: [` +
@@ -566,6 +570,7 @@ describe('the fetch client', () => {
     expect(calls.map(c => c.url)).toEqual(['/safe/..json']);
   });
 
+  // @verifies FR-120
   it('ドット区間を送信前に値と理由を示して拒否する', async () => {
     generated(spec(`  /files/{name}:\n    get: { ${op('File', 'file')}, parameters: [{ name: name, in: path, required: true, schema: { type: string } }], ${DONE} }`));
     const calls = await requested(async ({ fileApi }) => {
@@ -640,6 +645,7 @@ components:
     `  /teams:\n    post: { ${op('User', 'createTeam')}, ${body('Team')}, ${response('Team')} }`,
   ].join('\n');
 
+  // @verifies FR-113
   it('requires a readOnly property of a response only, and a writeOnly one of a request only', async () => {
     generated(spec(users, user));
     const services = {
@@ -733,6 +739,7 @@ components:
     expect([fastify[0].status, lambda[0].status]).toEqual([400, 400]);
   });
 
+  // @verifies FR-112
   it('accepts a request without a body the contract does not require', async () => {
     const note = "components: { schemas: { Note: { type: object, required: [text], properties: { text: { type: string } } } } }";
     const form = 'requestBody: { content: { multipart/form-data: { schema: { type: object, required: [caption], properties: { caption: { type: string } } } } } }';
@@ -802,6 +809,7 @@ describe('the published contract', () => {
     expect(status, output).toBe(0);
   });
 
+  // @verifies FR-303
   it('is removed once no operation of the module is published, leaving what a person wrote', () => {
     const at = (isPublished: boolean) => spec(`  /p:\n    get: ${published('Pub', 'pub', isPublished, inline('{ type: object }'))}`);
     generated(at(true));
@@ -867,6 +875,7 @@ describe('the published contract', () => {
 });
 
 describe('screens', () => {
+  // @verifies FR-605
   it('require authentication as OpenAPI reads security: inherited, overridden, or optional', () => {
     const screen = (id: string, security: string) =>
       `  /${id}:\n    get: { operationId: ${id}, x-screen-const: ${id}, x-screen-id: ${id}, x-screen-name: ${id}, ${security}${OK} }`;
@@ -908,6 +917,7 @@ describe('module names', () => {
 });
 
 describe('values of the contract in generated code', () => {
+  // @verifies FR-802
   it('stay values: text in comments and strings never ends them', () => {
     const { status, output } = generate(`
 openapi: 3.0.3

@@ -337,6 +337,7 @@ async fn run_with_limit<const LIMIT: usize>(case: Value) {
 
 #[tokio::test]
 // @verifies FR-101, FR-103, FR-104
+// @verifies FR-702, FR-703
 async fn static_server() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../fixtures/static-server/http.json")).unwrap();

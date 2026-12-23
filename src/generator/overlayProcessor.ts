@@ -52,6 +52,7 @@ interface HookOptions {
 }
 
 // マーカーの選択値を既定の名前とする。名前のない一括更新はハンドラを作らない。
+// @implements FR-214
 function handlerIdentity(action: OverlayAction, parsed: ParsedTarget) {
   const name = action['x-micro-contracts-overlay-name'] || parsed.extensionValue;
   if (!name) return;
@@ -153,6 +154,7 @@ export function processOverlays(
   return applyOverlays(spec, overlayConfig, basePath, documentSource());
 }
 
+// @implements FR-213
 export function applyOverlays(
   spec: OpenAPISpec, overlayConfig: OverlayConfig, basePath: string, source: ReturnType<typeof documentSource>
 ): OverlayResult {
@@ -234,6 +236,7 @@ function handlerSchema(schema: SchemaObject | ReferenceObject): SchemaObject | R
  * declaration sits in the spec repository looking enforced while the generated
  * code carries none of it.
  */
+// @implements FR-211
 function validateAction(action: OverlayAction, overlayFile: string): void {
   const unknownKeys = Object.keys(action).filter(key => !ACTION_KEYS.includes(key));
   if (unknownKeys.length > 0) {
@@ -266,6 +269,7 @@ interface ParsedTarget {
   extensionValue?: string;
 }
 
+// @implements FR-215
 function parseTarget(target: string): ParsedTarget | null {
   // Pattern: $.paths[*][*][?(@.x-ext contains 'value')]
   const containsMatch = target.match(

@@ -172,6 +172,7 @@ paths:
     }
   });
 
+  // @verifies FR-205
   it.each(['query', 'header', 'cookie'])('fail on a parameter declared by content (in: %s), for the server and the lambda handler', async at => {
     await expect(generateProject(`
 openapi: 3.0.3
@@ -363,6 +364,7 @@ actions:
       }
     });
 
+    // @verifies FR-111
     it('refuse an operation whose overlay handler is not registered', async () => {
       await generateProject(userSpec, { 'auth.overlay.yaml': authOverlay });
       // requireAuth is not registered: the operation must not run without it.
@@ -397,6 +399,7 @@ actions:
       }
     });
 
+    // @verifies FR-108
     it('build the service input from where each parameter is declared, never from a query key of its name', async () => {
       await generateProject(
         userSpec.replace(
@@ -515,6 +518,7 @@ actions:
       expect(typecheck()).toBe('');
     });
 
+    // @verifies FR-110
     it('refuse a request without a required overlay parameter before the overlay runs', async () => {
       await generateProject(userSpec, {
         'session.overlay.yaml': `
@@ -650,6 +654,7 @@ components:
 `;
 
     // @verifies FR-106
+    // @verifies FR-114
     it('answer with the declared status, the body shaped by the schema declared for it', async () => {
       await generateProject(orderSpec);
       const app = await serve({
@@ -1137,6 +1142,7 @@ components:
       }
     });
 
+    // @verifies FR-118
     it('end the stream at an event the contract does not declare, and close the service', async () => {
       const { app, base } = await listen();
       try {
@@ -1152,6 +1158,7 @@ components:
       }
     });
 
+    // @verifies FR-119
     it('close the service when the client goes away', async () => {
       const { app, base } = await listen();
       try {
@@ -1165,6 +1172,7 @@ components:
       }
     });
 
+    // @verifies FR-117
     it('fail before the first event through the error handler, as a JSON operation does', async () => {
       const { app, base } = await listen();
       try {
@@ -1321,6 +1329,7 @@ components:
         'These routes read multipart/form-data bodies with @fastify/multipart: register it before them');
     });
 
+    // @verifies FR-115
     it('read each field and file into the service input, typed by the schema, a file as its bytes', async () => {
       const { app, base } = await listen();
       try {
@@ -1358,6 +1367,7 @@ components:
       }
     });
 
+    // @verifies FR-116
     it('refuse a file @fastify/multipart cut at its size limit with 413, before the service', async () => {
       const { app, base } = await listen({ throwFileSizeLimit: false, limits: { fileSize: 8 } });
       try {
@@ -1408,6 +1418,7 @@ components:
         expect(calls.map(plain)).toEqual([plain(expectedUpload)]);
       });
 
+      // @verifies FR-115
       it('refuse a form its schema refuses with 400, and a body that is not a form with 415, before the service', async () => {
         const handle = await handler();
         const refused = await handle(await formEvent('/albums/a1/photos', formOf([['caption', 'a cat'], ['photo', 'not a file']])));
@@ -1623,6 +1634,7 @@ actions:
       expect(calls).toEqual([{ id: 7, fields: 'name', cart_id: 'c1' }]);
     });
 
+    // @verifies FR-121
     it('answer a path no route has with 404, and another method of a route\'s path with 405 and Allow', async () => {
       const handle = await handler();
       expect(await handle(event('GET', '/nope'))).toEqual({
@@ -1673,6 +1685,7 @@ actions:
       expect(calls).toEqual([]);
     });
 
+    // @verifies FR-122
     it('answer a service\'s error with the status it carries, else 500', async () => {
       const handle = await handler();
       const failure = vi.spyOn(console, 'error').mockImplementation(() => {});

@@ -34,6 +34,7 @@ it('複数ファイルの action を同じ5規則で順に指定する', () => {
     .map(a => a.rule)).toEqual([3]);
 });
 
+// @verifies FR-213
 it('適用順を action、入力 path、method の順に戻し、JSON Pointer を復号する', () => {
   const spec: OpenAPISpec = { openapi: '3.1.0', info: { title: 'order', version: '1' },
     paths: { '/z/~1': {}, '/a': {} } };
@@ -49,6 +50,7 @@ it('適用順を action、入力 path、method の順に戻し、JSON Pointer �
   ]);
 });
 
+// @verifies FR-212
 it('衝突は既定で拒否し、warn と last-wins では後勝ちで warn のみ警告する', () => {
   const dir = mkdtempSync(join(tmpdir(), 'collision-'));
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -58,6 +58,7 @@ export interface Services {
 
 export function registerRoutes(app: FastifyInstance, services: Services, handlers: Handlers) {
 {{#each hooks}}
+  {{!-- @implements FR-111 --}}
   if (!handlers || typeof {{property "handlers" name}} !== 'function') throw new Error('Missing overlay handler: ' + {{json name}});
 {{/each}}
 {{#each routes}}

@@ -114,6 +114,7 @@ export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: R
 }
 
 /** 既存テンプレートと preset で対象操作・引数の解決・service の順序を共有する。 */
+// @implements FR-801
 export function collectApiRoutes<T>(spec: OpenAPISpec, project: (route: {
   path: string; method: HttpMethod; operation: OperationObject; service: string; serviceMethod: string; resolved: ResolvedOperation;
 }) => T) {

@@ -32,6 +32,7 @@ const COMPOSITIONS = ['allOf', 'oneOf', 'anyOf'] as const;
  * whose form does, is added as `<name>InRequest` or `<name>InResponse` when a body
  * uses it; every other component is used as it is.
  */
+// @implements FR-113
 export function splitDirections(spec: OpenAPISpec): OpenAPISpec {
   if (!String(spec.openapi).startsWith('3.0')) return spec;
 

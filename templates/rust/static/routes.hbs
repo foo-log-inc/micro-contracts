@@ -95,6 +95,7 @@ fn select(method: &str, path: &str) -> std::result::Result<Hit, Response> {
     }
     {{/each}}
     if allow.is_empty() { return Err(http::status(StatusCode::NOT_FOUND)); }
+    {{!-- @implements FR-703 --}}
     let mut response = http::status(StatusCode::METHOD_NOT_ALLOWED);
     response.headers_mut().insert(header::ALLOW, allow.join(", ").parse().unwrap());
     Err(response)

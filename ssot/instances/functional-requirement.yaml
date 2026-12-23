@@ -167,3 +167,1329 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes: []
+---
+id: FR-108
+level: L1
+name: "service の入力は宣言した位置の値だけから作る"
+description: "path・query・cookie の引数は宣言した位置から読み、同じ名前の別の位置の値からは作らない。header の引数は検査だけに使い、入力に入れない。TypeScript の starter の Fastify と Lambda が対象。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-108-01
+    description: "同じ名前の query の値は、path や cookie の引数の値にならない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-109
+level: L1
+name: "overlay の拒否は本文の解析より先に返す"
+description: "Fastify と Lambda は、本文の解析と検査より前に overlay を実行し、overlay が拒否した要求にはその status を返す。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-109-01
+    description: "認証を拒否する overlay がある操作は、壊れた本文でも 401 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-110
+level: L1
+name: "必須の overlay の引数が無い要求は overlay を呼ばずに拒否する"
+description: "TypeScript の starter の経路は、overlay が宣言した必須の引数が欠けた要求に、overlay の handler を呼ばずに 400 を返す。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-110-01
+    description: "必須の cookie が無い要求で overlay の handler が呼ばれない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-111
+level: L1
+name: "overlay の handler が無い操作は実行しない"
+description: "TypeScript の生成物は、操作が必要とする overlay の handler が登録されていない場合、service を実行せずに失敗する。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-111-01
+    description: "handler を登録しない操作の要求で service が呼ばれない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-112
+level: L1
+name: "本文が必須でない操作は本文の無い要求を受ける"
+description: "requestBody の required が true でない操作は、本文の無い要求を受け、service の入力に data を持たせない。TypeScript の starter の Fastify と Lambda が対象。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-112-01
+    description: "本文の無い要求で service が呼ばれ、data が無い"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-113
+level: L1
+name: "readOnly と writeOnly は方向ごとに扱う"
+description: "TypeScript の契約と starter の経路は、OpenAPI 3.0 の readOnly の欄を応答でだけ必須にし、writeOnly の欄を要求でだけ必須にして応答に入れない。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-113-01
+    description: "readOnly の欄の無い要求が通り、writeOnly の欄は応答に現れない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-114
+level: L1
+name: "status の schema に無い欄は送らない"
+description: "TypeScript の starter の Fastify と Lambda は、契約がその status に宣言していない欄を応答に入れない。"
+type: functional
+priority: must
+category: response
+acceptanceCriteria:
+  - id: FR-114-01
+    description: "service が返した宣言外の欄が応答の本文に無い"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-115
+level: L1
+name: "form の file は byte 列で渡し schema に合わない form は拒否する"
+description: "TypeScript の starter の Fastify と Lambda は、multipart/form-data の操作の file の欄を byte 列で service に渡し、schema に合わない form には 400、form でない本文には 415 を返して service を呼ばない。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-115-01
+    description: "file の欄が byte 列で service に届く"
+    verificationMethod: test
+  - id: FR-115-02
+    description: "schema に合わない form に 400、form でない本文に 415 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-116
+level: L1
+name: "上限で切れた form の file は 413 にする"
+description: "Fastify の経路は、@fastify/multipart が上限で切った file や欄がある要求に 413 を返し、service を呼ばない。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-116-01
+    description: "上限を超える file の要求に 413 を返し、service が呼ばれない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-117
+level: L1
+name: "stream の最初の event の前の失敗は error の応答にする"
+description: "TypeScript の starter の Fastify は、stream の操作で最初の event を待ってから応答を始め、その前に service が失敗した場合は、通常の操作と同じ error の応答を返す。"
+type: functional
+priority: must
+category: response
+acceptanceCriteria:
+  - id: FR-117-01
+    description: "最初の event の前に失敗した service の status と JSON の本文が返る"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-118
+level: L1
+name: "宣言に無い event で stream を打ち切る"
+description: "TypeScript の starter の Fastify は、schema のどの型にも合わない event が出た場合、stream を終えて service の iterator を閉じる。"
+type: functional
+priority: must
+category: response
+acceptanceCriteria:
+  - id: FR-118-01
+    description: "宣言に無い event の後の内容が client に届かず、service が閉じられる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-119
+level: L1
+name: "client が離れた stream は service の iterator を閉じる"
+description: "TypeScript の starter の経路は、stream の途中で client が切断した場合、service の次の yield で iterator を閉じる。"
+type: functional
+priority: must
+category: response
+acceptanceCriteria:
+  - id: FR-119-01
+    description: "client の切断の後に service の iterator が閉じられる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-120
+level: L1
+name: "path を書き換える値は client が送信前に拒否する"
+description: "starter の fetch client は、path の区間が . か .. になる引数の値を、送信せずに失敗にする。"
+type: functional
+priority: must
+category: client
+acceptanceCriteria:
+  - id: FR-120-01
+    description: "値が . か .. の path の引数で fetch が呼ばれない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-121
+level: L1
+name: "Lambda の handler は経路の無い要求に 404 か 405 を返す"
+description: "どの操作にも一致しない path には 404、path が一致して method が違う要求には Allow を付けた 405 を返す。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-121-01
+    description: "404 と、Allow を持つ 405 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-122
+level: L1
+name: "Lambda の handler は service の失敗の status を使う"
+description: "service が投げた失敗の status か statusCode（400〜599）を応答の status にし、無い場合は 500 にする。本文は契約の ProblemDetails にする。"
+type: functional
+priority: must
+category: failure
+acceptanceCriteria:
+  - id: FR-122-01
+    description: "status を持つ失敗はその status、持たない失敗は 500 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-201
+level: L1
+name: "service と method の拡張が無い操作はエラーにする"
+description: "画面でない module の操作は、x-micro-contracts-service と x-micro-contracts-method を持ち、TypeScript の識別子でなければ lint と生成を失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-201-01
+    description: "拡張の欠けた操作と、識別子でない値が、エラーになる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-202
+level: L1
+name: "同じ service と method の 2 操作はエラーにする"
+description: "service と method の組が同じ 2 つの操作は、型の名前が重なるため、操作を示して失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-202-01
+    description: "2 つの操作の両方を示して失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-203
+level: L1
+name: "経路を生成しない method の操作はエラーにする"
+description: "head・options・trace の操作は、操作を示して lint と生成を失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-203-01
+    description: "head の操作を持つ契約の生成が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-204
+level: L1
+name: "入力の中で重なる引数の名前はエラーにする"
+description: "path・query・cookie の 2 か所で同じ名前を宣言した操作は、入力がその名前の値を 1 つしか持てないため、失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-204-01
+    description: "path と query に同じ名前を持つ操作の生成が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-205
+level: L1
+name: "content で宣言した引数はエラーにする"
+description: "schema でなく content で宣言した引数は対応していないため、操作・引数の名前・in を示して生成を失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-205-01
+    description: "query・header・cookie の content の引数で生成が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-206
+level: L1
+name: "生成できない media type の本文はエラーにする"
+description: "要求の本文は application/json か multipart/form-data、成功の応答は application/json か stream の media type に限り、ほかは失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-206-01
+    description: "ほかの media type の要求の本文と成功の応答が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-207
+level: L1
+name: "stream の応答は event の schema と discriminator を要る"
+description: "text/event-stream・application/x-ndjson・application/jsonl の応答は、x-stream-event と discriminator が無ければ失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-207-01
+    description: "x-stream-event の無い応答と discriminator の無い event が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-208
+level: L1
+name: "別ファイルの参照は component を module に取り込む"
+description: "別ファイルの component への $ref は、参照先とその参照する物を module の components に取り込んで使う。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-208-01
+    description: "取り込んだ schema が生成した型と生成後の文書に現れる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-209
+level: L1
+name: "取り込めない別ファイルの参照はエラーにする"
+description: "component でない所を指す別ファイルの参照と、module に違う定義が既にある名前の取り込みは、失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-209-01
+    description: "component でない参照と、名前が衝突する取り込みが失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-210
+level: L1
+name: "解決できない参照はエラーにする"
+description: "引数と応答の $ref が指す component が無い場合は、値を省かずに失敗にする。"
+type: functional
+priority: must
+category: contract
+acceptanceCriteria:
+  - id: FR-210-01
+    description: "存在しない component への $ref で生成が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-211
+level: L1
+name: "overlay の読まない key はエラーにする"
+description: "overlay の action の知らない key と、update が入れる知らない x-micro-contracts-* の拡張は、無視せずに失敗にする。"
+type: functional
+priority: must
+category: overlay
+acceptanceCriteria:
+  - id: FR-211-01
+    description: "知らない key の action で生成が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-212
+level: L1
+name: "overlay の衝突は指定の方針で扱う"
+description: "同じ key に同じ内容を入れる action は許し、違う内容は既定で失敗にする。collision が warn か last-wins の場合は後の内容にする。"
+type: functional
+priority: must
+category: overlay
+acceptanceCriteria:
+  - id: FR-212-01
+    description: "違う内容の衝突が既定で失敗し、last-wins では後の内容になる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-213
+level: L1
+name: "overlay は共通の物、module の物の順に適用する"
+description: "defaults.overlays.shared を配列の順に適用した後、module の overlays を配列の順に適用する。"
+type: functional
+priority: must
+category: overlay
+acceptanceCriteria:
+  - id: FR-213-01
+    description: "適用の順が設定の順と同じになる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-214
+level: L1
+name: "名前の付いた action は選んだ全操作に handler を生成する"
+description: "x-micro-contracts-overlay-name の付いた action は、target が選んだ全操作に handler の呼び出しを生成し、名前の無い action は契約への追加だけにする。"
+type: functional
+priority: must
+category: overlay
+acceptanceCriteria:
+  - id: FR-214-01
+    description: "名前の有る action は handler を持ち、名前の無い action は持たない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-215
+level: L1
+name: "読めない overlay の指定はエラーにする"
+description: "設定した overlay のファイルが無い場合と、対応していない target は、失敗にする。"
+type: functional
+priority: must
+category: overlay
+acceptanceCriteria:
+  - id: FR-215-01
+    description: "存在しない overlay と非対応の target で生成が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-301
+level: L1
+name: "公開の操作から private な schema に届くとエラーにする"
+description: "公開の操作から x-private か x-micro-contracts-non-exportable の付いた schema に届く場合は、要求・応答・引数・callback のどこからでも lint を失敗にする。"
+type: functional
+priority: must
+category: public
+acceptanceCriteria:
+  - id: FR-301-01
+    description: "$ref の要求本文・2xx 以外の応答・$ref の引数から届く private な schema が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-302
+level: L1
+name: "公開の契約には公開の操作から届く物だけを入れる"
+description: "contract-published には、公開の操作と webhook、そこから届く component と security scheme だけを出力する。"
+type: functional
+priority: must
+category: public
+acceptanceCriteria:
+  - id: FR-302-01
+    description: "公開の操作から届かない component が公開の契約に無い"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-303
+level: L1
+name: "公開の操作が無くなった module の公開の生成物は消す"
+description: "公開の操作が 1 つも無い module は、contract-published に生成したファイルを削除し、人が書いたファイルは残す。"
+type: functional
+priority: must
+category: public
+acceptanceCriteria:
+  - id: FR-303-01
+    description: "公開を外して再生成すると生成物が消え、手書きのファイルは残る"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-304
+level: L1
+name: "deps は宣言した操作が届く型だけを出す"
+description: "deps の再 export は宣言した操作が届く型とその入力の型だけにし、相手に無いか公開していない操作を宣言した場合は失敗にする。"
+type: functional
+priority: must
+category: public
+acceptanceCriteria:
+  - id: FR-304-01
+    description: "宣言した操作が届かない型が deps に無い"
+    verificationMethod: test
+  - id: FR-304-02
+    description: "存在しないか非公開の操作の宣言で生成が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-401
+level: L1
+name: "知らない設定の key はエラーにする"
+description: "設定ファイルの知らない key と、廃止した key は、無視せずに失敗にする。"
+type: functional
+priority: must
+category: config
+acceptanceCriteria:
+  - id: FR-401-01
+    description: "書き間違えた key で実行が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-402
+level: L1
+name: "何も選ばない出力の指定はエラーにする"
+description: "--output の指定がどの出力にも一致しない場合と、outputs のある設定で --server-only・--frontend-only を指定した場合は、失敗にする。"
+type: functional
+priority: must
+category: config
+acceptanceCriteria:
+  - id: FR-402-01
+    description: "一致しない --output と、outputs のある設定の --server-only が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-501
+level: L1
+name: "manifest は生成物の改変・欠落・追加を失敗にする"
+description: "manifest は生成物の SHA-256 を持ち、内容の変化・ファイルの欠落・記録に無い生成物を検出して失敗にする。"
+type: functional
+priority: must
+category: guardrails
+acceptanceCriteria:
+  - id: FR-501-01
+    description: "変更・欠落・追加のそれぞれで manifest の検査が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-502
+level: L1
+name: "drift は commit と違う生成物を失敗にする"
+description: "生成物が HEAD と違う場合は、staged・unstaged・untracked のどれでも drift の検査を失敗にする。"
+type: functional
+priority: must
+category: guardrails
+acceptanceCriteria:
+  - id: FR-502-01
+    description: "3 つの状態の変更がそれぞれ検出される"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-503
+level: L1
+name: "何も検査できない場合は成功にしない"
+description: "生成物の場所が無い、記録が 0 件、全部の検査が skip などで何も検査していない場合は、成功と報告しない。"
+type: functional
+priority: must
+category: guardrails
+acceptanceCriteria:
+  - id: FR-503-01
+    description: "存在しない生成物の場所で drift と manifest が失敗する"
+    verificationMethod: test
+  - id: FR-503-02
+    description: "何も実行しない pipeline が成功と言わない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-504
+level: L1
+name: "allowlist は許可の無い変更を失敗にする"
+description: "変更したファイルは最後に一致した pattern で分類し、protected の変更と、どの pattern にも無い変更を失敗にする。"
+type: functional
+priority: must
+category: guardrails
+acceptanceCriteria:
+  - id: FR-504-01
+    description: "protected と未記載の変更が失敗し、allowed と generated は通る"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-505
+level: L1
+name: "承認の label は protected の変更だけを通す"
+description: "pull request の guardrails-approved の label は protected の変更を通して出力に示し、未記載の変更は通さない。手元の作業コピーでは通さない。"
+type: functional
+priority: must
+category: guardrails
+acceptanceCriteria:
+  - id: FR-505-01
+    description: "label のある protected の変更は通り、未記載の変更は失敗する"
+    verificationMethod: test
+  - id: FR-505-02
+    description: "作業コピーでは label を読んでも通らない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-506
+level: L1
+name: "変更の一覧が得られない場合は失敗にする"
+description: "pull request では base branch からの差分を調べ、base が無い場合と git が実行できない場合は、変更なしにせず失敗にする。"
+type: functional
+priority: must
+category: guardrails
+acceptanceCriteria:
+  - id: FR-506-01
+    description: "base の無い checkout と git の失敗で検査が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-507
+level: L1
+name: "利用者の検査は終了コードで判定し空の対象では実行しない"
+description: "checks に書いた command は終了コードで成否を判定し、{files} を展開できない場合は実行せずに失敗にする。"
+type: functional
+priority: must
+category: guardrails
+acceptanceCriteria:
+  - id: FR-507-01
+    description: "非 0 の終了コードが失敗になり、展開できない {files} が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-508
+level: L1
+name: "guardrails の設定の変更は承認が要る"
+description: "guardrails の設定ファイルは、その設定の protected に書かれていなくても protected として扱う。"
+type: functional
+priority: must
+category: guardrails
+acceptanceCriteria:
+  - id: FR-508-01
+    description: "自分を protected から外した設定の変更が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-601
+level: L1
+name: "画面の識別の欠けはエラーにする"
+description: "x-screen-id を持つ操作に x-screen-const・x-screen-name・operationId のどれかが無い場合は、lint を失敗にする。"
+type: functional
+priority: must
+category: screen
+acceptanceCriteria:
+  - id: FR-601-01
+    description: "3 つの欠けがそれぞれエラーになる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-602
+level: L1
+name: "不正な x-event はエラーにする"
+description: "x-event は文字列か name を持つ object か $ref に限り、定義に無い $ref と、x-events との併用は、失敗にする。"
+type: functional
+priority: must
+category: screen
+acceptanceCriteria:
+  - id: FR-602-01
+    description: "数値の x-event・未定義の $ref・併用がエラーになる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-603
+level: L1
+name: "イベントの種類は置いた場所で決める"
+description: "type を省略した x-event は、GET の操作では screen_view、link・更新の操作・x-interactions では user_action にする。"
+type: functional
+priority: must
+category: screen
+acceptanceCriteria:
+  - id: FR-603-01
+    description: "4 つの置き場所の type が表のとおりになる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-604
+level: L1
+name: "path の引数は画面と link の params にだけ補う"
+description: "params を省略した GET の x-event は自画面の、link の x-event は遷移先の path の引数を params にし、操作と x-interactions には補わない。"
+type: functional
+priority: must
+category: screen
+acceptanceCriteria:
+  - id: FR-604-01
+    description: "補う場所と補わない場所が区別される"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-605
+level: L1
+name: "認証の要否は security の匿名の許可で決める"
+description: "画面の requiresAuth は、操作か継承元の security が匿名の要求を許す場合は false、そうでなければ true にする。"
+type: functional
+priority: must
+category: screen
+acceptanceCriteria:
+  - id: FR-605-01
+    description: "継承・上書き・省略可能の security で requiresAuth が変わる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-701
+level: L1
+name: "静的サーバーの経路は固定の区間を引数より先に照合する"
+description: "固定の区間、固定の文字を伴う引数、引数だけの区間の順に照合し、末端まで一致しなければ次の候補に進む。"
+type: functional
+priority: must
+category: routing
+acceptanceCriteria:
+  - id: FR-701-01
+    description: "固定の経路と引数の経路が重なる時、固定の経路が選ばれる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-702
+level: L1
+name: "静的サーバーは区間に分けてから復号する"
+description: "生の path を区切ってから percent 復号し、壊れた符号化と不正な UTF-8 には 400 を返す。"
+type: functional
+priority: must
+category: routing
+acceptanceCriteria:
+  - id: FR-702-01
+    description: "符号化したスラッシュが 1 つの引数の値になる"
+    verificationMethod: test
+  - id: FR-702-02
+    description: "壊れた符号化と不正な UTF-8 に 400 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-703
+level: L1
+name: "静的サーバーは method の違いを 405 にする"
+description: "path が一致して method が無い要求には、一致する全候補の Allow を付けた 405 を返し、path が無ければ 404 を返す。HEAD は GET と同じ処理で本文を送らない。"
+type: functional
+priority: must
+category: routing
+acceptanceCriteria:
+  - id: FR-703-01
+    description: "405 と 404 を区別し、HEAD の応答に本文が無い"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-704
+level: L1
+name: "静的サーバーに対応しない形は生成エラーにする"
+description: "1 区間に複数の引数を置く path と、streamEvent を持つ操作は、静的出力の生成を失敗にする。"
+type: functional
+priority: must
+category: routing
+acceptanceCriteria:
+  - id: FR-704-01
+    description: "2 つの形がそれぞれ失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-705
+level: L1
+name: "静的サーバーの不正なフックの宣言は生成エラーにする"
+description: "同じ操作の同名の提供元の重複、存在しない提供元の参照、後続の提供元の参照は、生成を失敗にする。"
+type: functional
+priority: must
+category: hook
+acceptanceCriteria:
+  - id: FR-705-01
+    description: "不正な宣言がそれぞれ失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-706
+level: L1
+name: "静的サーバーの専用の設定は静的出力だけで受ける"
+description: "server: static は preset: rust だけで使え、bodyLimit は静的出力の正の整数に限る。ほかは設定の段で失敗にする。"
+type: functional
+priority: must
+category: config
+acceptanceCriteria:
+  - id: FR-706-01
+    description: "ほかの preset の server: static と、正の整数でない bodyLimit が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-801
+level: L1
+name: "context v1 の経路は契約の記述順にする"
+description: "preset の template に渡す routes は paths の記述順、同じ path は get・post・put・patch・delete の順にする。"
+type: functional
+priority: must
+category: template
+acceptanceCriteria:
+  - id: FR-801-01
+    description: "記述順を変えた契約で routes の順が変わる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-802
+level: L1
+name: "契約の値は生成コードの comment と文字列を終わらせない"
+description: "comment と literal の helper は、改行・引用符・*/ を含む契約の値を、コードの構造を壊さない文字列として書く。"
+type: functional
+priority: must
+category: template
+acceptanceCriteria:
+  - id: FR-802-01
+    description: "*/ や引用符を含む summary の生成物が型検査を通る"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
