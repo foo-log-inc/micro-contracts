@@ -14,6 +14,18 @@ import { resolveModuleConfig, validateConfigKeys } from '../src/types.js';
 import { lintSpec } from '../src/generator/linter.js';
 import type { OpenAPISpec } from '../src/types.js';
 
+// @verifies FR-213
+describe('resolveModuleConfig', () => {
+  it('puts the shared overlays of defaults before those of the module, each in its order', () => {
+    const resolved = resolveModuleConfig(
+      'bff',
+      { openapi: 'openapi/bff.yaml', overlays: ['module-b.yaml', 'module-a.yaml'] },
+      { overlays: { shared: ['shared-b.yaml', 'shared-a.yaml'] } },
+    );
+    expect(resolved.overlays).toEqual(['shared-b.yaml', 'shared-a.yaml', 'module-b.yaml', 'module-a.yaml']);
+  });
+});
+
 describe('validateConfigKeys', () => {
   it('accepts the documented config surface', () => {
     expect(() => validateConfigKeys({
