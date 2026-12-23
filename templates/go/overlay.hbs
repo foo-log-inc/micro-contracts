@@ -1,10 +1,12 @@
 {{#*inline "readParameter"}}
-in.read(params, {{{json in}}}, {{{json name}}}, "{{schema.type}}", "{{schema.items.type}}", {{hasDefault schema}}, {{#if (hasDefault schema)}}{{{goValue schema.default}}}{{else}}nil{{/if}})
+in.read(params, {{#if (and forward (ne in "header"))}}serviceParams{{else}}nil{{/if}}, {{{json in}}}, {{{json name}}}, {{{json kind}}}, {{{json itemKind}}},
+	{{and nullable (ne kind "string")}}, {{and (eq in "query") (eq kind "array") (eq effectiveExplode false)}}, {{this.hasDefault}}, {{{goValue defaultValue}}})
 {{/inline}}
 package generated
 
 import (
 	"net/http"
+	"strings"
 	"{{#if modulePath}}{{modulePath}}{{else}}{{moduleName}}{{/if}}/input"
 )
 
@@ -23,17 +25,17 @@ type Overlay func(*http.Request, map[string]any) *Response
 
 func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 	return NewRouter(func(id string, keys ...string) http.Handler {
-		steps := make([]func(*requestInput) *Response, 0, len(keys))
+		steps := make([]func(*requestInput, map[string]any) *Response, 0, len(keys))
 		for _, key := range keys {
 			switch key {
 {{#each overlays}}
 			case {{{json key}}}:
 				handler := handlers[{{{json name}}}]
 				if handler == nil { panic({{{json name}}} + " が未登録です") }
-				steps = append(steps, func(in *requestInput) *Response {
+				steps = append(steps, func(in *requestInput, serviceParams map[string]any) *Response {
 					params := map[string]any{}
 {{#each parameters}}
-					{{> readParameter}}
+					{{> readParameter forward=true}}
 {{/each}}
 					if ValidateOverlay(id, {{{json key}}}, params) != nil {
 						return &Response{Status: http.StatusBadRequest}
@@ -45,13 +47,13 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			in := &requestInput{request: r}
+			params := map[string]any{}
 			for _, step := range steps {
-				if result := step(in); result != nil {
+				if result := step(in, params); result != nil {
 					writeResponse(w, result.Status, result.MediaType, result.Body)
 					return
 				}
 			}
-			params := map[string]any{}
 			var body any
 			var mediaType string
 			switch id {
@@ -80,19 +82,29 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 	})
 }
 
-func (in *requestInput) read(params map[string]any, location, name, kind, itemKind string, hasDefault bool, fallback any) {
+func (in *requestInput) read(params, serviceParams map[string]any, location, name, kind, itemKind string, emptyAsNull, split, hasDefault bool, fallback any) {
 	values := in.values(location, name)
 	if len(values) == 0 && !hasDefault { return }
 	var value any
-	if len(values) == 1 {
-		value = values[0]
-	} else if len(values) > 1 {
-		value = values
+	if !(emptyAsNull && len(values) == 1 && values[0] == "") {
+		if split && len(values) > 0 {
+			value = strings.Split(strings.Join(values, ","), ",")
+		} else if len(values) == 1 {
+			value = values[0]
+		} else if len(values) > 1 {
+			value = values
+		}
+		value = input.Coerce(kind, itemKind, len(values) != 0, value, hasDefault, fallback)
 	}
+	putParam(params, location, name, value)
+	if serviceParams != nil { putParam(serviceParams, location, name, value) }
+}
+
+func putParam(params map[string]any, location, name string, value any) {
 	group, ok := params[location].(map[string]any)
 	if !ok {
 		group = map[string]any{}
 		params[location] = group
 	}
-	group[name] = input.Coerce(kind, itemKind, len(values) != 0, value, hasDefault, fallback)
+	group[name] = value
 }
