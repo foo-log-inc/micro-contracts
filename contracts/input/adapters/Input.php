@@ -11,6 +11,15 @@ final class Input
         return $module ??= require __DIR__ . '/TextInput.php';
     }
 
+    public static function bodyMedia(bool $present, ?string $contentType): array
+    {
+        if (!$present) {
+            return [null, 'none'];
+        }
+        $media = strtolower(trim(explode(';', $contentType ?? '', 2)[0]));
+        return [$media, 'json'];
+    }
+
     public static function coerceNumber(string $text): mixed
     {
         $result = self::textModule()::parseNumber($text);

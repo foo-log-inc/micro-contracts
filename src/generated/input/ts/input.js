@@ -15,9 +15,12 @@ var Pure$Direct = class {
     const text = self;
     return text === "true" ? true : text === "false" ? false : null;
   }
+  static decoder(self) {
+    return self === "application/json" || /\+json$/.test(self) ? "json" : /^text\//.test(self) ? "text" : "bytes";
+  }
 };
 
-// ../../node_modules/behavior-contracts/dist/expr-eval.js
+// node_modules/behavior-contracts/dist/expr-eval.js
 var I64_MIN = -(2n ** 63n);
 var I64_MAX = 2n ** 63n - 1n;
 var WIDEN_EXACT = 2n ** 53n;
@@ -59,7 +62,7 @@ function wireArrCore(v) {
   return Array.isArray(v) ? v : null;
 }
 
-// ../../node_modules/behavior-contracts/dist/authoring.js
+// node_modules/behavior-contracts/dist/authoring.js
 var Wire = {
   /** JSON の型の名前。 */
   typeOf(v) {
@@ -161,7 +164,26 @@ function coerceNumber(text) {
 function coerceBoolean(text) {
   return Pure$Direct.parseBoolean(text) ?? text;
 }
+var BodyMedia = class {
+  #present;
+  constructor(present, contentType) {
+    this.#present = present;
+    if (present && contentType !== void 0) {
+      const end = contentType.indexOf(";");
+      this.media = (end < 0 ? contentType : contentType.slice(0, end)).trim().toLowerCase();
+    } else {
+      this.media = void 0;
+    }
+  }
+  get decoder() {
+    return this.#present ? Pure$Direct.decoder(this.media ?? "") : "none";
+  }
+};
+function bodyMedia(present, contentType) {
+  return new BodyMedia(present, contentType);
+}
 export {
+  bodyMedia,
   coerce,
   coerceBoolean,
   coerceNumber

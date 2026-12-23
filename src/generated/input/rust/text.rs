@@ -329,6 +329,22 @@ fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
 }
+#[rustfmt::skip]
+fn bc_re_5(s: &str) -> Result<bool, BehaviorError> {
+    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
+    match RE.get_or_init(|| regex::Regex::new("\\+json$").map_err(|e| e.to_string())) {
+        Ok(re) => Ok(re.is_match(s)),
+        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
+    }
+}
+#[rustfmt::skip]
+fn bc_re_6(s: &str) -> Result<bool, BehaviorError> {
+    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
+    match RE.get_or_init(|| regex::Regex::new("^text/").map_err(|e| e.to_string())) {
+        Ok(re) => Ok(re.is_match(s)),
+        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
+    }
+}
 
 // Combined read runners (STRUCT-returning — the fully de-plumbed CONCRETE path).
 #[rustfmt::skip]
@@ -431,6 +447,29 @@ pub fn parseBoolean(
     Ok(__out)
 }
 
+#[rustfmt::skip]
+// decoder — the STRUCT-RETURNING combined read (bc#77/#87/#94): the fully
+// de-plumbed CONCRETE path. At each covered node's execution point it calls the op-agnostic leaf
+// TRANSPORT symbol DIRECTLY (the node's port fields spread — no per-node handler indirection) and
+// de-boxes the returned wire INLINE (match wire.as_*() { … } fully unrolled — no decode helper) into
+// the node's outType struct cell — no boxed handler result, no generic enum crossing, no dispatch on a dynamic value on the covered plane. Node
+// results are typed struct cells; a relation child reads the parent's REAL struct result via
+// direct field access (child-present decision from the real parent value — relation /
+// connection converge). A real-concurrency stage (bc#87) is static parallel orchestration —
+// scoped worker threads (bounded by the static plan.concurrency) call the transport; preflight +
+// interpret are committed in ascending index order so the value / op multiset / failure
+// precedence byte-match run_behavior. The output is a typed struct/value assembled by struct
+// literal + field access — the consumer keeps it native.
+#[allow(clippy::nonminimal_bool)]
+pub fn decoder(
+    self_: String,
+) -> Result<String, BehaviorError> {
+    let ex_39: bool = if self_.as_str() == "application/json" { true } else { bc_re_5(self_.as_str())? };
+    let ex_41: String = if ex_39 { "json".to_string() } else { let ex_40 = bc_re_6(self_.as_str())?; if ex_40 { "text".to_string() } else { "bytes".to_string() } };
+    let __out = ex_41;
+    Ok(__out)
+}
+
 // Wire entries (--wire-entry): each Behavior over the wire values of its arguments, de-boxed by this module's de-box.
 #[rustfmt::skip]
 // de_json_int — a Wire entry's int position holds a number that is not an integer within ±(2^53-1) (TS bindJson's
@@ -513,8 +552,22 @@ pub fn parseBoolean_wire(mut scope: WireRow) -> Result<Option<bool>, BehaviorErr
 }
 
 #[rustfmt::skip]
+// decoder_wire — decoder over the wire values of its arguments (--wire-entry): scope holds each
+// argument under its name. Each is de-boxed against its declared type (MISSING_PROP / TYPE_MISMATCH as a result
+// de-box; an int position takes only an integer within ±(2^53-1)), then decoder runs.
+pub fn decoder_wire(mut scope: WireRow) -> Result<String, BehaviorError> {
+    let arg0: String = match probe_string_at(scope.take("self")) {
+        Probe::Got(v) => v.into_owned(),
+        Probe::Wrong { actual_wire_type, raw_value }
+        | Probe::Null { actual_wire_type, raw_value } => return Err(de_type_mismatch("decoder", "self", "string", actual_wire_type, raw_value)),
+        Probe::Absent => return Err(de_missing_field("decoder", "self", "string")),
+    };
+    decoder(arg0)
+}
+
+#[rustfmt::skip]
 // COMPONENT_NAMES_NATIVE_RAW — covered reads exposed on the combined struct-native path. Each is a
 // 1:1 entry <method>(<positional params>) -> Result<T, BehaviorError>: a STRUCT return (the consumer calls
 // it with the authored args + supplies the op-agnostic leaf transport symbols the entry calls).
 // See INTEGRATION.md §6.
-pub const COMPONENT_NAMES_NATIVE_RAW: [&str; 2] = ["parseNumber", "parseBoolean"];
+pub const COMPONENT_NAMES_NATIVE_RAW: [&str; 3] = ["parseNumber", "parseBoolean", "decoder"];

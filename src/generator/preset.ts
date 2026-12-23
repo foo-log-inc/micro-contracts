@@ -5,6 +5,7 @@ import { load } from 'js-yaml';
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
+import { goParameters, inputDeclarations, phpParameters, pythonParameters, rustParameters, tsParameters } from './inputDeclarations.js';
 import { presetHelpers } from './presetHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
@@ -97,16 +98,32 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     if (lang === "ts" && f.path.endsWith(".d.ts")) continue;
     emit(f.path, source.readText(f.path));
   }
+  const declarations = inputDeclarations(context);
   if (lang === "ts") {
     emit("checks/index.d.ts", "export declare const validators: Record<string, (value: unknown) => readonly { code: string; message: string }[]>;\n");
-    emit("input.d.ts", "export declare function coerceNumber(text: string): number | string;\nexport declare function coerceBoolean(text: string): boolean | string;\nexport declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n");
+    emit("input.d.ts", "export declare function bodyMedia(present: boolean, contentType: string | undefined): { media: string | undefined; readonly decoder: string };\nexport declare function coerceNumber(text: string): number | string;\nexport declare function coerceBoolean(text: string): boolean | string;\nexport declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n" +
+      declarations.map(({ id }) => `export declare function param${id}(raw: unknown): unknown;\n`).join(""));
+  }
+  if (lang === 'go') {
+    const parameters = goParameters(declarations);
+    if (parameters) emit('input/parameters.go', parameters);
   }
   const base = path.join(inputs, lang);
   for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const file = path.join(entry.parentPath, entry.name);
     const name = path.relative(base, file);
-    emit(lang === 'go' || lang === 'rust' ? path.join('input', name) : name, fs.readFileSync(file, 'utf8'));
+    let content = fs.readFileSync(file, 'utf8');
+    if (lang === 'ts' && name === 'input.js') content += tsParameters(declarations);
+    if (lang === 'rust' && name === 'mod.rs') content += rustParameters(declarations);
+    if (lang === 'python' && name === 'input.py') {
+      content += pythonParameters(declarations);
+    }
+    if (lang === 'php' && name === 'Input.php') {
+      const methods = phpParameters(declarations, helpers.phpValue);
+      content = content.replace(/}\s*$/, () => methods + '}\n');
+    }
+    emit(lang === 'go' || lang === 'rust' ? path.join('input', name) : name, content);
   }
   write(output.output, renderTemplate(template, { ...context, ...plan, modulePath }, output.id, output.output, reserved));
 }
