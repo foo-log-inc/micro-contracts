@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
-import type { ResolvedOutputConfig } from '../types.js';
+import { resolveOperation, lowestSuccess, type OpenAPISpec, type ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
 import { presetHelpers } from './presetHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
@@ -64,7 +64,7 @@ function validationPlan(context: ContextV1, helpers: ReturnType<typeof presetHel
   return { files, handlers, requests };
 }
 
-export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
+export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, pythonSpec: OpenAPISpec | undefined, inputDir: string,
   write: (file: string, content: string) => void) {
   const lang = output.preset!;
   const dir = path.dirname(output.output);
@@ -74,7 +74,23 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     : path.join(root, 'templates', lang, output.part + '.hbs');
   const modulePath = String(output.config.modulePath ?? context.moduleName);
   if (output.part !== 'validators') {
-    write(output.output, renderTemplate(template, { ...context, modulePath }, output.id, output.output, reserved));
+    const docs = pythonSpec && {
+      components: pythonSpec.components ?? {},
+      operations: Object.fromEntries(context.routes.map(({ path, method, operationId }) => {
+        const op = pythonSpec.paths[path][method]!;
+        const { parameters } = resolveOperation(pythonSpec, path, method);
+        const status = lowestSuccess(Object.keys(op.responses));
+        const extra = { ...op, parameters, operationId };
+        if (!status) {
+          extra.responses = { ...op.responses, '200': op.responses['2XX'] ?? op.responses.default };
+        }
+        if (op.security === undefined && pythonSpec.security !== undefined) {
+          extra.security = pythonSpec.security;
+        }
+        return [operationId, { status, extra }];
+      })),
+    };
+    write(output.output, renderTemplate(template, { ...context, modulePath, ...docs }, output.id, output.output, reserved));
     if (output.part === 'routes') {
       const names = [leaf[lang]];
       if (lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
