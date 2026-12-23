@@ -9,10 +9,14 @@ const context = load(readFileSync('tests/fixtures/context/api.expected.yaml', 'u
 
 it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
   const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
-  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', context, name, name, reserved);
+  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', context, name, name, reserved,
+    undefined, lang === 'rust' && name === 'routes' ? readFileSync('templates/rust/inputs.hbs', 'utf8') : '');
   const routes = render('routes');
   expect(routes).toContain('activate');
-  expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
+  if (lang === 'rust') {
+    expect(routes).toMatch(/handlers\.my_tab\([\s\S]*handlers\.posts\(/);
+    expect(routes).not.toMatch(/operation_|QueryValues|param_\d+|\.cloned\(\)/);
+  } else expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
   expect(render('overlay')).toContain('session');
 });
 

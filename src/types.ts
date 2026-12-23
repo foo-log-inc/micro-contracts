@@ -264,6 +264,7 @@ export interface OverlayConfig {
  */
 export interface OutputConfig {
   preset?: Preset;
+  server?: "static";
   /** Output file/directory path (supports {module} placeholder) */
   output: string;
   /** Template file path (relative to spec/) */
@@ -389,6 +390,7 @@ export interface FrontendConfig {
  */
 export interface ResolvedOutputConfig {
   preset?: Preset;
+  server?: "static";
   part?: "routes" | "overlay" | "validators";
   /** Output ID */
   id: string;
@@ -662,12 +664,29 @@ function resolveOutputs(
 
     const output = expand(moduleOverride?.output ?? defaultConfig?.output ?? '');
     const preset = moduleOverride?.preset ?? defaultConfig?.preset;
+    const server = moduleOverride?.server ?? defaultConfig?.server;
+    const config = { ...defaultConfig?.config, ...moduleOverride?.config };
+    function checkServer(key: string, variant: unknown, settings: Record<string, unknown>) {
+      if (variant !== undefined && (variant !== 'static' || !preset || !['go', 'ts', 'rust'].includes(preset))) {
+        throw new Error(`outputs.${key}.server requires static and a go, ts or rust preset`);
+      }
+      if (Object.hasOwn(settings, 'handler') && preset && settings.handler !== 'typed' && settings.handler !== 'adapter') {
+        throw new Error(`outputs.${key}.config.handler must be typed or adapter`);
+      }
+      if (Object.hasOwn(settings, 'bodyLimit') && (!variant || !Number.isInteger(settings.bodyLimit) || Number(settings.bodyLimit) < 1)) {
+        throw new Error(`outputs.${key}.config.bodyLimit requires server: static and a positive integer`);
+      }
+    }
+    checkServer(id, server, config);
     if (preset) {
       if (!Object.hasOwn(extensions, preset) || !output) throw new Error("Invalid preset or output for " + id);
       for (const part of ["routes", "overlay", "validators"] as const) {
         const key = id + "." + part;
         const base = { ...defaultConfig, ...moduleOverride };
         const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
+        const variant = child.server ?? server;
+        const settings = { ...(variant ? { bodyLimit: 1048576, handler: 'typed', ...config } : base.config), ...child.config };
+        if (child.server !== undefined || child.config) checkServer(key, variant, settings);
         const name = preset === "php" && part === "validators" ? "Validators" : part;
         resolvedOutputs.push({
           id: key, preset, part, template: child.template ?? "",
@@ -675,7 +694,8 @@ function resolveOutputs(
           overwrite: child.overwrite ?? base.overwrite ?? true,
           condition: child.condition ?? base.condition ?? "always",
           enabled: child.enabled ?? base.enabled ?? true,
-          config: { ...base.config, ...child.config },
+          ...(variant && { server: variant }),
+          config: settings,
         });
       }
       continue;

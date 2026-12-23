@@ -15,40 +15,6 @@ use tower::ServiceExt;
 #[derive(Clone, Default)]
 struct App(Arc<Mutex<Vec<String>>>);
 
-impl overlay::Handlers for App {
-    async fn overlay_session_0(&self, _: &str, params: &Value) -> Result<(), Response> {
-        self.0.lock().unwrap().push("session".into());
-        if params["cookie"]["sid"] == "deny" {
-            return Err(http::response(StatusCode::UNAUTHORIZED, None));
-        }
-        assert_eq!(params["cookie"]["sid"], "ok");
-        Ok(())
-    }
-
-    #[cfg(feature = "suffix")]
-    async fn overlay_tenant_1(&self, _: &str, params: &Value) -> Result<(), Response> {
-        self.0.lock().unwrap().push("tenant".into());
-        assert_eq!(params["header"]["x-tenant"], 2);
-        Ok(())
-    }
-
-    async fn service(&self, operation: &str, _: &str, _: &str, params: Value, body: Option<Value>) -> Response {
-        self.0.lock().unwrap().push(operation.into());
-        if operation == "posts" {
-            assert_eq!(params["path"]["id"], "u1");
-            assert_eq!(params["query"]["limit"], 10);
-            return http::response(StatusCode::OK, Some(json!([])));
-        }
-        if operation == "activate" {
-            assert_eq!(params["path"]["id"], "1");
-            assert_eq!(params["cookie"]["sid"], "ok");
-            assert!(params["header"].get("x-tenant").is_none());
-            assert_eq!(body, Some(json!({"title":"ok"})));
-        }
-        http::response(StatusCode::NO_CONTENT, None)
-    }
-}
-
 #[tokio::test]
 async fn generated_http() {
     let trace = App::default();
@@ -78,6 +44,7 @@ async fn generated_status_and_authentication() {
     let app = routes::router(trace.clone());
     for (method, url, status, calls) in [
         ("POST", "/users/u1/posts", 405, json!([])),
+        ("HEAD", "/users/u1/posts", 200, json!(["posts"])),
         ("GET", "/unknown", 404, json!([])),
         ("GET", "/users/me/posts", 401, json!(["session"])),
         ("GET", "/users/u1/posts", 200, json!(["posts"])),
@@ -88,6 +55,56 @@ async fn generated_status_and_authentication() {
             .body(Body::empty()).unwrap();
         let res = app.clone().oneshot(req).await.unwrap();
         assert_eq!(res.status(), status, "{method} {url}");
+        if status == 405 { assert_eq!(res.headers()["allow"], "GET,HEAD"); }
+        if method == "HEAD" { assert!(axum::body::to_bytes(res.into_body(), 16).await.unwrap().is_empty()); }
         assert_eq!(json!(std::mem::take(&mut *trace.0.lock().unwrap())), calls);
+    }
+}
+impl overlay::Handlers for App {
+    async fn before_session(&self, sid: &String) -> Result<(), Response> {
+        self.0.lock().unwrap().push("session".into());
+        if sid == "deny" {
+            return Err(http::response(StatusCode::UNAUTHORIZED, None));
+        }
+        assert_eq!(sid, "ok");
+        Ok(())
+    }
+
+    #[cfg(feature = "suffix")]
+    async fn before_tenant(&self, tenant: &i64) -> Result<(), Response> {
+        self.0.lock().unwrap().push("tenant".into());
+        assert_eq!(*tenant, 2);
+        Ok(())
+    }
+
+    async fn posts(&self, id: String, limit: i64) -> Response {
+        self.0.lock().unwrap().push("posts".into());
+        assert_eq!(id, "u1");
+        assert_eq!(limit, 10);
+        http::response(StatusCode::OK, Some(json!([])))
+    }
+
+    #[cfg(feature = "suffix")]
+    async fn activate(&self, id: String, sid: String, body: Value) -> Response {
+        self.0.lock().unwrap().push("activate".into());
+        assert_eq!(id, "1");
+        assert_eq!(sid, "ok");
+        assert_eq!(body, json!({"title":"ok"}));
+        http::response(StatusCode::NO_CONTENT, None)
+    }
+
+    async fn my_tab(&self, _: String, _: String) -> Response {
+        self.0.lock().unwrap().push("myTab".into());
+        http::response(StatusCode::NO_CONTENT, None)
+    }
+
+    async fn admin_page(&self, _: String, _: String) -> Response {
+        self.0.lock().unwrap().push("adminPage".into());
+        http::response(StatusCode::NO_CONTENT, None)
+    }
+
+    async fn org_settings(&self, _: String) -> Response {
+        self.0.lock().unwrap().push("orgSettings".into());
+        http::response(StatusCode::NO_CONTENT, None)
     }
 }

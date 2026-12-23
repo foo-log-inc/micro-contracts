@@ -28,6 +28,7 @@ export const configKeys = {
     "outputs": {
       "*": {
         "preset": null,
+        "server": null,
         "output": null,
         "template": null,
         "overwrite": null,
@@ -65,6 +66,7 @@ export const configKeys = {
       "outputs": {
         "*": {
           "preset": null,
+          "server": null,
           "output": null,
           "template": null,
           "overwrite": null,

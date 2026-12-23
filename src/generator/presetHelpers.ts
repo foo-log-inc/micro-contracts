@@ -1,4 +1,5 @@
 import { phpPreset } from './phpPreset.js';
+import { rustPlan } from "./rustPlan.js";
 import { lowestSuccess } from "../types.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
@@ -59,6 +60,7 @@ const variable = /\{([^{}]+)\}/g;
 export function presetHelpers(reserved: readonly string[]) {
   return {
     planRoutes,
+    rustPlan: (context: ContextV1) => rustPlan(context, reserved, paramIndex, remainingParameters),
     paramIndex,
     successStatus: (responses: RouteV1["responses"]) => lowestSuccess(responses.map(r => r.status)) ?? "200",
     identifier: (name: string, style: 'camel' | 'pascal' | 'snake') => identifier(name, style, reserved),

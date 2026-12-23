@@ -162,23 +162,3 @@ export function tsParameters(entries: Declaration[]) {
     return lines.join('\n') + '\n}\n';
   }).join('');
 }
-
-export function rustParameters(entries: Declaration[]) {
-  return entries.map(p => {
-    const query = p.location === 'query';
-    const scalar = (v: string) => p.conversion === 'identity' ? 'Value::from(' + v + ')' : 'coerce_' + p.conversion + '(' + v + ')';
-    const missing = p.fallback === undefined ? 'None' : 'Some(serde_json::json!(' + JSON.stringify(p.fallback) + '))';
-    const lines = ['', 'pub fn param_' + p.id + '(raw: Option<' + (query ? '&[&str]' : '&str') + '>) -> Option<Value> {',
-      '    let Some(raw) = raw else { return ' + missing + '; };'];
-    if (query) {
-      lines.push('    if raw.is_empty() { return ' + missing + '; }');
-      lines.push('    if raw.len() > 1 {',
-        '        return Some(Value::Array(raw.iter().map(|&v| ' + (p.array ? scalar('v') : 'Value::from(v)') + ').collect()));',
-        '    }', '    let raw = raw[0];');
-    }
-    if (p.emptyAsNull && !p.split) lines.push('    if raw.is_empty() { return Some(Value::Null); }');
-    const value = p.split ? "Value::Array(raw.split(',').map(|v| " + scalar('v') + ').collect())'
-      : p.array ? 'Value::Array(vec![' + scalar('raw') + '])' : scalar('raw');
-    return lines.join('\n') + '\n    Some(' + value + ')\n}\n';
-  }).join('');
-}
