@@ -1,14 +1,222 @@
-package generated
-
-import "net/http"
-
-// NewRouter は各操作に適用する overlay を登録時に結び付ける。
-func NewRouter(bind func(operationID string, overlayKeys ...string) http.Handler) http.Handler {
-	mux := http.NewServeMux()
-	var matches []pathMatcher
-{{#each (planRoutes routes)}}
+{{#*inline "invalid"}}w.WriteHeader(http.StatusBadRequest); return{{/inline}}
+{{#*inline "scalar"}}{{#if (eq input.conversion "number")}}input.CoerceNumber({{{text}}}){{else if (eq input.conversion "boolean")}}input.CoerceBoolean({{{text}}}){{else}}{{{text}}}{{/if}}{{/inline}}
+{{#*inline "convert"}}{{#if (eq native "int64")}}integerInput(input.CoerceNumber({{{source}}})){{else if (eq native "float64")}}numberInput(input.CoerceNumber({{{source}}})){{else if (eq native "bool")}}input.CoerceBoolean({{{source}}}).(bool){{else}}{{{source}}}{{/if}}{{/inline}}
+{{#*inline "read"}}
+{{#if hookArg}}
+	// フックでの再代入は本体に伝えず、配列の要素だけ共有する。
+	var {{hookArg}} {{{type}}}
+{{/if}}
+{{#if firstQuery}}
+	query := r.URL.Query()
+{{/if}}
+{{#if native}}
+{{#if (eq in "path")}}
+	{{variable}}{{#unless (eq native "string")}}, ok{{/unless}} := {{> convert}}
+{{#unless (eq native "string")}}
+	if !ok { {{> invalid}} }
+{{/unless}}
+{{else}}
+	var {{variable}} {{{type}}}
+	if {{#if (eq in "cookie")}}raw, _ := r.Cookie({{{json name}}}); raw != nil{{else}}raw := {{#if (eq in "query")}}query[{{{json name}}}]{{else}}r.Header.Values({{{json name}}}){{/if}}; len(raw) != 0{{/if}} {
+{{#unless (eq in "cookie")}}
+		if len(raw) != 1 { {{> invalid}} }
+{{/unless}}
+{{#if optional}}
+		value{{#unless (eq native "string")}}, ok{{/unless}} := {{> convert}}
+		{{variable}} = &value
+{{#if hookArg}}
+		hookValue := value
+		{{hookArg}} = &hookValue
+{{/if}}
+{{else if (eq native "string")}}
+		{{variable}} = {{> convert}}
+{{else}}
+		var ok bool
+		{{variable}}, ok = {{> convert}}
+{{/if}}
+{{#unless (eq native "string")}}
+		if !ok { {{> invalid}} }
+{{/unless}}
+{{#if hasDefault}}
+	} else {
+		{{variable}} = {{{json input.fallback}}}
+{{else unless optional}}
+	} else {
+		{{> invalid}}
+{{/if}}
+	}
+{{/if}}
+{{else}}
+{{#if (eq in "path")}}
+	{{rawName}} := r.PathValue({{{json name}}})
+{{else if (eq in "cookie")}}
+	{{rawName}}, _ := r.Cookie({{{json name}}})
+{{else if (eq in "query")}}
+	{{rawName}} := query[{{{json name}}}]
+{{else}}
+	{{rawName}} := r.Header.Values({{{json name}}})
+{{/if}}
+	var {{variable}} {{{type}}}
+{{#unless (eq in "path")}}
+	if {{#if (eq in "cookie")}}{{rawName}} != nil{{else}}len({{rawName}}) != 0{{/if}} {
+{{else}}
 	{
-		handler := bind({{{json route.operationId}}}{{#each route.overlays}}, {{{json this}}}{{/each}})
+{{/unless}}
+{{#if (eq in "cookie")}}
+		raw := {{rawName}}.Value
+{{else if (eq in "path")}}
+		raw := {{rawName}}
+{{else if array}}
+		raw := {{rawName}}
+{{else}}
+		if len({{rawName}}) != 1 { {{> invalid}} }
+		raw := {{rawName}}[0]
+{{/if}}
+{{#if input.emptyAsNull}}
+		var value any
+		if {{#if (and array (and (ne in "cookie") (ne in "path")))}}len(raw) != 1 || raw[0] != ""{{else}}raw != ""{{/if}} {
+{{/if}}
+{{#if array}}
+{{#if (or (eq in "cookie") (eq in "path"))}}
+		items := []any{ {{> scalar text="raw"}} }
+{{#if (eq input.conversion "number")}}
+		if n, ok := items[0].(float64); ok && nonFinite(n) { {{> invalid}} }
+{{/if}}
+{{else}}
+{{#if input.split}}
+		raw = strings.Split(strings.Join(raw, ","), ",")
+{{/if}}
+		items := make([]any, len(raw))
+		for i, item := range raw {
+			items[i] = {{> scalar text="item"}}
+{{#if (eq input.conversion "number")}}
+			if n, ok := items[i].(float64); ok && nonFinite(n) { {{> invalid}} }
+{{/if}}
+		}
+{{/if}}
+		{{#if input.emptyAsNull}}value = items{{else}}value := items{{/if}}
+{{else}}
+		{{#if input.emptyAsNull}}value ={{else}}var value any ={{/if}} {{> scalar text="raw"}}
+{{#if (eq input.conversion "number")}}
+		if n, ok := value.(float64); ok && nonFinite(n) { {{> invalid}} }
+{{/if}}
+{{/if}}
+{{#if input.emptyAsNull}}
+		}
+{{/if}}
+		{{variable}} = {{#if optional}}&{{/if}}value
+{{#if hookArg}}
+		hookValue := value
+		{{hookArg}} = &hookValue
+{{/if}}
+{{#unless (eq in "path")}}
+{{#if hasDefault}}
+	} else {
+		{{variable}} = {{{goValue input.fallback}}}
+{{else unless optional}}
+	} else {
+		{{> invalid}}
+{{/if}}
+{{/unless}}
+	}
+{{/if}}
+	{{> validate}}
+{{/inline}}
+{{#*inline "validate"}}
+{{#if check}}
+{{#if optional}}
+	if {{variable}} != nil {
+{{/if}}
+	{{{check}}}
+{{#if optional}}
+	}
+{{/if}}
+{{/if}}
+{{/inline}}
+{{#*inline "write"}}
+	if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
+	w.WriteHeader(result.Status)
+	if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+{{/inline}}
+{{#if direct}}
+{{#with direct}}
+{{> router}}
+{{/with}}
+{{else}}
+{{#with (goDirect @root)}}
+{{> router}}
+{{/with}}
+{{/if}}
+{{#*inline "router"}}
+import "net/http"
+{{#if input}}
+import "{{@root.modulePath}}/input"
+{{/if}}
+{{#if body}}
+import "encoding/json"
+import "io"
+{{/if}}
+{{#if split}}
+import "strings"
+{{/if}}
+
+func NewHandler(svc Service, hooks Hooks) http.Handler {
+{{#if hooks.length}}
+	if hooks == nil { panic("フックが未登録です") }
+{{/if}}
+	mux := http.NewServeMux()
+{{#if matches}}
+	var matches []pathMatcher
+{{/if}}
+{{#each routes}}
+	{
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+{{#each steps}}
+{{#each parameters}}
+			{{> read}}
+{{/each}}
+			if result := hooks.{{method}}(r{{#each parameters}}, {{#if hookArg}}{{hookArg}}{{else}}{{variable}}{{/if}}{{/each}}); result != nil {
+				{{> write}}
+				return
+			}
+{{/each}}
+{{#if route.body}}
+			var data []byte
+			var err error
+			if r.Body != nil && r.Body != http.NoBody {
+				data, err = io.ReadAll(r.Body)
+				if err != nil { {{> invalid}} }
+			}
+			media, decoder, err := input.BodyMedia(len(data) != 0, r.Header.Get("Content-Type"))
+			if err != nil { {{> invalid}} }
+			var body any
+			switch decoder {
+			case "json":
+				if json.Unmarshal(data, &body) != nil { {{> invalid}} }
+			case "text": body = string(data)
+			case "none":
+			default: body = data
+			}
+			switch media {
+{{#each bodies}}
+			case {{{json media}}}:
+				{{{check}}}
+{{/each}}
+{{#unless route.body.required}}
+			case "":
+{{/unless}}
+			default: {{> invalid}}
+			}
+{{/if}}
+{{#each inputs}}
+			{{> read}}
+{{/each}}
+{{#each shared}}
+			{{> validate}}
+{{/each}}
+			result := svc.{{method}}(r{{#each args}}, {{variable}}{{/each}}{{#if route.body}}, body{{/if}})
+			{{> write}}
+		})
 {{#if group includeZero=true}}
 		matches = append(matches, compilePath("{{uppercase route.method}}", {{{json (goPattern route.path)}}}, handler{{#each (goPathNames route.path)}}, {{{json this}}}{{/each}}))
 {{else}}
@@ -16,9 +224,7 @@ func NewRouter(bind func(operationID string, overlayKeys ...string) http.Handler
 {{/if}}
 	}
 {{/each}}
-	if len(matches) == 0 {
-		return mux
-	}
+{{#if matches}}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		for _, match := range matches {
 			if handler := match(r); handler != nil {
@@ -28,4 +234,8 @@ func NewRouter(bind func(operationID string, overlayKeys ...string) http.Handler
 		}
 		mux.ServeHTTP(w, r)
 	})
+{{else}}
+	return mux
+{{/if}}
 }
+{{/inline}}

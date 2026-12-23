@@ -5,7 +5,7 @@ import { load } from 'js-yaml';
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
-import { goParameters, inputDeclarations, phpParameters, pythonParameters, tsParameters } from './inputDeclarations.js';
+import { inputDeclarations, phpParameters, pythonParameters, tsParameters } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
 import { directObject, staticRustHelpers } from './staticRustHelpers.js';
 import { planStaticServer, type StaticPlan } from './staticServer.js';
@@ -162,28 +162,33 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const template = output.template ? path.resolve(inputDir, output.template)
     : path.join(templates, folder, output.part + '.hbs');
   if (output.part !== 'validators') {
-    if (lang === 'rust' && output.part === 'routes') {
+    if ((lang === 'rust' || lang === 'go') && output.part === 'routes') {
       const ssot = await import("ssot-contracts");
       const { createValidationEmitter } = ssot as typeof ssot & {
-        createValidationEmitter(options: { lang: "rust"; scope: string }): {
+        createValidationEmitter(options: { lang: "rust" | "go"; scope: string }): {
           emitValidation: EmitValidation; finish(): { imports: string; declarations: string };
         };
       };
       const emitter = createValidationEmitter({ lang, scope: "request" });
       const plan = planInputValidation(context, lang, emitter.emitValidation);
       const objects = new Map();
-      if (staticPlan && handlerMode === 'typed') {
+      if (lang === 'rust' && staticPlan && handlerMode === 'typed') {
         for (const { route, body } of compiled!.plan.operations) {
           const object = directObject(route, body, emitter.emitValidation);
           if (object) objects.set(route.operationId, object);
         }
       }
       const args = { ...data, modulePath, ...plan, inputs: inputDeclarations(context), objects };
-      const direct = handlerMode ? helpers.rustPlan(args) : undefined;
+      const direct = lang === 'go' ? helpers.goDirect(args) : handlerMode ? helpers.rustPlan(args) : undefined;
       const routes = renderTemplate(template, { ...args, direct }, output.id, output.output, reserved, extraHelpers,
-        output.template ? '' : fs.readFileSync(path.join(templates, 'inputs.hbs'), 'utf8'));
+        output.template || lang === 'go' ? '' : fs.readFileSync(path.join(templates, 'inputs.hbs'), 'utf8'));
       const support = emitter.finish();
-      write(output.output, [support.imports, support.declarations, routes].filter(Boolean).join("\n"));
+      if (lang === "go") {
+        const imports = support.imports.split("\n").filter(line => line && !routes.includes(line));
+        write(output.output, ["package generated", ...imports, routes, support.declarations].join("\n"));
+      } else {
+        write(output.output, [support.imports, support.declarations, routes].filter(Boolean).join("\n"));
+      }
     } else {
       write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
     }
@@ -201,11 +206,16 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     }
     return;
   }
-  if (lang === 'rust') {
-    for (const name of fs.readdirSync(path.join(inputs, lang))) {
-      const source = fs.readFileSync(path.join(inputs, lang, name), 'utf8');
-      write(path.join(dir, 'input', name), compiled?.output.size && name === 'mod.rs'
-        ? source.replace('mod ssotcheck;', 'pub(crate) mod ssotcheck;') : source);
+  if (lang === 'rust' || lang === 'go') {
+    const base = path.join(inputs, lang);
+    for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const file = path.join(entry.parentPath, entry.name);
+      const name = path.relative(base, file);
+      let source = fs.readFileSync(file, "utf8");
+      if (lang === "go") source = source.replace(/"input\//g, "\"" + modulePath + "/input/");
+      if (compiled?.output.size && name === "mod.rs") source = source.replace("mod ssotcheck;", "pub(crate) mod ssotcheck;");
+      write(path.join(dir, "input", name), source);
     }
     write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
     return;
@@ -213,12 +223,11 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const { files, ...plan } = validationPlan(context, helpers);
   const { compileBehaviors, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
-  const packages = { go: 'checks', php: 'Checks', ts: undefined, python: undefined };
+  const packages = { php: 'Checks', ts: undefined, python: undefined };
   const options = { out: 'checks', lang: lang === 'ts' ? 'javascript' : lang,
     validatorsOnly: true, package: packages[lang] } as const;
   const result = await compileBehaviors(source, options);
   function emit(name: string, text: string) {
-    if (lang === 'go') text = text.replace(/"(input|checks)\//g, '"' + modulePath + '/$1/');
     write(path.join(dir, name), text);
   }
   for (const f of result.files) {
@@ -230,10 +239,6 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     emit("checks/index.d.ts", "export declare const validators: Record<string, (value: unknown) => readonly { code: string; message: string }[]>;\n");
     emit("input.d.ts", "export declare function bodyMedia(present: boolean, contentType: string | undefined): { media: string | undefined; readonly decoder: string };\nexport declare function coerceNumber(text: string): number | string;\nexport declare function coerceBoolean(text: string): boolean | string;\nexport declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n" +
       declarations.map(({ id }) => `export declare function param${id}(raw: unknown): unknown;\n`).join(""));
-  }
-  if (lang === 'go') {
-    const parameters = goParameters(declarations);
-    if (parameters) emit('input/parameters.go', parameters);
   }
   const base = path.join(inputs, lang);
   for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
@@ -249,7 +254,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       const methods = phpParameters(declarations, helpers.phpValue);
       content = content.replace(/}\s*$/, () => methods + '}\n');
     }
-    emit(lang === 'go' ? path.join('input', name) : name, content);
+    emit(name, content);
   }
   write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved, extraHelpers));
 }
