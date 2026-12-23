@@ -15,10 +15,13 @@ def coerce(kind, item_kind, present, value, has_default, default_value):
 
 def _fast_integer(text: str):
     # 1〜15 桁の ASCII の数字（先頭の - は 1 つまで）は i64 にも安全な整数にも必ず入る。標準の変換 1 回で整数にする。
-    # それ以外は None を返して従来の変換に渡す。
-    body = text[1:] if text[:1] == "-" else text
-    if 0 < len(body) <= 15 and body.isascii() and body.isdigit():
+    # 空文字は isdigit が偽になる。それ以外は None を返して従来の変換に渡す。
+    if len(text) <= 15 and text.isdigit() and text.isascii():
         return int(text)
+    if text[:1] == "-" and len(text) <= 16:
+        body = text[1:]
+        if body.isdigit() and body.isascii():
+            return int(text)
     return None
 
 
