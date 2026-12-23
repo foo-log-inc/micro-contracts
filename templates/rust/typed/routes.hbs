@@ -1,0 +1,117 @@
+use super::{http, input, overlay::*, validators};
+use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
+use serde_json::{json, Value};
+use std::sync::Arc;
+
+pub fn router(app: impl Handlers) -> Router {
+    let app = Arc::new(app);
+    {{#if (hasPathSuffix @root.routes)}}
+    use super::suffix::router as register;
+    {{else}}
+    use super::http::router as register;
+    {{/if}}
+    register(&[
+        {{#each (rustOperations @root)}}
+        ({{json route.method}}, {{json route.path}}, {{index}}),
+        {{/each}}
+    ], move |index, path, req| {
+        let app = app.clone();
+        async move {
+            match index {
+                {{#each (rustOperations @root)}}
+                {{index}} => operation_{{index}}(app.as_ref(), path, req).await,
+                {{/each}}
+                _ => unreachable!(),
+            }.unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+        }
+    })
+}
+
+{{#*inline "parameter"}}
+    {{#if (and (eq in "path") required (or (eq kind "integer") (eq kind "number")))}}
+    {{target}}["path"][{{json name}}] = input::coerce_number(path[{{json name}}].as_str().unwrap());
+    {{else}}
+    {{#if (eq in "query")}}
+    let raw = query_{{rustPosition queries name}}.as_ref().map(|items| items.iter().map(|v| v.as_ref()).collect::<Vec<&str>>());
+    let converted = input::param_{{n}}(raw.as_deref());
+    {{else if (eq in "path")}}
+    let converted = input::param_{{n}}(path[{{json name}}].as_str());
+    {{else}}
+    let raw = http::{{in}}(&req, {{json name}});
+    let converted = input::param_{{n}}(raw.as_ref().and_then(Value::as_str));
+    {{/if}}
+    if let Some(value) = converted {
+        {{target}}["{{in}}"][{{json name}}] = value;
+    }
+    {{/if}}
+{{/inline}}
+
+{{#each (rustOperations @root) as |op|}}
+#[allow(unused_variables, unused_mut)]
+async fn operation_{{index}}(app: &impl Handlers, path: Value, req: Request) -> Result<Response> {
+    let operation = {{json route.operationId}};
+    {{#if queries}}
+    {{#each queries}}
+    let mut query_{{@index}}: Option<Vec<std::borrow::Cow<'_, str>>> = None;
+    {{/each}}
+    if let Some(query) = req.uri().query() {
+        for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+            match key.as_ref() {
+                {{#each queries}}
+                {{json this}} => query_{{@index}}.get_or_insert_with(Vec::new).push(value),
+                {{/each}}
+                _ => (),
+            }
+        }
+    }
+    {{/if}}
+    {{#if (or fields.length route.body (eq @root.handlerMode "adapter"))}}
+    let mut params = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+    {{/if}}
+    {{#each hooks}}
+    {{#if parameters}}
+    let mut injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+    {{#each parameters}}
+    {{> parameter target="injected" queries=op.queries n=(paramIndex this @root)}}
+    {{/each}}
+    if validators::validate_overlay(operation, {{json key}}, &injected).is_err() {
+        return Ok(StatusCode::BAD_REQUEST.into_response());
+    }
+    {{#if (eq @root.handlerMode "adapter")}}
+    {{#each parameters}}
+    {{#unless (eq in "header")}}
+    if let Some(value) = injected["{{in}}"].get({{json name}}) {
+        params["{{in}}"][{{json name}}] = value.clone();
+    }
+    {{/unless}}
+    {{/each}}
+    {{/if}}
+    {{/if}}
+    let hook = Hook{{op.index}}_{{slot}}::from_validated({{#if parameters}}injected{{/if}})?;
+    if let Err(response) = app.before_{{fn}}(hook).await? {
+        return Ok(response);
+    }
+    {{/each}}
+    {{#each parameters}}
+    {{> parameter target="params" queries=op.queries n=(paramIndex this @root)}}
+    {{/each}}
+    {{#if route.body}}
+    let content_type = req.headers().get("content-type").cloned();
+    let body = match http::json_body(req).await {
+        Ok(value) => value,
+        Err(status) => return Ok(status.into_response()),
+    };
+    let media = input::body_media(body.is_some(), content_type.as_ref().and_then(|v| v.to_str().ok())).media;
+    {{/if}}
+    {{#if (or fields.length route.body)}}
+    if validators::validate_request(operation, &params, {{#if route.body}}body.as_ref(), media.as_deref(){{else}}None, None{{/if}}).is_err() {
+        return Ok(StatusCode::BAD_REQUEST.into_response());
+    }
+    {{/if}}
+    let input = Input{{index}}::from_validated(
+        {{#if (or fields.length route.body (eq @root.handlerMode "adapter"))}}params,{{/if}}
+        {{#if route.body}}body,{{/if}}
+    )?;
+    app.{{fn}}(input).await
+}
+{{/each}}

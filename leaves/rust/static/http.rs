@@ -152,13 +152,6 @@ pub async fn body(
         .map_err(|_| StatusCode::BAD_REQUEST)
 }
 
-// 引数のないフックには、ほかのフックの値を含まない読み取り専用の値を渡す。
-pub fn empty_params() -> &'static Value {
-    static EMPTY: std::sync::LazyLock<Value> = std::sync::LazyLock::new(
-        || serde_json::json!({"path": {}, "query": {}, "header": {}, "cookie": {}}),
-    );
-    &EMPTY
-}
 
 pub fn header<'a>(req: &'a Request, name: &str) -> Option<Cow<'a, str>> {
     Some(String::from_utf8_lossy(req.headers().get(name)?.as_bytes()))

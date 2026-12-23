@@ -123,7 +123,7 @@ pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
         }
         {{/if}}
 {{/inline}}
-{{#each (rustOperations staticPlan.operations) as |op|}}
+{{#each (rustOperations @root) as |op|}}
 #[allow(unused_variables, unused_mut)]
 async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &mut Request) -> Outcome {
     let mut completed = 0usize;
@@ -157,7 +157,7 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
             }
         }
         {{/if}}
-        {{#if (or fields.length route.body)}}
+        {{#if (or fields.length route.body (eq @root.handlerMode "adapter"))}}
         let mut params = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
         {{/if}}
         {{#each hooks}}
@@ -170,7 +170,17 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
             return Ok(http::status(StatusCode::BAD_REQUEST));
         }
         {{/if}}
-        let provided_{{slot}} = match app.before_{{fn}}({{#if parameters}}&injected{{else}}http::empty_params(){{/if}}{{#each sources}}, &provided_{{this}}{{/each}}).await? {
+        {{#if (eq @root.handlerMode "adapter")}}
+        {{#each parameters}}
+        {{#unless (eq in "header")}}
+        if let Some(value) = injected["{{in}}"].get({{json name}}) {
+            params["{{in}}"][{{json name}}] = value.clone();
+        }
+        {{/unless}}
+        {{/each}}
+        {{/if}}
+        let hook = Hook{{op.index}}_{{slot}}::from_validated({{#if parameters}}injected{{/if}})?;
+        let provided_{{slot}} = match app.before_{{fn}}(hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
             Ok(value) => value,
             Err(response) => return Ok(response),
         };
@@ -178,7 +188,7 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
         completed = {{slot}} + 1;
         {{/if}}
         {{/each}}
-        {{#each (remainingParameters route @root.overlays)}}
+        {{#each parameters}}
         {{> parameter target="params" names=op.captures cookies=op.cookies queries=op.queries n=(paramIndex this @root)}}
         {{/each}}
         {{#if route.body}}
@@ -194,19 +204,16 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
             return Ok(http::status(StatusCode::BAD_REQUEST));
         }
         {{/if}}
-        app.{{fn}}(Input{{index}} {
-            {{#each fields}}
-            {{field}}: {{#if optional}}params["{{in}}"].get_mut({{json name}}).map(|v| serde_json::from_value(v.take())).transpose()?{{else}}serde_json::from_value(params["{{in}}"][{{json name}}].take())?{{/if}},
-            {{/each}}
-            {{#if route.body}}
-            body,
-            {{/if}}
-            provided: Provided{{index}} {
+        let input = Input{{index}}::from_validated(
+            {{#if (or fields.length route.body (eq @root.handlerMode "adapter"))}}params,{{/if}}
+            {{#if route.body}}body,{{/if}}
+            {{#if provided}}Provided{{index}} {
                 {{#each provided}}
                 {{field}}: provided_{{slot}},
                 {{/each}}
-            },
-        }).await
+            },{{/if}}
+        )?;
+        app.{{fn}}(input).await
     }).await);
     {{#each afters}}
     if completed > {{slot}} {

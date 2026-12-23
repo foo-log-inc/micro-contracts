@@ -1,9 +1,7 @@
-import type { SchemaV1 } from '../generated/composition/types.js';
-import { identifier } from '../generated/routing/index.js';
+import type { HandlerPlan, Field, TypeRef } from './handlerPlan.js';
+import { identifier, planRoutes } from '../generated/routing/index.js';
 import type { StaticPlan } from './staticServer.js';
-import { presetHelpers } from './presetHelpers.js';
 type Edge = StaticPlan['nodes'][number]['params'][number];
-type Operation = StaticPlan['operations'][number];
 
 // planRoutes の比較が同順位になる兄弟だけをまとめる。木の順序は変えない。
 function rustBranches(edges: Edge[]) {
@@ -18,50 +16,79 @@ function rustBranches(edges: Edge[]) {
   return groups.map(edges => ({ edges, tied: edges.length > 1 }));
 }
 
-function rustType(schema: SchemaV1): string {
-  switch (schema.type) {
-    case 'string': return 'String';
-    case 'integer': return 'i64';
-    case 'number': return 'f64';
-    case 'boolean': return 'bool';
-    case 'array': return 'Vec<' + rustType((schema.items ?? {}) as SchemaV1) + '>';
-    default: return 'Value';
-  }
-}
+type RenderContext = { staticPlan?: StaticPlan; handlerPlan: HandlerPlan };
 
 export function staticRustHelpers(reserved: readonly string[]) {
-  const { remainingParameters } = presetHelpers(reserved);
   const snake = (name: string) => identifier(name, 'snake', reserved);
-  function rustOperations(operations: Operation[]) {
+  const typeName = (type: TypeRef) => type.json ? 'Value' : type.name;
+  function fields(params: Field[]) {
+    const used = new Set<string>();
+    return params.map(({ parameter, type, optional, nullable }) => {
+      const base = parameter.in + '_' + snake(parameter.name);
+      let field = base;
+      for (let i = 1; used.has(field); i++) field = base + '_' + i;
+      used.add(field);
+      const value = nullable ? 'Option<' + typeName(type) + '>' : typeName(type);
+      return { ...parameter, field, optional, ref: type, type: optional ? 'Option<' + value + '>' : value };
+    });
+  }
+
+  function rustOperations({ staticPlan, handlerPlan }: RenderContext) {
     const services = new Map<string, number>();
-    return operations.map(op => {
-      const { route } = op;
+    const byRoute = new Map(handlerPlan.operations.map(op => [op.route, op]));
+    const byKey = new Map(handlerPlan.hooks.map((hook, id) => [hook.key, { ...hook, id }]));
+    const ordered = staticPlan?.operations ?? planRoutes(handlerPlan.operations.map(op => op.route));
+    return ordered.map(({ route, priority: index }) => {
+      const spec = byRoute.get(route)!;
       if (!services.has(route.service)) services.set(route.service, services.size);
       const service = 'Service' + identifier(route.service, 'pascal', reserved) + services.get(route.service);
-      const hooks = op.hooks.map((hook, i) => ({
-        ...hook, slot: i, field: snake(hook.name), fn: snake(hook.name) + '_' + op.index + '_' + i,
-        result: hook.provides ? rustType(hook.provides) : '()',
-        sources: hook.uses.map(key => op.hooks.findIndex(h => h.key === key)),
-      }));
-      const parameters = [...hooks.flatMap(h => h.parameters), ...remainingParameters(route, op.hooks)];
-      const names = (location: string) => [...new Set(parameters.filter(p => p.in === location).map(p => p.name))];
-      const fields = remainingParameters(route, op.hooks).map(p => {
-        const base = rustType({ ...p.schema, type: p.kind, items: { type: p.itemKind } });
-        const optional = !p.required && !p.hasDefault;
-        const inner = p.nullable ? 'Option<' + base + '>' : base;
-        return { ...p, optional, field: p.in + '_' + snake(p.name), type: optional ? 'Option<' + inner + '>' : inner };
+      const planned = staticPlan?.operations[index];
+      const hooks = route.overlays.map((key, slot) => {
+        const hook = byKey.get(key)!;
+        const step = planned?.hooks[slot];
+        return { ...hook, slot, field: snake(hook.name), fn: snake(hook.name) + '_' + index + '_' + slot,
+          parameters: hook.parameters.map(f => f.parameter), fields: fields(hook.parameters),
+          result: hook.provides ? typeName(hook.provides) : '()', after: step?.after,
+          sources: (step?.uses ?? []).map(source => route.overlays.indexOf(source)) };
       });
-      return { ...op, queries: names('query'), cookies: names('cookie'), service, fn: snake(route.serviceMethod) + '_' + op.index, fields, hooks,
+      const parameters = spec.parameters.map(f => f.parameter);
+      const inputs = [...hooks.flatMap(h => h.parameters), ...parameters];
+      const names = (location: string) => [...new Set(inputs.filter(p => p.in === location).map(p => p.name))];
+      const body = spec.body && typeName(spec.body);
+      return { index, route, captures: planned?.captures, parameters, service, fn: snake(route.serviceMethod) + '_' + index,
+        bodyRef: spec.body, fields: fields(spec.parameters), bodyType: route.body?.required ? body : 'Option<' + body + '>',
+        queries: names('query'), cookies: names('cookie'), hooks,
         provided: hooks.filter(h => h.provides), afters: hooks.filter(h => h.after).reverse() };
     });
   }
-  function rustServices(operations: Operation[]) {
+  function rustServices(context: RenderContext) {
     const services = new Map<string, ReturnType<typeof rustOperations>>();
-    for (const op of rustOperations(operations)) {
+    for (const op of rustOperations(context)) {
       if (!services.has(op.service)) services.set(op.service, []);
       services.get(op.service)!.push(op);
     }
     return Array.from(services, ([name, members]) => ({ name, members }));
   }
-  return { rustPosition: (names: string[], name: string) => names.indexOf(name), rustBranches, rustOperations, rustServices };
+  function needsWire(type?: TypeRef): boolean {
+    return !!type?.rest || !!type?.members?.some(m => needsWire(m.type));
+  }
+  const rustHasRest = ({ handlerPlan }: RenderContext) => handlerPlan.operations.some(op => needsWire(op.body));
+  return { rustHasRest, rustBody, rustPosition: (names: string[], name: string) => names.indexOf(name), rustBranches, rustOperations, rustServices };
+}
+
+// 検査済みの本文から ssot の構造体へ移す。schema を実行時に解釈しない。
+function rustBody(type: TypeRef, value: string): string {
+  if (type.json) return value;
+  if (!type.members) return 'serde_json::from_value(' + value + ')?';
+  const members = type.members.map(m => {
+    const read = 'object.remove(' + JSON.stringify(m.name) + ')';
+    const inner = rustBody(m.type, 'item');
+    const mapped = m.nullable ? 'if item.is_null() { None } else { Some(' + inner + ') }' : inner;
+    const expr = m.optional ? 'match ' + read + ' { Some(item) => Some(' + mapped + '), None => None }'
+      : '{ let item = ' + read + '.unwrap(); ' + mapped + ' }';
+    return m.field + ': ' + expr;
+  });
+  if (type.rest) members.push(type.rest + ': object.into_iter().map(|(k,v)| (k, wire_value(v))).collect()');
+  return '{ let Value::Object(mut object) = ' + value + ' else { unreachable!() }; '
+    + type.name + ' { ' + members.join(', ') + ' } }';
 }

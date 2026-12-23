@@ -124,13 +124,13 @@ impl ServiceExample0 for App {
 }
 
 impl Handlers for App {
-    async fn before_session_7_0(&self, p: &Value) -> http::Result<Result<String, Response>> {
+    async fn before_session_7_0(&self, p: Hook7_0) -> http::Result<Result<String, Response>> {
         self.record("session");
-        Ok(Ok(p["cookie"]["sid"].as_str().unwrap().to_owned()))
+        Ok(Ok(p.cookie_sid))
     }
     async fn before_tenant_7_1(
         &self,
-        _: &Value,
+        _: Hook7_1,
         sid: &String,
     ) -> http::Result<Result<String, Response>> {
         self.record("tenant");
@@ -329,4 +329,19 @@ async fn static_server() {
     for task in parallel {
         task.await.unwrap();
     }
+}
+
+// 型付きメソッドには検査を通った引数だけを渡す。
+#[tokio::test]
+async fn invalid_integer_does_not_call_handler() {
+    run(json!({
+        "id": "invalid-integer",
+        "method": "GET",
+        "url": "/input?limit=invalid",
+        "expect": {
+            "operationId": "inputValues", "params": {}, "calls": [],
+            "status": 400, "headers": {}, "hasBody": false
+        }
+    }))
+    .await;
 }
