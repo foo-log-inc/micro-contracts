@@ -131,6 +131,11 @@ export interface ApiParameter {
   in: string;
   required?: boolean;
   explode?: boolean;
+  style?: string;
+  types: string[];
+  itemTypes: string[];
+  hasDefault: boolean;
+  defaultValue: unknown;
   schema: unknown;
 }
 
@@ -248,6 +253,13 @@ export interface ParameterV1 {
   in: "path" | "query" | "header" | "cookie";
   required: boolean;
   explode?: boolean;
+  kind: string;
+  itemKind: string;
+  nullable: boolean;
+  style: string;
+  effectiveExplode: boolean;
+  hasDefault: boolean;
+  defaultValue: unknown;
   schema: SchemaV1;
 }
 

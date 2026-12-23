@@ -219,10 +219,24 @@ const s7 = (function s7(v0, p0, e, h) {
     if (!Object.hasOwn(v0, "in")) e.push({ p: "", k: "required", r: "Instance does not have required property \"in\".", d: null });
     if (!Object.hasOwn(v0, "required")) e.push({ p: "", k: "required", r: "Instance does not have required property \"required\".", d: null });
     if (!Object.hasOwn(v0, "schema")) e.push({ p: "", k: "required", r: "Instance does not have required property \"schema\".", d: null });
+    if (!Object.hasOwn(v0, "kind")) e.push({ p: "", k: "required", r: "Instance does not have required property \"kind\".", d: null });
+    if (!Object.hasOwn(v0, "itemKind")) e.push({ p: "", k: "required", r: "Instance does not have required property \"itemKind\".", d: null });
+    if (!Object.hasOwn(v0, "nullable")) e.push({ p: "", k: "required", r: "Instance does not have required property \"nullable\".", d: null });
+    if (!Object.hasOwn(v0, "style")) e.push({ p: "", k: "required", r: "Instance does not have required property \"style\".", d: null });
+    if (!Object.hasOwn(v0, "effectiveExplode")) e.push({ p: "", k: "required", r: "Instance does not have required property \"effectiveExplode\".", d: null });
+    if (!Object.hasOwn(v0, "hasDefault")) e.push({ p: "", k: "required", r: "Instance does not have required property \"hasDefault\".", d: null });
+    if (!Object.hasOwn(v0, "defaultValue")) e.push({ p: "", k: "required", r: "Instance does not have required property \"defaultValue\".", d: null });
     if (Object.hasOwn(v0, "name")) s1(v0["name"], "/name", e, null);
     if (Object.hasOwn(v0, "in")) s9(v0["in"], "/in", e, null);
     if (Object.hasOwn(v0, "required")) s3(v0["required"], "/required", e, null);
     if (Object.hasOwn(v0, "explode")) s3(v0["explode"], "/explode", e, null);
+    if (Object.hasOwn(v0, "kind")) s1(v0["kind"], "/kind", e, null);
+    if (Object.hasOwn(v0, "itemKind")) s1(v0["itemKind"], "/itemKind", e, null);
+    if (Object.hasOwn(v0, "nullable")) s3(v0["nullable"], "/nullable", e, null);
+    if (Object.hasOwn(v0, "style")) s1(v0["style"], "/style", e, null);
+    if (Object.hasOwn(v0, "effectiveExplode")) s3(v0["effectiveExplode"], "/effectiveExplode", e, null);
+    if (Object.hasOwn(v0, "hasDefault")) s3(v0["hasDefault"], "/hasDefault", e, null);
+    if (Object.hasOwn(v0, "defaultValue")) s10(v0["defaultValue"], "/defaultValue", e, null);
     if (Object.hasOwn(v0, "schema")) s2(v0["schema"], "/schema", e, null);
   }
   if (e.length !== n$1) under(e, n$1, p0);
@@ -242,6 +256,8 @@ const s9 = (function s9(v0, p0, e, h) {
   const n$1 = e.length;
   if (!(v0 === "path" || v0 === "query" || v0 === "header" || v0 === "cookie")) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"path\",\"query\",\"header\",\"cookie\"].", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
+});
+const s10 = (function s10(v0, p0, e, h) {
 });
 function judge(value, original, removed) {
   const e = [];

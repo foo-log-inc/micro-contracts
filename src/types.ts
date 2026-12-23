@@ -84,6 +84,7 @@ export interface ParameterObject {
   description?: string;
   required?: boolean;
   /** Whether a list is sent as one entry per item (the default in a query) or as one value */
+  style?: string;
   explode?: boolean;
   schema?: SchemaObject | ReferenceObject;
 }
