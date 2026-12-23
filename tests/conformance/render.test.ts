@@ -36,7 +36,7 @@ it.each([false, true])('Rust Axum で個別テンプレートの有無に応じ�
   } else {
     expect(input).toContain('fn coerce_number(');
     expect(input).not.toMatch(/fn (coerce|coerce_boolean|wire|json)\(|Decoder/);
-    expect(routes).toContain('input::body_media(other)');
+    expect(routes).toContain('input::body_media(Some(other))');
   }
 });
 
