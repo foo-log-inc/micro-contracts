@@ -141,13 +141,10 @@ func CoerceInteger(text string) any {
 	if err != nil {
 		return text
 	}
-	// 小数点・指数を持つ整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
 	if r.Integer != nil {
-		if r.Dotted && (*r.Integer > 9007199254740991 || *r.Integer < -9007199254740991) {
-			return text
-		}
 		return *r.Integer
 	}
+	// 指数の形の整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
 	value := decimal(text, r.Decimal)
 	if n, ok := value.(float64); ok && n == math.Trunc(n) {
 		if math.Abs(n) <= 9007199254740991 {

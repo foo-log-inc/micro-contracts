@@ -169,12 +169,10 @@
   {"name":"整数の範囲 小数・指数の形 query -1e15","method":"GET","url":"/q?user.name=-1e15","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":-1000000000000000}}},
   {"name":"整数の範囲 小数・指数の形 query 9007199254740991.0","method":"GET","url":"/q?user.name=9007199254740991.0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":9007199254740991}}},
   {"name":"整数の範囲 小数・指数の形 query 1e16","method":"GET","url":"/q?user.name=1e16","operationId":"q","status":400,"calls":[]},
-  {"name":"整数の範囲 小数・指数の形 query 9007199254740993.0","method":"GET","url":"/q?user.name=9007199254740993.0","operationId":"q","status":400,"calls":[]},
   {"name":"整数の範囲 小数・指数の形 query 1e30","method":"GET","url":"/q?user.name=1e30","operationId":"q","status":400,"calls":[]},
   {"name":"整数の範囲 小数・指数の形 query -1e30","method":"GET","url":"/q?user.name=-1e30","operationId":"q","status":400,"calls":[]},
   {"name":"整数の範囲 小数・指数の形 header 1e3","method":"GET","url":"/q","headers":{"x-num":"1e3"},"operationId":"q","status":204,"calls":["q"],"params":{"header":{"X-Num":1000}}},
   {"name":"整数の範囲 小数・指数の形 header 1e16","method":"GET","url":"/q","headers":{"x-num":"1e16"},"operationId":"q","status":400,"calls":[]},
-  {"name":"整数の範囲 小数・指数の形 header 9007199254740993.0","method":"GET","url":"/q","headers":{"x-num":"9007199254740993.0"},"operationId":"q","status":400,"calls":[]},
   {"name":"数の範囲 指数の形 query 1e999","method":"GET","url":"/q?ratio=1e999","operationId":"q","status":400,"calls":[]},
   {"name":"数の範囲 指数の形 query -1e999","method":"GET","url":"/q?ratio=-1e999","operationId":"q","status":400,"calls":[]},
   {"name":"数の範囲 指数の形 query 1e308","method":"GET","url":"/q?ratio=1e308","operationId":"q","status":204,"calls":["q"],"params":{"query":{"ratio":1E+308}}},
@@ -182,5 +180,10 @@
   {"name":"数の範囲 小数点を持つ表記 query 9007199254740993.0","method":"GET","url":"/q?ratio=9007199254740993.0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"ratio":9007199254740993}},"overrides":{"ts":{"params":{"query":{"ratio":9007199254740992}}},"go":{"params":{"query":{"ratio":9007199254740992}}},"rust":{"params":{"query":{"ratio":9007199254740992.0}}}}},
   {"name":"数の範囲 小数点を持つ表記 query 100000000000000000000.0","method":"GET","url":"/q?ratio=100000000000000000000.0","operationId":"q","status":400,"calls":[],"overrides":{"ts":{"status":204,"calls":["q"],"params":{"query":{"ratio":100000000000000000000}}}}},
   {"name":"数の範囲 指数の形 query 1e20","method":"GET","url":"/q?ratio=1e20","operationId":"q","status":204,"calls":["q"],"params":{"query":{"ratio":1e20}}},
-  {"name":"数の範囲 小数点を持つ表記 query 9223372036854775807.0","method":"GET","url":"/q?ratio=9223372036854775807.0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"ratio":9223372036854775807}},"overrides":{"ts":{"params":{"query":{"ratio":9223372036854775808}}},"go":{"params":{"query":{"ratio":9223372036854775808}}},"rust":{"params":{"query":{"ratio":9223372036854775808.0}}}}}
+  {"name":"数の範囲 小数点を持つ表記 query 9223372036854775807.0","method":"GET","url":"/q?ratio=9223372036854775807.0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"ratio":9223372036854775807}},"overrides":{"ts":{"params":{"query":{"ratio":9223372036854775808}}},"go":{"params":{"query":{"ratio":9223372036854775808}}},"rust":{"params":{"query":{"ratio":9223372036854775808.0}}}}},
+  {"name":"整数の範囲 小数点を持つ表記 query 9007199254740993.0","method":"GET","url":"/q?user.name=9007199254740993.0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":9007199254740993}},"overrides":{"ts":{"status":400,"calls":[],"params":null}}},
+  {"name":"整数の範囲 小数点を持つ表記 header 9007199254740993.0","method":"GET","url":"/q","headers":{"x-num":"9007199254740993.0"},"operationId":"q","status":204,"calls":["q"],"params":{"header":{"X-Num":9007199254740993}},"overrides":{"ts":{"status":400,"calls":[],"params":null}}},
+  {"name":"整数の範囲 小数点を持つ表記 query 9223372036854775807.0","method":"GET","url":"/q?user.name=9223372036854775807.0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":9223372036854775807}},"overrides":{"ts":{"status":400,"calls":[],"params":null}}},
+  {"name":"整数の範囲 小数点を持つ表記 query -9223372036854775808.00","method":"GET","url":"/q?user.name=-9223372036854775808.00","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":-9223372036854775808}},"overrides":{"ts":{"status":400,"calls":[],"params":null}}},
+  {"name":"整数の範囲 小数部が 0 でない query 9007199254740993.5","method":"GET","url":"/q?user.name=9007199254740993.5","operationId":"q","status":400,"calls":[]}
 ]

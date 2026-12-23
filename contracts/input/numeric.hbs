@@ -21,5 +21,3 @@ const wide = parsed === -9223372036854775808n ? !/^\s*-0*9223372036854775808(\.0
 const n = parsed === -9223372036854775808n ? (wide ? 0 : -9223372036854775808n)
   : /^\s*-/.test(text) ? (parsed < 0 ? parsed : 0 - parsed)
   : parsed < 0 ? 0 - parsed : parsed;
-// 小数点を持つ表記か。累積が小数点で止まった状態は負の値で、範囲外の表記だけ文字列で調べる。入口が整数の範囲を判定する材料にする。
-const dotted = parsed === -9223372036854775808n ? /\./.test(text) : parsed < 0;

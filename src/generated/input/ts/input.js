@@ -10,8 +10,7 @@ var Pure$Direct = class {
     const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > 9007199254740991 && (a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7)) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
     const wide = parsed === -9223372036854775808n ? !/^\s*-0*9223372036854775808(\.0*)?\s*$/.test(text) : false;
     const n = parsed === -9223372036854775808n ? wide ? 0 : -9223372036854775808n : /^\s*-/.test(text) ? parsed < 0 ? parsed : 0 - parsed : parsed < 0 ? 0 - parsed : parsed;
-    const dotted = parsed === -9223372036854775808n ? /\./.test(text) : parsed < 0;
-    return { integer: (integer || hex) && !wide ? n : null, decimal, dotted };
+    return { integer: (integer || hex) && !wide ? n : null, decimal };
   }
   static parseBoolean(self) {
     const text = self;
@@ -113,7 +112,6 @@ var Pure$Direct2 = class {
     const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > 9007199254740991 && (a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7)) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
     const wide = parsed === -9223372036854775808n ? !/^\s*-0*9223372036854775808(\.0*)?\s*$/.test(text) : false;
     const n = parsed === -9223372036854775808n ? wide ? 0 : -9223372036854775808n : /^\s*-/.test(text) ? parsed < 0 ? parsed : 0 - parsed : parsed < 0 ? 0 - parsed : parsed;
-    const dotted = parsed === -9223372036854775808n ? /\./.test(text) : parsed < 0;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
     const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : (integer || hex) && !wide ? Wire.of(n) : value;
     const whole = Wire.asInt(value);
@@ -148,7 +146,6 @@ var Pure$Direct2 = class {
     const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > 9007199254740991 && (a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7)) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
     const wide = parsed === -9223372036854775808n ? !/^\s*-0*9223372036854775808(\.0*)?\s*$/.test(text) : false;
     const n = parsed === -9223372036854775808n ? wide ? 0 : -9223372036854775808n : /^\s*-/.test(text) ? parsed < 0 ? parsed : 0 - parsed : parsed < 0 ? 0 - parsed : parsed;
-    const dotted = parsed === -9223372036854775808n ? /\./.test(text) : parsed < 0;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
     const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : (integer || hex) && !wide ? Wire.of(n) : value;
     const whole = Wire.asInt(value);

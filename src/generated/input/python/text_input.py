@@ -158,7 +158,7 @@ _bc_re_5_cache = []
 def _bc_re_5(s):
     if not _bc_re_5_cache:
         try:
-            _bc_re_5_cache.append(_bc_re.compile("\\."))
+            _bc_re_5_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*-"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_5_cache[0].search(s) is not None
@@ -170,7 +170,7 @@ _bc_re_6_cache = []
 def _bc_re_6(s):
     if not _bc_re_6_cache:
         try:
-            _bc_re_6_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*-"))
+            _bc_re_6_cache.append(_bc_re.compile("\\+json\\Z"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_6_cache[0].search(s) is not None
@@ -182,22 +182,10 @@ _bc_re_7_cache = []
 def _bc_re_7(s):
     if not _bc_re_7_cache:
         try:
-            _bc_re_7_cache.append(_bc_re.compile("\\+json\\Z"))
+            _bc_re_7_cache.append(_bc_re.compile("^text/"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_7_cache[0].search(s) is not None
-
-
-_bc_re_8_cache = []
-
-
-def _bc_re_8(s):
-    if not _bc_re_8_cache:
-        try:
-            _bc_re_8_cache.append(_bc_re.compile("^text/"))
-        except (_bc_re.error, RecursionError, OverflowError) as e:
-            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
-    return _bc_re_8_cache[0].search(s) is not None
 
 
 # The builtins the entries call, bound once — an entry parameter keeps its authored name without shadowing them.
@@ -276,7 +264,7 @@ def parse_number(self):
         if (x28 == -9223372036854775808):
             x35 = (0 if x29 else -9223372036854775808)
         else:
-            if _bc_re_6(self):
+            if _bc_re_5(self):
                 if (x28 < 0):
                     x31 = x28
                 else:
@@ -294,7 +282,7 @@ def parse_number(self):
         x36 = x35
     else:
         x36 = None
-    return {"decimal": x4, "dotted": (_bc_re_5(self) if (x28 == -9223372036854775808) else (x28 < 0)), "integer": x36}
+    return {"decimal": x4, "integer": x36}
 
 
 def parse_number_wire(scope):
@@ -322,7 +310,7 @@ def parse_boolean_wire(scope):
 
 
 def decoder(self):
-    return ("json" if ((self == "application/json") or _bc_re_7(self)) else ("text" if _bc_re_8(self) else "bytes"))
+    return ("json" if ((self == "application/json") or _bc_re_6(self)) else ("text" if _bc_re_7(self) else "bytes"))
 
 
 def decoder_wire(scope):

@@ -84,12 +84,11 @@ final class Input
         if ($result === null) {
             return $text;
         }
-        // 小数点・指数を持つ整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
         if ($result->integer !== null) {
-            return $result->dotted && abs($result->integer) > 9007199254740991 ? $text : $result->integer;
+            return $result->integer;
         }
+        // 指数の形の整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
         $value = self::decimal($text, $result);
-        // 小数・指数の形の整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
         if (is_float($value) && floor($value) === $value) {
             return abs($value) <= 9007199254740991 ? (int) $value : $text;
         }

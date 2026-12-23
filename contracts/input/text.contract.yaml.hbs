@@ -8,10 +8,10 @@ behaviors:
     kind: operation
     description: 整数と小数の変換を区別し、変換できない場合は元の入力を保持する。
     source: |
-      @behavior static parseNumber(self: Self): { integer: Int | null; decimal: string; dotted: boolean } {
+      @behavior static parseNumber(self: Self): { integer: Int | null; decimal: string } {
         const text = self;
         {{> numeric}}
-        return { integer: (integer || hex) && !wide ? ({{> signed}}) : null, decimal: decimal, dotted: dotted };
+        return { integer: (integer || hex) && !wide ? ({{> signed}}) : null, decimal: decimal };
       }
   parseBoolean:
     kind: operation

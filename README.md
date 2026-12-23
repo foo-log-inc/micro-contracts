@@ -64,8 +64,8 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | 生成先 | 整数の範囲 |
 | --- | --- |
 | TypeScript | ±(2^53−1) まで（型は number）。引数も JSON の本文の `integer` も同じ範囲 |
-| Go・Python・PHP・Rust | 引数は 64 bit（−2^63〜2^63−1）まで |
-| Python・PHP | 本文の `integer` も 64 bit まで。`1.0` のように小数で書かれた値は float のまま渡る |
+| Go・Python・PHP・Rust | 引数は 64 bit（−2^63〜2^63−1）まで。query・path・header の `1.0` のような小数点付きの形は、文字から正確に読み、64 bit に入れば受ける。指数の形（`1e3` など）は、±(2^53−1) 以内の整数値だけ受ける |
+| Python・PHP | 本文の `integer` も 64 bit まで。±(2^53−1) の決めは、JSON の解析で浮動小数になる本文の値と指数の形の引数に当たる。`1.0` のように小数で書かれた本文の値は float のまま渡る |
 | 従来の出力（Fastify と Lambda の雛形） | 整数の引数と JSON の本文は TypeScript と同じ ±(2^53−1) まで。空の path の引数（文字列）は 400 |
 | 全言語 | `number` の引数の、64 bit に入らない整数の表記（30 桁など）は、TypeScript だけ数として受け、ほかの言語は 400 を返す |
 

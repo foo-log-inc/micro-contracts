@@ -129,8 +129,7 @@ fn decimal_value(text: &str, decimal: &str) -> Value {
     }
 }
 
-// integer の引数の変換。小数点を持つ整数は ±(2^53−1) の外なら変換せず、型の検査で拒否させる。
-// 指数の形は float にし、整数値かどうかと範囲は integer() が判定する。
+// integer の引数の変換。指数の形は float にし、整数値かどうかと ±(2^53−1) の範囲は integer() が判定する。
 #[allow(dead_code)]
 pub fn coerce_integer(text: &str) -> Value {
     if let Some(n) = fast_integer(text) {
@@ -140,7 +139,6 @@ pub fn coerce_integer(text: &str) -> Value {
         return Value::Null;
     };
     match parsed.integer {
-        Some(n) if parsed.dotted && n.unsigned_abs() > 9_007_199_254_740_991 => text.into(),
         Some(n) => n.into(),
         None => decimal_value(text, &parsed.decimal),
     }
