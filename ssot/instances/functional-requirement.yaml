@@ -1,0 +1,94 @@
+id: FR-101
+level: L1
+name: "本文の上限を超える要求は 413 を返す"
+description: "要求の本文の上限は既定 1 MiB で、超える要求には 413 を返す。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-101-01
+    description: "Content-Length が上限を超える要求は、本文を読まずに 413 を返す"
+    verificationMethod: test
+  - id: FR-101-02
+    description: "長さが不明な要求は、読んだバイト数が上限を超えた時点で 413 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-102
+level: L1
+name: "検査に失敗した要求は 400 を返し Handler を呼ばない"
+description: "引数と本文の検査に失敗した要求には 400 を返し、Handler を呼ばない。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-102-01
+    description: "検査に失敗した要求で Handler が呼ばれない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-103
+level: L1
+name: "続行した前処理の後処理は逆順に 1 回ずつ呼ぶ"
+description: "続行した前処理の後処理は、途中の応答・検査の失敗・例外の場合も、逆順に 1 回ずつ呼ぶ。"
+type: functional
+priority: must
+category: hook
+acceptanceCriteria:
+  - id: FR-103-01
+    description: "2 つ以上のフックがある操作で、後処理の順と回数が宣言の逆順で 1 回ずつになる"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-104
+level: L1
+name: "例外は 500 とし詳細を応答に含めない"
+description: "前処理・Handler・後処理の例外には 500 を返し、応答に例外と検査の詳細を含めない。"
+type: functional
+priority: must
+category: failure
+acceptanceCriteria:
+  - id: FR-104-01
+    description: "例外を起こした要求の応答に、例外の文が含まれない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []

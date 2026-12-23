@@ -1,0 +1,22 @@
+id: CR-001
+level: L1
+name: "言語ごとの標準の枠組みを使う"
+description: "生成するサーバーは、TypeScript は Fastify、Go は net/http、Python は Starlette、PHP は Slim、Rust は axum を使う。"
+type: constraint
+priority: must
+category: framework
+acceptanceCriteria:
+  - id: CR-001-01
+    description: "5 言語の preset の生成物が、表の枠組みで動く"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
