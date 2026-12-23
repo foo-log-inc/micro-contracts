@@ -31,7 +31,7 @@ export function inputDeclarations(context: ContextV1) {
   return entries;
 }
 
-function pythonConstant(value: unknown): string {
+export function pythonConstant(value: unknown): string {
   if (value === null) return 'None';
   if (typeof value === 'boolean') return value ? 'True' : 'False';
   if (Array.isArray(value)) return '[' + value.map(pythonConstant).join(', ') + ']';
@@ -41,29 +41,6 @@ function pythonConstant(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function pythonParameters(entries: Declaration[]) {
-  return entries.map(p => {
-    const query = p.location === 'query';
-    const scalar = (v: string) => p.conversion === 'identity' ? v : 'coerce_' + p.conversion + '(' + v + ')';
-    const missing = p.fallback === undefined ? 'False, None' : 'True, ' + pythonConstant(p.fallback);
-    const lines = ['', '', 'def param_' + p.id + '(raw, present=None):',
-      '    if present is False or ' + (query ? 'not raw' : '(present is None and raw is None)') + ':',
-      '        return ' + missing];
-    if (!query) lines.push('    if raw is None:', '        return True, ' + pythonConstant(p.explicitNull()));
-    if (p.emptyAsNull) {
-      lines.push('    if ' + (query ? 'len(raw) == 1 and raw[0]' : 'raw') + ' == "":', '        return True, None');
-    }
-    if (query && p.array) {
-      const values = p.split ? 'for part in raw for v in part.split(",")' : 'for v in raw';
-      lines.push('    return True, ' + (p.conversion === 'identity' && !p.split ? 'raw' : '[' + scalar('v') + ' ' + values + ']'));
-    } else if (query) {
-      lines.push('    return True, ' + scalar('raw[0]') + ' if len(raw) == 1 else raw');
-    } else {
-      lines.push('    return True, ' + (p.array ? '[' + scalar('raw') + ']' : scalar('raw')));
-    }
-    return lines.join('\n') + '\n';
-  }).join('');
-}
 
 export function tsParameters(entries: Declaration[]) {
   return entries.map(p => {
