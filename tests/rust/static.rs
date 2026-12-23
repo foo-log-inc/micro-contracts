@@ -453,7 +453,16 @@ async fn signed_integer_with_padding() {
 async fn typed_body_uses_last_member() {
     for (body, valid) in [
         (r#"{"n":false,"n":1.0,"x":true}"#, true),
+        (r#"{"n":[{"a":1}],"n":1}"#, true),
+        (r#"{"n":{"a":[1]},"n":1}"#, true),
+        (r#"{"n":"x","n":1}"#, true),
         (r#"{"n":1,"n":false}"#, false),
+        (r#"{"n":1,"n":[]}"#, false),
+        (r#"{"n":1e999,"n":1}"#, false),
+        (r#"{"n":[1e999],"n":1}"#, false),
+        (r#"{"n":{"x":1e999},"n":1}"#, false),
+        (r#"{"n":[1,],"n":1}"#, false),
+        (r#"{"n":1,"x":1e999}"#, false),
         (r#"{"n":null}"#, false),
         (r#"{"n":1}{}"#, false),
     ] {

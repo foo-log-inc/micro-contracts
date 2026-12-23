@@ -1,9 +1,13 @@
-use super::{http::{self, Request, Response, Outcome, Segment}, input, overlay::*};
+use super::{http::{self, Request, Response, Outcome, Segment}, {{#if (or rust.text rust.body)}}input, {{/if}}overlay::*};
 use hyper::{header, StatusCode};
+{{#if (or direct.value valueBody)}}
 use serde_json::Value;
+{{/if}}
 
-#[allow(dead_code)]
+{{> integers direct}}
+{{#if rust.validate}}
 fn invalid() -> Result<Response> { Ok(http::status(StatusCode::BAD_REQUEST)) }
+{{/if}}
 
 struct Hit {
     id: usize,
@@ -116,12 +120,11 @@ pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
 {{#if args.object}}
 {{> objectDecoder args.object id=index}}
 {{/if}}
-#[allow(unused_variables, unused_mut)]
-async fn operation_{{index}}(app: &impl Handlers, path: Vec<String>, req: &mut Request) -> Outcome {
+async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/unless}}path: Vec<String>, req: &mut Request) -> Outcome {
     {{#if afters}}
     let mut completed = 0usize;
     {{/if}}
-    let mut outcome = Outcome::new(http::invoke(async {
+    let {{#if afters}}mut {{/if}}outcome = Outcome::new(http::invoke(async {
         {{> typedCall static=true suffix=true}}
     }).await);
     {{#each afters}}

@@ -1,4 +1,4 @@
-import type { RouteV1, SchemaV1 } from '../generated/composition/types.js';
+import type { ContextV1, RouteV1, SchemaV1 } from '../generated/composition/types.js';
 import type { rustPlan } from './rustPlan.js';
 import type { planInputValidation } from './preset.js';
 import type { HandlerPlan, Field, TypeRef } from './handlerPlan.js';
@@ -17,6 +17,25 @@ function rustBranches(edges: Edge[]) {
     groups.at(-1)!.push(edge);
   }
   return groups.map(edges => ({ edges, tied: edges.length > 1 }));
+}
+
+// フックでのみ参照する引数と配列の要素型も変換の対象にする。
+export function rustUsage(context: ContextV1) {
+  const used = new Set(context.routes.flatMap(route => route.overlays));
+  const hooks = context.overlays.filter(h => used.has(h.key));
+  const params = [...context.routes, ...hooks].flatMap(group => group.parameters);
+  const kinds = new Set(params.map(p => p.kind === 'array' ? p.itemKind : p.kind));
+  const number = kinds.has('integer') || kinds.has('number');
+  const boolean = kinds.has('boolean');
+  const text = number || boolean;
+  const body = context.routes.some(route => route.body);
+  return {
+    number, boolean, text, body,
+    arrayHeader: params.some(p => p.in === 'header' && p.kind === 'array'),
+    cookie: params.some(p => p.in === 'cookie'),
+    after: hooks.some(h => h.after),
+    validate: body || params.length > 0,
+  };
 }
 
 type RenderContext = { direct?: ReturnType<typeof rustPlan>; staticPlan?: StaticPlan; handlerPlan: HandlerPlan };
@@ -75,7 +94,10 @@ export function staticRustHelpers(reserved: readonly string[]) {
     return !!type?.rest || !!type?.members?.some(m => needsWire(m.type));
   }
   const rustHasRest = ({ handlerPlan }: RenderContext) => handlerPlan.operations.some(op => needsWire(op.body));
-  return { rustHasRest, rustBody, rustBranches, rustOperations, rustServices };
+  const rustNeedsValue = ({ handlerPlan }: RenderContext) =>
+    handlerPlan.operations.some(op => op.body?.json || needsWire(op.body) || op.parameters.some(f => f.type.json)) ||
+    handlerPlan.hooks.some(h => h.provides?.json || h.parameters.some(f => f.type.json));
+  return { rustHasRest, rustNeedsValue, rustBody, rustBranches, rustOperations, rustServices };
 }
 
 // 検査済みの本文から ssot の構造体へ移す。schema を実行時に解釈しない。

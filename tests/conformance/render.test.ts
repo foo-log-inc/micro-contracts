@@ -2,13 +2,40 @@ import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 import { expect, it } from 'vitest';
 import { renderTemplate } from '../../src/generator/templateProcessor.js';
-import { planInputValidation } from '../../src/generator/preset.js';
+import { resolveModuleConfig } from '../../src/types.js';
+import { planInputValidation, renderPreset } from '../../src/generator/preset.js';
 import { pythonHooks, pythonPlan } from '../../src/generator/pythonPlan.js';
 import { presetHelpers } from '../../src/generator/presetHelpers.js';
 import { inputDeclarations, tsParameter } from '../../src/generator/inputDeclarations.js';
 import type { ContextV1 } from '../../src/generated/composition/types.js';
 
 const context = load(readFileSync('tests/fixtures/context/api.expected.yaml', 'utf8')) as ContextV1;
+
+it.each([false, true])('Rust Axum で個別テンプレートの有無に応じて入力 API を揃える（個別=%s）', async custom => {
+  const { outputs } = resolveModuleConfig('user', {
+    openapi: 'api.yaml', outputs: {
+      backend: { preset: 'rust', output: 'gen' },
+      ...(custom ? { 'backend.overlay': { template: 'templates/rust/overlay.hbs' } } : {}),
+    },
+  });
+  const files = new Map<string, string>();
+  const plans = new Map();
+  for (const output of outputs) {
+    await renderPreset(output, context, '.', (file, code) => files.set(file, code), plans);
+  }
+  const input = files.get('gen/input/mod.rs')!;
+  const routes = files.get('gen/routes.rs')!;
+  expect(files.has('gen/suffix.rs')).toBe(true);
+  expect(files.has('gen/input/gen.rs')).toBe(custom);
+  if (custom) {
+    expect(input).toBe(readFileSync('src/generated/input/rust/mod.rs', 'utf8'));
+    expect(routes).toContain('input::body_media(true,');
+  } else {
+    expect(input).toContain('fn coerce_number(');
+    expect(input).not.toMatch(/fn (coerce|coerce_boolean|wire|json)\(|Decoder/);
+    expect(routes).toContain('input::body_media(req.headers()');
+  }
+});
 
 function tsContext(source: ContextV1) {
   const inputs = inputDeclarations(source);

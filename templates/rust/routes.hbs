@@ -2,9 +2,12 @@
 #[allow(unused_imports)]
 use super::{http, input, overlay::Handlers};
 use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
+{{#if value}}
 use serde_json::Value;
+{{/if}}
 use std::sync::Arc;
 
+{{> integers}}
 #[allow(dead_code)]
 fn invalid() -> Response { StatusCode::BAD_REQUEST.into_response() }
 
@@ -35,7 +38,7 @@ pub fn router(handlers: impl Handlers) -> Router {
     {{> field suffix=plan.suffix}}
     {{/each}}
     {{#if route.body}}
-    let media = input::body_media(true, req.headers().get("content-type").and_then(|h| h.to_str().ok())).media;
+    {{> media}}
     let body = match http::json_body(req).await {
         Ok(body) => body,
         Err(status) => return status.into_response(),

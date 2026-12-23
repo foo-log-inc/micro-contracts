@@ -1,16 +1,21 @@
 {{#if staticPlan}}
-pub use super::http::{Request, Response, Result, Error};
+pub use super::http::{Request, Response, Error};
+pub type Result<T> = std::result::Result<T, Error>;
 
 pub struct Call<'a> {
     pub request: &'a Request,
 }
+{{#if rust.after}}
 use hyper::{HeaderMap, StatusCode};
+{{/if}}
 {{else}}
 use axum::response::Response;
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 pub type Result<T> = std::result::Result<T, Error>;
 {{/if}}
+{{#if (or (eq handlerMode "adapter") (rustNeedsValue @root))}}
 use serde_json::Value;
+{{/if}}
 use std::future::Future;
 
 {{#*inline "fields"}}

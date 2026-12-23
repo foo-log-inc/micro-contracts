@@ -8,12 +8,12 @@
     let {{local}} = path;
     {{else}}
     {{#if (eq in "header")}}
-    {{#if input.array}}
-    let raw = http::header_text(&req, {{{json name}}});
-    {{else}}
+    {{#if (and @root.staticPlan (ne input.array true))}}
     let mut headers = req.headers().get_all({{{json name}}}).iter();
     let raw = headers.next().map(|h| String::from_utf8_lossy(h.as_bytes()));
     if headers.next().is_some() { return invalid(); }
+    {{else}}
+    let raw = http::header_text(&req, {{{json name}}});
     {{/if}}
     {{else if (eq in "query")}}
     {{#unless input.array}}
@@ -109,15 +109,17 @@
     }
     {{/if}}
 {{/inline}}
-#[allow(dead_code)]
+{{#*inline "integers"}}
+{{#if integer}}
 fn integer(value: Value) -> Option<i64> {
     if let Some(n) = value.as_i64() { return Some(n); }
     value.as_f64().filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0)
         .map(|n| n as i64)
 }
 
+{{/if}}
+{{#if textInteger}}
 // 共通変換で絶対値の累積があふれた整数だけ、符号込みで読む。
-#[allow(dead_code)]
 fn text_integer(raw: &str) -> Option<i64> {
     let value = input::coerce_number(raw);
     if !value.is_null() { return integer(value); }
@@ -126,6 +128,62 @@ fn text_integer(raw: &str) -> Option<i64> {
         .map_or(s, |(whole, _)| whole);
     whole.parse().ok()
 }
+
+{{/if}}
+{{/inline}}
+{{#each visitors}}
+{{> scalarVisitor kind=this}}
+{{/each}}
+
+{{#*inline "scalarVisitor"}}
+{{#*inline "reader"}}Read{{identifier kind "pascal"}}{{/inline}}
+// 型違いは最後の同名欄で上書きできる。JSON の構文・数値エラーはその場で返す。
+struct {{> reader}};
+
+impl<'de> serde::de::DeserializeSeed<'de> for {{> reader}} {
+    type Value = <Self as serde::de::Visitor<'de>>::Value;
+    fn deserialize<D: serde::Deserializer<'de>>(self, de: D) -> std::result::Result<Self::Value, D::Error> {
+        de.deserialize_any(self)
+    }
+}
+
+impl<'de> serde::de::Visitor<'de> for {{> reader}} {
+    type Value = Option<{{#if (eq kind "integer")}}i64{{else if (eq kind "number")}}f64{{else if (eq kind "string")}}String{{else}}bool{{/if}}>;
+    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("{{kind}}")
+    }
+    fn visit_unit<E>(self) -> std::result::Result<Self::Value, E> { Ok(None) }
+    fn visit_bool<E>(self, _value: bool) -> std::result::Result<Self::Value, E> {
+        Ok({{#if (eq kind "boolean")}}Some(_value){{else}}None{{/if}})
+    }
+    fn visit_str<E>(self, _value: &str) -> std::result::Result<Self::Value, E> {
+        Ok({{#if (eq kind "string")}}Some(_value.to_owned()){{else}}None{{/if}})
+    }
+    {{#if (eq kind "integer")}}
+    fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E> { Ok(Some(v)) }
+    fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E> { Ok(i64::try_from(v).ok()) }
+    fn visit_f64<E>(self, v: f64) -> std::result::Result<Self::Value, E> {
+        Ok((v.fract() == 0.0 && v.abs() <= 9_007_199_254_740_991.0).then_some(v as i64))
+    }
+    {{else if (eq kind "number")}}
+    fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E> { Ok(Some(v as f64)) }
+    fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E> { Ok(Some(v as f64)) }
+    fn visit_f64<E>(self, v: f64) -> std::result::Result<Self::Value, E> { Ok(Some(v)) }
+    {{else}}
+    fn visit_i64<E>(self, _: i64) -> std::result::Result<Self::Value, E> { Ok(None) }
+    fn visit_u64<E>(self, _: u64) -> std::result::Result<Self::Value, E> { Ok(None) }
+    fn visit_f64<E>(self, _: f64) -> std::result::Result<Self::Value, E> { Ok(None) }
+    {{/if}}
+    fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<Self::Value, A::Error> {
+        while seq.next_element_seed(Self)?.is_some() {}
+        Ok(None)
+    }
+    fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> std::result::Result<Self::Value, M::Error> {
+        while map.next_key::<String>()?.is_some() { map.next_value_seed(Self)?; }
+        Ok(None)
+    }
+}
+{{/inline}}
 
 {{#*inline "objectDecoder"}}
 struct Decode{{id}};
@@ -145,7 +203,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         while let Some(key) = map.next_key::<String>()? {
             match key.as_str() {
                 {{#each fields}}
-                {{{json name}}} => field_{{@index}} = {{#if (eq kind "integer")}}integer(map.next_value()?){{else if (eq kind "string")}}match map.next_value()? { Value::String(s) => Some(s), _ => None }{{else if (eq kind "boolean")}}map.next_value::<Value>()?.as_bool(){{else}}map.next_value::<Value>()?.as_f64(){{/if}},
+                {{{json name}}} => field_{{@index}} = map.next_value_seed(Read{{identifier kind "pascal"}})?,
                 {{/each}}
                 {{#if rest}}
                 _ => { rest.insert(key, wire_value(map.next_value()?)); }
@@ -174,6 +232,13 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{/if}}
 {{/inline}}
 
+{{#*inline "media"}}
+    {{#if @root.fullRustInput}}
+    let media = input::body_media(true, req.headers().get("content-type").and_then(|h| h.to_str().ok())).media;
+    {{else}}
+    let media = input::body_media(req.headers().get("content-type").and_then(|h| h.to_str().ok()));
+    {{/if}}
+{{/inline}}
 {{#*inline "typedCall"}}
     {{> collect args}}
     {{#if (eq @root.handlerMode "adapter")}}
@@ -225,7 +290,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{/if}}
     {{/each}}
     {{#if route.body}}
-    let media = input::body_media(true, req.headers().get("content-type").and_then(|h| h.to_str().ok())).media;
+    {{> media}}
     {{#unless static}}
     let bytes = match http::json_body(req).await {
         Ok(body) => body,

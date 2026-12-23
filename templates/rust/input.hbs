@@ -1,8 +1,15 @@
+{{#if full}}
 mod r#gen;
 mod ssotcheck;
+{{else if wire}}
+pub(crate) mod ssotcheck;
+{{/if}}
+{{#if text}}
 mod text;
 
 use serde_json::Value;
+{{/if}}
+{{#if full}}
 use ssotcheck::{WireList, WireRow, WireValue as W};
 
 fn wire(value: Value) -> W {
@@ -74,6 +81,8 @@ pub fn coerce(
     }
 }
 
+{{/if}}
+{{#if number}}
 pub fn coerce_number(text: &str) -> Value {
     let Ok(parsed) = text::parseNumber(text.into()) else {
         return Value::Null;
@@ -87,6 +96,8 @@ pub fn coerce_number(text: &str) -> Value {
     }
 }
 
+{{/if}}
+{{#if boolean}}
 pub fn coerce_boolean(text: &str) -> Value {
     match text::parseBoolean(text.into()) {
         Ok(Some(b)) => b.into(),
@@ -95,6 +106,8 @@ pub fn coerce_boolean(text: &str) -> Value {
     }
 }
 
+{{/if}}
+{{#if full}}
 #[derive(Debug, PartialEq, Eq)]
 pub enum Decoder {
     None,
@@ -117,3 +130,8 @@ pub fn body_media(present: bool, content_type: Option<&str>) -> BodyMedia {
         decoder: if present { Decoder::Json } else { Decoder::None },
     }
 }
+{{else if body}}
+pub fn body_media(content_type: Option<&str>) -> Option<String> {
+    content_type.map(|v| v.split(';').next().unwrap_or_default().trim().to_ascii_lowercase())
+}
+{{/if}}

@@ -94,6 +94,32 @@ describe('静的サーバーの生成', () => {
     await expect(renderPreset(resolve(normal).outputs[0], context, root, () => {})).rejects.toThrow(/server: static/);
   });
 
+  it('Rust の静的出力は宣言した型ごとに直接読み、未使用の変換を含めない', async () => {
+    const properties = { a: { type: 'string' }, b: { type: 'boolean' }, n: { type: 'number' },
+      i: { type: 'integer' }, j: { type: 'integer' } };
+    const schema = { type: 'object', required: Object.keys(properties), properties };
+    const route = { ...context.routes.find(r => r.operationId === 'submit')!, parameters: [], overlays: [],
+      body: { required: true, content: [{ mediaType: 'application/json', schema }] } };
+    const api = { ...context, routes: [route], overlays: [] };
+    const { outputs } = resolveModuleConfig('example', { openapi: 'api.yaml', outputs: {
+      backend: { preset: 'rust', server: 'static', output: 'gen' },
+    } });
+    const files = new Map<string, string>();
+    const plans = new Map();
+    for (const output of outputs) {
+      await renderPreset(output, api, root, (file, code) => files.set(file, code), plans);
+    }
+    const routes = files.get('gen/routes.rs')!;
+    for (const kind of ['String', 'Boolean', 'Number', 'Integer']) {
+      expect(routes.split('struct Read' + kind + ';')).toHaveLength(2);
+      expect(routes).toContain('map.next_value_seed(Read' + kind + ')');
+    }
+    expect(routes).not.toMatch(/fn (text_)?integer\(|use serde_json::Value/);
+    expect(files.get('gen/input/mod.rs')).not.toMatch(/fn coerce|mod text/);
+    expect(files.get('gen/http.rs')).not.toMatch(/fn (capture|cookies|header_text)\(/);
+    expect(files.get('gen/overlay.rs')).toContain('Request, Response, Error');
+  });
+
   it('操作で先行する提供元を参照する', () => {
     expect(plan.operations.find(o => o.route.operationId === 'submit')?.hooks).toMatchObject([
       { key: 'x-middleware:session', after: true, uses: [], provides: { type: 'string' } },
