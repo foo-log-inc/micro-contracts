@@ -1,3 +1,4 @@
+import { rustBody } from './staticRustHelpers.js';
 import type { HandlerPlan, TypeRef } from './handlerPlan.js';
 import type { planInputValidation } from "./preset.js";
 import type { inputDeclarations } from "./inputDeclarations.js";
@@ -43,6 +44,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
   const byKey = new Map(hooks.map(h => [h.key, h]));
   const plan = context as ContextV1 & Partial<ReturnType<typeof planInputValidation>> & { inputs?: ReturnType<typeof inputDeclarations>; objects?: Map<string, unknown>; handlerPlan?: HandlerPlan };
   const checks = new Map(plan.requests?.map(r => [r.op, r.bodies]));
+  const bodies = new Map(plan.handlerPlan?.operations.map(op => [op.route.operationId,op.body]));
   const operations = planRoutes(context.routes).map(({ route }) => {
     const ordered = route.overlays.map(key => byKey.get(key)!);
     const path = Array.from(route.path.matchAll(/\{([^{}]+)\}/g), m => m[1]);
@@ -75,7 +77,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
       exactMedia: [...new Set(checks.get(route.operationId)?.map(b => b.media.toLowerCase())
         .filter(media => media === media.trim() && !media.includes(';')))],
       bodies: checks.get(route.operationId)?.map(b => ({ media: b.media,
-        check: plan.objects?.has(route.operationId) ? '' : b.emit("v", "return invalid();") })),
+        decode: plan.objects?.has(route.operationId) ? '' : rustBody(bodies.get(route.operationId)!, b.emit) })),
       hasPath: path.length > 0, single: path.length === 1,
       ...collect(split ? hookFields : fields), afterBody: split ? collect(own) : undefined,
       request: !!route.body || fields.some(f => f.in !== 'path'),
