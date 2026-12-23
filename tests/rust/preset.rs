@@ -99,3 +99,10 @@ async fn preset_http() {
         }
     }
 }
+
+#[test]
+fn empty_parameter_schema_accepts_only_objects() {
+    let validate = |params: &Value| validators::validate_request("sharedValues", params, None, None);
+    assert!(validate(&json!({"path": {}, "query": {"values": [1]}, "header": {}, "cookie": {}})).is_ok());
+    assert!(validate(&json!([])).is_err());
+}

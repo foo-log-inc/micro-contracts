@@ -95,6 +95,11 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 				}
 {{/if}}
 {{/each}}
+			default:
+				if in.shared && validateRequest(id, params, nil, "", true, true) != nil {
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
 			}
 			result := service.Invoke(r, id, params, body)
 			writeResponse(w, result.Status, result.MediaType, result.Body)

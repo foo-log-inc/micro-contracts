@@ -131,7 +131,7 @@ async def check_preset(routes):
         return run
 
     services = {"A": {name: service(name) for name in (
-        "q", "getSecure", "postSecure", "openOp", "extra", "getExtra",
+        "q", "getSecure", "postSecure", "openOp", "extra", "getExtra", "sharedValues",
     )}}
     handlers = {name: handler(name) for name in ("first", "second", "injected")}
     for case in registrations:

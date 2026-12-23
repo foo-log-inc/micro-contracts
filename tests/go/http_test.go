@@ -183,3 +183,30 @@ func TestPresetRequestValues(t *testing.T) {
 		}
 	}
 }
+
+func TestSharedOverlayValues(t *testing.T) {
+	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
+		t.Skip("preset 専用の入力")
+	}
+	for _, invalid := range []bool{false, true} {
+		s := &recordingService{}
+		handlers := s.handlers()
+		handlers["injected"] = func(_ *http.Request, params map[string]any) *Response {
+			if invalid {
+				params["query"].(map[string]any)["values"].([]any)[0] = math.NaN()
+			}
+			return nil
+		}
+		req := httptest.NewRequest(http.MethodGet, "/shared?values=1&values=2", nil)
+		req.Header.Set("X-Ten", "10")
+		w := httptest.NewRecorder()
+		NewHandler(s, handlers).ServeHTTP(w, req)
+		if invalid {
+			if w.Code != http.StatusBadRequest || len(s.calls) != 0 {
+				t.Fatalf("共有配列の不正値: %d %v", w.Code, s.calls)
+			}
+		} else if w.Code != http.StatusNoContent || !reflect.DeepEqual(s.calls, []string{"sharedValues"}) {
+			t.Fatalf("正常な共有配列: %d %v", w.Code, s.calls)
+		}
+	}
+}

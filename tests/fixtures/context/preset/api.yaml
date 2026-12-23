@@ -109,3 +109,10 @@ paths:
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       responses: { '204': { description: none } }
+  /shared:
+    get:
+      operationId: sharedValues
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sharedValues
+      x-middleware: [injected]
+      responses: { '204': { description: none } }

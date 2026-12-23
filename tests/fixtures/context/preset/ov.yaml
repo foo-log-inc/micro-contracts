@@ -11,3 +11,4 @@ actions:
         - { name: X-Ten, in: header, required: true, schema: { $ref: 'api.yaml#/components/schemas/Ten' } }
         - { name: injected, in: query, schema: { type: integer } }
         - { name: sid, in: cookie, schema: { type: string } }
+        - { name: values, in: query, schema: { type: array, items: { type: integer } } }

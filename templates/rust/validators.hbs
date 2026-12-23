@@ -65,7 +65,7 @@ pub fn validate_request(op: &str, params: &Value, body: Option<&Value>, media: O
 {{#if hasParameters}}
             check({{json check}}, params)?;
 {{else}}
-            if !params.as_object().is_some_and(|values| values.is_empty()) {
+            if !params.is_object() {
                 check({{json check}}, params)?;
             }
 {{/if}}

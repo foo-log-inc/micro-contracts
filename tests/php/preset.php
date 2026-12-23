@@ -42,7 +42,7 @@ final class Handler implements MiddlewareInterface
 
 $services = $handlers = [];
 foreach (['first', 'second', 'injected'] as $name) $handlers[$name] = new Handler($name, $trace);
-foreach (['q', 'getSecure', 'postSecure', 'openOp', 'extra', 'getExtra'] as $method) {
+foreach (['q', 'getSecure', 'postSecure', 'openOp', 'extra', 'getExtra', 'sharedValues'] as $method) {
     $services['A'][$method] = static function ($params) use ($trace, $method) {
         $trace->calls[] = $method;
         $trace->params = $params;
