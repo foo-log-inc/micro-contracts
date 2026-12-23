@@ -30,6 +30,14 @@ describe('context v1', () => {
     expect(schema.allOf).toHaveLength(1);
   });
 
+  it('content を持つ引数を合成でも拒否し、操作・引数名・in・代わりの書き方を示す', () => {
+    const doc = spec('api');
+    doc.paths['/users/{id}/posts'].get!.parameters = [
+      { name: 'filter', in: 'cookie', content: { 'application/json': { schema: { type: 'string' } } } },
+    ];
+    expect(() => projectApi(doc, 'm')).toThrow(/GET \/users\/\{id\}\/posts.*'filter' \(in: cookie\).*content.*schema/s);
+  });
+
   it('OpenAPI 3.0 の nullable を schema の位置だけで処理し、元文書を変えない', () => {
     const doc = spec('api');
     doc.openapi = '3.0.3';

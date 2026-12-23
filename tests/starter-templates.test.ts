@@ -172,6 +172,25 @@ paths:
     }
   });
 
+  it.each(['query', 'header', 'cookie'])('fail on a parameter declared by content (in: %s), for the server and the lambda handler', async at => {
+    await expect(generateProject(`
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /items:
+    get:
+      operationId: listItems
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: listItems
+      parameters:
+        - { name: filter, in: ${at}, content: { application/json: { schema: { type: string } } } }
+      responses:
+        '204': { description: ok }
+`)).rejects.toThrow(new RegExp(`GET /items.*'filter' \\(in: ${at}\\).*content.*schema`, 's'));
+    expect(fs.existsSync(path.join(tmpDir, 'server/routes.generated.ts'))).toBe(false);
+    expect(fs.existsSync(path.join(tmpDir, 'server/lambda.generated.ts'))).toBe(false);
+  });
+
   it('are exactly the templates in examples/spec/default/templates', () => {
     // The example project is generated with what init --lambda writes, so the
     // code it type-checks is the code every new project starts from.

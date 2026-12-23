@@ -87,6 +87,8 @@ export interface ParameterObject {
   style?: string;
   explode?: boolean;
   schema?: SchemaObject | ReferenceObject;
+  /** A parameter declared by media type; generated code does not take one (see `resolveParameter`) */
+  content?: Record<string, MediaTypeObject>;
 }
 
 export interface RequestBodyObject {
@@ -1097,13 +1099,25 @@ export function resolveComponent<T extends object>(
   return current as T;
 }
 
-/** A parameter, with its $ref resolved. */
+/**
+ * A parameter, with its $ref resolved. The one place a parameter is read from
+ * the contract, so a parameter declared by `content` (not by `schema`) is an
+ * error here for every artifact: generated code would pass its text through
+ * undecoded and unchecked.
+ */
 export function resolveParameter(
   param: ParameterObject | ReferenceObject,
   spec: OpenAPISpec,
   location: string
 ): ParameterObject {
-  return resolveComponent<ParameterObject>(param, 'parameters', spec, location);
+  const resolved = resolveComponent<ParameterObject>(param, 'parameters', spec, location);
+  if (resolved.content !== undefined) {
+    throw new Error(
+      `${location}: parameter '${resolved.name}' (in: ${resolved.in}) declares content, which is not supported. ` +
+      `Declare its type with schema instead.`
+    );
+  }
+  return resolved;
 }
 
 /** How a stream response frames its events: server-sent events, or one JSON value per line. */

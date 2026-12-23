@@ -196,7 +196,7 @@ export function applyOverlays(
       previous = match.action;
       const update = action.update!;
       parameters = ((update.parameters ?? []) as Array<ParameterObject | ReferenceObject>).map(param => {
-        if (isReference(param)) return resolveParameter(localReference(param), result.spec, `overlay ${overlay}`);
+        if (isReference(param)) return resolveParameter(localReference(param), result.spec, `${match.method.toUpperCase()} ${match.path} (overlay ${overlay})`);
         return param.schema ? { ...param, schema: handlerSchema(param.schema) } : param;
       });
       changes = [
