@@ -204,11 +204,14 @@ export const User_getUsersQueryParams = {
       "limit": {
         "type": "integer",
         "default": 20,
-        "maximum": 100
+        "maximum": 100,
+        "minimum": -9007199254740991
       },
       "offset": {
         "type": "integer",
-        "default": 0
+        "default": 0,
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
       }
     }
   } as const;
@@ -247,7 +250,8 @@ export const User_getUserByIdPathParams = {
     "properties": {
       "id": {
         "type": "string",
-        "format": "uuid"
+        "format": "uuid",
+        "minLength": 1
       }
     },
     "required": [

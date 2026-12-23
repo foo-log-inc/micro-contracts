@@ -67,6 +67,12 @@
             let Some(values) = items.into_iter().map(integer).collect::<Option<Vec<_>>>() else { return invalid(); };
             values
         }
+        {{else if (and (eq raw "Vec<Value>") (eq @root.handlerMode "typed"))}}
+        {
+            let Value::Array(items) = v else { return invalid(); };
+            let Some(values) = items.into_iter().map(wire_value).collect::<Option<Vec<_>>>() else { return invalid(); };
+            values
+        }
         {{else}}
         match serde_json::from_value::<{{{raw}}}>(v) { Ok(value) => value, Err(_) => return invalid() }
         {{/if}}
@@ -132,6 +138,12 @@ fn text_integer(raw: &str) -> Option<i64> {
 
 {{/if}}
 {{/inline}}
+{{#if visitors.length}}
+// serde_json の arbitrary_precision が有効な build だけ、数を map として受ける。判定は process で 1 回。
+#[allow(dead_code)]
+static ARBITRARY_PRECISION: std::sync::LazyLock<bool> =
+    std::sync::LazyLock::new(|| serde_json::from_str::<serde_json::Number>("1e400").is_ok());
+{{/if}}
 {{#each visitors}}
 {{> scalarVisitor kind=this}}
 {{/each}}
@@ -180,6 +192,21 @@ impl<'de> serde::de::Visitor<'de> for {{> reader}} {
         Ok(None)
     }
     fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> std::result::Result<Self::Value, M::Error> {
+        {{#if (or (eq kind "integer") (eq kind "number"))}}
+        // arbitrary_precision が有効な build は、数を 1 つのキーの map として渡す。
+        let Some(key) = map.next_key::<String>()? else { return Ok(None) };
+        if key == "$serde_json::private::Number" && *ARBITRARY_PRECISION {
+            let text = map.next_value::<String>()?;
+            {{#if (eq kind "integer")}}
+            return Ok(text.parse::<i64>().ok().or_else(|| {
+                text.parse::<f64>().ok().filter(|v| v.fract() == 0.0 && v.abs() <= 9_007_199_254_740_991.0).map(|v| v as i64)
+            }));
+            {{else}}
+            return Ok(text.parse::<f64>().ok().filter(|v| v.is_finite()));
+            {{/if}}
+        }
+        map.next_value_seed(Self)?;
+        {{/if}}
         while map.next_key::<String>()?.is_some() { map.next_value_seed(Self)?; }
         Ok(None)
     }
@@ -207,7 +234,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
                 {{{json name}}} => field_{{@index}} = map.next_value_seed(Read{{identifier kind "pascal"}})?,
                 {{/each}}
                 {{#if rest}}
-                _ => { rest.insert(key, wire_value(map.next_value()?)); }
+                _ => { rest.insert(key, wire_value(map.next_value()?).ok_or_else(|| serde::de::Error::custom("number out of range"))?); }
                 {{else}}
                 _ => return Err(serde::de::Error::custom("additional property")),
                 {{/if}}

@@ -43,3 +43,8 @@ required-features = ["preset"]
 name = "static_server"
 path = "static.rs"
 required-features = ["static-server"]
+
+[[test]]
+name = "body_shapes"
+path = "body_shapes.rs"
+required-features = ["static-server"]

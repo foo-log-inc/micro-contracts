@@ -66,6 +66,7 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | TypeScript | ±(2^53−1) まで（型は number）。引数も JSON の本文の `integer` も同じ範囲 |
 | Go・Python・PHP・Rust | 引数は 64 bit（−2^63〜2^63−1）まで |
 | Python・PHP | 本文の `integer` も 64 bit まで。`1.0` のように小数で書かれた値は float のまま渡る |
+| 従来の出力（Fastify と Lambda の雛形） | 整数の引数と JSON の本文は TypeScript と同じ ±(2^53−1) まで。空の path の引数（文字列）は 400 |
 | 全言語 | `number` の引数の、64 bit に入らない整数の表記（30 桁など）は、TypeScript だけ数として受け、ほかの言語は 400 を返す |
 
 ```bash
@@ -337,6 +338,8 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 | php | Slim | 非対応 |
 
 経路の優先順、本文の上限、前後のフックと運用上の注意は[静的 HTTP サーバー](docs/static-server.md)を参照してください。
+Rust で小数の最終桁まで正確な読み取りが必要な場合は、serde_json の `float_roundtrip` を有効にしてください。整数表記の値は i64 の範囲内で正確に読み取れます。
+本文の `default` は値を補いません。省略した項目は、Rust では `Option` の `None` として届きます（引数の `default` は従来どおり値が入ります）。
 
 ```yaml
 modules:
@@ -362,6 +365,7 @@ modules:
 - OpenAPI 3.0 の `nullable: true` は、`$ref` や `allOf` などの外側に指定した場合も `null` を許可します。
 - 引数の型に文字列を含む場合は文字列を優先し、`integer` と `boolean` など文字列以外の型が複数ある場合は、`null` を除いて先頭の型に変換します。
 - query の配列は `style: form` のカンマ区切り（`explode: false`）と同名パラメーターの繰り返し（`explode: true`）に対応します。`spaceDelimited`、`pipeDelimited`、`deepObject` は未対応です。
+- 有限でない数を 400 とするのは、`integer`・`number` の型を書いた所の決めです。型を書いていない値（serde_json の `arbitrary_precision` を有効にした build で届く 1e400 など）は対象外です。
 
 ### defaults
 

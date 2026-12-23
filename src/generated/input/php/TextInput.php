@@ -340,7 +340,7 @@ namespace {
         /** reTest pattern 1 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe1(string $s): bool
         {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\t-\r    -  -   　﻿]*\$/uD", $s);
+            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*[+\\-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\t-\r    -  -   　﻿]*\$/uD", $s);
             if ($r === false) {
                 throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
             }

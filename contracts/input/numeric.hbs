@@ -1,6 +1,6 @@
 const integer = {{#unless typed}}numeric && {{/unless}}/^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
 const hex = {{#unless typed}}numeric && {{/unless}}/^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
-const floating = {{#unless typed}}numeric && {{/unless}}!integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+const floating = {{#unless typed}}numeric && {{/unless}}!integer && /^\s*[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
 // 小数・指数だけを空白除去後に各言語の数値変換に渡す。
 const decimal = Array.from(floating ? text : "").filter(c => !/\s/.test(c)).join("");
 // 整数・16進の正規表現が許す空白と符号は全て 48 未満または 120 以上で、数字ではない。

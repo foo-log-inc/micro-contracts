@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import Handlebars from 'handlebars';
 import { presetHelpers } from './presetHelpers.js';
-import { overlaySchema } from './schemaGenerator.js';
+import { overlaySchema, rangedBody } from './schemaGenerator.js';
 import type { OpenAPISpec, ParameterObject, ScreenEventDefinition, InlineEventDefinition, StreamFormat } from '../types.js';
 import { operationKey, overlayTypeName } from './overlayProcessor.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
@@ -182,9 +182,10 @@ interface RouteContext {
    * headers in lower case and is not registered: a route gives it inline.
    */
   parameterSchemas: { path?: string; query?: string; header?: string; cookie?: string };
-  /** A JSON request body: its schema, which is also its type */
+  /** A JSON request body: its schema, which is also its type, and the schema it is validated by (its own when the range of an integer is added) */
   requestBody?: {
     schemaName: string;
+    validatorName: string;
     required: boolean;
   };
   /**
@@ -617,7 +618,7 @@ function extractRoutes(
           files: resolved.body.files.map(({ name, many }) => ({ name, many })),
         };
       } else {
-        requestBody = { schemaName: typeNames.body, required };
+        requestBody = { schemaName: typeNames.body, validatorName: rangedBody(spec, resolved, typeNames)?.name ?? typeNames.body, required };
       }
     }
 

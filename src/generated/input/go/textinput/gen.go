@@ -250,7 +250,7 @@ var bcReErr_1 error
 
 func bcReTest_1(s string) (bool, *BehaviorError) {
 	bcReOnce_1.Do(func() {
-		bcRe_1, bcReErr_1 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
+		bcRe_1, bcReErr_1 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*[+\\-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
 	})
 	if bcReErr_1 != nil {
 		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_1.Error()}

@@ -5,22 +5,25 @@ mod text;
 use serde_json::Value;
 use ssotcheck::{WireList, WireRow, WireValue as W};
 
-fn wire(value: Value) -> W {
-    match value {
+fn wire(value: Value) -> Option<W> {
+    Some(match value {
         Value::Null => W::Null,
         Value::Bool(b) => W::Bool(b),
-        Value::Number(n) => n
-            .as_i64()
-            .map(W::Int)
-            .unwrap_or_else(|| W::Float(n.as_f64().unwrap())),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => W::Int(i),
+            None => W::Float(n.as_f64()?),
+        },
         Value::String(s) => W::Str(s.into()),
         Value::Array(a) => W::List(WireList {
-            items: a.into_iter().map(wire).collect(),
+            items: a.into_iter().map(wire).collect::<Option<_>>()?,
         }),
         Value::Object(o) => W::Row(WireRow {
-            entries: o.into_iter().map(|(k, v)| (k.into(), wire(v))).collect(),
+            entries: o
+                .into_iter()
+                .map(|(k, v)| Some((k.into(), wire(v)?)))
+                .collect::<Option<_>>()?,
         }),
-    }
+    })
 }
 
 fn json(value: W) -> Value {
@@ -48,13 +51,21 @@ pub fn coerce(
     has_default: bool,
     default_value: Value,
 ) -> Value {
+    if present && matches!(kind, "integer" | "number") {
+        if let Some(n) = value.as_str().and_then(fast_integer) {
+            return n.into();
+        }
+    }
+    let (Some(value), Some(default_value)) = (wire(value), wire(default_value)) else {
+        return Value::Null;
+    };
     let input = r#gen::InputValue {
         kind: kind.into(),
         itemKind: item_kind.into(),
         present,
-        value: wire(value),
+        value,
         hasDefault: has_default,
-        defaultValue: wire(default_value),
+        defaultValue: default_value,
         ..Default::default()
     };
     let Ok(result) = r#gen::coerce(input) else {
@@ -74,14 +85,32 @@ pub fn coerce(
     }
 }
 
+// 1〜15 桁の ASCII の数字（先頭の - は 1 つまで）は i64 にも安全な整数にも必ず入る。標準の変換 1 回で整数にする。
+// それ以外は None を返して従来の変換に渡す。
+fn fast_integer(text: &str) -> Option<i64> {
+    let bytes = text.as_bytes();
+    let digits = bytes.strip_prefix(b"-").unwrap_or(bytes);
+    if digits.is_empty() || digits.len() > 15 || !digits.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    text.parse().ok()
+}
+
 pub fn coerce_number(text: &str) -> Value {
+    if let Some(n) = fast_integer(text) {
+        return n.into();
+    }
     let Ok(parsed) = text::parseNumber(text.into()) else {
         return Value::Null;
     };
     if let Some(n) = parsed.integer {
         n.into()
     } else if !parsed.decimal.is_empty() {
-        Value::from(parsed.decimal.parse::<f64>().unwrap())
+        // 有限の f64 に直せない数は数でない値として返し、型の検査で拒否させる。
+        match parsed.decimal.parse::<f64>() {
+            Ok(n) if n.is_finite() => Value::from(n),
+            _ => text.into(),
+        }
     } else {
         text.into()
     }

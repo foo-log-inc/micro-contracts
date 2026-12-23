@@ -1,3 +1,4 @@
+import type { HandlerPlan, TypeRef } from './handlerPlan.js';
 import type { planInputValidation } from "./preset.js";
 import type { inputDeclarations } from "./inputDeclarations.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
@@ -40,7 +41,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
     };
   });
   const byKey = new Map(hooks.map(h => [h.key, h]));
-  const plan = context as ContextV1 & Partial<ReturnType<typeof planInputValidation>> & { inputs?: ReturnType<typeof inputDeclarations>; objects?: Map<string, unknown> };
+  const plan = context as ContextV1 & Partial<ReturnType<typeof planInputValidation>> & { inputs?: ReturnType<typeof inputDeclarations>; objects?: Map<string, unknown>; handlerPlan?: HandlerPlan; handlerMode?: string };
   const checks = new Map(plan.requests?.map(r => [r.op, r.bodies]));
   const operations = planRoutes(context.routes).map(({ route }) => {
     const ordered = route.overlays.map(key => byKey.get(key)!);
@@ -84,7 +85,12 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
     };
   });
   const fields = operations.flatMap(op => op.fields);
-  const integer = fields.some(f => f.raw === 'i64' || f.raw === 'Vec<i64>');
+  function hasInteger(type?: TypeRef): boolean {
+    if (!type) return false;
+    return type.name === 'i64' || hasInteger(type.inner) || hasInteger(type.element) || !!type.members?.some(m => hasInteger(m.type));
+  }
+  const integer = fields.some(f => f.raw === 'i64' || f.raw === 'Vec<i64>') ||
+    (plan.handlerMode === 'typed' && plan.handlerPlan?.operations.some(op => !plan.objects?.has(op.route.operationId) && hasInteger(op.body)));
   const textInteger = fields.some(f => f.native && f.raw === 'i64');
   const value = integer || fields.some(f => !f.native);
   return { operations, hooks, integer, textInteger, value, suffix: context.routes.some(r => /}[^/]/.test(r.path)) };

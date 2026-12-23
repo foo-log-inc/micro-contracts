@@ -131,7 +131,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 {{#if requestBody}}
 {{#unless requestBody.required}}
   {{!-- Fastify validates a missing body as null: the route validates a body the contract does not require, when there is one --}}
-  const {{typeNameBase}}BodySchema = { $ref: '{{requestBody.schemaName}}#' };
+  const {{typeNameBase}}BodySchema = { $ref: '{{requestBody.validatorName}}#' };
 {{/unless}}
 {{/if}}
 {{#if form}}
@@ -163,7 +163,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       headers: {{parameterSchemas.header}},
 {{/if}}
 {{#if requestBody.required}}
-      body: { $ref: '{{requestBody.schemaName}}#' },
+      body: { $ref: '{{requestBody.validatorName}}#' },
 {{/if}}
 {{#if responseSchemas.length}}
       response: { {{#each responseSchemas}}'{{status}}': { $ref: '{{schemaName}}#' }{{#unless @last}}, {{/unless}}{{/each}} },
@@ -221,7 +221,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     return reply.send(Readable.from(encodeStream('{{stream.format}}', first, events, serialize, {{literal stream.discriminator}})));
 {{else if (eq responseType "void")}}
     await {{serviceKey}}.{{serviceMethod}}(input);
-    return reply.code({{successStatus}}).send();
+    reply.code({{successStatus}});
+    return;
 {{else}}
     const output = await {{serviceKey}}.{{serviceMethod}}(input);
     reply.code({{successStatus}});
@@ -947,7 +948,7 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       params: ajv.compile({ $ref: '{{parameterSchemas.path}}#' }),
 {{/if}}
 {{#if requestBody}}
-      body: ajv.compile({ $ref: '{{requestBody.schemaName}}#' }),
+      body: ajv.compile({ $ref: '{{requestBody.validatorName}}#' }),
 {{#unless requestBody.required}}
       optionalBody: true,
 {{/unless}}
