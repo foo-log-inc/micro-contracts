@@ -303,6 +303,32 @@ func bcReTest_4(s string) (bool, *BehaviorError) {
 	}
 	return bcRe_4.MatchString(s), nil
 }
+
+// reTest pattern 5 — compiled once on first use (expression-ir.md §2.4); an engine rejection is REGEX_LIMIT.
+var bcReOnce_5 sync.Once
+var bcRe_5 *regexp.Regexp
+var bcReErr_5 error
+
+func bcReTest_5(s string) (bool, *BehaviorError) {
+	bcReOnce_5.Do(func() { bcRe_5, bcReErr_5 = regexp.Compile("\\+json$") })
+	if bcReErr_5 != nil {
+		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_5.Error()}
+	}
+	return bcRe_5.MatchString(s), nil
+}
+
+// reTest pattern 6 — compiled once on first use (expression-ir.md §2.4); an engine rejection is REGEX_LIMIT.
+var bcReOnce_6 sync.Once
+var bcRe_6 *regexp.Regexp
+var bcReErr_6 error
+
+func bcReTest_6(s string) (bool, *BehaviorError) {
+	bcReOnce_6.Do(func() { bcRe_6, bcReErr_6 = regexp.Compile("^text/") })
+	if bcReErr_6 != nil {
+		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_6.Error()}
+	}
+	return bcRe_6.MatchString(s), nil
+}
 func bcExpr_codePoint(s string) (int64, *BehaviorError) {
 	r, n := utf8.DecodeRuneInString(s)
 	if n == 0 {
@@ -562,6 +588,45 @@ func ParseBoolean(ctx context.Context, self string) (*bool, error) {
 	return ex_63, nil
 }
 
+// Decoder — the STRUCT-RETURNING combined read (bc#77/#87): the fully
+// de-plumbed path. Ports are a native struct (direct field assignment); the handler
+// result is materialized straight into the node's outType struct. Node results are typed
+// struct locals; a relation child reads the parent's REAL struct result via direct field
+// access (child-present decision from the real parent value — relation / connection
+// converge). A strictly-sequential plan is a plain statement list (no plan driver); a
+// real-concurrency stage (bc#87) is EXPLICIT static parallel orchestration — one goroutine
+// per statically-known parallel op, bounded by the static plan.concurrency via a semaphore
+// of known size, with a sync.WaitGroup; preflight + interpret are committed in ascending
+// index order so the observed value / op multiset / failure precedence byte-match run_behavior
+// (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
+// struct/value assembled by struct literal + field access — the consumer keeps it native.
+func Decoder(ctx context.Context, self string) (string, error) {
+	var ex_66 bool = true
+	if !(self == "application/json") {
+		ex_64, err_65 := bcReTest_5(self)
+		if err_65 != nil {
+			return "", err_65
+		}
+		ex_66 = ex_64
+	}
+	var ex_69 string
+	if ex_66 {
+		ex_69 = "json"
+	} else {
+		ex_67, err_68 := bcReTest_6(self)
+		if err_68 != nil {
+			return "", err_68
+		}
+		ex_69 = func() string {
+			if ex_67 {
+				return "text"
+			}
+			return "bytes"
+		}()
+	}
+	return ex_69, nil
+}
+
 // Wire entries (--wire-entry): each Behavior over the wire values of its arguments, de-boxed by this module's de-box.
 // deJSONInt — a Wire entry's int position holds a number that is not an integer within ±(2^53-1) (TS bindJson's
 // rule and message; raw is the number's text). Detail as a de-box type mismatch.
@@ -798,8 +863,19 @@ func ParseBooleanWire(ctx context.Context, scope ssotcheck.WireRow) (*bool, erro
 	return ParseBoolean(ctx, arg0)
 }
 
+// DecoderWire — Decoder over the wire values of its arguments (--wire-entry): scope holds each argument under
+// its name. Each is de-boxed against its declared type (MISSING_PROP / TYPE_MISMATCH as a result de-box; an int
+// position takes only an integer within ±(2^53-1)), then Decoder runs.
+func DecoderWire(ctx context.Context, scope ssotcheck.WireRow) (string, error) {
+	arg0, err := DecodeSelfWire(scope, "decoder", "self")
+	if err != nil {
+		return "", err
+	}
+	return Decoder(ctx, arg0)
+}
+
 // ComponentNamesNativeRaw — covered reads exposed on the combined native path (declaration order).
 // Each is a 1:1 entry <Method>(<positional params>) -> (T, error): a native return; the consumer keeps the
 // model native (no Value serialization on the read hot path — the boxing residue bc#77 removes) and
 // supplies the op-agnostic leaf transport symbols the entry calls. See INTEGRATION.md §6.
-var ComponentNamesNativeRaw = []string{"parseNumber", "parseBoolean"}
+var ComponentNamesNativeRaw = []string{"parseNumber", "parseBoolean", "decoder"}

@@ -1,5 +1,5 @@
 from .gen import coerce as _coerce
-from .text_input import parse_boolean, parse_number
+from .text_input import decoder, parse_boolean, parse_number
 
 
 def coerce(kind, item_kind, present, value, has_default, default_value):
@@ -19,3 +19,10 @@ def coerce_number(text: str):
 def coerce_boolean(text: str):
     result = parse_boolean(text)
     return text if result is None else result
+
+
+def body_media(present: bool, content_type: str | None) -> tuple[str | None, str]:
+    if not present:
+        return None, "none"
+    media = "application/octet-stream" if content_type is None else content_type.partition(";")[0].strip().lower()
+    return media, decoder(media)

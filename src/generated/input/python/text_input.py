@@ -158,6 +158,30 @@ def _bc_re_4(s):
     return _bc_re_4_cache[0].search(s) is not None
 
 
+_bc_re_5_cache = []
+
+
+def _bc_re_5(s):
+    if not _bc_re_5_cache:
+        try:
+            _bc_re_5_cache.append(_bc_re.compile("\\+json\\Z"))
+        except (_bc_re.error, RecursionError, OverflowError) as e:
+            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
+    return _bc_re_5_cache[0].search(s) is not None
+
+
+_bc_re_6_cache = []
+
+
+def _bc_re_6(s):
+    if not _bc_re_6_cache:
+        try:
+            _bc_re_6_cache.append(_bc_re.compile("^text/"))
+        except (_bc_re.error, RecursionError, OverflowError) as e:
+            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
+    return _bc_re_6_cache[0].search(s) is not None
+
+
 # The builtins the entries call, bound once — an entry parameter keeps its authored name without shadowing them.
 _bc_list = list
 
@@ -269,5 +293,19 @@ def parse_boolean_wire(scope):
     return parse_boolean(arg0)
 
 
+def decoder(self):
+    return ("json" if ((self == "application/json") or _bc_re_5(self)) else ("text" if _bc_re_6(self) else "bytes"))
+
+
+def decoder_wire(scope):
+    # decoder_wire — decoder over the JSON values of its arguments (--wire-entry): scope holds each argument under its name.
+    # Each is de-boxed against its declared type (an int position takes only an integer within ±(2^53-1)), then the entry runs.
+    if ("self" in scope):
+        arg0 = _bc_wire_scalar(scope["self"], "string", "decoder", "self", "string")
+    else:
+        raise _bc_missing("decoder", "self", "string")
+    return decoder(arg0)
+
+
 # The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>).
-COMPONENT_NAMES_NATIVE = ("parseNumber", "parseBoolean")
+COMPONENT_NAMES_NATIVE = ("parseNumber", "parseBoolean", "decoder")

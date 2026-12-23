@@ -94,3 +94,26 @@ pub fn coerce_boolean(text: &str) -> Value {
         Err(_) => Value::Null,
     }
 }
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Decoder {
+    None,
+    Json,
+    Text,
+    Bytes,
+}
+
+pub struct BodyMedia {
+    pub media: Option<String>,
+    pub decoder: Decoder,
+}
+
+pub fn body_media(present: bool, content_type: Option<&str>) -> BodyMedia {
+    let media = content_type.map(|value| {
+        value.split(';').next().unwrap_or_default().trim().to_ascii_lowercase()
+    });
+    BodyMedia {
+        media,
+        decoder: if present { Decoder::Json } else { Decoder::None },
+    }
+}

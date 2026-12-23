@@ -37,7 +37,7 @@ namespace {
         public const EXPECTED_SPEC_VERSIONS = ['behavior' => 6, 'expression' => 2, 'plan' => 1];
 
         /** The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>). */
-        public const COMPONENT_NAMES_NATIVE = ["parseNumber", "parseBoolean"];
+        public const COMPONENT_NAMES_NATIVE = ["parseNumber", "parseBoolean", "decoder"];
 
         /**
          * The exported types of the --from module (--exported-types): name => its type in PHPStan type syntax over this module's
@@ -190,6 +190,35 @@ namespace {
             return self::parseBoolean($arg0);
         }
 
+        public static function decoder(mixed $self): mixed
+        {
+            if (($self === "application/json")) {
+                $x2 = true;
+            } else {
+                $x1 = self::vocabRe5($self);
+                $x2 = $x1;
+            }
+            if ($x2) {
+                $x4 = "json";
+            } else {
+                $x3 = self::vocabRe6($self);
+                $x4 = ($x3 ? "text" : "bytes");
+            }
+            return $x4;
+        }
+
+        public static function decoderWire(mixed $scope): mixed
+        {
+            // decoderWire — decoder over the JSON values of its arguments (--wire-entry): scope holds each argument under its name.
+            // Each is de-boxed against its declared type (an int position takes only an integer within ±(2^53-1)), then the entry runs.
+            if (\property_exists($scope, "self")) {
+                $arg0 = self::wireScalar($scope->self, "string", "decoder", "self", "string");
+            } else {
+                throw self::missing("decoder", "self", "string");
+            }
+            return self::decoder($arg0);
+        }
+
         private static function rawValue(mixed $v): string
         {
             if (\is_string($v)) {
@@ -322,6 +351,26 @@ namespace {
         private static function vocabRe4(string $s): bool
         {
             $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-/uD", $s);
+            if ($r === false) {
+                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
+            }
+            return $r === 1;
+        }
+
+        /** reTest pattern 5 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
+        private static function vocabRe5(string $s): bool
+        {
+            $r = @\preg_match("/\\+json\$/uD", $s);
+            if ($r === false) {
+                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
+            }
+            return $r === 1;
+        }
+
+        /** reTest pattern 6 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
+        private static function vocabRe6(string $s): bool
+        {
+            $r = @\preg_match("/^text\\//uD", $s);
             if ($r === false) {
                 throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
             }

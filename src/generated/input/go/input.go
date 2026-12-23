@@ -3,8 +3,9 @@ package input
 import (
 	"context"
 	"input/inputvalue"
-	"input/textinput"
 	w "input/ssotcheck"
+	"input/textinput"
+	"mime"
 	"strconv"
 )
 
@@ -111,4 +112,19 @@ func CoerceBoolean(text string) any {
 		return text
 	}
 	return *b
+}
+
+func BodyMedia(present bool, contentType string) (string, string, error) {
+	if !present {
+		return "", "none", nil
+	}
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+	media, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		return "", "none", err
+	}
+	decoder, err := textinput.Decoder(context.Background(), media)
+	return media, decoder, err
 }
