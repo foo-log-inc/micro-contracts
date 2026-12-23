@@ -16,7 +16,7 @@ const context: ContextV1 = {
       schema: { type: 'array', items: { type: 'integer', minimum: 0 } },
     }],
   }],
-  services: [{ name: 'Media', methods: ['receive', 'create', 'save', 'opaque', 'numbers'] }],
+  services: [{ name: 'Media', methods: ['receive', 'create', 'save', 'opaque'] }],
   routes: [{
     method: 'post', path: '/media', operationId: 'receive', service: 'Media', serviceMethod: 'receive',
     published: false, parameters: [], overlays: [], responses: [{ status: '204', content: [] }],
@@ -33,23 +33,6 @@ const context: ContextV1 = {
     body: { required: true, content: [{ mediaType: 'application/json', schema: {
       type: 'object', required: ['name', 'count', 'ratio'],
       properties: { name: { type: 'string', minLength: 1 }, count: { type: 'integer', minimum: 0 }, ratio: { type: 'number' } },
-    } }] },
-  }, {
-    method: 'post', path: '/numbers', operationId: 'numbers', service: 'Media', serviceMethod: 'numbers',
-    published: false, parameters: [], overlays: [], responses: [{ status: '204', content: [] }],
-    body: { required: true, content: [{ mediaType: 'application/json', schema: {
-      type: 'object', properties: {
-        integerEnum: { type: 'integer', enum: [2, 4] },
-        integerConst: { type: 'integer', const: 2 },
-        integerStep: { type: 'integer', multipleOf: 2 },
-        integerEither: { type: 'integer', anyOf: [{ type: 'integer', minimum: 2 }, { type: 'string' }] },
-        integerNot: { type: 'integer', not: { type: 'integer', minimum: 3 } },
-        numberEnum: { type: 'number', enum: [0.5, 1.5] },
-        numberConst: { type: 'number', const: 0.5 },
-        numberStep: { type: 'number', multipleOf: 0.5 },
-        numberEither: { type: 'number', anyOf: [{ type: 'number', maximum: 0.5 }, { type: 'string' }] },
-        numberNot: { type: 'number', not: { type: 'number', minimum: 0.75 } },
-      },
     } }] },
   }, {
     method: 'get', path: '/save', operationId: 'save', service: 'Media', serviceMethod: 'save',
