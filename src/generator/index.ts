@@ -977,7 +977,9 @@ function generateHttp(): string {
  */
 export function parseCookies(cookie: string | string[] | undefined): Map<string, string> {
   const cookies = new Map<string, string>();
-  for (const pair of [cookie ?? []].flat().join('; ').split(';')) {
+  if (!cookie) return cookies;
+  const raw = typeof cookie === 'string' ? cookie : cookie.join('; ');
+  for (const pair of raw.split(';')) {
     const separator = pair.indexOf('=');
     const name = pair.slice(0, separator).trim();
     if (separator < 0 || !name || cookies.has(name)) continue;
