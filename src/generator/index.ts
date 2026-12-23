@@ -6,8 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
 import { projectApi, validateDependsOn } from '../composition/api.js';
-import type { StaticPlan } from './staticServer.js';
-import { renderPreset } from './preset.js';
+import { renderPreset, type PresetPlans } from './preset.js';
 import type {
   OpenAPISpec,
   OperationObject,
@@ -561,7 +560,7 @@ async function generateFromOutputs(
   const hasPublic = hasPublicEndpoints(spec);
   const formsSpec = splitDirections(spec);
   let selected = 0;
-  const plans = new Map<ReturnType<typeof projectApi>, StaticPlan>();
+  const plans = new Map<ReturnType<typeof projectApi>, PresetPlans>();
   const projections = new Map<boolean, ReturnType<typeof projectApi>>();
 
   for (const output of config.outputs) {
