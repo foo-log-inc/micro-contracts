@@ -50,7 +50,7 @@ const indented = (code: string) => code.trimEnd().split('\n').map(line => line &
 const limitGuards: Partial<Record<NonNullable<ResolvedOutputConfig['preset']>, (code: string, invalid: string) => string>> = {
   ts: (code, invalid) => `try {\n${indented(code)}\n} catch (limit) {\n    if (!(limit instanceof RangeError && limit.message.startsWith('Maximum call stack size exceeded'))) throw limit;\n    ${invalid}\n}`,
   python: (code, invalid) => `try:\n${indented(code)}\nexcept (RecursionError, OverflowError):\n    ${invalid}`,
-  php: (code, invalid) => `try {\n${indented(code)}\n} catch (\\RuntimeException $limit) {\n    if (preg_last_error() === PREG_NO_ERROR) throw $limit;\n    ${invalid}\n}`,
+  php: (code, invalid) => `try {\n${indented(code)}\n} catch (\\RuntimeException $limit) {\n    // PCRE の失敗の例外だけを受ける。\n    if (preg_last_error() === PREG_NO_ERROR || !str_contains($limit->getMessage(), preg_last_error_msg())) throw $limit;\n    ${invalid}\n}`,
 };
 
 // 検査の意味は SSOT が決める。テンプレートは値の式と失敗時の文を指定する。
