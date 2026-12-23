@@ -103,7 +103,10 @@ function tsRaw(p: ParameterV1, path: { aliases?: { name: string; alias: string }
     : p.in === 'header' ? p.name.toLowerCase() : p.name;
   const from = p.in === 'header' ? 'req.headers'
     : p.in === 'path' ? '(req.params as Record<string, string>)' : '(req.query as Record<string, unknown>)';
-  return from + (isTsIdentifier(name) ? '.' + name : '[' + JSON.stringify(name) + ']');
+  const read = from + (isTsIdentifier(name) ? '.' + name : '[' + JSON.stringify(name) + ']');
+  // Fastify は空の区間にも path の引数を一致させる。空は未指定として、必須の検査で 400 にする。
+  // 数値・真偽値・配列は変換後の型の検査で 400 になる。
+  return p.in === 'path' && !['integer', 'number', 'boolean', 'array'].includes(p.kind) ? read + ' || undefined' : read;
 }
 
 function tsFields(context: ParameterContext, reserved: readonly string[], parameters: ParameterV1[], used = new Set<string>()) {

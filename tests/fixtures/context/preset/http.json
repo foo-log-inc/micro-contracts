@@ -112,5 +112,6 @@
   {"name":"整数の範囲の境界 header 2 の 53 乗","method":"GET","url":"/q","operationId":"q","status":204,"calls":["q"],"params":{"header":{"X-Num":9007199254740992}},"headers":{"x-num":"9007199254740992"},"overrides":{"ts":{"status":400,"calls":[],"params":null}}},
   {"name":"整数の範囲 排他的選択の中の query は変えない","method":"GET","url":"/q?single=9007199254740993","operationId":"q","status":204,"calls":["q"],"params":{"query":{"single":9007199254740993}},"overrides":{"ts":{"params":{"query":{"single":9007199254740992}}}}},
   {"name":"整数の範囲の外 query 非有限","method":"GET","url":"/q?lim=1e999","operationId":"q","status":400,"calls":[]},
-  {"name":"整数の範囲の外 header 非有限","method":"GET","url":"/q","operationId":"q","status":400,"calls":[],"headers":{"x-num":"1e999"}}
+  {"name":"整数の範囲の外 header 非有限","method":"GET","url":"/q","operationId":"q","status":400,"calls":[],"headers":{"x-num":"1e999"}},
+  {"name":"空の必須の path の引数","method":"GET","url":"/open/","operationId":"openOp","notCalled":true,"overrides":{"ts":{"notCalled":false,"status":400,"calls":[]}}}
 ]
