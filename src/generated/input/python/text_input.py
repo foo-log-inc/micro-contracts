@@ -110,7 +110,7 @@ _bc_re_1_cache = []
 def _bc_re_1(s):
     if not _bc_re_1_cache:
         try:
-            _bc_re_1_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\t-\r    -  -   　﻿]*\\Z"))
+            _bc_re_1_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*[+\\-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\t-\r    -  -   　﻿]*\\Z"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_1_cache[0].search(s) is not None

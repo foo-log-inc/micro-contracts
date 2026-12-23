@@ -349,7 +349,7 @@ fn bc_re_0(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_1(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*[+\\-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }

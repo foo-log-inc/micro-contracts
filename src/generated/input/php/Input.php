@@ -20,9 +20,39 @@ final class Input
         return [$media, 'json'];
     }
 
+    // 1〜15 桁の ASCII の数字（先頭の - は 1 つまで）は i64 にも安全な整数にも必ず入る。標準の変換 1 回で整数にする。
+    // それ以外は null を返して従来の変換に渡す。
+    private static function fastInteger(string $text): ?int
+    {
+        $length = strlen($text);
+        if ($length > 0 && $length <= 15 && ctype_digit($text)) {
+            return (int) $text;
+        }
+        if ($length > 1 && $length <= 16 && $text[0] === '-' && ctype_digit(substr($text, 1))) {
+            return (int) $text;
+        }
+        return null;
+    }
+
+    // 入力の長さや値が原因で起こる失敗（PCRE の上限、i64 の範囲）だけを「変換できない」として扱う。
+    // 値は元のまま返り、型の検査で拒否される。ほかの失敗は外へ出す。
+    private static function unconvertible(\Throwable $e): bool
+    {
+        return $e instanceof \BehaviorContractsNative\BehaviorError
+            && in_array($e->failureCode, ['REGEX_LIMIT', 'INT_OVERFLOW'], true);
+    }
+
     public static function coerceNumber(string $text): mixed
     {
-        $result = self::textModule()::parseNumber($text);
+        $fast = self::fastInteger($text);
+        if ($fast !== null) {
+            return $fast;
+        }
+        try {
+            $result = self::textModule()::parseNumber($text);
+        } catch (\Throwable $e) {
+            return self::unconvertible($e) ? $text : throw $e;
+        }
         return $result->integer ?? ($result->decimal !== '' ? (float) $result->decimal : $text);
     }
 
@@ -33,9 +63,19 @@ final class Input
 
     public static function coerce(string $kind, string $itemKind, bool $present, mixed $value, bool $hasDefault, mixed $defaultValue): mixed
     {
+        if ($present && ($kind === 'integer' || $kind === 'number') && is_string($value)) {
+            $fast = self::fastInteger($value);
+            if ($fast !== null) {
+                return $fast;
+            }
+        }
         static $module;
         $module ??= require __DIR__ . '/gen.php';
-        $result = $module::coerce((object) compact('kind', 'itemKind', 'present', 'value', 'hasDefault', 'defaultValue'));
+        try {
+            $result = $module::coerce((object) compact('kind', 'itemKind', 'present', 'value', 'hasDefault', 'defaultValue'));
+        } catch (\Throwable $e) {
+            return self::unconvertible($e) ? $value : throw $e;
+        }
         $values = array_map(static fn($x) => $x->decimal !== '' ? (float) $x->decimal : $x->value, $result->items);
         return $result->array ? $values : $values[0];
     }

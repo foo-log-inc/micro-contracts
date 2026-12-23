@@ -51,6 +51,11 @@ pub fn coerce(
     has_default: bool,
     default_value: Value,
 ) -> Value {
+    if present && matches!(kind, "integer" | "number") {
+        if let Some(n) = value.as_str().and_then(fast_integer) {
+            return n.into();
+        }
+    }
     let (Some(value), Some(default_value)) = (wire(value), wire(default_value)) else {
         return Value::Null;
     };
@@ -80,7 +85,21 @@ pub fn coerce(
     }
 }
 
+// 1〜15 桁の ASCII の数字（先頭の - は 1 つまで）は i64 にも安全な整数にも必ず入る。標準の変換 1 回で整数にする。
+// それ以外は None を返して従来の変換に渡す。
+fn fast_integer(text: &str) -> Option<i64> {
+    let bytes = text.as_bytes();
+    let digits = bytes.strip_prefix(b"-").unwrap_or(bytes);
+    if digits.is_empty() || digits.len() > 15 || !digits.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    text.parse().ok()
+}
+
 pub fn coerce_number(text: &str) -> Value {
+    if let Some(n) = fast_integer(text) {
+        return n.into();
+    }
     let Ok(parsed) = text::parseNumber(text.into()) else {
         return Value::Null;
     };
