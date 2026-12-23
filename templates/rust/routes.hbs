@@ -1,14 +1,23 @@
 {{#*inline "parameter"}}
             let raw = {{#if (eq in "path")}}path.get({{{json name}}}).cloned(){{else}}http::{{in}}(&req, {{{json name}}}){{/if}};
-            {{#if (includes (keys schema) "default")}}
-            params["{{in}}"][{{{json name}}}] = input::coerce("{{schema.type}}", "{{schema.items.type}}",
-                raw.is_some(), raw.unwrap_or(Value::Null), true, json!({{{json schema.default}}}));
-            {{else}}
-            if let Some(value) = raw {
-                params["{{in}}"][{{{json name}}}] = input::coerce("{{schema.type}}", "{{schema.items.type}}",
-                    true, value, false, Value::Null);
-            }
+            {{#if (and (eq in "query") (eq kind "array") (eq effectiveExplode false))}}
+            let raw = raw.map(http::split_query_array);
             {{/if}}
+            if let Some(value) = raw {
+                {{target}}["{{in}}"][{{{json name}}}] =
+                    {{#if (and nullable (ne kind "string"))}}
+                    if value == "" { Value::Null } else {
+                        input::coerce("{{kind}}", "{{itemKind}}", true, value, false, Value::Null)
+                    };
+                    {{else}}
+                    input::coerce("{{kind}}", "{{itemKind}}", true, value, false, Value::Null);
+                    {{/if}}
+            {{#if hasDefault}}
+            } else {
+                {{target}}["{{in}}"][{{{json name}}}] =
+                    input::coerce("{{kind}}", "{{itemKind}}", false, Value::Null, true, json!({{{json defaultValue}}}));
+            {{/if}}
+            }
 {{/inline}}
 {{#with (planRoutes routes) as |planned|}}
 use super::{http, input, overlay::{self, Handlers}, validators};
@@ -47,27 +56,28 @@ async fn dispatch(handlers: &impl Handlers, id: usize, path: Value, req: Request
         {{#each @root.overlays as |handler|}}
         {{#if (eq handler.key key)}}
             {
-                let collected = &mut params;
-                let mut params = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+                let {{#if handler.parameters}}mut {{/if}}injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
             {{#each handler.parameters}}
-                {{> parameter}}
+                {{> parameter target="injected"}}
             {{/each}}
-                overlay::apply_{{@index}}(handlers, op, &params).await?;
+                overlay::apply_{{@index}}(handlers, op, &injected).await?;
             {{#each handler.parameters}}
-                if let Some(value) = params["{{in}}"].get_mut({{{json name}}}) {
-                    collected["{{in}}"][{{{json name}}}] = value.take();
+                {{#unless (eq in "header")}}
+                if let Some(value) = injected["{{in}}"].get_mut({{{json name}}}) {
+                    params["{{in}}"][{{{json name}}}] = value.take();
                 }
+                {{/unless}}
             {{/each}}
             }
         {{/if}}
         {{/each}}
         {{/each}}
         {{#each (remainingParameters entry.route @root.overlays)}}
-            {{> parameter}}
+            {{> parameter target="params"}}
         {{/each}}
         {{#if entry.route.body}}
             let media = req.headers().get("content-type").and_then(|v| v.to_str().ok())
-                .and_then(|v| v.split(';').next()).map(|v| v.trim().to_owned());
+                .and_then(|v| v.split(';').next()).map(|v| v.trim().to_ascii_lowercase());
             let body = http::json_body(req).await.map_err(|status| status.into_response())?;
         {{else}}
             let (body, media): (Option<Value>, Option<String>) = (None, None);

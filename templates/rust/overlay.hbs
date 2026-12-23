@@ -3,8 +3,10 @@ use serde_json::Value;
 use std::future::Future;
 
 pub trait Handlers: Send + Sync + 'static {
-    fn overlay(&self, name: &str, operation: &str, params: &Value)
+    {{#each overlays}}
+    fn overlay_{{identifier name "snake"}}_{{@index}}(&self, operation: &str, params: &Value)
         -> impl Future<Output = Result<(), Response>> + Send;
+    {{/each}}
 
     fn service(&self, operation: &str, service: &str, method: &str,
         params: Value, body: Option<Value>) -> impl Future<Output = Response> + Send;
@@ -17,6 +19,6 @@ pub async fn apply_{{@index}}(handlers: &impl Handlers, operation: &str, params:
     use axum::{http::StatusCode, response::IntoResponse};
     super::validators::validate_overlay(operation, {{{json key}}}, params)
         .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
-    handlers.overlay({{{json name}}}, operation, params).await
+    handlers.overlay_{{identifier name "snake"}}_{{@index}}(operation, params).await
 }
 {{/each}}

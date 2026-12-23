@@ -16,15 +16,19 @@ use tower::ServiceExt;
 struct App(Arc<Mutex<Vec<String>>>);
 
 impl overlay::Handlers for App {
-    async fn overlay(&self, name: &str, _: &str, params: &Value) -> Result<(), Response> {
-        self.0.lock().unwrap().push(name.into());
-        match name {
-            "session" if params["cookie"]["sid"] == "deny" =>
-                return Err(http::response(StatusCode::UNAUTHORIZED, None)),
-            "session" => assert_eq!(params["cookie"]["sid"], "ok"),
-            "tenant" => assert_eq!(params["header"]["x-tenant"], 2),
-            _ => panic!("未定義の overlay {name}"),
+    async fn overlay_session_0(&self, _: &str, params: &Value) -> Result<(), Response> {
+        self.0.lock().unwrap().push("session".into());
+        if params["cookie"]["sid"] == "deny" {
+            return Err(http::response(StatusCode::UNAUTHORIZED, None));
         }
+        assert_eq!(params["cookie"]["sid"], "ok");
+        Ok(())
+    }
+
+    #[cfg(feature = "suffix")]
+    async fn overlay_tenant_1(&self, _: &str, params: &Value) -> Result<(), Response> {
+        self.0.lock().unwrap().push("tenant".into());
+        assert_eq!(params["header"]["x-tenant"], 2);
         Ok(())
     }
 
@@ -37,6 +41,8 @@ impl overlay::Handlers for App {
         }
         if operation == "activate" {
             assert_eq!(params["path"]["id"], "1");
+            assert_eq!(params["cookie"]["sid"], "ok");
+            assert!(params["header"].get("x-tenant").is_none());
             assert_eq!(body, Some(json!({"title":"ok"})));
         }
         http::response(StatusCode::NO_CONTENT, None)

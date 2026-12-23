@@ -21,10 +21,11 @@ async fn axum_request_response() {
             assert_eq!(http::query(&req, "q"), Some(json!(["a b", "c+d"])));
             assert_eq!(http::query(&req, "empty"), Some(json!("")));
             assert_eq!(http::query(&req, "absent"), None);
+            assert_eq!(http::query(&req, "ids").map(http::split_query_array), Some(json!(["1", "2"])));
             http::response(StatusCode::OK, http::json_body(req).await.unwrap())
         },
     );
-    let req = Request::post("/items/1:activate?q=a+b&q=c%2Bd&empty=")
+    let req = Request::post("/items/1:activate?q=a+b&q=c%2Bd&empty=&ids=1,2")
         .header("Cookie", "other=1; sid=a=b")
         .header("X-Tenant", "2")
         .body(Body::from("null")).unwrap();

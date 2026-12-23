@@ -26,7 +26,7 @@ pub fn validate_request(op: &str, params: &Value, body: Option<&Value>, media: O
             check({{json check}}, params)?;
             match (body, media) {
 {{#each bodies}}
-                (Some(value), Some({{json media}})) => check({{json check}}, value),
+                (Some(value), Some({{json (lowercase media)}})) => check({{json check}}, value),
 {{/each}}
 {{#unless required}}
                 (None, _) => Ok(()),
