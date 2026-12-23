@@ -67,6 +67,8 @@ function generateSchemaExport(
 ): string {
   const jsonSchema = { $id: name, ...convertSchemaValue(schema, spec) };
   const schemaStr = JSON.stringify(jsonSchema, null, 2)
+    // オブジェクトリテラルでも通常の自前のキーとして保持する。
+    .replace(/^( +)"__proto__":/gm, '$1["__proto__"]:')
     .split('\n')
     .map((line, i) => i === 0 ? line : '  ' + line)
     .join('\n');

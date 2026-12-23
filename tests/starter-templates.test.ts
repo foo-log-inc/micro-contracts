@@ -144,6 +144,33 @@ describe('starter templates', () => {
     return app;
   }
 
+  it('query の __proto__ を文字列のプロパティとして保持し、Fastify が起動する', async () => {
+    await generateProject(`
+openapi: 3.0.3
+info: { title: Query, version: '1' }
+paths:
+  /items:
+    get:
+      operationId: listItems
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: listItems
+      parameters:
+        - { in: query, name: __proto__, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+`);
+    const { allSchemas } = await import(path.join(tmpDir, 'contract/m/schemas/index.ts'));
+    const query = allSchemas.find((schema: { $id: string }) => schema.$id.endsWith('QueryParams'));
+    expect(Object.hasOwn(query.properties, '__proto__')).toBe(true);
+    expect(query.properties['__proto__'].type).toBe('string');
+    const app = await serve({ item: { listItems: async () => undefined } });
+    try {
+      await app.ready();
+    } finally {
+      await app.close();
+    }
+  });
+
   it('are exactly the templates in examples/spec/default/templates', () => {
     // The example project is generated with what init --lambda writes, so the
     // code it type-checks is the code every new project starts from.

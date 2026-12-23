@@ -1,32 +1,5 @@
-import { validators } from './checks/index.js';
-import { invalidInput, type Params } from './http.js';
-
-export function validateOverlay(key: string, params: Params): void {
-  switch (key) {
-{{#each handlers}}
-    case {{json key}}:
-      if (validators[{{json check}}](params).length) invalidInput();
-      return;
+{{#each checks}}
+export { valid as {{name}} } from './checks/{{check}}.js';
+{{else}}
+export {};
 {{/each}}
-    default: invalidInput();
-  }
-}
-
-export function validateRequest(op: string, params: Params, body: unknown, media?: string): void {
-  switch (op) {
-{{#each requests}}
-    case {{json op}}:
-{{#if hasParameters}}
-      if (validators[{{json check}}](params).length) invalidInput();
-{{/if}}
-{{#unless required}}
-      if (body === undefined) return;
-{{/unless}}
-{{#each bodies}}
-      if (media === {{json media}} && !validators[{{json check}}](body).length) return;
-{{/each}}
-      invalidInput();
-{{/each}}
-    default: invalidInput();
-  }
-}

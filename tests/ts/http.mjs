@@ -7,11 +7,11 @@ const { registerRoutes } = await import(pathToFileURL(process.argv[2]));
 const rows = JSON.parse(readFileSync(new URL('../fixtures/context/http.json', import.meta.url)));
 const calls = [];
 const app = Fastify();
-const service = name => params => {
+const service = name => (id, limit) => {
   calls.push(name);
   if (name === 'posts') {
-    assert.equal(params.path.id, 'u1');
-    assert.equal(params.query.limit, 10);
+    assert.equal(id, 'u1');
+    assert.equal(limit, 10);
     return [];
   }
 };
@@ -19,13 +19,13 @@ registerRoutes(app, {
   User: Object.fromEntries(['posts', 'myTab', 'adminPage', 'orgSettings'].map(name => [name, service(name)])),
   Item: { activate: service('activate') },
 }, {
-  session(req, reply, params) {
+  session(req, reply, sid) {
     calls.push('session');
-    if (params.cookie.sid === 'deny') reply.code(401).send();
+    if (sid === 'deny') reply.code(401).send();
   },
-  tenant(req, reply, params) {
+  tenant(req, reply, tenant) {
     calls.push('tenant');
-    assert.equal(params.header['x-tenant'], 2);
+    assert.equal(tenant, 2);
   },
 });
 for (const row of rows) {

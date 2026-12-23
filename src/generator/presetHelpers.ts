@@ -1,4 +1,4 @@
-import { lowestSuccess } from "../types.js";
+import { isTsIdentifier, lowestSuccess } from "../types.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
 
@@ -64,14 +64,8 @@ export function presetHelpers(reserved: readonly string[]) {
     remainingParameters,
     hasPathParameter: (fields: ParameterV1[]) => fields.some(p => p.in === 'path'),
     forwardedLocations: (fields: ParameterV1[]) => [...new Set(fields.map(p => p.in).filter(loc => loc !== 'header'))],
-    tsFields: (fields: ParameterV1[], context: ParameterContext) => fields.map(p => {
-      const name = JSON.stringify(p.name);
-      const raw = p.in === 'header' ? 'req.headers[' + JSON.stringify(p.name.toLowerCase()) + ']'
-        : p.in === 'cookie' ? 'http.cookie(req, ' + name + ')'
-        : p.in === 'query' ? '(req.query as Record<string, unknown>)[' + name + ']'
-        : '(req.params as Record<string, string>)[aliases[' + name + '] ?? ' + name + ']';
-      return { id: paramIndex(p, context), location: p.in, name: p.name, raw };
-    }),
+    tsPlan: (context: TsContext) => tsPlan(context, reserved),
+    tsRaw,
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),
     hasPathSuffix: (routes: RouteV1[]) => routes.some(r => /}[^/]/.test(r.path)),
     goPathNames: (path: string) => Array.from(path.matchAll(variable), m => m[1]),
@@ -81,4 +75,65 @@ export function presetHelpers(reserved: readonly string[]) {
     phpString,
     phpValue,
   };
+}
+
+type TsContext = ParameterContext & {
+  requests: { op: string; bodies: { name: string; media: string }[] }[];
+  fieldChecks: { name: string }[];
+};
+
+function tsRaw(p: ParameterV1, path: { aliases?: { name: string; alias: string }[] }) {
+  if (p.in === 'cookie') return 'http.cookie(req, ' + JSON.stringify(p.name) + ')';
+  const name = p.in === 'path' ? path.aliases?.find(a => a.name === p.name)?.alias ?? p.name
+    : p.in === 'header' ? p.name.toLowerCase() : p.name;
+  const from = p.in === 'header' ? 'req.headers'
+    : p.in === 'path' ? '(req.params as Record<string, string>)' : '(req.query as Record<string, unknown>)';
+  return from + (isTsIdentifier(name) ? '.' + name : '[' + JSON.stringify(name) + ']');
+}
+
+function tsPlan(context: TsContext, reserved: readonly string[]) {
+  const requests = new Map(context.requests.map(r => [r.op, r]));
+  const blocked = [...reserved, 'req', 'reply', 'body', 'media', 'services', 'handlers', 'input', 'http', 'checks', 'undefined', 'eval', 'arguments'];
+  function fields(parameters: ParameterV1[], used = new Set<string>()) {
+    return parameters.map(p => {
+      const id = paramIndex(p, context);
+      const base = isTsIdentifier(p.name) && !blocked.includes(p.name) ? p.name : identifier(p.name, 'camel', blocked);
+      let local = base;
+      while (used.has(local)) local += '_';
+      used.add(local);
+      const kind = p.kind === 'array' ? p.itemKind : p.kind;
+      const scalar = kind === 'integer' || kind === 'number' ? 'number'
+        : kind === 'boolean' || kind === 'string' ? kind : 'unknown';
+      const type = (p.kind === 'array' ? 'Array<' + scalar + '>' : scalar)
+        + (p.nullable ? ' | null' : '') + (p.required || p.hasDefault ? '' : ' | undefined');
+      return { p, id, local, type, check: context.fieldChecks[id].name };
+    });
+  }
+  const hooks = context.overlays.map(o => ({ ...o, fields: fields(o.parameters) }));
+  const byKey = new Map(hooks.map(h => [h.key, h]));
+  const groups = new Map<string, { method: string; signature: string }[]>();
+  const routes = planRoutes(context.routes).map(({ route }) => {
+    const used = new Set<string>();
+    const args = fields(remainingParameters(route, context.overlays), used);
+    const injected = new Map<string, typeof args[number]>();
+    const overlays = route.overlays.map(key => {
+      const hook = byKey.get(key)!;
+      const params = fields(hook.parameters, used);
+      for (const field of params) if (field.p.in !== 'header') injected.set(field.p.in + ':' + field.p.name, field);
+      return { ...hook, fields: params };
+    });
+    const forwarded = [...injected.values()];
+    const all = [...args, ...forwarded];
+    const signature = all.map(f => f.local + ': ' + f.type);
+    const values = all.map(f => f.local);
+    if (route.body) {
+      signature.push('body: unknown');
+      values.push('req.body');
+    }
+    const methods = groups.get(route.service) ?? [];
+    methods.push({ method: route.serviceMethod, signature: signature.join(', ') });
+    groups.set(route.service, methods);
+    return { route, args, overlays, forwarded, values: values.join(', '), bodies: requests.get(route.operationId)!.bodies };
+  });
+  return { hooks, routes, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
 }
