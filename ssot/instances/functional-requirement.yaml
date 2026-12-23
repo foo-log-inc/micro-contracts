@@ -95,17 +95,17 @@ relationNotes: []
 ---
 id: FR-105
 level: L1
-name: "整数は 64 bit に入れば正確に受ける"
-description: "整数の引数と本文の値は、64 bit に入る場合は正確に受け、入らない場合は 400 を返す。"
+name: "整数は言語の範囲内なら正確に受ける"
+description: "整数の引数と本文の integer の値は、言語の範囲内なら正確に受け、範囲外は 400 を返す。範囲は TypeScript が ±(2^53−1)、Go・Python・PHP・Rust が 64 bit。"
 type: functional
 priority: must
 category: request
 acceptanceCriteria:
   - id: FR-105-01
-    description: "64 bit の上限と下限の値が、変化せずに Handler に渡る"
+    description: "言語の範囲の上限と下限の値が、変化せずに Handler に渡る"
     verificationMethod: test
   - id: FR-105-02
-    description: "64 bit に入らない整数の要求には 400 を返し、Handler を呼ばない"
+    description: "言語の範囲外の整数の要求には 400 を返し、Handler を呼ばない"
     verificationMethod: test
 implementsTargets: []
 satisfiesTargets: []

@@ -112,6 +112,7 @@ return static function (App $app, Services $services{{#if hooks.length}}, Hooks 
 {{/if}}
         $result = $services->{{service}}->{{methodName}}({{{call}}});
         if ($result instanceof Response) return $result;
+{{!-- @implements FR-106, FR-107 --}}
 {{#with (successStatus responses) as |status|}}
 {{#if (eq status "204")}}
         return $response->withStatus(204);

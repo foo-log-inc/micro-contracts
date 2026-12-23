@@ -6,6 +6,7 @@ use serde_json::Value;
 
 {{> integers direct}}
 {{#if rust.validate}}
+{{!-- @implements FR-102 --}}
 fn invalid() -> Result<Response> { Ok(http::status(StatusCode::BAD_REQUEST)) }
 {{/if}}
 
@@ -127,6 +128,7 @@ async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/un
     let {{#if afters}}mut {{/if}}outcome = Outcome::new(http::invoke(async {
         {{> typedCall static=true suffix=true}}
     }).await);
+    {{!-- @implements FR-103 --}}
     {{#each afters}}
     if completed > {{slot}} {
         let mut status = outcome.response.status();

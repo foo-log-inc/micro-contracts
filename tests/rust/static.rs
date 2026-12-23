@@ -336,6 +336,7 @@ async fn run_with_limit<const LIMIT: usize>(case: Value) {
 }
 
 #[tokio::test]
+// @verifies FR-101, FR-103, FR-104
 async fn static_server() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../fixtures/static-server/http.json")).unwrap();
@@ -354,6 +355,7 @@ async fn static_server() {
 
 // 型付きメソッドには検査を通った引数だけを渡す。
 #[tokio::test]
+// @verifies FR-102, FR-105
 async fn invalid_integer_does_not_call_handler() {
     run(json!({
         "id": "invalid-integer",
@@ -369,6 +371,7 @@ async fn invalid_integer_does_not_call_handler() {
 
 // 期待値は JSON 数値を経由させず、符号付き十進文字列から直接読む。
 #[tokio::test]
+// @verifies FR-105
 async fn typed_integer_boundaries() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../fixtures/context/coercion.json")).unwrap();
@@ -396,6 +399,7 @@ async fn typed_integer_boundaries() {
 }
 
 #[tokio::test]
+// @verifies FR-105
 async fn typed_body_integer_boundaries() {
     let cases: Vec<Value> =
         serde_json::from_str(include_str!("../fixtures/context/coercion.json")).unwrap();

@@ -312,6 +312,7 @@ actions:
     expect(cli('lint', 'spec.yaml').output).toContain('PUBLIC_ENDPOINT_PRIVATE_RESPONSE');
   });
 
+  // @verifies FR-102
   it('overlayごとに宣言した引数を先に検証し、型変換してから渡す', async () => {
     generated(simple.replace('get: {', 'get: { x-middleware: [check],'), {
       'micro-contracts.config.yaml': CONFIG + '    overlays: [check.yml]\n',

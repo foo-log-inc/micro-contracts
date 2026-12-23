@@ -42,6 +42,7 @@ async def send_request(app, case, *, json_body=False):
     return route.name if route else None, messages[0]["status"], messages[1]["body"]
 
 
+# @verifies CR-001
 async def check_routes(routes):
     calls = []
     inputs = {}
@@ -187,6 +188,7 @@ async def check_preset(routes):
             assert inputs == values, (case, inputs, values)
         if "overlayParams" in case:
             assert overlays == {"injected": expected(case["overlayParams"]["injected"], "X-Ten " + forwarded)}, (case, overlays)
+    # @verifies FR-105
     # 本文の整数の範囲。期待値は coercion.json の bodyPython 列（受け取る整数の文字列、拒否は null）。
     # 比較の正確さは ssot-contracts の側で決まる。BODY_RANGE_STRICT=1 で未達を失敗にする。
     unmet = []

@@ -70,6 +70,7 @@ for (const row of rows) {
   calls.length = 0;
   received = undefined;
   overlayParams = {};
+  // @verifies CR-001
   const response = await app.inject({ method: row.method, url: row.url, headers: row.headers, payload: row.body });
   if (row.notCalled) {
     assert.equal(received, undefined, row.name);

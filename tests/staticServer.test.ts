@@ -187,6 +187,7 @@ describe('整数の範囲の生成', () => {
   }
   const safe = Number.MAX_SAFE_INTEGER;
 
+  // @verifies FR-105
   it('TypeScript の整数に ±(2^53−1) の範囲を足し、契約の範囲が狭ければ残す', () => {
     const { properties: p } = bodySchema('ts');
     expect(p.n).toMatchObject({ type: 'integer', minimum: -safe, maximum: safe });

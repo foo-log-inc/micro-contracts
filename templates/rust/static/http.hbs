@@ -49,6 +49,7 @@ pub struct Outcome {
 }
 
 impl Outcome {
+    {{!-- @implements FR-104 --}}
     pub fn new(result: Result<Response>) -> Self {
         match result {
             Ok(response) => Self {
@@ -143,6 +144,7 @@ pub fn unread(req: &Request) -> bool {
 }
 
 {{#if body}}
+{{!-- @implements FR-101 --}}
 pub async fn body(
     req: &mut Request,
     limit: usize,

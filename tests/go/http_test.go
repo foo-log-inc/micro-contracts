@@ -175,6 +175,7 @@ func readCases(t *testing.T, name string, dst any) {
 	}
 }
 
+// @verifies CR-001
 func TestHTTP(t *testing.T) {
 	var cases []struct {
 		Overrides                            map[string]json.RawMessage
@@ -322,6 +323,7 @@ func TestRegistration(t *testing.T) {
 	NewHandler(&recordingService{}, nil)
 }
 
+// @verifies FR-102
 func TestInvalidPresetBody(t *testing.T) {
 	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
 		t.Skip("preset 専用の入力")

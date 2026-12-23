@@ -28,6 +28,7 @@ type IntegerRange = Partial<Record<Bound, number>>;
 // 引数は変換の段で範囲を判定し、Go・Rust の本文は型付きの Handler が扱う。
 const SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
 const INT64_LIMIT = 2 ** 63;
+// @implements FR-105
 function integerRange(lang: NonNullable<ResolvedOutputConfig['preset']>, scope: 'parameter' | 'body'): IntegerRange | undefined {
   if (lang === 'ts') return { minimum: -SAFE_INTEGER, maximum: SAFE_INTEGER };
   if (scope !== 'body') return undefined;
@@ -151,6 +152,7 @@ async function validationModule(context: ContextV1, scope: string,
   return [imports, declarations, body].filter(Boolean).join('\n');
 }
 
+// @implements CR-001
 export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
   write: (file: string, content: string) => void, plans = new Map<ContextV1, PresetPlans>()) {
   const lang = output.preset!;
@@ -164,6 +166,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   if (handlerMode || lang === 'rust') plans.set(context, shared);
   let staticPlan: StaticPlan | undefined;
   if (variant) {
+    // @implements FR-101
     const bodyLimit = (output.config.bodyLimit ?? 1048576) as number;
     const cached = shared.tree;
     staticPlan = cached ? (cached.bodyLimit === bodyLimit ? cached : { ...cached, bodyLimit })

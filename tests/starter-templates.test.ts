@@ -649,6 +649,7 @@ components:
     Problem: { type: object, properties: { title: { type: string } } }
 `;
 
+    // @verifies FR-106
     it('answer with the declared status, the body shaped by the schema declared for it', async () => {
       await generateProject(orderSpec);
       const app = await serve({
@@ -1589,6 +1590,7 @@ actions:
       log = [];
     });
 
+    // @verifies FR-106
     it('route each event to its operation, answering with its success status and the body its schema shapes', { timeout: 180_000 }, async () => {
       const handle = await handler();
 
