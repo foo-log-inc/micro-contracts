@@ -21,8 +21,14 @@ tower = { version = "0.5", features = ["util"] }
 [features]
 generated = []
 suffix = ["generated"]
+preset = []
 
 [[test]]
 name = "generated"
 path = "generated.rs"
 required-features = ["generated"]
+
+[[test]]
+name = "preset"
+path = "preset.rs"
+required-features = ["preset"]

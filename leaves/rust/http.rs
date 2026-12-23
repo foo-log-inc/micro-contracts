@@ -32,6 +32,13 @@ pub fn query(req: &Request, name: &str) -> Option<Value> {
     }
 }
 
+pub fn split_query_array(value: Value) -> Value {
+    match value {
+        Value::String(s) => Value::Array(s.split(',').map(Value::from).collect()),
+        other => other,
+    }
+}
+
 // overlay の完了まで Request を消費しない。
 pub async fn json_body(req: Request) -> Result<Option<Value>, StatusCode> {
     let bytes = axum::body::Bytes::from_request(req, &()).await
