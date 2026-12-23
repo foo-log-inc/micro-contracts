@@ -311,7 +311,7 @@ var bcReErr_4 error
 
 func bcReTest_4(s string) (bool, *BehaviorError) {
 	bcReOnce_4.Do(func() {
-		bcRe_4, bcReErr_4 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-0*9223372036854775808(?:\\.0*)?[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
+		bcRe_4, bcReErr_4 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-0*9223372036854775808[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
 	})
 	if bcReErr_4 != nil {
 		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_4.Error()}
@@ -639,7 +639,7 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 		}
 		ex_73 = (!ex_71)
 	} else {
-		ex_73 = false
+		ex_73 = (t_n2 < int64(-9007199254740991))
 	}
 	var ex_74 bool = ex_73
 	var ex_75 *int64 = self.Value.IntOrNil()
@@ -1007,7 +1007,7 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 			}
 			ex_155 = (!ex_153)
 		} else {
-			ex_155 = false
+			ex_155 = (ex_152 < int64(-9007199254740991))
 		}
 		var ex_156 bool = ex_155
 		var ex_157 *int64 = oel_n0.IntOrNil()

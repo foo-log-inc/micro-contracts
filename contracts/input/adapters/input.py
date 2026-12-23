@@ -1,3 +1,5 @@
+import math
+
 from .gen import coerce as _coerce
 from .text_input import decoder, parse_boolean, parse_number
 
@@ -32,7 +34,22 @@ def coerce_number(text: str):
     result = parse_number(text)
     if result["integer"] is not None:
         return result["integer"]
-    return float(result["decimal"]) if result["decimal"] else text
+    if result["decimal"]:
+        number = float(result["decimal"])
+        # 有限でない数は変換せず、型の検査で拒否させる。
+        return number if math.isfinite(number) else text
+    return text
+
+
+def coerce_integer(text: str):
+    fast = _fast_integer(text)
+    if fast is not None:
+        return fast
+    value = coerce_number(text)
+    # 小数・指数の形の整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
+    if type(value) is float and value.is_integer():
+        return int(value) if abs(value) <= 9007199254740991 else text
+    return value
 
 
 def coerce_boolean(text: str):

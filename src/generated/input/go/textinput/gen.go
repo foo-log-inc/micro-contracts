@@ -295,7 +295,7 @@ var bcReErr_4 error
 
 func bcReTest_4(s string) (bool, *BehaviorError) {
 	bcReOnce_4.Do(func() {
-		bcRe_4, bcReErr_4 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-0*9223372036854775808(?:\\.0*)?[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
+		bcRe_4, bcReErr_4 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-0*9223372036854775808[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
 	})
 	if bcReErr_4 != nil {
 		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_4.Error()}
@@ -522,7 +522,7 @@ func ParseNumber(ctx context.Context, self string) (T0, error) {
 		}
 		ex_48 = (!ex_46)
 	} else {
-		ex_48 = false
+		ex_48 = (ex_45 < int64(-9007199254740991))
 	}
 	var ex_49 bool = ex_48
 	var ex_67 *int64

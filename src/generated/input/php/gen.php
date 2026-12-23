@@ -242,7 +242,7 @@ namespace {
                 $x54 = self::vocabRe4($x46);
                 $x55 = (!$x54);
             } else {
-                $x55 = false;
+                $x55 = ($t_n2 < -9007199254740991);
             }
             $x56 = $x55;
             $x57 = self::vocabWireInt($self->value);
@@ -521,7 +521,7 @@ namespace {
                     $x43 = self::vocabRe4($x9);
                     $x44 = (!$x43);
                 } else {
-                    $x44 = false;
+                    $x44 = ($x42 < -9007199254740991);
                 }
                 $x45 = $x44;
                 $x46 = self::vocabWireInt($e_n0);
@@ -850,7 +850,7 @@ namespace {
         /** reTest pattern 4 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe4(string $s): bool
         {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-0*9223372036854775808(?:\\.0*)?[\t-\r    -  -   　﻿]*\$/uD", $s);
+            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-0*9223372036854775808[\t-\r    -  -   　﻿]*\$/uD", $s);
             if ($r === false) {
                 throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
             }

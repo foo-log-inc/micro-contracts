@@ -1,6 +1,6 @@
 {{#*inline "invalid"}}w.WriteHeader(http.StatusBadRequest); return{{/inline}}
-{{#*inline "scalar"}}{{#if (eq input.conversion "number")}}input.CoerceNumber({{{text}}}){{else if (eq input.conversion "boolean")}}input.CoerceBoolean({{{text}}}){{else}}{{{text}}}{{/if}}{{/inline}}
-{{#*inline "convert"}}{{#if (eq native "int64")}}integerInput(input.CoerceNumber({{{source}}})){{else if (eq native "float64")}}numberInput(input.CoerceNumber({{{source}}})){{else if (eq native "bool")}}input.CoerceBoolean({{{source}}}).(bool){{else}}{{{source}}}{{/if}}{{/inline}}
+{{#*inline "scalar"}}{{#if (eq input.conversion "number")}}{{#if input.integer}}input.CoerceInteger({{{text}}}){{else}}input.CoerceNumber({{{text}}}){{/if}}{{else if (eq input.conversion "boolean")}}input.CoerceBoolean({{{text}}}){{else}}{{{text}}}{{/if}}{{/inline}}
+{{#*inline "convert"}}{{#if (eq native "int64")}}integerInput(input.CoerceInteger({{{source}}})){{else if (eq native "float64")}}numberInput(input.CoerceNumber({{{source}}})){{else if (eq native "bool")}}input.CoerceBoolean({{{source}}}).(bool){{else}}{{{source}}}{{/if}}{{/inline}}
 {{#*inline "read"}}
 {{#if hookArg}}
 	// フックでの再代入は本体に伝えず、配列の要素だけ共有する。

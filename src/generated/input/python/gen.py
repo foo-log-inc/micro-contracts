@@ -185,7 +185,7 @@ _bc_re_4_cache = []
 def _bc_re_4(s):
     if not _bc_re_4_cache:
         try:
-            _bc_re_4_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*-0*9223372036854775808(?:\\.0*)?[\t-\r    -  -   　﻿]*\\Z"))
+            _bc_re_4_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*-0*9223372036854775808[\t-\r    -  -   　﻿]*\\Z"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_4_cache[0].search(s) is not None
@@ -330,7 +330,7 @@ def scalar(self):
     x36 = ((self["kind"] == "integer") or (self["kind"] == "number"))
     x37 = (x36 and _bc_re_0(x35))
     x38 = (x36 and _bc_re_2(x35))
-    x39 = ((not _bc_re_4(x35)) if (t_n2 == -9223372036854775808) else False)
+    x39 = ((not _bc_re_4(x35)) if (t_n2 == -9223372036854775808) else (t_n2 < -9007199254740991))
     x40 = _bc_wire_int(self["value"])
     if x36:
         if ((x34 == "null") or (not (True if _bc_wire_bool(self["value"]) is None else _bc_wire_bool(self["value"])))):
@@ -541,7 +541,7 @@ def coerce(self):
                 x37 = x36
             x16 = x37
         x38 = x16
-        x39 = ((not _bc_re_4(x9)) if (x38 == -9223372036854775808) else False)
+        x39 = ((not _bc_re_4(x9)) if (x38 == -9223372036854775808) else (x38 < -9007199254740991))
         x40 = _bc_wire_int(e_n0)
         x41 = []
         if ((x10 and (not x11)) and _bc_re_1(x9)):

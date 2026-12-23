@@ -38,7 +38,7 @@ require_once __DIR__ . '/overlay.php';
         if (is_string({{variable}})) {{variable}} = {{#if input.split}}explode(',', {{variable}}){{else}}[{{variable}}]{{/if}};
 {{#unless (eq input.conversion "identity")}}
         foreach ({{variable}} as $i => $item) {
-            {{variable}}[$i] = Input::{{#if (eq input.conversion "number")}}coerceNumber{{else}}coerceBoolean{{/if}}($item);
+            {{variable}}[$i] = Input::{{#if (eq input.conversion "number")}}{{#if input.integer}}coerceInteger{{else}}coerceNumber{{/if}}{{else}}coerceBoolean{{/if}}($item);
         }
 {{/unless}}
 {{else}}
@@ -46,7 +46,7 @@ require_once __DIR__ . '/overlay.php';
         if (is_array({{variable}})) return $response->withStatus(400);
 {{/if}}
 {{#unless (eq input.conversion "identity")}}
-        {{variable}} = Input::{{#if (eq input.conversion "number")}}coerceNumber{{else}}coerceBoolean{{/if}}({{variable}});
+        {{variable}} = Input::{{#if (eq input.conversion "number")}}{{#if input.integer}}coerceInteger{{else}}coerceNumber{{/if}}{{else}}coerceBoolean{{/if}}({{variable}});
 {{/unless}}
 {{/if}}
 {{#if input.emptyAsNull}}

@@ -2,6 +2,7 @@ package input
 
 import (
 	"context"
+	"math"
 	"input/inputvalue"
 	w "input/ssotcheck"
 	"input/textinput"
@@ -126,6 +127,21 @@ func CoerceNumber(text string) any {
 		return n
 	}
 	return text
+}
+
+func CoerceInteger(text string) any {
+	if n, ok := fastInteger(text); ok {
+		return n
+	}
+	value := CoerceNumber(text)
+	// 小数・指数の形の整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
+	if n, ok := value.(float64); ok && n == math.Trunc(n) {
+		if math.Abs(n) <= 9007199254740991 {
+			return int64(n)
+		}
+		return text
+	}
+	return value
 }
 
 func CoerceBoolean(text string) any {

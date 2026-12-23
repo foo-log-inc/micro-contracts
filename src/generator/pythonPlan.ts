@@ -55,7 +55,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       const query = p.in === 'query';
       const key = JSON.stringify(p.name);
       const source = p.in === 'path' ? 'request.path_params[' + key + ']' : 'request.' + sources[p.in] + '(' + key + ')';
-      const convert = (v: string) => d.conversion === 'identity' ? v : 'input.coerce_' + d.conversion + '(' + v + ')';
+      const convert = (v: string) => d.conversion === 'identity' ? v : 'input.coerce_' + (d.integer ? 'integer' : d.conversion) + '(' + v + ')';
       const raw = query ? 'raw[0]' : 'raw';
       let value = convert(raw);
       if (d.array) {

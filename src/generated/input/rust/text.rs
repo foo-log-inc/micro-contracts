@@ -312,7 +312,7 @@ fn bc_re_3(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-0*9223372036854775808(?:\\.0*)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-0*9223372036854775808[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -387,7 +387,7 @@ pub fn parseNumber(
         }
     }
     let ex_34: i64 = ex_11;
-    let ex_36: bool = if ex_34 == -9223372036854775808i64 { let ex_35 = bc_re_4(self_.as_str())?; !ex_35 } else { false };
+    let ex_36: bool = if ex_34 == -9223372036854775808i64 { let ex_35 = bc_re_4(self_.as_str())?; !ex_35 } else { ex_34 < -9007199254740991i64 };
     let ex_37: bool = ex_36;
     let ex_45: Option<i64> = if (ex_1 || ex_10) && (!ex_37) { if ex_34 == -9223372036854775808i64 { if ex_37 { Some(0i64) } else { Some(-9223372036854775808i64) } } else { let ex_38 = bc_re_5(self_.as_str())?; if ex_38 { if ex_34 < 0i64 { Some(ex_34) } else { let ex_39 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_39) } } else if ex_34 < 0i64 { let ex_41 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_41) } else { Some(ex_34) } } } else { Option::<i64>::None };
     let __out = T0 { decimal: ex_8.clone(), integer: ex_45 };

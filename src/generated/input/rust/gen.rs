@@ -373,7 +373,7 @@ fn bc_re_3(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-0*9223372036854775808(?:\\.0*)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-0*9223372036854775808[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -470,7 +470,7 @@ pub fn scalar(
     let ex_49: bool = ex_48;
     let ex_51: bool = if ex_46 { bc_re_3(ex_45.as_str())? } else { false };
     let ex_52: bool = ex_51;
-    let ex_54: bool = if *cell_n2.borrow() == -9223372036854775808i64 { let ex_53 = bc_re_4(ex_45.as_str())?; !ex_53 } else { false };
+    let ex_54: bool = if *cell_n2.borrow() == -9223372036854775808i64 { let ex_53 = bc_re_4(ex_45.as_str())?; !ex_53 } else { *cell_n2.borrow() < -9007199254740991i64 };
     let ex_55: bool = ex_54;
     let ex_56: Option<i64> = self_.value.int_or_none();
     let ex_75: WireValue = if ex_46 { if (ex_44.as_str() == "null") || (!self_.value.bool_or_none().unwrap_or(true)) { WireValue::Int(0i64) } else if self_.value.bool_or_none().unwrap_or(false) { WireValue::Int(1i64) } else if (ex_49 || ex_52) && (!ex_55) { let ex_63: i64 = if *cell_n2.borrow() == -9223372036854775808i64 { if ex_55 { 0i64 } else { -9223372036854775808i64 } } else { let ex_57 = bc_re_5(ex_45.as_str())?; if ex_57 { if *cell_n2.borrow() < 0i64 { *cell_n2.borrow() } else { bc_expr_sub_i64(0i64, *cell_n2.borrow())? } } else if *cell_n2.borrow() < 0i64 { bc_expr_sub_i64(0i64, *cell_n2.borrow())? } else { *cell_n2.borrow() } }; WireValue::Int(ex_63) } else { self_.value.clone() } } else if self_.kind.as_str() == "boolean" { let ex_69: bool = if ex_45.as_str() == "true" { true } else { let ex_67: bool = match self_.value.int_or_none() {     Some(ex_68) => { ex_68 == 1i64 }     None => false, }; ex_67 }; if ex_69 { WireValue::Bool(true) } else { let ex_72: bool = if ex_45.as_str() == "false" { true } else { let ex_70: bool = match self_.value.int_or_none() {     Some(ex_71) => { ex_71 == 0i64 }     None => false, }; ex_70 }; if ex_72 || (ex_44.as_str() == "null") { WireValue::Bool(false) } else { self_.value.clone() } } } else if self_.kind.as_str() == "string" { if ex_44.as_str() == "null" { WireValue::Str(Cow::Borrowed("")) } else if ex_44.as_str() == "boolean" { WireValue::Str(if self_.value.bool_or_none().unwrap_or(false) { "true".to_string() } else { "false".to_string() }.into()) } else if ex_56.is_some() { WireValue::Str(bc_expr_int_to_str(ex_56.unwrap_or(0i64)).into()) } else { self_.value.clone() } } else { self_.value.clone() };
@@ -531,7 +531,7 @@ pub fn coerce(
                 ex_96 = ex_117;
             }
             let ex_118: i64 = ex_96;
-            let ex_120: bool = if ex_118 == -9223372036854775808i64 { let ex_119 = bc_re_4(ex_84.as_str())?; !ex_119 } else { false };
+            let ex_120: bool = if ex_118 == -9223372036854775808i64 { let ex_119 = bc_re_4(ex_84.as_str())?; !ex_119 } else { ex_118 < -9007199254740991i64 };
             let ex_121: bool = ex_120;
             let ex_122: Option<i64> = oel_n0.int_or_none();
             let mut ex_125: Vec<String> = { let __v: Vec<String> = vec![]; __v };
