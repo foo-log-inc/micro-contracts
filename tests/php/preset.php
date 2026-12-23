@@ -14,6 +14,7 @@ $fixtures = __DIR__ . '/../fixtures/context/preset';
 $cases = array_map(static fn(array $case) => array_replace($case, $case['overrides']['php'] ?? []),
     json_decode(file_get_contents("$fixtures/http.json"), true, flags: JSON_THROW_ON_ERROR));
 $registration = json_decode(file_get_contents("$fixtures/registration.json"), true, flags: JSON_THROW_ON_ERROR);
+$responses = json_decode(file_get_contents("$fixtures/responses.json"), true, flags: JSON_THROW_ON_ERROR);
 $dir = realpath($argv[1]);
 $vendor = __DIR__ . '/vendor';
 if (!$dir || ini_set('open_basedir', $dir . PATH_SEPARATOR . $vendor) === false) {
@@ -90,6 +91,26 @@ final class Services implements MicroContracts\Services, MicroContracts\AService
     public function sharedValues(int|float|null $injected, ?string $sid, ?array $values, ?array $forwarded): null
     {
         return $this->record(__FUNCTION__, ['cookie' => compact('sid'), 'query' => compact('injected', 'values', 'forwarded')]);
+    }
+
+    private function respond(string $kind): mixed
+    {
+        if ($kind === 'response') {
+            $response = new Response(202);
+            $response->getBody()->write('direct');
+            return $response;
+        }
+        return ['object' => ['a' => 1], 'null' => null, 'string' => 'x'][$kind];
+    }
+
+    public function created(string $kind): mixed
+    {
+        return $this->respond($kind);
+    }
+
+    public function found(string $kind): mixed
+    {
+        return $this->respond($kind);
     }
 
     public function q(?array $ids, mixed $lim, int|float|null $opt, mixed $composed, mixed $maybe,
@@ -187,4 +208,20 @@ foreach ($cases as $case) {
 $trace->calls = $trace->overlays = [];
 $app->handle($factory->createServerRequest('GET', '/q?s=%ff'));
 if (($trace->params['query']['s'] ?? null) !== "\xff") throw new RuntimeException('不正な UTF-8 の引数が不一致');
+// 成功の status は契約の最小の成功の code。null は、204 では本文なし、ほかはその status の JSON の null。
+$responses = array_filter($responses, static fn(array $row) => in_array('php', $row['languages'] ?? ['php'], true));
+$failures = [];
+foreach ($responses as $row) {
+    $row = array_replace($row, $row['overrides']['php'] ?? []);
+    $trace->calls = $trace->overlays = [];
+    $request = $factory->createServerRequest('GET', $row['url']);
+    foreach ($row['headers'] ?? [] as $name => $value) $request = $request->withHeader($name, $value);
+    $response = $app->handle($request);
+    $actual = [$response->getStatusCode(), (string) $response->getBody()];
+    if ($actual !== [$row['status'], $row['responseBody']]) {
+        $failures[] = $row['name'] . ' ' . json_encode($actual, JSON_UNESCAPED_UNICODE);
+    }
+}
+if ($failures) throw new RuntimeException("応答が不一致\n" . implode("\n", $failures));
+echo 'Slim 応答 ' . count($responses) . " 件合格\n";
 echo 'Slim 共通 HTTP ' . count($cases) . ' 件、登録不備 ' . count($registration) . " 件合格\n";

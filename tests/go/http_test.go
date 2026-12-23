@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -75,6 +76,13 @@ func (s *recordingService) PostSecure(_ *http.Request, id string, body any) Resp
 func (s *recordingService) OpenOp(_ *http.Request, id string, limit any) Response {
 	return s.record("openOp", params{"path": params{"id": id}, "header": params{"X-Limit": limit}})
 }
+// 成功の status は service が返す値をそのまま使う。
+func statusResponse(kind string) Response {
+	status, _ := strconv.Atoi(kind)
+	return Response{Status: status, MediaType: "application/json", Body: []byte("null")}
+}
+func (s *recordingService) Created(_ *http.Request, kind string) Response { return statusResponse(kind) }
+func (s *recordingService) Found(_ *http.Request, kind string) Response   { return statusResponse(kind) }
 func forwardedParams(injected *int64, sid *string, values *[]any, forwarded *any) params {
 	p := params{}
 	add(p, "query", "injected", injected)
@@ -365,6 +373,21 @@ func TestPanicPropagates(t *testing.T) {
 			}()
 			NewHandler(s, s).ServeHTTP(httptest.NewRecorder(), r)
 		}()
+	}
+}
+
+// 契約にない code を含め、service が返した status を変えない。
+func TestServiceStatus(t *testing.T) {
+	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
+		t.Skip("preset 専用の入力")
+	}
+	s := &recordingService{overlays: params{}}
+	for _, status := range []int{201, 202, 299} {
+		w := httptest.NewRecorder()
+		NewHandler(s, s).ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/created/"+strconv.Itoa(status), nil))
+		if w.Code != status || w.Body.String() != "null" {
+			t.Fatalf("%d: %d %q", status, w.Code, w.Body.String())
+		}
 	}
 }
 

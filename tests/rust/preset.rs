@@ -123,6 +123,15 @@ impl overlay::Handlers for App {
         Ok(())
     }
 
+    // 成功の status は service が返す値をそのまま使う。
+    async fn created(&self, kind: String) -> Response {
+        http::response(StatusCode::from_u16(kind.parse().unwrap()).unwrap(), Some(Value::Null))
+    }
+
+    async fn found(&self, kind: String) -> Response {
+        http::response(StatusCode::from_u16(kind.parse().unwrap()).unwrap(), Some(Value::Null))
+    }
+
     async fn get_secure(&self, id: String) -> Response {
         self.service("getSecure", json!({"path":{"id":id}}))
     }
@@ -166,6 +175,17 @@ impl overlay::Handlers for App {
         one: Option<i64>, refs: Option<Vec<i64>>) -> Response {
         self.service("extra", json!({"query":{"ids":ids,"csv":csv,"repeated":repeated,
             "numbers":numbers,"integers":integers,"limit":limit,"code":code,"one":one,"refs":refs}}))
+    }
+}
+
+// 契約にない code を含め、service が返した status を変えない。
+#[tokio::test]
+async fn service_status_is_unchanged() {
+    for status in [201, 202, 299] {
+        let req = Request::get(format!("/created/{status}")).body(Body::empty()).unwrap();
+        let res = routes::router(App::default()).oneshot(req).await.unwrap();
+        assert_eq!(res.status().as_u16(), status);
+        assert_eq!(axum::body::to_bytes(res.into_body(), 16).await.unwrap(), "null");
     }
 }
 

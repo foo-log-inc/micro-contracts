@@ -147,7 +147,7 @@ async def check_preset(routes):
         "q": "ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s X-Num",
         "extra": "ids csv repeated numbers integers limit code one refs",
         "getSecure": "id", "postSecure": "id body", "openOp": "id X-Limit",
-        "getExtra": "id " + forwarded, "sharedValues": forwarded,
+        "getExtra": "id " + forwarded, "sharedValues": forwarded, "created": "kind", "found": "kind",
     }
 
     async def first(request, key):
@@ -217,6 +217,31 @@ async def check_preset(routes):
         else:
             raise AssertionError(target)
     print(f"追加 HTTP {len(cases)} 件・例外伝播 2 件合格")
+    await check_responses(routes, services, SimpleNamespace(first=first, second=second, injected=injected))
+
+
+async def check_responses(routes, services, handlers):
+    """成功の status は契約の最小の成功の code。null は、204 では本文なし、ほかはその status の JSON の null。"""
+    async def respond(kind):
+        if kind == "response":
+            return Response("direct", status_code=202)
+        return {"object": {"a": 1}, "null": None, "string": "x"}[kind]
+
+    services.A.created = services.A.found = respond
+    app = Starlette(routes=routes(services, handlers))
+    rows = [
+        {**row, **row.get("overrides", {}).get("python", {})}
+        for row in json.loads((FIXTURES / "preset" / "responses.json").read_text())
+        if "python" in row.get("languages", ["python"])
+    ]
+    failures = []
+    for row in rows:
+        request = {"method": "GET", "url": row["url"], "headers": row.get("headers", {})}
+        _, status, body = await send_request(app, request)
+        if (status, body.decode()) != (row["status"], row["responseBody"]):
+            failures.append((row["name"], status, body.decode()))
+    assert not failures, failures
+    print(f"応答 {len(rows)} 件合格")
 
 
 if __name__ == "__main__":

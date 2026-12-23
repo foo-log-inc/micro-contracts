@@ -44,7 +44,8 @@ function expected(name, params) {
     return params[key.slice(0, dot)]?.[key.slice(dot + 1)];
   });
 }
-const services = { A: Object.fromEntries(rows.map(({ operationId }) => [operationId, (...args) => {
+const operations = [...rows.map(row => row.operationId), 'created', 'found'];
+const services = { A: Object.fromEntries(operations.map(operationId => [operationId, (...args) => {
   calls.push(operationId);
   received = args;
 }])) };
@@ -111,4 +112,22 @@ for (const target of ['postSecure', 'second']) {
   assert.deepEqual(calls, target === 'postSecure' ? ['first', 'second'] : ['first'], target);
   await failing.close();
 }
+// 成功の status は契約の最小の成功の code。null は、204 では本文なし、ほかはその status の JSON の null。
+const results = { object: { a: 1 }, null: null, string: 'x' };
+const respond = kind => results[kind];
+const responding = Fastify();
+registerRoutes(responding, { A: { ...services.A, created: respond, found: respond } }, handlers);
+const responses = fixture('responses').filter(row => row.languages?.includes('ts') ?? true)
+  .map(row => ({ ...row, ...row.overrides?.ts }));
+const failures = [];
+for (const row of responses) {
+  overlayParams = {};
+  const response = await send(responding, { method: 'GET', url: row.url, headers: row.headers });
+  if (response.statusCode !== row.status || response.body !== row.responseBody) {
+    failures.push([row.name, response.statusCode, response.body]);
+  }
+}
+await responding.close();
+assert.deepEqual(failures, []);
+console.log('Fastify 応答', responses.length);
 console.log('Fastify HTTP', rows.length, '登録不備', registration.length);
