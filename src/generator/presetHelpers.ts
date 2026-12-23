@@ -77,9 +77,12 @@ export function presetHelpers(reserved: readonly string[]) {
   };
 }
 
+type TsCheck = { emit(value: string, invalid: string): string };
+const invalid = "throw Object.assign(new Error('Invalid input'), { statusCode: 400 });";
+
 type TsContext = ParameterContext & {
-  requests: { op: string; bodies: { name: string; media: string }[] }[];
-  fieldChecks: { name: string }[];
+  requests: { op: string; bodies: (TsCheck & { media: string })[] }[];
+  fieldChecks: TsCheck[];
 };
 
 function tsRaw(p: ParameterV1, path: { aliases?: { name: string; alias: string }[] }) {
@@ -106,7 +109,7 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
         : kind === 'boolean' || kind === 'string' ? kind : 'unknown';
       const type = (p.kind === 'array' ? 'Array<' + scalar + '>' : scalar)
         + (p.nullable ? ' | null' : '') + (p.required || p.hasDefault ? '' : ' | undefined');
-      return { p, id, local, type, check: context.fieldChecks[id].name };
+      return { p, id, local, type, check: context.fieldChecks[id].emit(local, invalid) };
     });
   }
   const hooks = context.overlays.map(o => ({ ...o, fields: fields(o.parameters) }));
@@ -133,7 +136,7 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
     const methods = groups.get(route.service) ?? [];
     methods.push({ method: route.serviceMethod, signature: signature.join(', ') });
     groups.set(route.service, methods);
-    return { route, args, overlays, forwarded, values: values.join(', '), bodies: requests.get(route.operationId)!.bodies };
+    return { route, args, overlays, forwarded, values: values.join(', '), bodies: requests.get(route.operationId)!.bodies.map(b => ({ media: b.media, check: b.emit("body", invalid) })) };
   });
   return { hooks, routes, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
 }

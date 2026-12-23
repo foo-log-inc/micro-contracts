@@ -2,11 +2,18 @@ import type { FastifyInstance } from 'fastify';
 import type { Handlers } from './overlay.js';
 import * as http from './http.js';
 import * as input from './input.js';
-import * as checks from './validators.js';
 
 {{#*inline "field"}}
         const {{local}} = input.param{{id}}({{tsRaw p pathInfo}}) as {{type}};
-        if ({{local}} {{#if p.required}}=== undefined ||{{else}}!== undefined &&{{/if}} !checks.{{check}}({{local}})) http.invalidInput();
+{{#if p.required}}
+        if ({{local}} === undefined) http.invalidInput();
+{{else}}
+        if ({{local}} !== undefined) {
+{{/if}}
+        {{{check}}}
+{{#unless p.required}}
+        }
+{{/unless}}
 {{/inline}}
 {{#with (tsPlan @root)}}
 export interface Services {
@@ -53,12 +60,24 @@ export function registerRoutes(app: FastifyInstance, services: Services, handler
         const {{local}} = (req as typeof req & { [slot{{id}}]: {{type}} })[slot{{id}}];
 {{/each}}
 {{#if route.body}}
-        const media = input.bodyMedia(req.body !== undefined, req.headers['content-type']).media;
-        if ({{#unless route.body.required}}req.body !== undefined && {{/unless}}!({{#each bodies}}{{#unless @first}} || {{/unless}}media === {{json media}} && checks.{{name}}(req.body){{else}}false{{/each}})) http.invalidInput();
+        const body = req.body;
+        if (body === undefined) {
+{{#if route.body.required}}
+          http.invalidInput();
+{{/if}}
+        } else {
+          const media = input.bodyMedia(true, req.headers['content-type']).media;
+{{#each bodies}}
+          if (media === {{json media}}) {
+            {{{check}}}
+          } else
+{{/each}}
+          http.invalidInput();
+        }
 {{else}}
         if (req.body !== undefined) http.invalidInput();
 {{/if}}
-        const result = await {{property (property "services" route.service) route.serviceMethod}}({{values}});
+        const result = await {{property (property "services" route.service) route.serviceMethod}}({{this.values}});
         return reply.code({{successStatus route.responses}}).send(result);
       },
     });
