@@ -1,59 +1,104 @@
-import type { FastifyInstance, FastifyRequest } from 'fastify';
-import type { Params } from './http.js';
+import type { FastifyInstance } from 'fastify';
+import type { Handlers } from './overlay.js';
 import * as http from './http.js';
 import * as input from './input.js';
-import { overlays, handlerNames, serviceParams, type Handlers } from './overlay.js';
-import { validateRequest } from './validators.js';
 
-type Service = (params: Params, body: unknown, req: FastifyRequest) => unknown;
-
-export function registerRoutes(app: FastifyInstance, services: Record<string, Record<string, Service>>, handlers: Handlers) {
-  for (const name of handlerNames) {
-    if (typeof handlers?.[name] !== 'function') throw new Error('Missing overlay handler: ' + name);
-  }
-{{#each (planRoutes routes)}}
-  {
-{{#if (or route.overlays.length (hasPathParameter route.parameters))}}
-    const aliases: Record<string, string> = {
-{{#each (lookup (fastifyPath route.path) "aliases")}}
-      [{{json name}}]: {{json alias}},
+{{#*inline "field"}}
+{{#if cookies}}
+{{#each cookies}}
+        let {{raw}}: string | undefined;
 {{/each}}
-    };
+        for (const routes_entry of req.headers.cookie?.split(';') ?? []) {
+          const routes_pair = routes_entry.trim();
+{{#each cookies}}
+          if ({{raw}} === undefined && routes_pair.startsWith({{json prefix}})) {{raw}} = routes_pair.slice({{offset}});
+{{/each}}
+        }
 {{/if}}
+        {{{tsRead this pathInfo @root}}}
+{{#if p.required}}
+        if ({{local}} === undefined) http.invalidInput();
+        {{{check}}}
+{{else}}
+        if ({{local}} !== undefined) {
+          {{{check}}}
+        }
+{{/if}}
+{{/inline}}
+{{#*inline "bodyCheck"}}
+        const contentType = req.headers['content-type'];
+        if (contentType === undefined) http.invalidInput();
+        const separator = contentType.indexOf(';');
+        const media = (separator < 0 ? contentType : contentType.slice(0, separator)).trim().toLowerCase();
+{{#each bodies}}
+        {{#unless @first}}else {{/unless}}if (media === {{json media}}) {
+          {{{check}}}
+        }
+{{/each}}
+        {{#if bodies.length}}else {{/if}}http.invalidInput();
+{{/inline}}
+{{#with (tsPlan @root)}}
+export interface Services {
+{{#each services}}
+  {{json name}}: {
+{{#each methods}}
+    {{json method}}({{signature}}): unknown;
+{{/each}}
+  };
+{{/each}}
+}
+
+export function registerRoutes(app: FastifyInstance, services: Services, handlers: Handlers) {
+{{#each hooks}}
+  if (!handlers || typeof {{property "handlers" name}} !== 'function') throw new Error('Missing overlay handler: ' + {{json name}});
+{{/each}}
+{{#each routes}}
+  {
+{{#each forwarded}}
+    const slot{{id}} = Symbol();
+{{/each}}
     app.route({
       method: {{json (uppercase route.method)}},
       url: {{json (lookup (fastifyPath route.path) "path")}},
-{{#if route.overlays.length}}
+{{#if overlays.length}}
       async onRequest(req, reply) {
-{{#each route.overlays}}
-        await overlays[{{json this}}](req, reply, handlers, aliases);
+{{#each overlays}}
+{{#each fields}}
+{{> field pathInfo=(fastifyPath ../../route.path)}}
+{{/each}}
+        await {{property "handlers" name}}(req, reply{{#each fields}}, {{local}} as {{type}}{{/each}});
         if (reply.sent) return reply;
+{{/each}}
+{{#each forwarded}}
+        (req as typeof req & { [slot{{id}}]: {{type}} })[slot{{id}}] = {{local}} as {{type}};
 {{/each}}
       },
 {{/if}}
       async handler(req, reply) {
-        const params: Params = {};
-{{#each (tsFields (remainingParameters route @root.overlays) @root)}}
-        const value{{id}} = input.param{{id}}({{raw}});
-{{#if (eq name "__proto__")}}
-        if (value{{id}} !== undefined) Object.defineProperty(params.{{location}} ??= {}, {{json name}}, { value: value{{id}}, enumerable: true, configurable: true, writable: true });
-{{else}}
-        if (value{{id}} !== undefined) (params.{{location}} ??= {})[{{json name}}] = value{{id}};
-{{/if}}
+{{#each args}}
+{{> field pathInfo=(fastifyPath ../route.path)}}
+{{/each}}
+{{#each forwarded}}
+        const {{local}} = (req as typeof req & { [slot{{id}}]: {{type}} })[slot{{id}}];
 {{/each}}
 {{#if route.body}}
-        validateRequest({{json route.operationId}}, params, req.body, input.bodyMedia(req.body !== undefined, req.headers['content-type']).media);
+        const body = req.body;
+{{#if route.body.required}}
+        if (body === undefined) http.invalidInput();
+{{> bodyCheck}}
 {{else}}
-{{#if (remainingParameters route @root.overlays)}}
-        validateRequest({{json route.operationId}}, params, req.body);
+        if (body !== undefined) {
+  {{> bodyCheck}}
+        }
+{{/if}}
 {{else}}
         if (req.body !== undefined) http.invalidInput();
 {{/if}}
-{{/if}}
-        const result = await services[{{json route.service}}][{{json route.serviceMethod}}](serviceParams(req, params), req.body, req);
+        const result = await {{property (property "services" route.service) route.serviceMethod}}({{this.values}});
         return reply.code({{successStatus route.responses}}).send(result);
       },
     });
   }
 {{/each}}
 }
+{{/with}}

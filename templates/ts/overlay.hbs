@@ -1,46 +1,7 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import type { Params } from './http.js';
-import * as http from './http.js';
-import * as input from './input.js';
-import { validateOverlay } from './validators.js';
 
-export const handlerNames = [{{#each overlays}}{{json name}}, {{/each}}] as const;
-export type Handlers = Record<typeof handlerNames[number], (req: FastifyRequest, reply: FastifyReply, params: Params) => Promise<void> | void>;
-
-const forwarded = Symbol('overlayParams');
-type Request = FastifyRequest & { [forwarded]?: Params };
-export function serviceParams(req: Request, params: Params): Params {
-  if (!req[forwarded]) return params;
-  for (const [location, values] of Object.entries(req[forwarded])) {
-    params[location] = { ...values, ...params[location] };
-  }
-  return params;
+export interface Handlers {
+{{#each (tsHooks @root)}}
+  {{json name}}(req: FastifyRequest, reply: FastifyReply{{#each fields}}, {{local}}: {{type}}{{/each}}): Promise<void> | void;
+{{/each}}
 }
-
-export const overlays = {
-{{#each overlays}}
-  [{{json key}}]: (req: Request, reply: FastifyReply, handlers: Handlers, {{#unless (hasPathParameter parameters)}}_{{/unless}}aliases: Record<string, string>) => {
-{{#if parameters.length}}
-    const params: Params = {};
-{{#each (tsFields parameters @root)}}
-    const value{{id}} = input.param{{id}}({{raw}});
-{{#if (eq name "__proto__")}}
-    if (value{{id}} !== undefined) Object.defineProperty(params.{{location}} ??= {}, {{json name}}, { value: value{{id}}, enumerable: true, configurable: true, writable: true });
-{{else}}
-    if (value{{id}} !== undefined) (params.{{location}} ??= {})[{{json name}}] = value{{id}};
-{{/if}}
-{{/each}}
-    validateOverlay({{json key}}, params);
-{{#each (forwardedLocations parameters)}}
-    if (params.{{this}}) {
-      const target = req[forwarded] ??= {};
-      target.{{this}} = { ...target.{{this}}, ...params.{{this}} };
-    }
-{{/each}}
-    return handlers[{{json name}}](req, reply, params);
-{{else}}
-    return handlers[{{json name}}](req, reply, {});
-{{/if}}
-  },
-{{/each}}
-};

@@ -1,7 +1,7 @@
 import { phpPreset } from './phpPreset.js';
 import { goDirect } from "./goDirect.js";
 import { rustPlan } from "./rustPlan.js";
-import { lowestSuccess } from "../types.js";
+import { isTsIdentifier, lowestSuccess } from "../types.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
 
@@ -69,14 +69,12 @@ export function presetHelpers(reserved: readonly string[]) {
     remainingParameters,
     hasPathParameter: (fields: ParameterV1[]) => fields.some(p => p.in === 'path'),
     forwardedLocations: (fields: ParameterV1[]) => [...new Set(fields.map(p => p.in).filter(loc => loc !== 'header'))],
-    tsFields: (fields: ParameterV1[], context: ParameterContext) => fields.map(p => {
-      const name = JSON.stringify(p.name);
-      const raw = p.in === 'header' ? 'req.headers[' + JSON.stringify(p.name.toLowerCase()) + ']'
-        : p.in === 'cookie' ? 'http.cookie(req, ' + name + ')'
-        : p.in === 'query' ? '(req.query as Record<string, unknown>)[' + name + ']'
-        : '(req.params as Record<string, string>)[aliases[' + name + '] ?? ' + name + ']';
-      return { id: paramIndex(p, context), location: p.in, name: p.name, raw };
-    }),
+    tsPlan: (context: TsContext) => tsPlan(context, reserved),
+    tsHooks: (context: ParameterContext) => context.overlays.map(h => ({
+      ...h, fields: tsFields(context, reserved, h.parameters),
+    })),
+    tsRead: (field: { p: ParameterV1; id: number; local: string; raw?: string }, path: Parameters<typeof tsRaw>[1], context: TsContext) =>
+      context.convert(field.id, field.local, field.raw ?? tsRaw(field.p, path)),
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),
     hasPathSuffix: (routes: RouteV1[]) => routes.some(r => /}[^/]/.test(r.path)),
     goDirect: (context: ContextV1) => goDirect(context, reserved, paramIndex),
@@ -88,4 +86,88 @@ export function presetHelpers(reserved: readonly string[]) {
     phpString,
     phpValue,
   };
+}
+
+type TsCheck = { emit(value: string, invalid: string): string };
+const invalid = "throw Object.assign(new Error('Invalid input'), { statusCode: 400 });";
+
+type TsContext = ParameterContext & {
+  convert(id: number, name: string, raw: string): string;
+  requests: { op: string; bodies: (TsCheck & { media: string })[] }[];
+  fieldChecks: TsCheck[];
+};
+
+function tsRaw(p: ParameterV1, path: { aliases?: { name: string; alias: string }[] }) {
+  if (p.in === 'cookie') return 'http.cookie(req, ' + JSON.stringify(p.name) + ')';
+  const name = p.in === 'path' ? path.aliases?.find(a => a.name === p.name)?.alias ?? p.name
+    : p.in === 'header' ? p.name.toLowerCase() : p.name;
+  const from = p.in === 'header' ? 'req.headers'
+    : p.in === 'path' ? '(req.params as Record<string, string>)' : '(req.query as Record<string, unknown>)';
+  return from + (isTsIdentifier(name) ? '.' + name : '[' + JSON.stringify(name) + ']');
+}
+
+function tsFields(context: ParameterContext, reserved: readonly string[], parameters: ParameterV1[], used = new Set<string>()) {
+  const blocked = [...reserved, 'req', 'reply', 'body', 'media', 'contentType', 'separator', 'services', 'handlers', 'input', 'http', 'result', 'converted', 'item', 'Object', 'Number', 'Array', 'Error', 'undefined', 'eval', 'arguments'];
+  return parameters.map(p => {
+    const id = paramIndex(p, context);
+    const base = isTsIdentifier(p.name) && !blocked.includes(p.name) ? p.name : identifier(p.name, 'camel', blocked);
+    let local = base;
+    if (/^(?:slot\d+$|routes_|field\d+_|body\d+_)/.test(local)) local = '_' + local;
+    while (used.has(local) || blocked.includes(local)) local += '_';
+    used.add(local);
+    const kind = p.kind === 'array' ? p.itemKind : p.kind;
+    const scalar = kind === 'integer' || kind === 'number' ? 'number'
+      : kind === 'boolean' || kind === 'string' ? kind : 'unknown';
+    const type = (p.kind === 'array' ? 'Array<' + scalar + '>' : scalar)
+      + (p.nullable ? ' | null' : '') + (p.required || p.hasDefault ? '' : ' | undefined');
+    return { p, id, local, type };
+  });
+}
+
+function tsPlan(context: TsContext, reserved: readonly string[]) {
+  const requests = new Map(context.requests.map(r => [r.op, r]));
+  function fields(parameters: ParameterV1[], used: Set<string>) {
+    const group = tsFields(context, reserved, parameters, used);
+    // hook ごとにヘッダーが変わり得るため、同じ段の最初の cookie でだけまとめて読む。
+    const cookies = group.filter(f => f.p.in === 'cookie');
+    const batch = cookies.length > 1 ? cookies.map(f => ({
+      raw: 'routes_cookie_' + f.local, prefix: f.p.name + '=', offset: f.p.name.length + 1,
+    })) : undefined;
+    return group.map(field => ({
+      ...field, cookies: field === cookies[0] ? batch : undefined,
+      raw: batch && field.p.in === 'cookie' ? 'routes_cookie_' + field.local : undefined,
+      check: context.fieldChecks[field.id].emit(field.local, invalid)
+        .replaceAll('\n', field.p.required ? '\n        ' : '\n          '),
+    }));
+  }
+  const hooks = context.overlays;
+  const byKey = new Map(hooks.map(h => [h.key, h]));
+  const groups = new Map<string, { method: string; signature: string }[]>();
+  const routes = planRoutes(context.routes).map(({ route }) => {
+    const used = new Set<string>();
+    const args = fields(remainingParameters(route, context.overlays), used);
+    const injected = new Map<string, typeof args[number]>();
+    const overlays = route.overlays.map(key => {
+      const hook = byKey.get(key)!;
+      const params = fields(hook.parameters, used);
+      for (const field of params) if (field.p.in !== 'header') injected.set(field.p.in + ':' + field.p.name, field);
+      return { ...hook, fields: params };
+    });
+    const forwarded = [...injected.values()];
+    const all = [...args, ...forwarded];
+    const signature = all.map(f => f.local + ': ' + f.type);
+    const values = all.map(f => f.p.in === 'path' && !f.p.nullable && f.p.kind !== 'array' ? f.local : f.local + ' as ' + f.type);
+    if (route.body) {
+      signature.push('body: unknown');
+      values.push('body');
+    }
+    const methods = groups.get(route.service) ?? [];
+    methods.push({ method: route.serviceMethod, signature: signature.join(', ') });
+    groups.set(route.service, methods);
+    const bodies = requests.get(route.operationId)!.bodies.map(b => ({
+      media: b.media, check: b.emit('body', invalid).replaceAll('\n', '\n          '),
+    }));
+    return { route, args, overlays, forwarded, values: values.join(', '), bodies };
+  });
+  return { hooks, routes, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
 }

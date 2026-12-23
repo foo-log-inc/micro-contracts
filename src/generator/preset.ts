@@ -6,7 +6,7 @@ import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
 import { pythonHooks, pythonPlan } from './pythonPlan.js';
-import { inputDeclarations, tsParameters } from './inputDeclarations.js';
+import { inputDeclarations, tsParameter } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
 import { directObject, staticRustHelpers } from './staticRustHelpers.js';
 import { planStaticServer, type StaticPlan } from './staticServer.js';
@@ -120,6 +120,20 @@ export interface PresetPlans {
   handlers?: Map<string, Awaited<ReturnType<typeof compileHandlerPlan>>>;
 }
 
+async function validationModule(context: ContextV1, scope: string,
+  render: (plan: ReturnType<typeof planInputValidation>) => string) {
+  const ssot = await import('ssot-contracts');
+  const { createValidationEmitter } = ssot as typeof ssot & {
+    createValidationEmitter(options: { lang: 'javascript'; scope: string }): {
+      emitValidation: EmitValidation; finish(): { imports: string; declarations: string };
+    };
+  };
+  const emitter = createValidationEmitter({ lang: 'javascript', scope });
+  const body = render(planInputValidation(context, 'ts', emitter.emitValidation));
+  const { imports, declarations } = emitter.finish();
+  return [imports, declarations, body].filter(Boolean).join('\n');
+}
+
 export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
   write: (file: string, content: string) => void, plans = new Map<ContextV1, PresetPlans>()) {
   const lang = output.preset!;
@@ -163,7 +177,13 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const template = output.template ? path.resolve(inputDir, output.template)
     : path.join(templates, folder, output.part + '.hbs');
   if (output.part !== 'validators') {
-    if (lang === "php" && output.part === "routes") {
+    if (lang === "ts" && !variant && output.part === "routes") {
+      const inputs = inputDeclarations(context);
+      write(output.output, await validationModule(context, output.part, plan => renderTemplate(template, {
+        ...data, ...plan, modulePath,
+        convert: (id: number, local: string, raw: string) => tsParameter(inputs[id], local, raw),
+      }, output.id, output.output, reserved, extraHelpers)));
+    } else if (lang === "php" && output.part === "routes") {
       const ssot = await import("ssot-contracts");
       const { createValidationEmitter } = ssot as typeof ssot & {
         createValidationEmitter(options: { lang: "php"; scope: string }): {
@@ -234,34 +254,24 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
     return;
   }
+  write(path.join(dir, "input.js"), fs.readFileSync(path.join(inputs, lang, "input.js"), "utf8"));
+  if (!variant) {
+    write(path.join(dir, 'input.d.ts'), [
+      'export declare function coerceNumber(text: string): number | string;',
+      'export declare function coerceBoolean(text: string): boolean | string;',
+      '',
+    ].join('\n'));
+    write(output.output, 'export {};\n');
+    return;
+  }
   const { files, ...plan } = validationPlan(context, helpers);
   const { compileBehaviors, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
-  const packages = { ts: undefined, python: undefined };
-  const options = { out: 'checks', lang: lang === 'ts' ? 'javascript' : lang,
-    validatorsOnly: true, package: packages[lang] } as const;
-  const result = await compileBehaviors(source, options);
-  function emit(name: string, text: string) {
-    write(path.join(dir, name), text);
-  }
+  const result = await compileBehaviors(source, { out: "checks", lang: "javascript", validatorsOnly: true });
   for (const f of result.files) {
-    if (lang === "ts" && f.path.endsWith(".d.ts")) continue;
-    emit(f.path, source.readText(f.path));
+    if (!f.path.endsWith(".d.ts")) write(path.join(dir, f.path), source.readText(f.path));
   }
-  const declarations = inputDeclarations(context);
-  if (lang === "ts") {
-    emit("checks/index.d.ts", "export declare const validators: Record<string, (value: unknown) => readonly { code: string; message: string }[]>;\n");
-    emit("input.d.ts", "export declare function bodyMedia(present: boolean, contentType: string | undefined): { media: string | undefined; readonly decoder: string };\nexport declare function coerceNumber(text: string): number | string;\nexport declare function coerceBoolean(text: string): boolean | string;\nexport declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n" +
-      declarations.map(({ id }) => `export declare function param${id}(raw: unknown): unknown;\n`).join(""));
-  }
-  const base = path.join(inputs, lang);
-  for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    const file = path.join(entry.parentPath, entry.name);
-    const name = path.relative(base, file);
-    let content = fs.readFileSync(file, 'utf8');
-    if (lang === 'ts' && name === 'input.js') content += tsParameters(declarations);
-    emit(name, content);
-  }
+  write(path.join(dir, "checks/index.d.ts"), "export declare const validators: Record<string, (value: unknown) => readonly { code: string; message: string }[]>;\n");
+  write(path.join(dir, "input.d.ts"), "export declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n");
   write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved, extraHelpers));
 }

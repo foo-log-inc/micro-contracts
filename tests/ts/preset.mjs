@@ -28,15 +28,31 @@ const registration = fixture('registration');
 const calls = [];
 let received;
 let overlayParams;
-const services = { A: Object.fromEntries(rows.map(({ operationId }) => [operationId, params => {
+// 共通fixtureの期待値を、サービスとフックに宣言順で渡す引数へ変換する。
+const injected = ['query.injected', 'cookie.sid', 'query.values', 'query.forwarded'];
+const argumentsOf = {
+  q: [...'ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s'.split(' ').map(k => 'query.' + k), 'header.X-Num'],
+  getSecure: ['path.id'], postSecure: ['path.id'],
+  openOp: ['path.id', 'header.X-Limit'],
+  extra: 'ids csv repeated numbers integers limit code one refs'.split(' ').map(k => 'query.' + k),
+  getExtra: ['path.id', ...injected], sharedValues: injected,
+  first: ['header.X-Key'], second: ['header.X-Ten'], injected: ['header.X-Ten', ...injected],
+};
+function expected(name, params) {
+  return argumentsOf[name].map(key => {
+    const dot = key.indexOf('.');
+    return params[key.slice(0, dot)]?.[key.slice(dot + 1)];
+  });
+}
+const services = { A: Object.fromEntries(rows.map(({ operationId }) => [operationId, (...args) => {
   calls.push(operationId);
-  received = params;
+  received = args;
 }])) };
-const handlers = Object.fromEntries(['first', 'second', 'injected'].map(name => [name, (req, reply, params) => {
+const handlers = Object.fromEntries(['first', 'second', 'injected'].map(name => [name, (req, reply, ...args) => {
   calls.push(name);
-  overlayParams[name] = params;
-  if (name === 'first' && params.header['X-Key'] === 'deny') reply.code(401).send();
-  if (name === 'second' && params.header['X-Ten'] === 9) reply.code(403).send();
+  overlayParams[name] = args;
+  if (name === 'first' && args[0] === 'deny') reply.code(401).send();
+  if (name === 'second' && args[0] === 9) reply.code(403).send();
 }]));
 
 for (const { missing } of registration) {
@@ -60,8 +76,14 @@ for (const row of rows) {
   }
   assert.equal(response.statusCode, row.status, row.name + ' ' + response.body);
   assert.deepEqual(calls, row.calls, row.name);
-  if (row.params) assert.deepEqual(received, row.params, row.name);
-  if (row.overlayParams) assert.deepEqual(overlayParams, row.overlayParams, row.name);
+  if (row.params) {
+    const args = expected(row.operationId, row.params);
+    if (row.operationId === 'postSecure') args.push(row.body === undefined ? undefined : JSON.parse(row.body));
+    assert.deepEqual(received, args, row.name);
+  }
+  if (row.overlayParams) assert.deepEqual(overlayParams, Object.fromEntries(
+    Object.entries(row.overlayParams).map(([name, values]) => [name, expected(name, values)]),
+  ), row.name);
 }
 await app.close();
 console.log('Fastify HTTP', rows.length, '登録不備', registration.length);

@@ -3,12 +3,20 @@ import { load } from 'js-yaml';
 import { expect, it } from 'vitest';
 import { renderTemplate } from '../../src/generator/templateProcessor.js';
 import { planInputValidation } from '../../src/generator/preset.js';
-import { inputDeclarations } from '../../src/generator/inputDeclarations.js';
 import { pythonHooks, pythonPlan } from '../../src/generator/pythonPlan.js';
 import { presetHelpers } from '../../src/generator/presetHelpers.js';
+import { inputDeclarations, tsParameter } from '../../src/generator/inputDeclarations.js';
 import type { ContextV1 } from '../../src/generated/composition/types.js';
 
 const context = load(readFileSync('tests/fixtures/context/api.expected.yaml', 'utf8')) as ContextV1;
+
+function tsContext(source: ContextV1) {
+  const inputs = inputDeclarations(source);
+  return {
+    ...source, ...planInputValidation(source, 'ts', () => ''),
+    convert: (id: number, local: string, raw: string) => tsParameter(inputs[id], local, raw),
+  };
+}
 
 it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
   const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
@@ -17,7 +25,7 @@ it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレート�
     direct: pythonPlan({
       ...context, ...planInputValidation(context, lang, () => ''), inputs: inputDeclarations(context),
     }, reserved),
-  } : context;
+  } : lang === "ts" ? tsContext(context) : context;
   const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', data, name, name, reserved,
     undefined, lang === 'rust' && name === 'routes' ? readFileSync('templates/rust/inputs.hbs', 'utf8') : '');
   const routes = render('routes');
@@ -29,6 +37,23 @@ it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレート�
     expect(routes).toMatch(/svc\.MyTab\([\s\S]*svc\.Posts\(/);
   } else expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
   expect(render('overlay')).toContain('session');
+});
+
+it('ts の必須本文は一度だけ判定し、複数の単値 cookie は hook と handler で各一度だけ読む', () => {
+  const session = context.overlays.find(o => o.name === 'session')!;
+  const sid = session.parameters[0];
+  const hook = { ...session, parameters: [sid, { ...sid, name: 'other' }] };
+  const route = context.routes.find(r => r.operationId === 'activate')!;
+  const data = tsContext({ ...context, overlays: [hook], routes: [{
+    ...route, overlays: [hook.key], body: { required: true, content: [{ mediaType: 'application/json', schema: {} }] },
+    parameters: [...route.parameters.filter(p => p.in === 'path'), { ...sid, name: 'one' }, { ...sid, name: 'two' }],
+  }] });
+  const output = renderTemplate('templates/ts/routes.hbs', data, 'routes', 'routes', []);
+  expect(output).toContain('if (body === undefined) http.invalidInput();');
+  expect(output).not.toContain('if (body !== undefined)');
+  expect(output.match(/req\.headers\.cookie/g)).toHaveLength(2);
+  expect(output).not.toContain('http.cookie(');
+  expect(output).not.toContain('Array.isArray(');
 });
 
 it('overlay と同名で位置が異なる引数を残す', () => {
