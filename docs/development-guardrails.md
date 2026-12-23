@@ -577,8 +577,8 @@ review GitHub requires; the label is what Gate 1 reads.
 | Edit `*.generated.ts` directly | 1 | ❌ Blocked |
 | Edit spec but forget to regenerate | 3 | ❌ Fails drift |
 
-`spec-lint` does not check for `x-auth`: it only declares whether an operation needs authentication. Operations that need it are
-checked against the `x-auth` of the contract and in your own overlays, middleware and service code.
+`spec-lint` does not check for `x-auth`. `x-auth` only declares whether an operation needs authentication; enforce it in your own
+overlays, middleware and service code.
 
 ---
 
