@@ -70,6 +70,9 @@ fn check_fields(actual: &Value, expected: &Value) {
         for (key, value) in fields {
             check_fields(actual.get(key).unwrap_or_else(|| panic!("{key} がない: {actual}")), value);
         }
+    } else if expected.is_f64() {
+        // arbitrary_precision が保持した小数の字面を引数の f64 表現に合わせる。
+        assert_eq!(actual, &json!(expected.as_f64().unwrap()));
     } else {
         assert_eq!(actual, expected);
     }
@@ -114,6 +117,10 @@ async fn preset_http() {
             let mut expected: Value = if body.is_empty() { Value::Null } else { serde_json::from_slice(&body).unwrap() };
             // 型付き整数の -0 は i64 の 0 になる。
             if expected.get("n").and_then(Value::as_f64) == Some(0.0) { expected["n"] = json!(0); }
+            // arbitrary_precision では Value が -0 の字面を保つ。WireValue の整数は 0。
+            if expected.pointer("/exact/b").is_some_and(|b| b.to_string() == "-0") {
+                expected["exact"]["b"] = json!(0);
+            }
             assert_eq!(trace.body, expected, "{case}");
         }
         if let Some(expected) = case.get("params").filter(|expected| !expected.is_null()) {
@@ -224,7 +231,7 @@ impl ServiceA0 for App {
 #[tokio::test]
 async fn body_media_variants() {
     for (media, status) in [("application/json", 204), ("application/json; charset=utf-8", 204),
-        ("Application/JSON", 204), ("", 400), ("text/plain", 400)] {
+        ("Application/JSON", 204), ("", 400), ("text/plain", 415)] {
         let app = App::default();
         let req = Request::post("/secure/1").header("X-Key", "ok").header("X-Ten", "2")
             .header("Content-Type", media).body(Body::from(r#"{"title":"a"}"#)).unwrap();

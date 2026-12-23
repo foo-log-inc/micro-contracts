@@ -53,13 +53,12 @@ type Validation = ReturnType<typeof planInputValidation>['requests'][number]['bo
 
 // 構造の取り出しと型の確定は一度だけ行う。値の制約と複合条件は SSOT で生成する。
 function assemble(type: TypeRef, validation: Validation) {
-  const { resolved, emitValidation } = validation;
+  const { resolved } = validation;
   const defs = resolved.$defs as Record<string, SchemaV1> | undefined;
   let seq = 0;
   function check(schema: SchemaV1, value: string, knownType?: string) {
     if (!Object.keys(schema).some(k => !['$defs', 'description', 'title', 'default'].includes(k))) return '';
-    return emitValidation(defs ? { ...schema, $defs: defs } : schema,
-      { lang: 'go', prefix: 'body' + seq++, value, invalid, knownType });
+    return validation(value, invalid, knownType, defs ? { ...schema, $defs: defs } : schema, '_' + seq++);
   }
   function assign(t: TypeRef, schema: SchemaV1, src: string, dst: string): string {
     const n = seq++;

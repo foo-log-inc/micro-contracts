@@ -28,7 +28,7 @@ use std::{
 };
 
 #[derive(Clone)]
-struct App(Arc<Mutex<Vec<&'static str>>>);
+struct App(Arc<Mutex<Vec<&'static str>>>, Value);
 
 impl App {
     fn done(&self, name: &'static str) -> http::Result<Response> {
@@ -39,7 +39,17 @@ impl App {
 
 impl ServiceShapes0 for App {
     async fn scalars_0(&self, _: Call<'_>, _: Input0) -> http::Result<Response> { self.done("scalars") }
-    async fn nullable_1(&self, _: Call<'_>, _: Input1) -> http::Result<Response> { self.done("nullable") }
+    async fn nullable_1(&self, _: Call<'_>, input: Input1) -> http::Result<Response> {
+        use input::ssotcheck::WireValue;
+        assert_eq!(input.body.a.as_deref(), self.1["a"].as_str());
+        match (self.1.get("b"), input.body.b) {
+            (None, None) | (Some(Value::Null), Some(WireValue::Null)) => {}
+            (Some(v), Some(WireValue::Int(n))) => assert_eq!(v.as_i64(), Some(n)),
+            (Some(v), Some(WireValue::Float(n))) => assert_eq!(v.as_f64(), Some(n)),
+            _ => panic!("任意欄の受信値が一致しません"),
+        }
+        self.done("nullable")
+    }
     async fn nested_2(&self, _: Call<'_>, _: Input2) -> http::Result<Response> { self.done("nested") }
     async fn reference_3(&self, _: Call<'_>, _: Input3) -> http::Result<Response> { self.done("reference") }
     async fn lists_4(&self, _: Call<'_>, _: Input4) -> http::Result<Response> { self.done("lists") }
@@ -70,6 +80,8 @@ async fn valid_bodies_reach_the_handler() {
         cases.extend(serde_json::from_str::<Vec<Value>>(&std::fs::read_to_string(path).unwrap()).unwrap());
     }
     assert!(cases.len() >= 8);
+    cases.push(serde_json::json!({"op":"nullable","body":{"a":null}}));
+    cases.push(serde_json::json!({"op":"nullable","body":{"a":"s","b":null}}));
     for case in cases {
         let op = case["op"].as_str().unwrap().to_owned();
         let body = case["body"].to_string();
@@ -78,7 +90,7 @@ async fn valid_bodies_reach_the_handler() {
         let (o, b) = (op.clone(), body.clone());
         let client = tokio::task::spawn_blocking(move || status(addr, &o, &b));
         let (socket, _) = listener.accept().await.unwrap();
-        let app = App(Arc::default());
+        let app = App(Arc::default(), case["body"].clone());
         let calls = app.0.clone();
         let service = service_fn(move |req| {
             let app = app.clone();
