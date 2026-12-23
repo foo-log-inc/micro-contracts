@@ -174,8 +174,8 @@
       "sha256": "e3e1a6cdac476d200427c7bba24c231558eea5648d58e57fa42804514b1bb6d6"
     },
     "server/src/core/routes.generated.ts": {
-      "sha256": "8d5abe73b1b10c5fc5fab05702255a6e431311e7e1062b7a8697b342e5cfc5c4"
+      "sha256": "c82fd19fa8aaf3863579b13e42acff5f72d632c1568f19a64ecd5ff070c7233b"
     }
   },
-  "updatedAt": "2026-12-23T17:45:21.521Z"
+  "updatedAt": "2026-12-23T17:48:41.774Z"
 }

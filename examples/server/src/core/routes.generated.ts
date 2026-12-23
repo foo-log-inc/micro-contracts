@@ -159,7 +159,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(req.params as types.User_deleteUserParams),
     };
     await user.deleteUser(input);
-    return reply.code(204).send();
+    reply.code(204);
+    return;
   });
 
   // GET /api/tenant/data

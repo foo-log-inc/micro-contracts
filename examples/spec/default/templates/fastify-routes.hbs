@@ -212,7 +212,8 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     return reply.send(Readable.from(encodeStream('{{stream.format}}', first, events, serialize, {{literal stream.discriminator}})));
 {{else if (eq responseType "void")}}
     await {{serviceKey}}.{{serviceMethod}}(input);
-    return reply.code({{successStatus}}).send();
+    reply.code({{successStatus}});
+    return;
 {{else}}
     const output = await {{serviceKey}}.{{serviceMethod}}(input);
     reply.code({{successStatus}});
