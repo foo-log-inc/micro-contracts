@@ -52,7 +52,7 @@ export function goDirect(context: ContextV1, reserved: readonly string[],
   }]));
   const operations = new Map(context.routes.map(route => {
     const local = names(['w', 'r', 'svc', 'hooks', 'body', 'query', 'result', 'err', 'input', 'http', 'json', 'io',
-      'present', 'converted', 'list', 'typed', 'status', 'parsed', 'ssotcheck', 'raw', 'value', 'hookValue', 'hookCopy', 'ok', 'item', 'i', 'media', 'data', 'decoder', 'strings', 'math', 'any', 'nil', 'len', 'make',
+      'contentType', 'readRequestBody', 'present', 'converted', 'list', 'typed', 'status', 'parsed', 'ssotcheck', 'raw', 'value', 'hookValue', 'hookCopy', 'ok', 'item', 'i', 'media', 'data', 'decoder', 'strings', 'math', 'any', 'nil', 'len', 'make',
       'int64', 'float64', 'string', 'bool', 'true', 'false', 'utf8', 'strconv', 'maps', 'cookie', 'numberInput', 'integerInput', 'nonFinite', 'regexp']);
     let query = false;
     function field(p: ParameterV1, hook = false) {
@@ -70,7 +70,7 @@ export function goDirect(context: ContextV1, reserved: readonly string[],
         Object.keys(p.schema).every(k => ['type', 'items', 'nullable'].includes(k)) &&
         items && typeof items === 'object' && Object.keys(items).every(k => k === 'type');
       const value = f.optional ? '(*' + variable + ')' : variable;
-      return { ...f, variable, rawName: local(variable + 'Raw'), firstQuery, input, source,
+      return { ...f, variable, singleRequired: !f.optional && !p.hasDefault && p.kind !== 'array' && (p.in === 'query' || p.in === 'header'), rawName: local(variable + 'Raw'), firstQuery, input, source,
         check: check?.(f.native ? value : 'value', invalid, f.native ? p.kind : undefined),
         array: p.kind === 'array',
         shared: hook && !simple && p.kind === 'array' && p.in !== 'header' ? local(variable + 'Items') : undefined,
@@ -98,7 +98,7 @@ export function goDirect(context: ContextV1, reserved: readonly string[],
     // 本文全体の型が定まらない場合は従来の any と float64 を保つ。
     const typed = json && !declared?.json && declared;
     const request = bodies.get(route.operationId);
-    const decode = typed && request ? goBody(method, typed, request[0].emit('raw', 'return result, http.StatusBadRequest'), plan.objects?.get(route.operationId)) : undefined;
+    const decode = typed && request ? goBody(method, typed, request[0].emit, plan.objects?.get(route.operationId)) : undefined;
     const bodyType = typed ? (route.body?.required ? '' : '*') + typed.name : 'any';
     return [route, { method, bodyType, decode, steps, inputs, args: [...inputs, ...forwarded],
       shared: forwarded.filter(f => f.shared && f.check),

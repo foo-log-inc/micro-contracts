@@ -9,6 +9,7 @@
 {{/if}}
 	if !ok { {{> invalid}} }
 {{/inline}}
+{{#*inline "values"}}{{#if (eq in "query")}}query[{{{json name}}}]{{else}}r.Header.Values({{{json name}}}){{/if}}{{/inline}}
 {{#*inline "read"}}
 {{#if hookArg}}
 	// フックでの再代入は本体に伝えず、配列の要素だけ共有する。
@@ -30,7 +31,12 @@
 {{/unless}}
 {{else}}
 	var {{variable}} {{{type}}}
-	if {{#if (eq in "cookie")}}raw, _ := r.Cookie({{{json name}}}); raw != nil{{else}}raw := {{#if (eq in "query")}}query[{{{json name}}}]{{else}}r.Header.Values({{{json name}}}){{/if}}; len(raw) != 0{{/if}} {
+{{#if singleRequired}}
+	{
+		raw := {{> values}}
+{{else}}
+	if {{#if (eq in "cookie")}}raw, _ := r.Cookie({{{json name}}}); raw != nil{{else}}raw := {{> values}}; len(raw) != 0{{/if}} {
+{{/if}}
 {{#unless (eq in "cookie")}}
 		if len(raw) != 1 { {{> invalid}} }
 {{/unless}}
@@ -53,7 +59,7 @@
 {{#if hasDefault}}
 	} else {
 		{{variable}} = {{{json input.fallback}}}
-{{else unless optional}}
+{{else unless (or optional singleRequired)}}
 	} else {
 		{{> invalid}}
 {{/if}}
@@ -75,7 +81,7 @@
 {{#if optional}}
 	present := false
 {{/if}}
-{{#unless (eq in "path")}}
+{{#unless (or (eq in "path") singleRequired)}}
 	if {{#if (eq in "cookie")}}{{rawName}} != nil{{else}}len({{rawName}}) != 0{{/if}} {
 {{else}}
 	{
@@ -124,7 +130,7 @@
 {{#if input.emptyAsNull}}
 		}
 {{/if}}
-{{#unless (eq in "path")}}
+{{#unless (or (eq in "path") singleRequired)}}
 {{#if hasDefault}}
 	} else {
 		value = {{{goValue input.fallback}}}
@@ -228,11 +234,32 @@ import "{{@root.modulePath}}/input"
 {{#if body}}
 import "encoding/json"
 import "io"
+import "errors"
 {{/if}}
 {{#if split}}
 import "strings"
 {{/if}}
 
+{{#if body}}
+// @implements FR-123
+func readRequestBody(r *http.Request, status int) ([]byte, int) {
+	if r.Body == nil || r.Body == http.NoBody { return nil, 0 }
+	if status != 0 && r.ContentLength > 0 { return nil, status }
+	var src io.Reader = r.Body
+	if status != 0 {
+		// 長さが不明な場合だけ、本文の有無を確かめる。
+		src = io.LimitReader(src, 1)
+	}
+	data, err := io.ReadAll(src)
+	if err != nil {
+		var limit *http.MaxBytesError
+		if errors.As(err, &limit) { return nil, http.StatusRequestEntityTooLarge }
+		return nil, http.StatusBadRequest
+	}
+	if len(data) == 0 { return nil, 0 }
+	return data, status
+}
+{{/if}}
 {{#if fast}}
 var rejectUnknown = jsonv2.RejectUnknownMembers(true)
 {{/if}}
@@ -242,7 +269,7 @@ var rejectUnknown = jsonv2.RejectUnknownMembers(true)
 {{{decode.generic}}}
 {{/if}}
 {{/each}}
-func NewHandler(svc Service, hooks Hooks) http.Handler {
+func NewHandler(svc Service, {{#if hooks.length}}hooks{{else}}_{{/if}} Hooks) http.Handler {
 {{#if hooks.length}}
 	if hooks == nil { panic("フックが未登録です") }
 {{/if}}
@@ -262,52 +289,6 @@ func NewHandler(svc Service, hooks Hooks) http.Handler {
 				return
 			}
 {{/each}}
-{{#if route.body}}
-			var data []byte
-			var err error
-			if r.Body != nil && r.Body != http.NoBody {
-				data, err = io.ReadAll(r.Body)
-				if err != nil { {{> invalid}} }
-			}
-			media, decoder, err := input.BodyMedia(len(data) != 0, r.Header.Get("Content-Type"){{#each exactMedia}}, {{{json this}}}{{/each}})
-			if err != nil { {{> invalid}} }
-{{#if decode}}
-			var body {{{bodyType}}}
-			if decoder == "json" && media == {{{json route.body.content.[0].mediaType}}} {
-{{#if decode.fast}}
-				parsed, ok := fast{{method}}(data)
-				if !ok {
-					var status int
-					parsed, status = decode{{method}}(data)
-					if status != 0 { w.WriteHeader(status); return }
-				}
-{{else}}
-				parsed, status := decode{{method}}(data)
-				if status != 0 { w.WriteHeader(status); return }
-{{/if}}
-				body = {{#unless route.body.required}}&{{/unless}}parsed
-			} else {{#unless route.body.required}}if decoder != "none" {{/unless}}{ {{> invalid}} }
-{{else}}
-			var body any
-			switch decoder {
-			case "json":
-				if json.Unmarshal(data, &body) != nil { {{> invalid}} }
-			case "text": body = string(data)
-			case "none":
-			default: body = data
-			}
-			switch media {
-{{#each bodies}}
-			case {{{json media}}}:
-				{{{check}}}
-{{/each}}
-{{#unless route.body.required}}
-			case "":
-{{/unless}}
-			default: {{> invalid}}
-			}
-{{/if}}
-{{/if}}
 {{#each inputs}}
 			{{> read}}
 {{/each}}
@@ -321,6 +302,59 @@ func NewHandler(svc Service, hooks Hooks) http.Handler {
 				{{{check}}}
 			}
 {{/each}}
+{{#if route.body}}
+			contentType := r.Header.Get("Content-Type")
+			media, {{#if decode}}_{{else}}decoder{{/if}}, err := input.BodyMedia(contentType != "", contentType{{#each exactMedia}}, {{{json this}}}{{/each}})
+			status := 0
+			if contentType == "" {
+				status = http.StatusBadRequest
+			} else if err != nil || ({{#each route.body.content}}{{#unless @first}} && {{/unless}}media != {{{json mediaType}}}{{/each}}) {
+				status = http.StatusUnsupportedMediaType
+			}
+			data, status := readRequestBody(r, status)
+			if status != 0 { w.WriteHeader(status); return }
+{{#if route.body.required}}
+			if len(data) == 0 { {{> invalid}} }
+{{/if}}
+{{#if decode}}
+			var body {{{bodyType}}}
+			{{#unless route.body.required}}if len(data) != 0 {{/unless}}{
+{{#if decode.fast}}
+				parsed, ok := fast{{method}}(data)
+				if !ok {
+					var status int
+					parsed, status = decode{{method}}(data)
+					if status != 0 { w.WriteHeader(status); return }
+				}
+{{else}}
+				parsed, status := decode{{method}}(data)
+				if status != 0 { w.WriteHeader(status); return }
+{{/if}}
+				body = {{#unless route.body.required}}&{{/unless}}parsed
+			}
+{{else}}
+			var body any
+{{#unless route.body.required}}
+			if len(data) != 0 {
+{{/unless}}
+			switch decoder {
+			case "json":
+				if json.Unmarshal(data, &body) != nil { {{> invalid}} }
+			case "text": body = string(data)
+			case "none":
+			default: body = data
+			}
+			switch media {
+{{#each bodies}}
+			case {{{json media}}}:
+				{{{check}}}
+{{/each}}
+			}
+{{#unless route.body.required}}
+			}
+{{/unless}}
+{{/if}}
+{{/if}}
 			result := svc.{{method}}(r{{#each args}}, {{variable}}{{/each}}{{#if route.body}}, body{{/if}})
 			{{> write}}
 		})

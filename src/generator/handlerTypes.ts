@@ -1,4 +1,4 @@
-import { goType } from "./goBody.js";
+import { goDeclarations, goType } from "./goBody.js";
 import type { ContextV1, ParameterV1, SchemaV1 } from '../generated/composition/types.js';
 import type { HandlerPlan, TypeRef } from './handlerPlan.js';
 import { presetHelpers } from './presetHelpers.js';
@@ -218,10 +218,9 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     if (lang === 'python') {
       const declarations = text.split('\n').filter(line => /^\w+ = _bc_typing\.TypedDict\(/.test(line) || line.startsWith('Self = '));
       output.set(file, ['import typing as _bc_typing', '', ...declarations, ''].join('\n'));
-    } else output.set(file, text);
+    } else output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath) : text);
     if (lang === 'go') {
       if (ref.members) ref.name = id + '.Self';
-      ref.decoder = 'Decode' + name + 'Wire';
     } else if (lang === 'python') {
       ref.name = name;
     } else {

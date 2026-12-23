@@ -3,6 +3,7 @@ package generated
 
 import (
 	"media/types/field0"
+	"media/types/field1"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -27,7 +28,7 @@ func TestBodyMediaType(t *testing.T) {
 		{"Application/JSON", float64(123)},
 		{"Application/Other", nil},
 		{"image/png", nil},
-		{"", []byte("123")},
+		{"", nil},
 		{"text/plain; charset=utf-8", "123"},
 		{"application/problem+json", float64(123)},
 	} {
@@ -41,7 +42,10 @@ func TestBodyMediaType(t *testing.T) {
 			NewHandler(s, s).ServeHTTP(w, r)
 			expected := http.StatusNoContent
 			if tc.want == nil {
-				expected = http.StatusBadRequest
+				expected = http.StatusUnsupportedMediaType
+				if tc.header == "" {
+					expected = http.StatusBadRequest
+				}
 			}
 			if w.Code != expected || !reflect.DeepEqual(s.body, tc.want) {
 				t.Fatalf("%q: %d %T(%v)、期待 %T(%v)", tc.header, w.Code, s.body, s.body, tc.want, tc.want)
@@ -119,5 +123,31 @@ func TestOpaqueJSON(t *testing.T) {
 	NewHandler(s, s).ServeHTTP(w, r)
 	if w.Code != http.StatusNoContent || s.body != float64(123) {
 		t.Fatal(w.Code, s.body)
+	}
+}
+
+func (s *mediaService) Numbers(_ *http.Request, body field1.Self) Response {
+	s.body = body
+	return Response{Status: http.StatusNoContent}
+}
+
+func TestNumberConstraints(t *testing.T) {
+	for _, kind := range []struct{ prefix, valid, invalid string }{
+		{"integer", "2", "3"},
+		{"number", "0.5", "0.75"},
+	} {
+		for _, constraint := range []string{"Enum", "Const", "Step", "Either", "Not"} {
+			t.Run(kind.prefix+constraint, func(t *testing.T) {
+				for _, tc := range []struct {
+					value  string
+					status int
+				}{{kind.valid, 0}, {kind.invalid, 400}} {
+					body := `{"` + kind.prefix + constraint + `":` + tc.value + `}`
+					if _, status := decodeNumbers([]byte(body)); status != tc.status {
+						t.Errorf("%s: 結果 %d、期待値 %d", body, status, tc.status)
+					}
+				}
+			})
+		}
 	}
 }

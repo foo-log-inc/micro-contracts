@@ -505,3 +505,35 @@ func fixtureValue(v reflect.Value) any {
 	}
 	return v.Interface()
 }
+
+// @verifies FR-123
+// FR-123-01・FR-123-02
+func TestRequestLimit(t *testing.T) {
+	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
+		t.Skip("preset 専用の入力")
+	}
+	s := &recordingService{overlays: params{}}
+	h := http.MaxBytesHandler(NewHandler(s, s), 3)
+	for _, tc := range []struct {
+		key     string
+		chunked bool
+		want    int
+	}{
+		{"ok", false, 413}, {"ok", true, 413}, {"deny", true, 401},
+	} {
+		src := strings.NewReader(`{"title":"a"}`)
+		r := httptest.NewRequest(http.MethodPost, "/secure/1", src)
+		if tc.chunked {
+			r.ContentLength = -1
+			r.TransferEncoding = []string{"chunked"}
+		}
+		r.Header.Set("X-Key", tc.key)
+		r.Header.Set("X-Ten", "2")
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != tc.want || tc.key == "deny" && int64(src.Len()) != src.Size() {
+			t.Fatal(tc, w.Code, src.Len())
+		}
+	}
+}

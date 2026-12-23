@@ -59,6 +59,8 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
 | Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
+Go の生成サーバーは本文の大きさに上限を設けません。上限は前段のプロキシか利用者の middleware で設定してください。例えば `handler := http.MaxBytesHandler(generated.NewHandler(svc, hooks), maxBytes)` とすると、上限を超えたときに 413 を返します。
+
 Go の `Service` と `Hooks` は型付きの引数を受け取ります。省略可能な引数と null を許す引数はそれぞれポインタで表し、両方を許す場合は二重ポインタで区別します。JSON 本文の型を一意に決められない欄（省略と null の両方を許す欄を含む）には `ssotcheck.WireValue` を使います。本文の既定値は補いません。本文全体の型が決まらない場合や複数の媒体を受け付ける場合は、従来どおり `any` で受け取り、JSON の数は `float64` になります。
 
 型付き Handler の JSON 本文で省略と `null` の両方を許す欄には、検査済みの値が汎用の型（Go は `*ssotcheck.WireValue`、Rust は `Option<WireValue>`、TypeScript は `unknown`、Python は `Any`、PHP は `mixed`）で届き、次の版で契約に対応する型に変わる予定です。Python と PHP では型表記が許していても、必須欄の欠落や `null` を許さない欄への `null` は入力検査で 400 になります。

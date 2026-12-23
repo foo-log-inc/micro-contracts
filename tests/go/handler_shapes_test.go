@@ -19,6 +19,7 @@ type shapes struct {
 	t      *testing.T
 	params map[string][]string
 	calls  []string
+	score  bool
 }
 
 func (s *shapes) check(name string, values []ssotcheck.WireValue) {
@@ -51,8 +52,15 @@ func (s *shapes) Entries(_ *http.Request, ids, tags, keys []ssotcheck.WireValue,
 		s.t.Fatal(body.Rows)
 	}
 	first, second := body.Rows[0][0], body.Rows[0][1]
-	if first.Label != nil || second.Label != nil || first.Score == nil || first.Score.WireType() != "null" || second.Score != nil {
+	if first.Label != nil || second.Label != nil || first.Score == nil || second.Score != nil {
 		s.t.Fatal("省略、既定値、null が一致しません")
+	}
+	if s.score {
+		if value := first.Score.IntOrNil(); value == nil || *value != 7 {
+			s.t.Fatal(first.Score)
+		}
+	} else if first.Score.WireType() != "null" {
+		s.t.Fatal(first.Score)
 	}
 	if first.Extra == nil || len(first.Extra.Entries) != 1 || first.Extra.Entries[0].Key != "enabled" {
 		s.t.Fatal(first.Extra)
@@ -80,15 +88,20 @@ func TestHandlerShapes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range cases {
-		r := httptest.NewRequest(c.Method, c.URL, bytes.NewReader(c.Body))
-		for k, v := range c.Headers {
-			r.Header.Set(k, v)
-		}
-		s := &shapes{t: t, params: c.Params}
-		w := httptest.NewRecorder()
-		NewHandler(s, s).ServeHTTP(w, r)
-		if w.Code != c.Status || !reflect.DeepEqual(s.calls, c.Calls) {
-			t.Fatal(w.Code, s.calls)
+		for _, score := range []bool{false, true} {
+			if score {
+				c.Body = bytes.Replace(c.Body, []byte(`"score":null`), []byte(`"score":7`), 1)
+			}
+			r := httptest.NewRequest(c.Method, c.URL, bytes.NewReader(c.Body))
+			for k, v := range c.Headers {
+				r.Header.Set(k, v)
+			}
+			s := &shapes{t: t, params: c.Params, score: score}
+			w := httptest.NewRecorder()
+			NewHandler(s, s).ServeHTTP(w, r)
+			if w.Code != c.Status || !reflect.DeepEqual(s.calls, c.Calls) {
+				t.Fatal(w.Code, s.calls)
+			}
 		}
 	}
 }
