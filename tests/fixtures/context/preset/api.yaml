@@ -87,6 +87,7 @@ paths:
       x-micro-contracts-method: openOp
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: X-Limit, in: header, schema: { type: integer, nullable: true, default: 10 } }
       responses: { '204': { description: none } }
   /extra:
     get:

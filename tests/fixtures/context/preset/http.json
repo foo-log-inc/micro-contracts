@@ -1,4 +1,5 @@
 [
+  {"name":"nullable の整数ヘッダーがない場合は既定値を渡す","method":"GET","url":"/open/1","operationId":"openOp","status":204,"calls":["openOp"],"params":{"path":{"id":"1"},"header":{"X-Limit":10}}},
   {"name":"残引数のない操作へ配列を転送","method":"GET","url":"/shared?values=1&values=2","headers":{"x-ten":"10"},"operationId":"sharedValues","status":204,"calls":["injected","sharedValues"],"params":{"query":{"values":[1,2]}},"overlayParams":{"injected":{"header":{"X-Ten":10},"query":{"values":[1,2]}}}},
   {"name":"型なしのenumと整数","method":"GET","url":"/q?mode=0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"mode":"0"}}},
   {"name":"型なしのpatternで先頭のゼロを保持","method":"GET","url":"/q?serial=007","operationId":"q","status":204,"calls":["q"],"params":{"query":{"serial":"007"}}},
