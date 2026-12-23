@@ -205,7 +205,7 @@ func TestHTTP(t *testing.T) {
 		Cookie                                        map[string]string
 		Status                                        int
 		Calls                                         []string
-		Params, OverlayParams                         map[string]any
+		Params, OverlayParams, ExpectedBody           map[string]any
 		NotCalled                                     bool
 	}
 	var rows []map[string]any
@@ -282,7 +282,9 @@ func TestHTTP(t *testing.T) {
 			}
 			if c.OperationID == "postSecure" && w.Code == http.StatusNoContent {
 				var want any
-				if len(body) > 0 {
+				if c.ExpectedBody != nil {
+					want = c.ExpectedBody
+				} else if len(body) > 0 {
 					decoder := json.NewDecoder(bytes.NewReader(bytes.TrimPrefix(body, []byte("\ufeff"))))
 					decoder.UseNumber()
 					if err := decoder.Decode(&want); err != nil {
