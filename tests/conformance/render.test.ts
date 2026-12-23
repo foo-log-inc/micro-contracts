@@ -4,7 +4,6 @@ import { expect, it } from 'vitest';
 import { renderTemplate } from '../../src/generator/templateProcessor.js';
 import { resolveModuleConfig } from '../../src/types.js';
 import { planInputValidation, renderPreset } from '../../src/generator/preset.js';
-import { pythonHooks, pythonPlan } from '../../src/generator/pythonPlan.js';
 import { presetHelpers } from '../../src/generator/presetHelpers.js';
 import { inputDeclarations, tsParameter } from '../../src/generator/inputDeclarations.js';
 import type { ContextV1 } from '../../src/generated/composition/types.js';
@@ -45,14 +44,25 @@ function tsContext(source: ContextV1) {
   };
 }
 
-it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
+it.each(['python', 'php'] as const)('%s の標準テンプレートを context v1 から描画する', async preset => {
+  const { outputs } = resolveModuleConfig('user', {
+    openapi: 'api.yaml', outputs: { backend: { preset, output: 'gen' } },
+  });
+  const files = new Map<string, string>();
+  const plans = new Map();
+  for (const output of outputs) {
+    if (output.part !== 'validators') await renderPreset(output, context, '.', (file, code) => files.set(file, code), plans);
+  }
+  const ext = preset === 'python' ? 'py' : 'php';
+  const routes = files.get('gen/routes.' + ext)!;
+  expect(routes).toContain('activate');
+  expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
+  expect(files.get('gen/overlay.' + ext)).toContain('session');
+});
+
+it.each(['go', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
   const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
-  const data = lang === 'python' ? {
-    ...context, hooks: pythonHooks(context, reserved),
-    direct: pythonPlan({
-      ...context, ...planInputValidation(context, lang, () => ''), inputs: inputDeclarations(context),
-    }, reserved),
-  } : lang === "ts" ? tsContext(context) : context;
+  const data = lang === "ts" ? tsContext(context) : context;
   const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', data, name, name, reserved,
     undefined, lang === 'rust' && name === 'routes' ? readFileSync('templates/rust/inputs.hbs', 'utf8') : '');
   const routes = render('routes');
