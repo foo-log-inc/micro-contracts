@@ -104,7 +104,7 @@ export function registerRoutes(app: FastifyInstance, services: Services, handler
         if (req.body !== undefined) http.invalidInput();
 {{/if}}
         const result = await {{property (property "services" route.service) route.serviceMethod}}({{this.values}});
-        {{!-- @implements FR-106 --}}
+        {{!-- @implements FR-106, FR-107, CR-002 --}}
         reply.code({{successStatus route.responses}});
         return result;
       },
