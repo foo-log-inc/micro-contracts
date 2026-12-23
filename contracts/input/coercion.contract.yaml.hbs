@@ -13,6 +13,7 @@ schema:
     hasDefault: { type: boolean }
     defaultValue: {}
 behaviors:
+  {{> magnitude}}
   scalar:
     kind: operation
     description: 整数と真偽値はここで変換し、小数と指数表記だけを各言語の数値変換に渡す。

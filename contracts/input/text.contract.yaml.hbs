@@ -4,6 +4,7 @@ typeName: TextInput
 authority: HTTP から取得した単一文字列の型変換を行う。
 schema: { type: string }
 behaviors:
+  {{> magnitude}}
   parseNumber:
     kind: operation
     description: 整数と小数の変換を区別し、変換できない場合は元の入力を保持する。

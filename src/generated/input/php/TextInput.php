@@ -37,7 +37,7 @@ namespace {
         public const EXPECTED_SPEC_VERSIONS = ['behavior' => 6, 'expression' => 2, 'plan' => 1];
 
         /** The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>). */
-        public const COMPONENT_NAMES_NATIVE = ["parseNumber", "parseBoolean", "decoder"];
+        public const COMPONENT_NAMES_NATIVE = ["magnitude", "parseNumber", "parseBoolean", "decoder"];
 
         /**
          * The exported types of the --from module (--exported-types): name => its type in PHPStan type syntax over this module's
@@ -50,96 +50,245 @@ namespace {
             "Self" => "string",
         ];
 
+        public static function magnitude(mixed $self): mixed
+        {
+            $t_n0 = null;
+            $produced_n0 = false;
+            // expr 'n0'
+            $x1 = 0;
+            foreach (\mb_str_split($self, 1, 'UTF-8') as $x2) {
+                if (($x1 < 0)) {
+                    $x15 = $x1;
+                } else {
+                    $x3 = self::vocabCodePoint($x2);
+                    if (($x3 === 46)) {
+                        $x4 = self::i64(-($x1));
+                        $x5 = self::i64($x4 - 1);
+                        $x14 = $x5;
+                    } else {
+                        $x6 = self::vocabCodePoint($x2);
+                        if (($x6 < 48)) {
+                            $x8 = true;
+                        } else {
+                            $x7 = self::vocabCodePoint($x2);
+                            $x8 = ($x7 >= 120);
+                        }
+                        if ($x8) {
+                            $x13 = $x1;
+                        } else {
+                            $x9 = self::i64($x1 * 10);
+                            $x10 = self::vocabCodePoint($x2);
+                            $x11 = self::i64($x10 - 48);
+                            $x12 = self::i64($x9 + $x11);
+                            $x13 = $x12;
+                        }
+                        $x14 = $x13;
+                    }
+                    $x15 = $x14;
+                }
+                $x1 = $x15;
+            }
+            $t_n0 = $x1;
+            $produced_n0 = true;
+            if (($t_n0 < 0)) {
+                $x16 = self::i64(-($t_n0));
+                $x17 = self::i64($x16 - 1);
+                $x18 = $x17;
+            } else {
+                $x18 = $t_n0;
+            }
+            return $x18;
+        }
+
+        public static function magnitudeWire(mixed $scope): mixed
+        {
+            // magnitudeWire — magnitude over the JSON values of its arguments (--wire-entry): scope holds each argument under its name.
+            // Each is de-boxed against its declared type (an int position takes only an integer within ±(2^53-1)), then the entry runs.
+            if (\property_exists($scope, "self")) {
+                $arg0 = self::wireScalar($scope->self, "string", "magnitude", "self", "string");
+            } else {
+                throw self::missing("magnitude", "self", "string");
+            }
+            return self::magnitude($arg0);
+        }
+
         public static function parseNumber(mixed $self): mixed
         {
-            $x1 = self::vocabRe0($self);
-            $x2 = $x1;
-            $x5 = "";
-            if ((!$x2)) {
-                $x3 = self::vocabRe1($self);
-                $x4 = $x3;
-            } else {
-                $x4 = false;
+            $t_n0 = null;
+            $produced_n0 = false;
+            $t_n1 = null;
+            $produced_n1 = false;
+            $t_n2 = null;
+            $produced_n2 = false;
+            $t_n3 = null;
+            $produced_n3 = false;
+            // map 'n0' (pure expression)
+            $over_n0 = \mb_str_split($self, 1, 'UTF-8');
+            $col_n0 = [];
+            foreach ($over_n0 as $e_n0) {
+                $x1 = self::vocabCodePoint($e_n0);
+                $col_n0[] = $x1;
             }
-            if ($x4) {
-                $x8 = $self;
-                for ($x9 = 0; $x9 < \strlen($x8); $x9 += $x11) {
-                    $x10 = \ord($x8[$x9]);
-                    $x11 = $x10 < 128 ? 1 : ($x10 < 224 ? 2 : ($x10 < 240 ? 3 : 4));
-                    $x6 = \substr($x8, $x9, $x11);
-                    $x7 = self::vocabRe3($x6);
-                    if ((!$x7)) {
-                        $x5 .= $x6;
-                    }
-                }
-            }
-            $x12 = $x5;
-            $x13 = self::vocabRe2($self);
-            $x14 = $x13;
-            $x15 = 0;
-            if (($x2 || $x14)) {
-                $x29 = $self;
-                for ($x30 = 0; $x30 < \strlen($x29); $x30 += $x32) {
-                    $x31 = \ord($x29[$x30]);
-                    $x32 = $x31 < 128 ? 1 : ($x31 < 224 ? 2 : ($x31 < 240 ? 3 : 4));
-                    $x16 = $x32 === 1 ? $x31 : \mb_ord(\substr($x29, $x30, $x32), 'UTF-8');
-                    if (($x15 < 0)) {
-                        $x28 = $x15;
+            $t_n0 = $col_n0;
+            $produced_n0 = true;
+            // expr 'n1'
+            if ($produced_n0) {
+                $x2 = (object) ["k" => 0, "n" => 0, "neg" => false];
+                foreach ($t_n0 as $x3) {
+                    if ((((($x2->k <= 3) && ($x3 >= 48)) && ($x3 <= 57)) && ($x2->n < 1000000000000000))) {
+                        $x4 = self::i64($x2->n * 10);
+                        $x5 = self::i64($x3 - 48);
+                        $x6 = self::i64($x4 + $x5);
+                        $x7 = $x6;
                     } else {
-                        if (($x16 === 46)) {
-                            $x17 = self::i64(-($x15));
-                            $x18 = self::i64($x17 - 1);
-                            $x27 = $x18;
-                        } else {
-                            if (((($x16 < 48) || ($x16 >= 120)) || ($x16 === 88))) {
-                                $x26 = $x15;
-                            } else {
-                                $x19 = self::i64($x15 * ($x14 ? 16 : 10));
-                                if (($x16 >= 97)) {
-                                    $x20 = self::i64($x16 - 87);
-                                    $x24 = $x20;
-                                } else {
-                                    if (($x16 >= 65)) {
-                                        $x21 = self::i64($x16 - 55);
-                                        $x23 = $x21;
-                                    } else {
-                                        $x22 = self::i64($x16 - 48);
-                                        $x23 = $x22;
-                                    }
-                                    $x24 = $x23;
-                                }
-                                $x25 = self::i64($x19 + $x24);
-                                $x26 = $x25;
-                            }
-                            $x27 = $x26;
-                        }
-                        $x28 = $x27;
+                        $x7 = $x2->n;
                     }
-                    $x15 = $x28;
+                    $x2 = (object) ["k" => (((($x2->k === 3) && ($x3 >= 48)) && ($x3 <= 57)) ? 3 : ((((((((((((($x3 >= 9) && ($x3 <= 13)) || ($x3 === 32)) || ($x3 === 160)) || ($x3 === 5760)) || (($x3 >= 8192) && ($x3 <= 8202))) || ($x3 === 8232)) || ($x3 === 8233)) || ($x3 === 8239)) || ($x3 === 8287)) || ($x3 === 12288)) || ($x3 === 65279)) ? (($x2->k === 0) ? 0 : ((((($x2->k === 2) || ($x2->k === 3)) || ($x2->k === 6)) || ($x2->k === 12)) ? 12 : (((($x2->k === 7) || ($x2->k === 11)) || ($x2->k === 13)) ? 13 : ((($x2->k === 5) || ($x2->k === 15)) ? 15 : 14)))) : ((($x2->k === 4) || ($x2->k === 5)) ? ((((($x3 >= 48) && ($x3 <= 57)) || (($x3 >= 65) && ($x3 <= 70))) || (($x3 >= 97) && ($x3 <= 102))) ? 5 : 14) : ((($x3 >= 48) && ($x3 <= 57)) ? ((($x2->k === 0) && ($x3 === 48)) ? 2 : (($x2->k <= 3) ? 3 : ((($x2->k === 6) && ($x3 === 48)) ? 6 : (($x2->k <= 8) ? 7 : (($x2->k <= 11) ? 11 : 14))))) : ((($x3 === 45) || ($x3 === 43)) ? (($x2->k === 0) ? 1 : (($x2->k === 9) ? 10 : 14)) : (($x3 === 46) ? (($x2->k <= 1) ? 8 : (($x2->k <= 3) ? 6 : 14)) : (((($x3 === 88) || ($x3 === 120)) && ($x2->k === 2)) ? 4 : (((($x3 === 69) || ($x3 === 101)) && (((($x2->k === 2) || ($x2->k === 3)) || ($x2->k === 6)) || ($x2->k === 7))) ? 9 : 14)))))))), "n" => $x7, "neg" => ($x2->neg || (($x2->k === 0) && ($x3 === 45)))];
                 }
+                $t_n1 = $x2;
+                $produced_n1 = true;
             }
-            $x33 = $x15;
-            if (($x33 < 0)) {
-                $x34 = self::i64(-($x33));
-                $x35 = self::i64($x34 - 1);
-                $x36 = $x35;
-            } else {
-                $x36 = $x33;
-            }
-            $x37 = $x36;
-            if (($x2 || $x14)) {
-                $x38 = self::vocabRe4($self);
-                if ($x38) {
-                    $x39 = self::i64(-($x37));
-                    $x40 = $x39;
+            // expr 'n2'
+            if ($produced_n1) {
+                if (((($t_n1->k === 7) || ($t_n1->k === 11)) || ($t_n1->k === 13))) {
+                    $x8 = "";
+                    $x13 = $self;
+                    for ($x14 = 0; $x14 < \strlen($x13); $x14 += $x16) {
+                        $x15 = \ord($x13[$x14]);
+                        $x16 = $x15 < 128 ? 1 : ($x15 < 224 ? 2 : ($x15 < 240 ? 3 : 4));
+                        $x9 = \substr($x13, $x14, $x16);
+                        $x10 = self::vocabCodePoint($x9);
+                        if (($x10 >= 43)) {
+                            $x11 = self::vocabCodePoint($x9);
+                            $x12 = ($x11 <= 101);
+                        } else {
+                            $x12 = false;
+                        }
+                        if ($x12) {
+                            $x8 .= $x9;
+                        }
+                    }
+                    $x17 = $x8;
                 } else {
-                    $x40 = $x37;
+                    $x17 = "";
                 }
-                $x41 = $x40;
-            } else {
-                $x41 = null;
+                $t_n2 = $x17;
+                $produced_n2 = true;
             }
-            return (object) ["decimal" => $x12, "integer" => $x41];
+            // expr 'n3'
+            if ($produced_n1) {
+                $x18 = (((($t_n1->k === 2) || ($t_n1->k === 3)) || ($t_n1->k === 6)) || ($t_n1->k === 12));
+                $x19 = (($t_n1->k === 5) || ($t_n1->k === 15));
+                if ($x19) {
+                    $x20 = 0;
+                    foreach (\mb_str_split($self, 1, 'UTF-8') as $x21) {
+                        $x22 = self::vocabCodePoint($x21);
+                        if (($x22 < 48)) {
+                            $x24 = true;
+                        } else {
+                            $x23 = self::vocabCodePoint($x21);
+                            $x24 = ($x23 >= 120);
+                        }
+                        if ($x24) {
+                            $x26 = true;
+                        } else {
+                            $x25 = self::vocabCodePoint($x21);
+                            $x26 = ($x25 === 88);
+                        }
+                        if ($x26) {
+                            $x39 = $x20;
+                        } else {
+                            $x27 = self::i64($x20 * 16);
+                            $x28 = self::vocabCodePoint($x21);
+                            if (($x28 >= 97)) {
+                                $x29 = self::vocabCodePoint($x21);
+                                $x30 = self::i64($x29 - 87);
+                                $x37 = $x30;
+                            } else {
+                                $x31 = self::vocabCodePoint($x21);
+                                if (($x31 >= 65)) {
+                                    $x32 = self::vocabCodePoint($x21);
+                                    $x33 = self::i64($x32 - 55);
+                                    $x36 = $x33;
+                                } else {
+                                    $x34 = self::vocabCodePoint($x21);
+                                    $x35 = self::i64($x34 - 48);
+                                    $x36 = $x35;
+                                }
+                                $x37 = $x36;
+                            }
+                            $x38 = self::i64($x27 + $x37);
+                            $x39 = $x38;
+                        }
+                        $x20 = $x39;
+                    }
+                    $x60 = $x20;
+                } else {
+                    if (($x18 && ($t_n1->n >= 1000000000000000))) {
+                        $x40 = 0;
+                        foreach (\mb_str_split($self, 1, 'UTF-8') as $x41) {
+                            if (($x40 < 0)) {
+                                $x54 = $x40;
+                            } else {
+                                $x42 = self::vocabCodePoint($x41);
+                                if (($x42 === 46)) {
+                                    $x43 = self::i64(-($x40));
+                                    $x44 = self::i64($x43 - 1);
+                                    $x53 = $x44;
+                                } else {
+                                    $x45 = self::vocabCodePoint($x41);
+                                    if (($x45 < 48)) {
+                                        $x47 = true;
+                                    } else {
+                                        $x46 = self::vocabCodePoint($x41);
+                                        $x47 = ($x46 >= 120);
+                                    }
+                                    if ($x47) {
+                                        $x52 = $x40;
+                                    } else {
+                                        $x48 = self::i64($x40 * 10);
+                                        $x49 = self::vocabCodePoint($x41);
+                                        $x50 = self::i64($x49 - 48);
+                                        $x51 = self::i64($x48 + $x50);
+                                        $x52 = $x51;
+                                    }
+                                    $x53 = $x52;
+                                }
+                                $x54 = $x53;
+                            }
+                            $x40 = $x54;
+                        }
+                        $x55 = $x40;
+                        if (($x55 < 0)) {
+                            $x56 = self::i64(-($x55));
+                            $x57 = self::i64($x56 - 1);
+                            $x58 = $x57;
+                        } else {
+                            $x58 = $x55;
+                        }
+                        $x59 = $x58;
+                    } else {
+                        $x59 = $t_n1->n;
+                    }
+                    $x60 = $x59;
+                }
+                $t_n3 = $x60;
+                $produced_n3 = true;
+            }
+            $x61 = (((($t_n1->k === 2) || ($t_n1->k === 3)) || ($t_n1->k === 6)) || ($t_n1->k === 12));
+            $x62 = (($t_n1->k === 5) || ($t_n1->k === 15));
+            if (($x61 || $x62)) {
+                if ($t_n1->neg) {
+                    $x63 = self::i64(-($t_n3));
+                    $x64 = $x63;
+                } else {
+                    $x64 = $t_n3;
+                }
+                $x65 = $x64;
+            } else {
+                $x65 = null;
+            }
+            return (object) ["decimal" => $t_n2, "integer" => $x65];
         }
 
         public static function parseNumberWire(mixed $scope): mixed
@@ -176,13 +325,13 @@ namespace {
             if (($self === "application/json")) {
                 $x2 = true;
             } else {
-                $x1 = self::vocabRe5($self);
+                $x1 = self::vocabRe0($self);
                 $x2 = $x1;
             }
             if ($x2) {
                 $x4 = "json";
             } else {
-                $x3 = self::vocabRe6($self);
+                $x3 = self::vocabRe1($self);
                 $x4 = ($x3 ? "text" : "bytes");
             }
             return $x4;
@@ -280,58 +429,16 @@ namespace {
             return $r;
         }
 
+        private static function vocabCodePoint(string $s): int
+        {
+            if ($s === '') {
+                throw new \BehaviorContractsNative\BehaviorError('TYPE_MISMATCH', 'codePoint: non-empty string expected');
+            }
+            return \mb_ord($s, 'UTF-8');
+        }
+
         /** reTest pattern 0 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe0(string $s): bool
-        {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*[+\\-]?[0-9]+(?:\\.0*)?[\t-\r    -  -   　﻿]*\$/uD", $s);
-            if ($r === false) {
-                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
-            }
-            return $r === 1;
-        }
-
-        /** reTest pattern 1 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
-        private static function vocabRe1(string $s): bool
-        {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\t-\r    -  -   　﻿]*\$/uD", $s);
-            if ($r === false) {
-                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
-            }
-            return $r === 1;
-        }
-
-        /** reTest pattern 2 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
-        private static function vocabRe2(string $s): bool
-        {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*0[Xx][0-9A-Fa-f]+[\t-\r    -  -   　﻿]*\$/uD", $s);
-            if ($r === false) {
-                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
-            }
-            return $r === 1;
-        }
-
-        /** reTest pattern 3 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
-        private static function vocabRe3(string $s): bool
-        {
-            $r = @\preg_match("/[\t-\r    -  -   　﻿]/uD", $s);
-            if ($r === false) {
-                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
-            }
-            return $r === 1;
-        }
-
-        /** reTest pattern 4 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
-        private static function vocabRe4(string $s): bool
-        {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-/uD", $s);
-            if ($r === false) {
-                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
-            }
-            return $r === 1;
-        }
-
-        /** reTest pattern 5 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
-        private static function vocabRe5(string $s): bool
         {
             $r = @\preg_match("/\\+json\$/uD", $s);
             if ($r === false) {
@@ -340,8 +447,8 @@ namespace {
             return $r === 1;
         }
 
-        /** reTest pattern 6 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
-        private static function vocabRe6(string $s): bool
+        /** reTest pattern 1 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
+        private static function vocabRe1(string $s): bool
         {
             $r = @\preg_match("/^text\\//uD", $s);
             if ($r === false) {

@@ -1,12 +1,26 @@
-const integer = {{#unless typed}}numeric && {{/unless}}/^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
-const hex = {{#unless typed}}numeric && {{/unless}}/^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
-const floating = {{#unless typed}}numeric && {{/unless}}!integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
-// 小数・指数だけを空白除去後に各言語の数値変換に渡す。
-const decimal = Array.from(floating ? text : "").filter(c => !/\s/.test(c)).join("");
-const digits = Array.from(integer || hex ? text : "").map((c): Int => c.codePointAt(0)!);
-// 整数・16進の正規表現が許す空白は全て 48 未満または 120 以上。
-// 小数部がゼロだけの表記も整数にする。小数点以降は負の値で桁の加算を止める。
-const parsed = digits.reduce<Int>((a,c) => a < 0 ? a : c === 46 ? -a - 1
-  : c < 48 || c >= 120 || c === 88 ? a
-  : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
-const n = parsed < 0 ? -parsed - 1 : parsed;
+// k: 0 先頭、1 符号、2 先頭の0、3 整数、4 0x、5 十六進、6 小数部が0、
+// 7 小数、8 先頭の点、9 指数記号、10 指数符号、11 指数部、12/13/15 末尾空白、14 不正。
+// 通常の十進整数は分類と同時に値を得る。範囲を超え得る桁は分類後にだけ読む。
+const scan = Array.from({{#unless typed}}numeric ? {{/unless}}text{{#unless typed}} : ""{{/unless}}).map((ch): Int => ch.codePointAt(0)!).reduce<{k:Int; n:Int; neg:boolean}>((a,c) => ({
+  k: (a.k === 3 && c >= 48 && c <= 57 ? 3
+    : ((c >= 9 && c <= 13) || c === 32 || c === 160 || c === 5760 || (c >= 8192 && c <= 8202) || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288 || c === 65279)
+      ? (a.k === 0 ? 0 : a.k === 2 || a.k === 3 || a.k === 6 || a.k === 12 ? 12 : a.k === 7 || a.k === 11 || a.k === 13 ? 13 : a.k === 5 || a.k === 15 ? 15 : 14)
+    : a.k === 4 || a.k === 5 ? ((c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102) ? 5 : 14)
+    : c >= 48 && c <= 57 ? (a.k === 0 && c === 48 ? 2 : a.k <= 3 ? 3 : a.k === 6 && c === 48 ? 6 : a.k <= 8 ? 7 : a.k <= 11 ? 11 : 14)
+    : c === 45 || c === 43 ? (a.k === 0 ? 1 : a.k === 9 ? 10 : 14)
+    : c === 46 ? (a.k <= 1 ? 8 : a.k <= 3 ? 6 : 14)
+    : (c === 88 || c === 120) && a.k === 2 ? 4
+    : (c === 69 || c === 101) && (a.k === 2 || a.k === 3 || a.k === 6 || a.k === 7) ? 9 : 14) as Int,
+  n: (a.k <= 3 && c >= 48 && c <= 57 && a.n < 1000000000000000 ? a.n * 10 + (c - 48) : a.n) as Int,
+  neg: a.neg || (a.k === 0 && c === 45)
+}), {k:0 as Int,n:0 as Int,neg:false});
+const integer = scan.k === 2 || scan.k === 3 || scan.k === 6 || scan.k === 12;
+const hex = scan.k === 5 || scan.k === 15;
+const floating = scan.k === 7 || scan.k === 11 || scan.k === 13;
+const large = integer && scan.n >= 1000000000000000;
+const decimal = floating ? Array.from(text).reduce<string>((a,ch) =>
+  ch.codePointAt(0)! >= 43 && ch.codePointAt(0)! <= 101 ? a + ch : a, "") : "";
+const n = hex ? Array.from(text).reduce<Int>((a,ch) =>
+  (ch.codePointAt(0)! < 48 || ch.codePointAt(0)! >= 120 || ch.codePointAt(0)! === 88 ? a
+    : a * 16 + (ch.codePointAt(0)! >= 97 ? ch.codePointAt(0)! - 87 : ch.codePointAt(0)! >= 65 ? ch.codePointAt(0)! - 55 : ch.codePointAt(0)! - 48)) as Int, 0 as Int)
+  : large ? this.magnitude(self) : scan.n;

@@ -1,15 +1,24 @@
 // input:./micro.text@1.0.0.js
 var Pure$Direct = class {
+  static magnitude(self) {
+    const text = self;
+    const raw = Array.from(text).reduce((a, ch) => a < 0 ? a : ch.codePointAt(0) === 46 ? -a - 1 : ch.codePointAt(0) < 48 || ch.codePointAt(0) >= 120 ? a : a * 10 + (ch.codePointAt(0) - 48), 0);
+    return raw < 0 ? -raw - 1 : raw;
+  }
   static parseNumber(self) {
     const text = self;
-    const integer = /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
-    const hex = /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
-    const floating = !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
-    const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
-    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
-    const n = parsed < 0 ? -parsed - 1 : parsed;
-    return { integer: integer || hex ? /^\s*-/.test(text) ? -n : n : null, decimal };
+    const scan = Array.from(text).map((ch) => ch.codePointAt(0)).reduce((a, c) => ({
+      k: a.k === 3 && c >= 48 && c <= 57 ? 3 : c >= 9 && c <= 13 || c === 32 || c === 160 || c === 5760 || c >= 8192 && c <= 8202 || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288 || c === 65279 ? a.k === 0 ? 0 : a.k === 2 || a.k === 3 || a.k === 6 || a.k === 12 ? 12 : a.k === 7 || a.k === 11 || a.k === 13 ? 13 : a.k === 5 || a.k === 15 ? 15 : 14 : a.k === 4 || a.k === 5 ? c >= 48 && c <= 57 || c >= 65 && c <= 70 || c >= 97 && c <= 102 ? 5 : 14 : c >= 48 && c <= 57 ? a.k === 0 && c === 48 ? 2 : a.k <= 3 ? 3 : a.k === 6 && c === 48 ? 6 : a.k <= 8 ? 7 : a.k <= 11 ? 11 : 14 : c === 45 || c === 43 ? a.k === 0 ? 1 : a.k === 9 ? 10 : 14 : c === 46 ? a.k <= 1 ? 8 : a.k <= 3 ? 6 : 14 : (c === 88 || c === 120) && a.k === 2 ? 4 : (c === 69 || c === 101) && (a.k === 2 || a.k === 3 || a.k === 6 || a.k === 7) ? 9 : 14,
+      n: a.k <= 3 && c >= 48 && c <= 57 && a.n < 1e15 ? a.n * 10 + (c - 48) : a.n,
+      neg: a.neg || a.k === 0 && c === 45
+    }), { k: 0, n: 0, neg: false });
+    const integer = scan.k === 2 || scan.k === 3 || scan.k === 6 || scan.k === 12;
+    const hex = scan.k === 5 || scan.k === 15;
+    const floating = scan.k === 7 || scan.k === 11 || scan.k === 13;
+    const large = integer && scan.n >= 1e15;
+    const decimal = floating ? Array.from(text).reduce((a, ch) => ch.codePointAt(0) >= 43 && ch.codePointAt(0) <= 101 ? a + ch : a, "") : "";
+    const n = hex ? Array.from(text).reduce((a, ch) => ch.codePointAt(0) < 48 || ch.codePointAt(0) >= 120 || ch.codePointAt(0) === 88 ? a : a * 16 + (ch.codePointAt(0) >= 97 ? ch.codePointAt(0) - 87 : ch.codePointAt(0) >= 65 ? ch.codePointAt(0) - 55 : ch.codePointAt(0) - 48), 0) : large ? this.magnitude__impl(self) : scan.n;
+    return { integer: integer || hex ? scan.neg ? -n : n : null, decimal };
   }
   static parseBoolean(self) {
     const text = self;
@@ -17,6 +26,11 @@ var Pure$Direct = class {
   }
   static decoder(self) {
     return self === "application/json" || /\+json$/.test(self) ? "json" : /^text\//.test(self) ? "text" : "bytes";
+  }
+  static magnitude__impl(self) {
+    const text = self;
+    const raw = Array.from(text).reduce((a, ch) => a < 0 ? a : ch.codePointAt(0) === 46 ? -a - 1 : ch.codePointAt(0) < 48 || ch.codePointAt(0) >= 120 ? a : a * 10 + (ch.codePointAt(0) - 48), 0);
+    return raw < 0 ? -raw - 1 : raw;
   }
 };
 
@@ -97,21 +111,30 @@ var Wire = {
 
 // input:./micro.input@1.0.0.js
 var Pure$Direct2 = class {
+  static magnitude(self) {
+    const text = Wire.asString(self.value) ?? "";
+    const raw = Array.from(text).reduce((a, ch) => a < 0 ? a : ch.codePointAt(0) === 46 ? -a - 1 : ch.codePointAt(0) < 48 || ch.codePointAt(0) >= 120 ? a : a * 10 + (ch.codePointAt(0) - 48), 0);
+    return raw < 0 ? -raw - 1 : raw;
+  }
   static scalar(self) {
     const kind = self.kind;
     const value = self.value;
     const type = Wire.typeOf(value);
     const text = Wire.asString(value) ?? "";
     const numeric = kind === "integer" || kind === "number";
-    const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
-    const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
-    const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
-    const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
-    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
-    const n = parsed < 0 ? -parsed - 1 : parsed;
+    const scan = Array.from(numeric ? text : "").map((ch) => ch.codePointAt(0)).reduce((a, c) => ({
+      k: a.k === 3 && c >= 48 && c <= 57 ? 3 : c >= 9 && c <= 13 || c === 32 || c === 160 || c === 5760 || c >= 8192 && c <= 8202 || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288 || c === 65279 ? a.k === 0 ? 0 : a.k === 2 || a.k === 3 || a.k === 6 || a.k === 12 ? 12 : a.k === 7 || a.k === 11 || a.k === 13 ? 13 : a.k === 5 || a.k === 15 ? 15 : 14 : a.k === 4 || a.k === 5 ? c >= 48 && c <= 57 || c >= 65 && c <= 70 || c >= 97 && c <= 102 ? 5 : 14 : c >= 48 && c <= 57 ? a.k === 0 && c === 48 ? 2 : a.k <= 3 ? 3 : a.k === 6 && c === 48 ? 6 : a.k <= 8 ? 7 : a.k <= 11 ? 11 : 14 : c === 45 || c === 43 ? a.k === 0 ? 1 : a.k === 9 ? 10 : 14 : c === 46 ? a.k <= 1 ? 8 : a.k <= 3 ? 6 : 14 : (c === 88 || c === 120) && a.k === 2 ? 4 : (c === 69 || c === 101) && (a.k === 2 || a.k === 3 || a.k === 6 || a.k === 7) ? 9 : 14,
+      n: a.k <= 3 && c >= 48 && c <= 57 && a.n < 1e15 ? a.n * 10 + (c - 48) : a.n,
+      neg: a.neg || a.k === 0 && c === 45
+    }), { k: 0, n: 0, neg: false });
+    const integer = scan.k === 2 || scan.k === 3 || scan.k === 6 || scan.k === 12;
+    const hex = scan.k === 5 || scan.k === 15;
+    const floating = scan.k === 7 || scan.k === 11 || scan.k === 13;
+    const large = integer && scan.n >= 1e15;
+    const decimal = floating ? Array.from(text).reduce((a, ch) => ch.codePointAt(0) >= 43 && ch.codePointAt(0) <= 101 ? a + ch : a, "") : "";
+    const n = hex ? Array.from(text).reduce((a, ch) => ch.codePointAt(0) < 48 || ch.codePointAt(0) >= 120 || ch.codePointAt(0) === 88 ? a : a * 16 + (ch.codePointAt(0) >= 97 ? ch.codePointAt(0) - 87 : ch.codePointAt(0) >= 65 ? ch.codePointAt(0) - 55 : ch.codePointAt(0) - 48), 0) : large ? this.magnitude__impl(self) : scan.n;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
-    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(/^\s*-/.test(text) ? -n : n) : value;
+    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(scan.neg ? -n : n) : value;
     const whole = Wire.asInt(value);
     const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false") : whole != null ? Wire.of((whole ?? 0).toString()) : value;
     return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal };
@@ -130,21 +153,30 @@ var Pure$Direct2 = class {
       defaultValue: Wire.of(null)
     })) };
   }
+  static magnitude__impl(self) {
+    const text = Wire.asString(self.value) ?? "";
+    const raw = Array.from(text).reduce((a, ch) => a < 0 ? a : ch.codePointAt(0) === 46 ? -a - 1 : ch.codePointAt(0) < 48 || ch.codePointAt(0) >= 120 ? a : a * 10 + (ch.codePointAt(0) - 48), 0);
+    return raw < 0 ? -raw - 1 : raw;
+  }
   static scalar__impl(self) {
     const kind = self.kind;
     const value = self.value;
     const type = Wire.typeOf(value);
     const text = Wire.asString(value) ?? "";
     const numeric = kind === "integer" || kind === "number";
-    const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
-    const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
-    const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
-    const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
-    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
-    const n = parsed < 0 ? -parsed - 1 : parsed;
+    const scan = Array.from(numeric ? text : "").map((ch) => ch.codePointAt(0)).reduce((a, c) => ({
+      k: a.k === 3 && c >= 48 && c <= 57 ? 3 : c >= 9 && c <= 13 || c === 32 || c === 160 || c === 5760 || c >= 8192 && c <= 8202 || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288 || c === 65279 ? a.k === 0 ? 0 : a.k === 2 || a.k === 3 || a.k === 6 || a.k === 12 ? 12 : a.k === 7 || a.k === 11 || a.k === 13 ? 13 : a.k === 5 || a.k === 15 ? 15 : 14 : a.k === 4 || a.k === 5 ? c >= 48 && c <= 57 || c >= 65 && c <= 70 || c >= 97 && c <= 102 ? 5 : 14 : c >= 48 && c <= 57 ? a.k === 0 && c === 48 ? 2 : a.k <= 3 ? 3 : a.k === 6 && c === 48 ? 6 : a.k <= 8 ? 7 : a.k <= 11 ? 11 : 14 : c === 45 || c === 43 ? a.k === 0 ? 1 : a.k === 9 ? 10 : 14 : c === 46 ? a.k <= 1 ? 8 : a.k <= 3 ? 6 : 14 : (c === 88 || c === 120) && a.k === 2 ? 4 : (c === 69 || c === 101) && (a.k === 2 || a.k === 3 || a.k === 6 || a.k === 7) ? 9 : 14,
+      n: a.k <= 3 && c >= 48 && c <= 57 && a.n < 1e15 ? a.n * 10 + (c - 48) : a.n,
+      neg: a.neg || a.k === 0 && c === 45
+    }), { k: 0, n: 0, neg: false });
+    const integer = scan.k === 2 || scan.k === 3 || scan.k === 6 || scan.k === 12;
+    const hex = scan.k === 5 || scan.k === 15;
+    const floating = scan.k === 7 || scan.k === 11 || scan.k === 13;
+    const large = integer && scan.n >= 1e15;
+    const decimal = floating ? Array.from(text).reduce((a, ch) => ch.codePointAt(0) >= 43 && ch.codePointAt(0) <= 101 ? a + ch : a, "") : "";
+    const n = hex ? Array.from(text).reduce((a, ch) => ch.codePointAt(0) < 48 || ch.codePointAt(0) >= 120 || ch.codePointAt(0) === 88 ? a : a * 16 + (ch.codePointAt(0) >= 97 ? ch.codePointAt(0) - 87 : ch.codePointAt(0) >= 65 ? ch.codePointAt(0) - 55 : ch.codePointAt(0) - 48), 0) : large ? this.magnitude__impl(self) : scan.n;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
-    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(/^\s*-/.test(text) ? -n : n) : value;
+    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(scan.neg ? -n : n) : value;
     const whole = Wire.asInt(value);
     const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false") : whole != null ? Wire.of((whole ?? 0).toString()) : value;
     return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal };

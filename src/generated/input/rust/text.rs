@@ -110,6 +110,15 @@ fn de_missing_field(model: &str, field: &str, expected: &str) -> BehaviorError {
 #[derive(Clone, Default)]
 #[allow(dead_code)]
 pub struct T0 {
+    pub k: i64, // "k"
+    pub n: i64, // "n"
+    pub neg: bool, // "neg"
+}
+
+#[rustfmt::skip]
+#[derive(Clone, Default)]
+#[allow(dead_code)]
+pub struct T1 {
     pub decimal: String, // "decimal"
     pub integer: Option<i64>, // "integer"
 }
@@ -277,48 +286,17 @@ fn bc_expr_str_ge(a: &str, b: &str) -> bool {
 }
 
 // native-expr library operators (expression-ir.md §3.1; runtime-free, local to this module).
+fn bc_expr_code_point(s: &str) -> Result<i64, BehaviorError> {
+    s.chars()
+        .next()
+        .map(|c| c as i64)
+        .ok_or_else(|| BehaviorError::new("TYPE_MISMATCH", "codePoint: non-empty string expected"))
+}
+fn bc_expr_chars(s: &str) -> Vec<String> {
+    s.chars().map(|c| c.to_string()).collect()
+}
 #[rustfmt::skip]
 fn bc_re_0(s: &str) -> Result<bool, BehaviorError> {
-    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*[+\\-]?[0-9]+(?:\\.0*)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
-        Ok(re) => Ok(re.is_match(s)),
-        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
-    }
-}
-#[rustfmt::skip]
-fn bc_re_1(s: &str) -> Result<bool, BehaviorError> {
-    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
-        Ok(re) => Ok(re.is_match(s)),
-        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
-    }
-}
-#[rustfmt::skip]
-fn bc_re_2(s: &str) -> Result<bool, BehaviorError> {
-    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]").map_err(|e| e.to_string())) {
-        Ok(re) => Ok(re.is_match(s)),
-        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
-    }
-}
-#[rustfmt::skip]
-fn bc_re_3(s: &str) -> Result<bool, BehaviorError> {
-    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*0[Xx][0-9A-Fa-f]+[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
-        Ok(re) => Ok(re.is_match(s)),
-        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
-    }
-}
-#[rustfmt::skip]
-fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
-    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-").map_err(|e| e.to_string())) {
-        Ok(re) => Ok(re.is_match(s)),
-        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
-    }
-}
-#[rustfmt::skip]
-fn bc_re_5(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
     match RE.get_or_init(|| regex::Regex::new("\\+json$").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
@@ -326,7 +304,7 @@ fn bc_re_5(s: &str) -> Result<bool, BehaviorError> {
     }
 }
 #[rustfmt::skip]
-fn bc_re_6(s: &str) -> Result<bool, BehaviorError> {
+fn bc_re_1(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
     match RE.get_or_init(|| regex::Regex::new("^text/").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
@@ -335,6 +313,42 @@ fn bc_re_6(s: &str) -> Result<bool, BehaviorError> {
 }
 
 // Combined read runners (STRUCT-returning — the fully de-plumbed CONCRETE path).
+#[rustfmt::skip]
+// magnitude — the STRUCT-RETURNING combined read (bc#77/#87/#94): the fully
+// de-plumbed CONCRETE path. At each covered node's execution point it calls the op-agnostic leaf
+// TRANSPORT symbol DIRECTLY (the node's port fields spread — no per-node handler indirection) and
+// de-boxes the returned wire INLINE (match wire.as_*() { … } fully unrolled — no decode helper) into
+// the node's outType struct cell — no boxed handler result, no generic enum crossing, no dispatch on a dynamic value on the covered plane. Node
+// results are typed struct cells; a relation child reads the parent's REAL struct result via
+// direct field access (child-present decision from the real parent value — relation /
+// connection converge). A real-concurrency stage (bc#87) is static parallel orchestration —
+// scoped worker threads (bounded by the static plan.concurrency) call the transport; preflight +
+// interpret are committed in ascending index order so the value / op multiset / failure
+// precedence byte-match run_behavior. The output is a typed struct/value assembled by struct
+// literal + field access — the consumer keeps it native.
+#[allow(clippy::nonminimal_bool)]
+pub fn magnitude(
+    self_: String,
+) -> Result<i64, BehaviorError> {
+    let cell_n0: RefCell<i64> = RefCell::new(Default::default());
+    let produced_n0 = std::cell::Cell::new(false);
+    let _ = &produced_n0;
+    // ── expr 'n0' — pure Expression (no handler) ──
+    let mut ex_0: i64 = 0i64;
+    let mut ex_1 = String::new();
+    for ex_15 in self_.as_str().chars() {
+        ex_1.clear();
+        ex_1.push(ex_15);
+        let ex_14: i64 = if ex_0 < 0i64 { ex_0 } else { let ex_2 = bc_expr_code_point(ex_1.as_str())?; if ex_2 == 46i64 { let ex_3 = bc_expr_neg_i64(ex_0)?; bc_expr_sub_i64(ex_3, 1i64)? } else { let ex_5 = bc_expr_code_point(ex_1.as_str())?; let ex_7: bool = if ex_5 < 48i64 { true } else { let ex_6 = bc_expr_code_point(ex_1.as_str())?; ex_6 >= 120i64 }; if ex_7 { ex_0 } else { let ex_8 = bc_expr_mul_i64(ex_0, 10i64)?; let ex_9 = bc_expr_code_point(ex_1.as_str())?; let ex_10 = bc_expr_sub_i64(ex_9, 48i64)?; bc_expr_add_i64(ex_8, ex_10)? } } };
+        ex_0 = ex_14;
+    }
+    *cell_n0.borrow_mut() = ex_0;
+    produced_n0.set(true);
+    let ex_18: i64 = if *cell_n0.borrow() < 0i64 { let ex_16 = bc_expr_neg_i64(*cell_n0.borrow())?; bc_expr_sub_i64(ex_16, 1i64)? } else { *cell_n0.borrow() };
+    let __out = ex_18;
+    Ok(__out)
+}
+
 #[rustfmt::skip]
 // parseNumber — the STRUCT-RETURNING combined read (bc#77/#87/#94): the fully
 // de-plumbed CONCRETE path. At each covered node's execution point it calls the op-agnostic leaf
@@ -351,38 +365,59 @@ fn bc_re_6(s: &str) -> Result<bool, BehaviorError> {
 #[allow(clippy::nonminimal_bool)]
 pub fn parseNumber(
     self_: String,
-) -> Result<T0, BehaviorError> {
-    let ex_0 = bc_re_0(self_.as_str())?;
-    let ex_1: bool = ex_0;
-    let mut ex_4: String = "".to_string();
-    let ex_3: bool = if !ex_1 { bc_re_1(self_.as_str())? } else { false };
-    if ex_3 {
-        let mut ex_5 = String::new();
-        for ex_7 in self_.as_str().chars() {
-            ex_5.clear();
-            ex_5.push(ex_7);
-            let ex_6 = bc_re_2(ex_5.as_str())?;
-            if !ex_6 {
-                ex_4 += ex_5.as_str();
-            }
+) -> Result<T1, BehaviorError> {
+    let cell_n0: RefCell<Vec<i64>> = RefCell::new(Default::default());
+    let produced_n0 = std::cell::Cell::new(false);
+    let _ = &produced_n0;
+    let cell_n1: RefCell<T0> = RefCell::new(Default::default());
+    let produced_n1 = std::cell::Cell::new(false);
+    let _ = &produced_n1;
+    let cell_n2: RefCell<String> = RefCell::new(Default::default());
+    let produced_n2 = std::cell::Cell::new(false);
+    let _ = &produced_n2;
+    let cell_n3: RefCell<i64> = RefCell::new(Default::default());
+    let produced_n3 = std::cell::Cell::new(false);
+    let _ = &produced_n3;
+    // ── map 'n0' (pure expression, per-element, into:null) ──
+    {
+        let ov_n0 = bc_expr_chars(self_.as_str());
+        let over_n0 = &ov_n0;
+        for oel_n0 in over_n0.iter() {
+            let ex_19 = bc_expr_code_point(oel_n0.as_str())?;
+            cell_n0.borrow_mut().push(ex_19);
         }
     }
-    let ex_8: String = ex_4;
-    let ex_9 = bc_re_3(self_.as_str())?;
-    let ex_10: bool = ex_9;
-    let mut ex_11: i64 = 0i64;
-    if ex_1 || ex_10 {
-        for ex_25 in self_.as_str().chars() {
-            let ex_12 = i64::from(u32::from(ex_25));
-            let ex_24: i64 = if ex_11 < 0i64 { ex_11 } else if ex_12 == 46i64 { let ex_13 = bc_expr_neg_i64(ex_11)?; bc_expr_sub_i64(ex_13, 1i64)? } else if ((ex_12 < 48i64) || (ex_12 >= 120i64)) || (ex_12 == 88i64) { ex_11 } else { let ex_15 = bc_expr_mul_i64(ex_11, if ex_10 { 16i64 } else { 10i64 })?; let ex_20: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; bc_expr_add_i64(ex_15, ex_20)? };
-            ex_11 = ex_24;
+    produced_n0.set(true);
+    // ── expr 'n1' (parent:n0) — pure Expression (no handler) ──
+    if produced_n0.get() {
+        let mut ex_20: T0 = T0 { k: 0i64, n: 0i64, neg: false };
+        for ex_21 in cell_n0.borrow().iter() {
+            let ex_25: i64 = if (((ex_20.k <= 3i64) && (*ex_21 >= 48i64)) && (*ex_21 <= 57i64)) && (ex_20.n < 1000000000000000i64) { let ex_22 = bc_expr_mul_i64(ex_20.n, 10i64)?; let ex_23 = bc_expr_sub_i64(*ex_21, 48i64)?; bc_expr_add_i64(ex_22, ex_23)? } else { ex_20.n };
+            ex_20 = T0 { k: (if ((ex_20.k == 3i64) && (*ex_21 >= 48i64)) && (*ex_21 <= 57i64) { 3i64 } else if (((((((((((*ex_21 >= 9i64) && (*ex_21 <= 13i64)) || (*ex_21 == 32i64)) || (*ex_21 == 160i64)) || (*ex_21 == 5760i64)) || ((*ex_21 >= 8192i64) && (*ex_21 <= 8202i64))) || (*ex_21 == 8232i64)) || (*ex_21 == 8233i64)) || (*ex_21 == 8239i64)) || (*ex_21 == 8287i64)) || (*ex_21 == 12288i64)) || (*ex_21 == 65279i64) { if ex_20.k == 0i64 { 0i64 } else if (((ex_20.k == 2i64) || (ex_20.k == 3i64)) || (ex_20.k == 6i64)) || (ex_20.k == 12i64) { 12i64 } else if ((ex_20.k == 7i64) || (ex_20.k == 11i64)) || (ex_20.k == 13i64) { 13i64 } else if (ex_20.k == 5i64) || (ex_20.k == 15i64) { 15i64 } else { 14i64 } } else if (ex_20.k == 4i64) || (ex_20.k == 5i64) { if (((*ex_21 >= 48i64) && (*ex_21 <= 57i64)) || ((*ex_21 >= 65i64) && (*ex_21 <= 70i64))) || ((*ex_21 >= 97i64) && (*ex_21 <= 102i64)) { 5i64 } else { 14i64 } } else if (*ex_21 >= 48i64) && (*ex_21 <= 57i64) { if (ex_20.k == 0i64) && (*ex_21 == 48i64) { 2i64 } else if ex_20.k <= 3i64 { 3i64 } else if (ex_20.k == 6i64) && (*ex_21 == 48i64) { 6i64 } else if ex_20.k <= 8i64 { 7i64 } else if ex_20.k <= 11i64 { 11i64 } else { 14i64 } } else if (*ex_21 == 45i64) || (*ex_21 == 43i64) { if ex_20.k == 0i64 { 1i64 } else if ex_20.k == 9i64 { 10i64 } else { 14i64 } } else if *ex_21 == 46i64 { if ex_20.k <= 1i64 { 8i64 } else if ex_20.k <= 3i64 { 6i64 } else { 14i64 } } else if ((*ex_21 == 88i64) || (*ex_21 == 120i64)) && (ex_20.k == 2i64) { 4i64 } else if ((*ex_21 == 69i64) || (*ex_21 == 101i64)) && ((((ex_20.k == 2i64) || (ex_20.k == 3i64)) || (ex_20.k == 6i64)) || (ex_20.k == 7i64)) { 9i64 } else { 14i64 }), n: ex_25, neg: (ex_20.neg || ((ex_20.k == 0i64) && (*ex_21 == 45i64))) };
         }
+        *cell_n1.borrow_mut() = ex_20;
+        produced_n1.set(true);
     }
-    let ex_26: i64 = ex_11;
-    let ex_29: i64 = if ex_26 < 0i64 { let ex_27 = bc_expr_neg_i64(ex_26)?; bc_expr_sub_i64(ex_27, 1i64)? } else { ex_26 };
-    let ex_30: i64 = ex_29;
-    let ex_34: Option<i64> = if ex_1 || ex_10 { let ex_31 = bc_re_4(self_.as_str())?; if ex_31 { let ex_32 = bc_expr_neg_i64(ex_30)?; Some(ex_32) } else { Some(ex_30) } } else { Option::<i64>::None };
-    let __out = T0 { decimal: ex_8.clone(), integer: ex_34 };
+    // ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
+    // orchestration (scoped threads, bound=16); preflight+commit in ascending index order.
+    // ── expr 'n2' (parent:n1) — pure Expression (no handler) ──
+    if produced_n1.get() {
+        let ex_32: String = if ((cell_n1.borrow().k == 7i64) || (cell_n1.borrow().k == 11i64)) || (cell_n1.borrow().k == 13i64) { let mut ex_26: String = "".to_string(); let mut ex_27 = String::new(); for ex_31 in self_.as_str().chars() {     ex_27.clear();     ex_27.push(ex_31);     let ex_28 = bc_expr_code_point(ex_27.as_str())?;     let ex_30: bool = if ex_28 >= 43i64 { let ex_29 = bc_expr_code_point(ex_27.as_str())?; ex_29 <= 101i64 } else { false };     if ex_30 {         ex_26 += ex_27.as_str();     } } ex_26 } else { "".to_string() };
+        *cell_n2.borrow_mut() = ex_32;
+        produced_n2.set(true);
+    }
+    // ── expr 'n3' (parent:n1) — pure Expression (no handler) ──
+    if produced_n1.get() {
+        let ex_33: bool = (((cell_n1.borrow().k == 2i64) || (cell_n1.borrow().k == 3i64)) || (cell_n1.borrow().k == 6i64)) || (cell_n1.borrow().k == 12i64);
+        let ex_34: bool = (cell_n1.borrow().k == 5i64) || (cell_n1.borrow().k == 15i64);
+        let ex_77: i64 = if ex_34 { let mut ex_35: i64 = 0i64; let mut ex_36 = String::new(); for ex_55 in self_.as_str().chars() {     ex_36.clear();     ex_36.push(ex_55);     let ex_37 = bc_expr_code_point(ex_36.as_str())?;     let ex_39: bool = if ex_37 < 48i64 { true } else { let ex_38 = bc_expr_code_point(ex_36.as_str())?; ex_38 >= 120i64 };     let ex_41: bool = if ex_39 { true } else { let ex_40 = bc_expr_code_point(ex_36.as_str())?; ex_40 == 88i64 };     let ex_54: i64 = if ex_41 { ex_35 } else { let ex_42 = bc_expr_mul_i64(ex_35, 16i64)?; let ex_43 = bc_expr_code_point(ex_36.as_str())?; let ex_52: i64 = if ex_43 >= 97i64 { let ex_44 = bc_expr_code_point(ex_36.as_str())?; bc_expr_sub_i64(ex_44, 87i64)? } else { let ex_46 = bc_expr_code_point(ex_36.as_str())?; if ex_46 >= 65i64 { let ex_47 = bc_expr_code_point(ex_36.as_str())?; bc_expr_sub_i64(ex_47, 55i64)? } else { let ex_49 = bc_expr_code_point(ex_36.as_str())?; bc_expr_sub_i64(ex_49, 48i64)? } }; bc_expr_add_i64(ex_42, ex_52)? };     ex_35 = ex_54; } ex_35 } else if ex_33 && (cell_n1.borrow().n >= 1000000000000000i64) { let mut ex_56: i64 = 0i64; let mut ex_57 = String::new(); for ex_71 in self_.as_str().chars() {     ex_57.clear();     ex_57.push(ex_71);     let ex_70: i64 = if ex_56 < 0i64 { ex_56 } else { let ex_58 = bc_expr_code_point(ex_57.as_str())?; if ex_58 == 46i64 { let ex_59 = bc_expr_neg_i64(ex_56)?; bc_expr_sub_i64(ex_59, 1i64)? } else { let ex_61 = bc_expr_code_point(ex_57.as_str())?; let ex_63: bool = if ex_61 < 48i64 { true } else { let ex_62 = bc_expr_code_point(ex_57.as_str())?; ex_62 >= 120i64 }; if ex_63 { ex_56 } else { let ex_64 = bc_expr_mul_i64(ex_56, 10i64)?; let ex_65 = bc_expr_code_point(ex_57.as_str())?; let ex_66 = bc_expr_sub_i64(ex_65, 48i64)?; bc_expr_add_i64(ex_64, ex_66)? } } };     ex_56 = ex_70; } let ex_72: i64 = ex_56; if ex_72 < 0i64 { let ex_73 = bc_expr_neg_i64(ex_72)?; bc_expr_sub_i64(ex_73, 1i64)? } else { ex_72 } } else { cell_n1.borrow().n };
+        *cell_n3.borrow_mut() = ex_77;
+        produced_n3.set(true);
+    }
+    let ex_78: bool = (((cell_n1.borrow().k == 2i64) || (cell_n1.borrow().k == 3i64)) || (cell_n1.borrow().k == 6i64)) || (cell_n1.borrow().k == 12i64);
+    let ex_79: bool = (cell_n1.borrow().k == 5i64) || (cell_n1.borrow().k == 15i64);
+    let ex_82: Option<i64> = if ex_78 || ex_79 { if cell_n1.borrow().neg { let ex_80 = bc_expr_neg_i64(*cell_n3.borrow())?; Some(ex_80) } else { Some(*cell_n3.borrow()) } } else { Option::<i64>::None };
+    let __out = T1 { decimal: cell_n2.take(), integer: ex_82 };
     Ok(__out)
 }
 
@@ -423,9 +458,9 @@ pub fn parseBoolean(
 pub fn decoder(
     self_: String,
 ) -> Result<String, BehaviorError> {
-    let ex_36: bool = if self_.as_str() == "application/json" { true } else { bc_re_5(self_.as_str())? };
-    let ex_38: String = if ex_36 { "json".to_string() } else { let ex_37 = bc_re_6(self_.as_str())?; if ex_37 { "text".to_string() } else { "bytes".to_string() } };
-    let __out = ex_38;
+    let ex_84: bool = if self_.as_str() == "application/json" { true } else { bc_re_0(self_.as_str())? };
+    let ex_86: String = if ex_84 { "json".to_string() } else { let ex_85 = bc_re_1(self_.as_str())?; if ex_85 { "text".to_string() } else { "bytes".to_string() } };
+    let __out = ex_86;
     Ok(__out)
 }
 
@@ -483,10 +518,24 @@ fn bc_js_number(f: f64) -> String {
 }
 
 #[rustfmt::skip]
+// magnitude_wire — magnitude over the wire values of its arguments (--wire-entry): scope holds each
+// argument under its name. Each is de-boxed against its declared type (MISSING_PROP / TYPE_MISMATCH as a result
+// de-box; an int position takes only an integer within ±(2^53-1)), then magnitude runs.
+pub fn magnitude_wire(mut scope: WireRow) -> Result<i64, BehaviorError> {
+    let arg0: String = match probe_string_at(scope.take("self")) {
+        Probe::Got(v) => v.into_owned(),
+        Probe::Wrong { actual_wire_type, raw_value }
+        | Probe::Null { actual_wire_type, raw_value } => return Err(de_type_mismatch("magnitude", "self", "string", actual_wire_type, raw_value)),
+        Probe::Absent => return Err(de_missing_field("magnitude", "self", "string")),
+    };
+    magnitude(arg0)
+}
+
+#[rustfmt::skip]
 // parseNumber_wire — parseNumber over the wire values of its arguments (--wire-entry): scope holds each
 // argument under its name. Each is de-boxed against its declared type (MISSING_PROP / TYPE_MISMATCH as a result
 // de-box; an int position takes only an integer within ±(2^53-1)), then parseNumber runs.
-pub fn parseNumber_wire(mut scope: WireRow) -> Result<T0, BehaviorError> {
+pub fn parseNumber_wire(mut scope: WireRow) -> Result<T1, BehaviorError> {
     let arg0: String = match probe_string_at(scope.take("self")) {
         Probe::Got(v) => v.into_owned(),
         Probe::Wrong { actual_wire_type, raw_value }
@@ -529,4 +578,4 @@ pub fn decoder_wire(mut scope: WireRow) -> Result<String, BehaviorError> {
 // 1:1 entry <method>(<positional params>) -> Result<T, BehaviorError>: a STRUCT return (the consumer calls
 // it with the authored args + supplies the op-agnostic leaf transport symbols the entry calls).
 // See INTEGRATION.md §6.
-pub const COMPONENT_NAMES_NATIVE_RAW: [&str; 3] = ["parseNumber", "parseBoolean", "decoder"];
+pub const COMPONENT_NAMES_NATIVE_RAW: [&str; 4] = ["magnitude", "parseNumber", "parseBoolean", "decoder"];

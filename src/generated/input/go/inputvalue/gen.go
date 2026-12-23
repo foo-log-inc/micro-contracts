@@ -11,10 +11,8 @@ import (
 	"errors"
 	"input/ssotcheck"
 	"math"
-	"regexp"
 	"strconv"
 	"strings"
-	"sync"
 	"unicode/utf8"
 )
 
@@ -93,11 +91,6 @@ func deMissingField(model, field, expected string) *BehaviorError {
 }
 
 // Typed struct declarations (outType-derived; hash-dedup — shared type plan).
-type T0 struct {
-	Decimal string              // "decimal"
-	Value   ssotcheck.WireValue // "value"
-}
-
 type InputValue struct {
 	DefaultValue ssotcheck.WireValue            // "defaultValue"
 	HasDefault   bool                           // "hasDefault"
@@ -108,9 +101,20 @@ type InputValue struct {
 	Rest         map[string]ssotcheck.WireValue // "*"
 }
 
+type T1 struct {
+	K   int64 // "k"
+	N   int64 // "n"
+	Neg bool  // "neg"
+}
+
 type T2 struct {
+	Decimal string              // "decimal"
+	Value   ssotcheck.WireValue // "value"
+}
+
+type T3 struct {
 	Array bool // "array"
-	Items []T0 // "items"
+	Items []T2 // "items"
 }
 
 type VerdictItem struct {
@@ -244,80 +248,6 @@ func bcExpr_strGt(a, b string) bool { return bcExpr_cmpCP(a, b) > 0 }
 func bcExpr_strGe(a, b string) bool { return bcExpr_cmpCP(a, b) >= 0 }
 
 // native-expr library operators (expression-ir.md §3.1; runtime-free, local to this module).
-// reTest pattern 0 — compiled once on first use (expression-ir.md §2.4); an engine rejection is REGEX_LIMIT.
-var bcReOnce_0 sync.Once
-var bcRe_0 *regexp.Regexp
-var bcReErr_0 error
-
-func bcReTest_0(s string) (bool, *BehaviorError) {
-	bcReOnce_0.Do(func() {
-		bcRe_0, bcReErr_0 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*[+\\-]?[0-9]+(?:\\.0*)?[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
-	})
-	if bcReErr_0 != nil {
-		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_0.Error()}
-	}
-	return bcRe_0.MatchString(s), nil
-}
-
-// reTest pattern 1 — compiled once on first use (expression-ir.md §2.4); an engine rejection is REGEX_LIMIT.
-var bcReOnce_1 sync.Once
-var bcRe_1 *regexp.Regexp
-var bcReErr_1 error
-
-func bcReTest_1(s string) (bool, *BehaviorError) {
-	bcReOnce_1.Do(func() {
-		bcRe_1, bcReErr_1 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
-	})
-	if bcReErr_1 != nil {
-		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_1.Error()}
-	}
-	return bcRe_1.MatchString(s), nil
-}
-
-// reTest pattern 2 — compiled once on first use (expression-ir.md §2.4); an engine rejection is REGEX_LIMIT.
-var bcReOnce_2 sync.Once
-var bcRe_2 *regexp.Regexp
-var bcReErr_2 error
-
-func bcReTest_2(s string) (bool, *BehaviorError) {
-	bcReOnce_2.Do(func() {
-		bcRe_2, bcReErr_2 = regexp.Compile("[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]")
-	})
-	if bcReErr_2 != nil {
-		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_2.Error()}
-	}
-	return bcRe_2.MatchString(s), nil
-}
-
-// reTest pattern 3 — compiled once on first use (expression-ir.md §2.4); an engine rejection is REGEX_LIMIT.
-var bcReOnce_3 sync.Once
-var bcRe_3 *regexp.Regexp
-var bcReErr_3 error
-
-func bcReTest_3(s string) (bool, *BehaviorError) {
-	bcReOnce_3.Do(func() {
-		bcRe_3, bcReErr_3 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*0[Xx][0-9A-Fa-f]+[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*$")
-	})
-	if bcReErr_3 != nil {
-		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_3.Error()}
-	}
-	return bcRe_3.MatchString(s), nil
-}
-
-// reTest pattern 4 — compiled once on first use (expression-ir.md §2.4); an engine rejection is REGEX_LIMIT.
-var bcReOnce_4 sync.Once
-var bcRe_4 *regexp.Regexp
-var bcReErr_4 error
-
-func bcReTest_4(s string) (bool, *BehaviorError) {
-	bcReOnce_4.Do(func() {
-		bcRe_4, bcReErr_4 = regexp.Compile("^[\u0009-\u000d \u00a0\u1680\u2000-\u200a\u2028-\u2029\u202f\u205f\u3000\ufeff]*-")
-	})
-	if bcReErr_4 != nil {
-		return false, &BehaviorError{Code: "REGEX_LIMIT", Message: "reTest: pattern rejected by the regexp engine: " + bcReErr_4.Error()}
-	}
-	return bcRe_4.MatchString(s), nil
-}
 func bcExpr_codePoint(s string) (int64, *BehaviorError) {
 	r, n := utf8.DecodeRuneInString(s)
 	if n == 0 {
@@ -335,9 +265,113 @@ func bcExpr_chars(s string) []string {
 	}
 	return out
 }
-func bcExpr_join(a []string, sep string) string { return strings.Join(a, sep) }
 
 // Combined read runners (STRUCT-returning — the fully de-plumbed path).
+// Magnitude — the STRUCT-RETURNING combined read (bc#77/#87): the fully
+// de-plumbed path. Ports are a native struct (direct field assignment); the handler
+// result is materialized straight into the node's outType struct. Node results are typed
+// struct locals; a relation child reads the parent's REAL struct result via direct field
+// access (child-present decision from the real parent value — relation / connection
+// converge). A strictly-sequential plan is a plain statement list (no plan driver); a
+// real-concurrency stage (bc#87) is EXPLICIT static parallel orchestration — one goroutine
+// per statically-known parallel op, bounded by the static plan.concurrency via a semaphore
+// of known size, with a sync.WaitGroup; preflight + interpret are committed in ascending
+// index order so the observed value / op multiset / failure precedence byte-match run_behavior
+// (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
+// struct/value assembled by struct literal + field access — the consumer keeps it native.
+func Magnitude(ctx context.Context, self InputValue) (int64, error) {
+	var t_n0 int64
+	produced_n0 := false
+	_ = t_n0
+	_ = produced_n0
+	// ── expr 'n0' — pure Expression (no handler) ──
+	var ex_0 int64 = int64(0)
+	for _, ex_1_r := range func() string {
+		if v := self.Value.StringOrNil(); v != nil {
+			return *v
+		}
+		return ""
+	}() {
+		ex_1 := string(ex_1_r)
+		var ex_23 int64
+		if ex_0 < int64(0) {
+			ex_23 = ex_0
+		} else {
+			ex_2, err_3 := bcExpr_codePoint(ex_1)
+			if err_3 != nil {
+				return 0, err_3
+			}
+			var ex_22 int64
+			if ex_2 == int64(46) {
+				ex_4, err_5 := bcExpr_negI64(ex_0)
+				if err_5 != nil {
+					return 0, err_5
+				}
+				ex_6, err_7 := bcExpr_subI64(ex_4, int64(1))
+				if err_7 != nil {
+					return 0, err_7
+				}
+				ex_22 = ex_6
+			} else {
+				ex_8, err_9 := bcExpr_codePoint(ex_1)
+				if err_9 != nil {
+					return 0, err_9
+				}
+				var ex_12 bool = true
+				if !(ex_8 < int64(48)) {
+					ex_10, err_11 := bcExpr_codePoint(ex_1)
+					if err_11 != nil {
+						return 0, err_11
+					}
+					ex_12 = (ex_10 >= int64(120))
+				}
+				var ex_21 int64
+				if ex_12 {
+					ex_21 = ex_0
+				} else {
+					ex_13, err_14 := bcExpr_mulI64(ex_0, int64(10))
+					if err_14 != nil {
+						return 0, err_14
+					}
+					ex_15, err_16 := bcExpr_codePoint(ex_1)
+					if err_16 != nil {
+						return 0, err_16
+					}
+					ex_17, err_18 := bcExpr_subI64(ex_15, int64(48))
+					if err_18 != nil {
+						return 0, err_18
+					}
+					ex_19, err_20 := bcExpr_addI64(ex_13, ex_17)
+					if err_20 != nil {
+						return 0, err_20
+					}
+					ex_21 = ex_19
+				}
+				ex_22 = ex_21
+			}
+			ex_23 = ex_22
+		}
+		ex_0 = ex_23
+	}
+	t_n0 = ex_0
+	produced_n0 = true
+	var ex_28 int64
+	if t_n0 < int64(0) {
+		ex_24, err_25 := bcExpr_negI64(t_n0)
+		if err_25 != nil {
+			return 0, err_25
+		}
+		ex_26, err_27 := bcExpr_subI64(ex_24, int64(1))
+		if err_27 != nil {
+			return 0, err_27
+		}
+		ex_28 = ex_26
+	} else {
+		ex_28 = t_n0
+	}
+	return ex_28, nil
+}
+
 // Scalar — the STRUCT-RETURNING combined read (bc#77/#87): the fully
 // de-plumbed path. Ports are a native struct (direct field assignment); the handler
 // result is materialized straight into the node's outType struct. Node results are typed
@@ -350,322 +384,464 @@ func bcExpr_join(a []string, sep string) string { return strings.Join(a, sep) }
 // index order so the observed value / op multiset / failure precedence byte-match run_behavior
 // (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
 // struct/value assembled by struct literal + field access — the consumer keeps it native.
-func Scalar(ctx context.Context, self InputValue) (T0, error) {
-	var t_n0 []string
+func Scalar(ctx context.Context, self InputValue) (T2, error) {
+	var t_n0 []int64
 	produced_n0 := false
 	_ = t_n0
 	_ = produced_n0
-	var t_n1 []int64
+	var t_n1 T1
 	produced_n1 := false
 	_ = t_n1
 	_ = produced_n1
-	var t_n2 int64
+	var t_n2 string
 	produced_n2 := false
 	_ = t_n2
 	_ = produced_n2
-	// ── bc#87 real-concurrency stage {"n0", "n1"} — static parallel
-	// orchestration (goroutine per op, bound=16); preflight+commit in ascending index order.
+	var t_n3 int64
+	produced_n3 := false
+	_ = t_n3
+	_ = produced_n3
 	// ── map 'n0' (pure expression, per-element, into:null) ──
-	var ex_0 string = func() string {
+	var ex_29 string = func() string {
 		if v := self.Value.StringOrNil(); v != nil {
 			return *v
 		}
 		return ""
 	}()
-	var ex_1 bool = ((self.Kind == "integer") || (self.Kind == "number"))
-	var ex_4 bool = false
-	if ex_1 {
-		ex_2, err_3 := bcReTest_0(ex_0)
-		if err_3 != nil {
-			return T0{}, err_3
-		}
-		ex_4 = ex_2
-	}
-	var ex_5 bool = ex_4
-	var ex_8 bool = false
-	if ex_1 && (!ex_5) {
-		ex_6, err_7 := bcReTest_1(ex_0)
-		if err_7 != nil {
-			return T0{}, err_7
-		}
-		ex_8 = ex_6
-	}
+	var ex_30 bool = ((self.Kind == "integer") || (self.Kind == "number"))
 	over_n0 := bcExpr_chars(func() string {
-		if ex_8 {
-			return ex_0
+		if ex_30 {
+			return ex_29
 		}
 		return ""
 	}())
-	t_n0 = make([]string, 0, len(over_n0))
+	t_n0 = make([]int64, 0, len(over_n0))
 	for _, oel_n0 := range over_n0 {
-		ex_9, err_10 := bcReTest_2(oel_n0)
-		if err_10 != nil {
-			return T0{}, err_10
+		ex_31, err_32 := bcExpr_codePoint(oel_n0)
+		if err_32 != nil {
+			return T2{}, err_32
 		}
-		if !(!ex_9) {
-			continue
-		}
-		t_n0 = append(t_n0, oel_n0)
+		t_n0 = append(t_n0, ex_31)
 	}
 	produced_n0 = true
-	// ── map 'n1' (pure expression, per-element, into:null) ──
-	var ex_11 string = func() string {
-		if v := self.Value.StringOrNil(); v != nil {
-			return *v
+	// ── expr 'n1' (parent:n0) — pure Expression (no handler) ──
+	if produced_n0 {
+		var ex_33 T1 = T1{K: int64(0), N: int64(0), Neg: false}
+		for _, ex_34 := range t_n0 {
+			var ex_41 int64
+			if (((ex_33.K <= int64(3)) && (ex_34 >= int64(48))) && (ex_34 <= int64(57))) && (ex_33.N < int64(1000000000000000)) {
+				ex_35, err_36 := bcExpr_mulI64(ex_33.N, int64(10))
+				if err_36 != nil {
+					return T2{}, err_36
+				}
+				ex_37, err_38 := bcExpr_subI64(ex_34, int64(48))
+				if err_38 != nil {
+					return T2{}, err_38
+				}
+				ex_39, err_40 := bcExpr_addI64(ex_35, ex_37)
+				if err_40 != nil {
+					return T2{}, err_40
+				}
+				ex_41 = ex_39
+			} else {
+				ex_41 = ex_33.N
+			}
+			ex_33 = T1{K: func() int64 {
+				if ((ex_33.K == int64(3)) && (ex_34 >= int64(48))) && (ex_34 <= int64(57)) {
+					return int64(3)
+				}
+				if (((((((((((ex_34 >= int64(9)) && (ex_34 <= int64(13))) || (ex_34 == int64(32))) || (ex_34 == int64(160))) || (ex_34 == int64(5760))) || ((ex_34 >= int64(8192)) && (ex_34 <= int64(8202)))) || (ex_34 == int64(8232))) || (ex_34 == int64(8233))) || (ex_34 == int64(8239))) || (ex_34 == int64(8287))) || (ex_34 == int64(12288))) || (ex_34 == int64(65279)) {
+					if ex_33.K == int64(0) {
+						return int64(0)
+					}
+					if (((ex_33.K == int64(2)) || (ex_33.K == int64(3))) || (ex_33.K == int64(6))) || (ex_33.K == int64(12)) {
+						return int64(12)
+					}
+					if ((ex_33.K == int64(7)) || (ex_33.K == int64(11))) || (ex_33.K == int64(13)) {
+						return int64(13)
+					}
+					if (ex_33.K == int64(5)) || (ex_33.K == int64(15)) {
+						return int64(15)
+					}
+					return int64(14)
+				}
+				if (ex_33.K == int64(4)) || (ex_33.K == int64(5)) {
+					if (((ex_34 >= int64(48)) && (ex_34 <= int64(57))) || ((ex_34 >= int64(65)) && (ex_34 <= int64(70)))) || ((ex_34 >= int64(97)) && (ex_34 <= int64(102))) {
+						return int64(5)
+					}
+					return int64(14)
+				}
+				if (ex_34 >= int64(48)) && (ex_34 <= int64(57)) {
+					if (ex_33.K == int64(0)) && (ex_34 == int64(48)) {
+						return int64(2)
+					}
+					if ex_33.K <= int64(3) {
+						return int64(3)
+					}
+					if (ex_33.K == int64(6)) && (ex_34 == int64(48)) {
+						return int64(6)
+					}
+					if ex_33.K <= int64(8) {
+						return int64(7)
+					}
+					if ex_33.K <= int64(11) {
+						return int64(11)
+					}
+					return int64(14)
+				}
+				if (ex_34 == int64(45)) || (ex_34 == int64(43)) {
+					if ex_33.K == int64(0) {
+						return int64(1)
+					}
+					if ex_33.K == int64(9) {
+						return int64(10)
+					}
+					return int64(14)
+				}
+				if ex_34 == int64(46) {
+					if ex_33.K <= int64(1) {
+						return int64(8)
+					}
+					if ex_33.K <= int64(3) {
+						return int64(6)
+					}
+					return int64(14)
+				}
+				if ((ex_34 == int64(88)) || (ex_34 == int64(120))) && (ex_33.K == int64(2)) {
+					return int64(4)
+				}
+				if ((ex_34 == int64(69)) || (ex_34 == int64(101))) && ((((ex_33.K == int64(2)) || (ex_33.K == int64(3))) || (ex_33.K == int64(6))) || (ex_33.K == int64(7))) {
+					return int64(9)
+				}
+				return int64(14)
+			}(), N: ex_41, Neg: (ex_33.Neg || ((ex_33.K == int64(0)) && (ex_34 == int64(45))))}
 		}
-		return ""
-	}()
-	var ex_12 bool = ((self.Kind == "integer") || (self.Kind == "number"))
-	var ex_15 bool = false
-	if ex_12 {
-		ex_13, err_14 := bcReTest_0(ex_11)
-		if err_14 != nil {
-			return T0{}, err_14
-		}
-		ex_15 = ex_13
+		t_n1 = ex_33
+		produced_n1 = true
 	}
-	var ex_16 bool = ex_15
-	var ex_19 bool = false
-	if ex_12 {
-		ex_17, err_18 := bcReTest_3(ex_11)
-		if err_18 != nil {
-			return T0{}, err_18
-		}
-		ex_19 = ex_17
-	}
-	var ex_20 bool = ex_19
-	over_n1 := bcExpr_chars(func() string {
-		if ex_16 || ex_20 {
-			return ex_11
-		}
-		return ""
-	}())
-	t_n1 = make([]int64, 0, len(over_n1))
-	for _, oel_n1 := range over_n1 {
-		ex_21, err_22 := bcExpr_codePoint(oel_n1)
-		if err_22 != nil {
-			return T0{}, err_22
-		}
-		t_n1 = append(t_n1, ex_21)
-	}
-	produced_n1 = true
+	// ── bc#87 real-concurrency stage {"n2", "n3"} — static parallel
+	// orchestration (goroutine per op, bound=16); preflight+commit in ascending index order.
 	// ── expr 'n2' (parent:n1) — pure Expression (no handler) ──
 	if produced_n1 {
-		var ex_23 string = func() string {
+		var ex_42 string = func() string {
 			if v := self.Value.StringOrNil(); v != nil {
 				return *v
 			}
 			return ""
 		}()
-		var ex_24 bool = ((self.Kind == "integer") || (self.Kind == "number"))
-		var ex_27 bool = false
-		if ex_24 {
-			ex_25, err_26 := bcReTest_3(ex_23)
-			if err_26 != nil {
-				return T0{}, err_26
-			}
-			ex_27 = ex_25
-		}
-		var ex_28 bool = ex_27
-		var ex_29 int64 = int64(0)
-		for _, ex_30 := range t_n1 {
-			var ex_49 int64
-			if ex_29 < int64(0) {
-				ex_49 = ex_29
-			} else {
-				var ex_48 int64
-				if ex_30 == int64(46) {
-					ex_31, err_32 := bcExpr_negI64(ex_29)
-					if err_32 != nil {
-						return T0{}, err_32
-					}
-					ex_33, err_34 := bcExpr_subI64(ex_31, int64(1))
-					if err_34 != nil {
-						return T0{}, err_34
-					}
-					ex_48 = ex_33
-				} else {
-					var ex_47 int64
-					if ((ex_30 < int64(48)) || (ex_30 >= int64(120))) || (ex_30 == int64(88)) {
-						ex_47 = ex_29
-					} else {
-						ex_35, err_36 := bcExpr_mulI64(ex_29, func() int64 {
-							if ex_28 {
-								return int64(16)
-							}
-							return int64(10)
-						}())
-						if err_36 != nil {
-							return T0{}, err_36
-						}
-						var ex_44 int64
-						if ex_30 >= int64(97) {
-							ex_37, err_38 := bcExpr_subI64(ex_30, int64(87))
-							if err_38 != nil {
-								return T0{}, err_38
-							}
-							ex_44 = ex_37
-						} else {
-							var ex_43 int64
-							if ex_30 >= int64(65) {
-								ex_39, err_40 := bcExpr_subI64(ex_30, int64(55))
-								if err_40 != nil {
-									return T0{}, err_40
-								}
-								ex_43 = ex_39
-							} else {
-								ex_41, err_42 := bcExpr_subI64(ex_30, int64(48))
-								if err_42 != nil {
-									return T0{}, err_42
-								}
-								ex_43 = ex_41
-							}
-							ex_44 = ex_43
-						}
-						ex_45, err_46 := bcExpr_addI64(ex_35, ex_44)
-						if err_46 != nil {
-							return T0{}, err_46
-						}
-						ex_47 = ex_45
-					}
-					ex_48 = ex_47
+		var ex_50 string
+		if ((t_n1.K == int64(7)) || (t_n1.K == int64(11))) || (t_n1.K == int64(13)) {
+			var ex_43 strings.Builder
+			for _, ex_44_r := range ex_42 {
+				ex_44 := string(ex_44_r)
+				ex_45, err_46 := bcExpr_codePoint(ex_44)
+				if err_46 != nil {
+					return T2{}, err_46
 				}
-				ex_49 = ex_48
+				var ex_49 bool = false
+				if ex_45 >= int64(43) {
+					ex_47, err_48 := bcExpr_codePoint(ex_44)
+					if err_48 != nil {
+						return T2{}, err_48
+					}
+					ex_49 = (ex_47 <= int64(101))
+				}
+				if ex_49 {
+					ex_43.WriteString(ex_44)
+				}
 			}
-			ex_29 = ex_49
+			ex_50 = ex_43.String()
+		} else {
+			ex_50 = ""
 		}
-		t_n2 = ex_29
+		t_n2 = ex_50
 		produced_n2 = true
 	}
-	var ex_50 string = self.Value.WireType()
-	var ex_51 string = func() string {
+	// ── expr 'n3' (parent:n1) — pure Expression (no handler) ──
+	if produced_n1 {
+		var ex_51 string = func() string {
+			if v := self.Value.StringOrNil(); v != nil {
+				return *v
+			}
+			return ""
+		}()
+		var ex_52 bool = ((((t_n1.K == int64(2)) || (t_n1.K == int64(3))) || (t_n1.K == int64(6))) || (t_n1.K == int64(12)))
+		var ex_53 bool = ((t_n1.K == int64(5)) || (t_n1.K == int64(15)))
+		var ex_118 int64
+		if ex_53 {
+			var ex_54 int64 = int64(0)
+			for _, ex_55_r := range ex_51 {
+				ex_55 := string(ex_55_r)
+				ex_56, err_57 := bcExpr_codePoint(ex_55)
+				if err_57 != nil {
+					return T2{}, err_57
+				}
+				var ex_60 bool = true
+				if !(ex_56 < int64(48)) {
+					ex_58, err_59 := bcExpr_codePoint(ex_55)
+					if err_59 != nil {
+						return T2{}, err_59
+					}
+					ex_60 = (ex_58 >= int64(120))
+				}
+				var ex_63 bool = true
+				if !(ex_60) {
+					ex_61, err_62 := bcExpr_codePoint(ex_55)
+					if err_62 != nil {
+						return T2{}, err_62
+					}
+					ex_63 = (ex_61 == int64(88))
+				}
+				var ex_86 int64
+				if ex_63 {
+					ex_86 = ex_54
+				} else {
+					ex_64, err_65 := bcExpr_mulI64(ex_54, int64(16))
+					if err_65 != nil {
+						return T2{}, err_65
+					}
+					ex_66, err_67 := bcExpr_codePoint(ex_55)
+					if err_67 != nil {
+						return T2{}, err_67
+					}
+					var ex_83 int64
+					if ex_66 >= int64(97) {
+						ex_68, err_69 := bcExpr_codePoint(ex_55)
+						if err_69 != nil {
+							return T2{}, err_69
+						}
+						ex_70, err_71 := bcExpr_subI64(ex_68, int64(87))
+						if err_71 != nil {
+							return T2{}, err_71
+						}
+						ex_83 = ex_70
+					} else {
+						ex_72, err_73 := bcExpr_codePoint(ex_55)
+						if err_73 != nil {
+							return T2{}, err_73
+						}
+						var ex_82 int64
+						if ex_72 >= int64(65) {
+							ex_74, err_75 := bcExpr_codePoint(ex_55)
+							if err_75 != nil {
+								return T2{}, err_75
+							}
+							ex_76, err_77 := bcExpr_subI64(ex_74, int64(55))
+							if err_77 != nil {
+								return T2{}, err_77
+							}
+							ex_82 = ex_76
+						} else {
+							ex_78, err_79 := bcExpr_codePoint(ex_55)
+							if err_79 != nil {
+								return T2{}, err_79
+							}
+							ex_80, err_81 := bcExpr_subI64(ex_78, int64(48))
+							if err_81 != nil {
+								return T2{}, err_81
+							}
+							ex_82 = ex_80
+						}
+						ex_83 = ex_82
+					}
+					ex_84, err_85 := bcExpr_addI64(ex_64, ex_83)
+					if err_85 != nil {
+						return T2{}, err_85
+					}
+					ex_86 = ex_84
+				}
+				ex_54 = ex_86
+			}
+			ex_118 = ex_54
+		} else {
+			var ex_117 int64
+			if ex_52 && (t_n1.N >= int64(1000000000000000)) {
+				var ex_87 int64 = int64(0)
+				for _, ex_88_r := range func() string {
+					if v := self.Value.StringOrNil(); v != nil {
+						return *v
+					}
+					return ""
+				}() {
+					ex_88 := string(ex_88_r)
+					var ex_110 int64
+					if ex_87 < int64(0) {
+						ex_110 = ex_87
+					} else {
+						ex_89, err_90 := bcExpr_codePoint(ex_88)
+						if err_90 != nil {
+							return T2{}, err_90
+						}
+						var ex_109 int64
+						if ex_89 == int64(46) {
+							ex_91, err_92 := bcExpr_negI64(ex_87)
+							if err_92 != nil {
+								return T2{}, err_92
+							}
+							ex_93, err_94 := bcExpr_subI64(ex_91, int64(1))
+							if err_94 != nil {
+								return T2{}, err_94
+							}
+							ex_109 = ex_93
+						} else {
+							ex_95, err_96 := bcExpr_codePoint(ex_88)
+							if err_96 != nil {
+								return T2{}, err_96
+							}
+							var ex_99 bool = true
+							if !(ex_95 < int64(48)) {
+								ex_97, err_98 := bcExpr_codePoint(ex_88)
+								if err_98 != nil {
+									return T2{}, err_98
+								}
+								ex_99 = (ex_97 >= int64(120))
+							}
+							var ex_108 int64
+							if ex_99 {
+								ex_108 = ex_87
+							} else {
+								ex_100, err_101 := bcExpr_mulI64(ex_87, int64(10))
+								if err_101 != nil {
+									return T2{}, err_101
+								}
+								ex_102, err_103 := bcExpr_codePoint(ex_88)
+								if err_103 != nil {
+									return T2{}, err_103
+								}
+								ex_104, err_105 := bcExpr_subI64(ex_102, int64(48))
+								if err_105 != nil {
+									return T2{}, err_105
+								}
+								ex_106, err_107 := bcExpr_addI64(ex_100, ex_104)
+								if err_107 != nil {
+									return T2{}, err_107
+								}
+								ex_108 = ex_106
+							}
+							ex_109 = ex_108
+						}
+						ex_110 = ex_109
+					}
+					ex_87 = ex_110
+				}
+				var ex_111 int64 = ex_87
+				var ex_116 int64
+				if ex_111 < int64(0) {
+					ex_112, err_113 := bcExpr_negI64(ex_111)
+					if err_113 != nil {
+						return T2{}, err_113
+					}
+					ex_114, err_115 := bcExpr_subI64(ex_112, int64(1))
+					if err_115 != nil {
+						return T2{}, err_115
+					}
+					ex_116 = ex_114
+				} else {
+					ex_116 = ex_111
+				}
+				ex_117 = ex_116
+			} else {
+				ex_117 = t_n1.N
+			}
+			ex_118 = ex_117
+		}
+		t_n3 = ex_118
+		produced_n3 = true
+	}
+	var ex_119 string = self.Value.WireType()
+	var ex_120 string = func() string {
 		if v := self.Value.StringOrNil(); v != nil {
 			return *v
 		}
 		return ""
 	}()
-	var ex_52 bool = ((self.Kind == "integer") || (self.Kind == "number"))
-	var ex_55 bool = false
-	if ex_52 {
-		ex_53, err_54 := bcReTest_0(ex_51)
-		if err_54 != nil {
-			return T0{}, err_54
-		}
-		ex_55 = ex_53
-	}
-	var ex_56 bool = ex_55
-	var ex_59 bool = false
-	if ex_52 {
-		ex_57, err_58 := bcReTest_3(ex_51)
-		if err_58 != nil {
-			return T0{}, err_58
-		}
-		ex_59 = ex_57
-	}
-	var ex_60 bool = ex_59
-	var ex_65 int64
-	if t_n2 < int64(0) {
-		ex_61, err_62 := bcExpr_negI64(t_n2)
-		if err_62 != nil {
-			return T0{}, err_62
-		}
-		ex_63, err_64 := bcExpr_subI64(ex_61, int64(1))
-		if err_64 != nil {
-			return T0{}, err_64
-		}
-		ex_65 = ex_63
-	} else {
-		ex_65 = t_n2
-	}
-	var ex_66 int64 = ex_65
-	var ex_67 *int64 = self.Value.IntOrNil()
-	var ex_84 ssotcheck.WireValue
-	if ex_52 {
-		var ex_75 ssotcheck.WireValue
-		if (ex_50 == "null") || (!func() bool {
+	var ex_121 bool = ((self.Kind == "integer") || (self.Kind == "number"))
+	var ex_122 bool = ((((t_n1.K == int64(2)) || (t_n1.K == int64(3))) || (t_n1.K == int64(6))) || (t_n1.K == int64(12)))
+	var ex_123 bool = ((t_n1.K == int64(5)) || (t_n1.K == int64(15)))
+	var ex_124 *int64 = self.Value.IntOrNil()
+	var ex_139 ssotcheck.WireValue
+	if ex_121 {
+		var ex_130 ssotcheck.WireValue
+		if (ex_119 == "null") || (!func() bool {
 			if v := self.Value.BoolOrNil(); v != nil {
 				return *v
 			}
 			return true
 		}()) {
-			ex_75 = ssotcheck.WireInt(int64(0))
+			ex_130 = ssotcheck.WireInt(int64(0))
 		} else {
-			var ex_74 ssotcheck.WireValue
+			var ex_129 ssotcheck.WireValue
 			if func() bool {
 				if v := self.Value.BoolOrNil(); v != nil {
 					return *v
 				}
 				return false
 			}() {
-				ex_74 = ssotcheck.WireInt(int64(1))
+				ex_129 = ssotcheck.WireInt(int64(1))
 			} else {
-				var ex_73 ssotcheck.WireValue
-				if ex_56 || ex_60 {
-					ex_68, err_69 := bcReTest_4(ex_51)
-					if err_69 != nil {
-						return T0{}, err_69
-					}
-					var ex_72 int64
-					if ex_68 {
-						ex_70, err_71 := bcExpr_negI64(ex_66)
-						if err_71 != nil {
-							return T0{}, err_71
+				var ex_128 ssotcheck.WireValue
+				if ex_122 || ex_123 {
+					var ex_127 int64
+					if t_n1.Neg {
+						ex_125, err_126 := bcExpr_negI64(t_n3)
+						if err_126 != nil {
+							return T2{}, err_126
 						}
-						ex_72 = ex_70
+						ex_127 = ex_125
 					} else {
-						ex_72 = ex_66
+						ex_127 = t_n3
 					}
-					ex_73 = ssotcheck.WireInt(ex_72)
+					ex_128 = ssotcheck.WireInt(ex_127)
 				} else {
-					ex_73 = self.Value
+					ex_128 = self.Value
 				}
-				ex_74 = ex_73
+				ex_129 = ex_128
 			}
-			ex_75 = ex_74
+			ex_130 = ex_129
 		}
-		ex_84 = ex_75
+		ex_139 = ex_130
 	} else {
-		var ex_83 ssotcheck.WireValue
+		var ex_138 ssotcheck.WireValue
 		if self.Kind == "boolean" {
-			var ex_78 bool = true
-			if !(ex_51 == "true") {
-				var ex_76 bool
-				if ex_77 := self.Value.IntOrNil(); ex_77 != nil {
-					ex_76 = ((*ex_77) == int64(1))
+			var ex_133 bool = true
+			if !(ex_120 == "true") {
+				var ex_131 bool
+				if ex_132 := self.Value.IntOrNil(); ex_132 != nil {
+					ex_131 = ((*ex_132) == int64(1))
 				} else {
-					ex_76 = false
+					ex_131 = false
 				}
-				ex_78 = ex_76
+				ex_133 = ex_131
 			}
-			var ex_82 ssotcheck.WireValue
-			if ex_78 {
-				ex_82 = ssotcheck.WireBool(true)
+			var ex_137 ssotcheck.WireValue
+			if ex_133 {
+				ex_137 = ssotcheck.WireBool(true)
 			} else {
-				var ex_81 bool = true
-				if !(ex_51 == "false") {
-					var ex_79 bool
-					if ex_80 := self.Value.IntOrNil(); ex_80 != nil {
-						ex_79 = ((*ex_80) == int64(0))
+				var ex_136 bool = true
+				if !(ex_120 == "false") {
+					var ex_134 bool
+					if ex_135 := self.Value.IntOrNil(); ex_135 != nil {
+						ex_134 = ((*ex_135) == int64(0))
 					} else {
-						ex_79 = false
+						ex_134 = false
 					}
-					ex_81 = ex_79
+					ex_136 = ex_134
 				}
-				ex_82 = func() ssotcheck.WireValue {
-					if ex_81 || (ex_50 == "null") {
+				ex_137 = func() ssotcheck.WireValue {
+					if ex_136 || (ex_119 == "null") {
 						return ssotcheck.WireBool(false)
 					}
 					return self.Value
 				}()
 			}
-			ex_83 = ex_82
+			ex_138 = ex_137
 		} else {
-			ex_83 = func() ssotcheck.WireValue {
+			ex_138 = func() ssotcheck.WireValue {
 				if self.Kind == "string" {
-					if ex_50 == "null" {
+					if ex_119 == "null" {
 						return ssotcheck.WireStr("")
 					}
-					if ex_50 == "boolean" {
+					if ex_119 == "boolean" {
 						return ssotcheck.WireStr(func() string {
 							if func() bool {
 								if v := self.Value.BoolOrNil(); v != nil {
@@ -678,9 +854,9 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 							return "false"
 						}())
 					}
-					if ex_67 != nil {
+					if ex_124 != nil {
 						return ssotcheck.WireStr(bcExpr_intToStr(func() int64 {
-							if v := ex_67; v != nil {
+							if v := ex_124; v != nil {
 								return *v
 							}
 							return int64(0)
@@ -691,9 +867,9 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 				return self.Value
 			}()
 		}
-		ex_84 = ex_83
+		ex_139 = ex_138
 	}
-	return T0{Decimal: bcExpr_join(t_n0, ""), Value: ex_84}, nil
+	return T2{Decimal: t_n2, Value: ex_139}, nil
 }
 
 // Coerce — the STRUCT-RETURNING combined read (bc#77/#87): the fully
@@ -708,277 +884,448 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 // index order so the observed value / op multiset / failure precedence byte-match run_behavior
 // (the goroutine spawn is the ONLY runtime element — the WHAT is baked). The output is a typed
 // struct/value assembled by struct literal + field access — the consumer keeps it native.
-func Coerce(ctx context.Context, self InputValue) (T2, error) {
-	var t_n0 []T0
+func Coerce(ctx context.Context, self InputValue) (T3, error) {
+	var t_n0 []T2
 	produced_n0 := false
 	_ = t_n0
 	_ = produced_n0
 	// ── map 'n0' (pure expression, per-element, into:null) ──
-	var ex_85 ssotcheck.WireValue = func() ssotcheck.WireValue {
+	var ex_140 ssotcheck.WireValue = func() ssotcheck.WireValue {
 		if (!self.Present) && self.HasDefault {
 			return self.DefaultValue
 		}
 		return self.Value
 	}()
-	var ex_86 []ssotcheck.WireValue = func() []ssotcheck.WireValue {
-		if v := ex_85.ArrayOrNil(); v != nil {
+	var ex_141 []ssotcheck.WireValue = func() []ssotcheck.WireValue {
+		if v := ex_140.ArrayOrNil(); v != nil {
 			return *v
 		}
-		return []ssotcheck.WireValue{ex_85}
+		return []ssotcheck.WireValue{ex_140}
 	}()
-	var ex_87 bool = (self.Kind == "array")
-	var ex_90 bool = true
-	if !(ex_87) {
-		ex_88, err_89 := bcExpr_lenArr(ex_86)
-		if err_89 != nil {
-			return T2{}, err_89
+	var ex_142 bool = (self.Kind == "array")
+	var ex_145 bool = true
+	if !(ex_142) {
+		ex_143, err_144 := bcExpr_lenArr(ex_141)
+		if err_144 != nil {
+			return T3{}, err_144
 		}
-		ex_90 = (ex_88 == int64(1))
+		ex_145 = (ex_143 == int64(1))
 	}
 	over_n0 := func() []ssotcheck.WireValue {
-		if ex_90 {
-			return ex_86
+		if ex_145 {
+			return ex_141
 		}
-		return []ssotcheck.WireValue{ex_85}
+		return []ssotcheck.WireValue{ex_140}
 	}()
-	t_n0 = make([]T0, 0, len(over_n0))
+	t_n0 = make([]T2, 0, len(over_n0))
 	for _, oel_n0 := range over_n0 {
-		var ex_91 bool = (self.Kind == "array")
-		var ex_92 string = func() string {
-			if ex_91 {
+		var ex_146 bool = (self.Kind == "array")
+		var ex_147 string = func() string {
+			if ex_146 {
 				return self.ItemKind
 			}
 			return self.Kind
 		}()
-		var ex_93 string = oel_n0.WireType()
-		var ex_94 string = func() string {
+		var ex_148 string = oel_n0.WireType()
+		var ex_149 string = func() string {
 			if v := oel_n0.StringOrNil(); v != nil {
 				return *v
 			}
 			return ""
 		}()
-		var ex_95 bool = ((ex_92 == "integer") || (ex_92 == "number"))
-		var ex_98 bool = false
-		if ex_95 {
-			ex_96, err_97 := bcReTest_0(ex_94)
-			if err_97 != nil {
-				return T2{}, err_97
-			}
-			ex_98 = ex_96
-		}
-		var ex_99 bool = ex_98
-		var ex_102 bool = false
-		if ex_95 {
-			ex_100, err_101 := bcReTest_3(ex_94)
-			if err_101 != nil {
-				return T2{}, err_101
-			}
-			ex_102 = ex_100
-		}
-		var ex_103 bool = ex_102
-		var ex_108 int64 = int64(0)
-		var ex_104 []int64 = []int64{}
-		if ex_99 || ex_103 {
-			for _, ex_105_r := range ex_94 {
-				ex_105 := string(ex_105_r)
-				ex_106, err_107 := bcExpr_codePoint(ex_105)
-				if err_107 != nil {
-					return T2{}, err_107
+		var ex_150 bool = ((ex_147 == "integer") || (ex_147 == "number"))
+		var ex_155 T1 = T1{K: int64(0), N: int64(0), Neg: false}
+		var ex_151 []int64 = []int64{}
+		if ex_150 {
+			for _, ex_152_r := range ex_149 {
+				ex_152 := string(ex_152_r)
+				ex_153, err_154 := bcExpr_codePoint(ex_152)
+				if err_154 != nil {
+					return T3{}, err_154
 				}
-				ex_104 = append(ex_104, ex_106)
+				ex_151 = append(ex_151, ex_153)
 			}
 		}
-		for _, ex_109 := range ex_104 {
-			var ex_128 int64
-			if ex_108 < int64(0) {
-				ex_128 = ex_108
+		for _, ex_156 := range ex_151 {
+			var ex_163 int64
+			if (((ex_155.K <= int64(3)) && (ex_156 >= int64(48))) && (ex_156 <= int64(57))) && (ex_155.N < int64(1000000000000000)) {
+				ex_157, err_158 := bcExpr_mulI64(ex_155.N, int64(10))
+				if err_158 != nil {
+					return T3{}, err_158
+				}
+				ex_159, err_160 := bcExpr_subI64(ex_156, int64(48))
+				if err_160 != nil {
+					return T3{}, err_160
+				}
+				ex_161, err_162 := bcExpr_addI64(ex_157, ex_159)
+				if err_162 != nil {
+					return T3{}, err_162
+				}
+				ex_163 = ex_161
 			} else {
-				var ex_127 int64
-				if ex_109 == int64(46) {
-					ex_110, err_111 := bcExpr_negI64(ex_108)
-					if err_111 != nil {
-						return T2{}, err_111
+				ex_163 = ex_155.N
+			}
+			ex_155 = T1{K: func() int64 {
+				if ((ex_155.K == int64(3)) && (ex_156 >= int64(48))) && (ex_156 <= int64(57)) {
+					return int64(3)
+				}
+				if (((((((((((ex_156 >= int64(9)) && (ex_156 <= int64(13))) || (ex_156 == int64(32))) || (ex_156 == int64(160))) || (ex_156 == int64(5760))) || ((ex_156 >= int64(8192)) && (ex_156 <= int64(8202)))) || (ex_156 == int64(8232))) || (ex_156 == int64(8233))) || (ex_156 == int64(8239))) || (ex_156 == int64(8287))) || (ex_156 == int64(12288))) || (ex_156 == int64(65279)) {
+					if ex_155.K == int64(0) {
+						return int64(0)
 					}
-					ex_112, err_113 := bcExpr_subI64(ex_110, int64(1))
-					if err_113 != nil {
-						return T2{}, err_113
+					if (((ex_155.K == int64(2)) || (ex_155.K == int64(3))) || (ex_155.K == int64(6))) || (ex_155.K == int64(12)) {
+						return int64(12)
 					}
-					ex_127 = ex_112
+					if ((ex_155.K == int64(7)) || (ex_155.K == int64(11))) || (ex_155.K == int64(13)) {
+						return int64(13)
+					}
+					if (ex_155.K == int64(5)) || (ex_155.K == int64(15)) {
+						return int64(15)
+					}
+					return int64(14)
+				}
+				if (ex_155.K == int64(4)) || (ex_155.K == int64(5)) {
+					if (((ex_156 >= int64(48)) && (ex_156 <= int64(57))) || ((ex_156 >= int64(65)) && (ex_156 <= int64(70)))) || ((ex_156 >= int64(97)) && (ex_156 <= int64(102))) {
+						return int64(5)
+					}
+					return int64(14)
+				}
+				if (ex_156 >= int64(48)) && (ex_156 <= int64(57)) {
+					if (ex_155.K == int64(0)) && (ex_156 == int64(48)) {
+						return int64(2)
+					}
+					if ex_155.K <= int64(3) {
+						return int64(3)
+					}
+					if (ex_155.K == int64(6)) && (ex_156 == int64(48)) {
+						return int64(6)
+					}
+					if ex_155.K <= int64(8) {
+						return int64(7)
+					}
+					if ex_155.K <= int64(11) {
+						return int64(11)
+					}
+					return int64(14)
+				}
+				if (ex_156 == int64(45)) || (ex_156 == int64(43)) {
+					if ex_155.K == int64(0) {
+						return int64(1)
+					}
+					if ex_155.K == int64(9) {
+						return int64(10)
+					}
+					return int64(14)
+				}
+				if ex_156 == int64(46) {
+					if ex_155.K <= int64(1) {
+						return int64(8)
+					}
+					if ex_155.K <= int64(3) {
+						return int64(6)
+					}
+					return int64(14)
+				}
+				if ((ex_156 == int64(88)) || (ex_156 == int64(120))) && (ex_155.K == int64(2)) {
+					return int64(4)
+				}
+				if ((ex_156 == int64(69)) || (ex_156 == int64(101))) && ((((ex_155.K == int64(2)) || (ex_155.K == int64(3))) || (ex_155.K == int64(6))) || (ex_155.K == int64(7))) {
+					return int64(9)
+				}
+				return int64(14)
+			}(), N: ex_163, Neg: (ex_155.Neg || ((ex_155.K == int64(0)) && (ex_156 == int64(45))))}
+		}
+		var ex_164 T1 = ex_155
+		var ex_165 bool = ((((ex_164.K == int64(2)) || (ex_164.K == int64(3))) || (ex_164.K == int64(6))) || (ex_164.K == int64(12)))
+		var ex_166 bool = ((ex_164.K == int64(5)) || (ex_164.K == int64(15)))
+		var ex_231 int64
+		if ex_166 {
+			var ex_167 int64 = int64(0)
+			for _, ex_168_r := range ex_149 {
+				ex_168 := string(ex_168_r)
+				ex_169, err_170 := bcExpr_codePoint(ex_168)
+				if err_170 != nil {
+					return T3{}, err_170
+				}
+				var ex_173 bool = true
+				if !(ex_169 < int64(48)) {
+					ex_171, err_172 := bcExpr_codePoint(ex_168)
+					if err_172 != nil {
+						return T3{}, err_172
+					}
+					ex_173 = (ex_171 >= int64(120))
+				}
+				var ex_176 bool = true
+				if !(ex_173) {
+					ex_174, err_175 := bcExpr_codePoint(ex_168)
+					if err_175 != nil {
+						return T3{}, err_175
+					}
+					ex_176 = (ex_174 == int64(88))
+				}
+				var ex_199 int64
+				if ex_176 {
+					ex_199 = ex_167
 				} else {
-					var ex_126 int64
-					if ((ex_109 < int64(48)) || (ex_109 >= int64(120))) || (ex_109 == int64(88)) {
-						ex_126 = ex_108
-					} else {
-						ex_114, err_115 := bcExpr_mulI64(ex_108, func() int64 {
-							if ex_103 {
-								return int64(16)
-							}
-							return int64(10)
-						}())
-						if err_115 != nil {
-							return T2{}, err_115
-						}
-						var ex_123 int64
-						if ex_109 >= int64(97) {
-							ex_116, err_117 := bcExpr_subI64(ex_109, int64(87))
-							if err_117 != nil {
-								return T2{}, err_117
-							}
-							ex_123 = ex_116
-						} else {
-							var ex_122 int64
-							if ex_109 >= int64(65) {
-								ex_118, err_119 := bcExpr_subI64(ex_109, int64(55))
-								if err_119 != nil {
-									return T2{}, err_119
-								}
-								ex_122 = ex_118
-							} else {
-								ex_120, err_121 := bcExpr_subI64(ex_109, int64(48))
-								if err_121 != nil {
-									return T2{}, err_121
-								}
-								ex_122 = ex_120
-							}
-							ex_123 = ex_122
-						}
-						ex_124, err_125 := bcExpr_addI64(ex_114, ex_123)
-						if err_125 != nil {
-							return T2{}, err_125
-						}
-						ex_126 = ex_124
+					ex_177, err_178 := bcExpr_mulI64(ex_167, int64(16))
+					if err_178 != nil {
+						return T3{}, err_178
 					}
-					ex_127 = ex_126
+					ex_179, err_180 := bcExpr_codePoint(ex_168)
+					if err_180 != nil {
+						return T3{}, err_180
+					}
+					var ex_196 int64
+					if ex_179 >= int64(97) {
+						ex_181, err_182 := bcExpr_codePoint(ex_168)
+						if err_182 != nil {
+							return T3{}, err_182
+						}
+						ex_183, err_184 := bcExpr_subI64(ex_181, int64(87))
+						if err_184 != nil {
+							return T3{}, err_184
+						}
+						ex_196 = ex_183
+					} else {
+						ex_185, err_186 := bcExpr_codePoint(ex_168)
+						if err_186 != nil {
+							return T3{}, err_186
+						}
+						var ex_195 int64
+						if ex_185 >= int64(65) {
+							ex_187, err_188 := bcExpr_codePoint(ex_168)
+							if err_188 != nil {
+								return T3{}, err_188
+							}
+							ex_189, err_190 := bcExpr_subI64(ex_187, int64(55))
+							if err_190 != nil {
+								return T3{}, err_190
+							}
+							ex_195 = ex_189
+						} else {
+							ex_191, err_192 := bcExpr_codePoint(ex_168)
+							if err_192 != nil {
+								return T3{}, err_192
+							}
+							ex_193, err_194 := bcExpr_subI64(ex_191, int64(48))
+							if err_194 != nil {
+								return T3{}, err_194
+							}
+							ex_195 = ex_193
+						}
+						ex_196 = ex_195
+					}
+					ex_197, err_198 := bcExpr_addI64(ex_177, ex_196)
+					if err_198 != nil {
+						return T3{}, err_198
+					}
+					ex_199 = ex_197
 				}
-				ex_128 = ex_127
+				ex_167 = ex_199
 			}
-			ex_108 = ex_128
-		}
-		var ex_129 int64 = ex_108
-		var ex_134 int64
-		if ex_129 < int64(0) {
-			ex_130, err_131 := bcExpr_negI64(ex_129)
-			if err_131 != nil {
-				return T2{}, err_131
-			}
-			ex_132, err_133 := bcExpr_subI64(ex_130, int64(1))
-			if err_133 != nil {
-				return T2{}, err_133
-			}
-			ex_134 = ex_132
+			ex_231 = ex_167
 		} else {
-			ex_134 = ex_129
-		}
-		var ex_135 int64 = ex_134
-		var ex_136 *int64 = oel_n0.IntOrNil()
-		var ex_140 []string = []string{}
-		var ex_139 bool = false
-		if ex_95 && (!ex_99) {
-			ex_137, err_138 := bcReTest_1(ex_94)
-			if err_138 != nil {
-				return T2{}, err_138
-			}
-			ex_139 = ex_137
-		}
-		if ex_139 {
-			for _, ex_141_r := range ex_94 {
-				ex_141 := string(ex_141_r)
-				ex_142, err_143 := bcReTest_2(ex_141)
-				if err_143 != nil {
-					return T2{}, err_143
+			var ex_230 int64
+			if ex_165 && (ex_164.N >= int64(1000000000000000)) {
+				var ex_200 int64 = int64(0)
+				for _, ex_201_r := range func() string {
+					if v := oel_n0.StringOrNil(); v != nil {
+						return *v
+					}
+					return ""
+				}() {
+					ex_201 := string(ex_201_r)
+					var ex_223 int64
+					if ex_200 < int64(0) {
+						ex_223 = ex_200
+					} else {
+						ex_202, err_203 := bcExpr_codePoint(ex_201)
+						if err_203 != nil {
+							return T3{}, err_203
+						}
+						var ex_222 int64
+						if ex_202 == int64(46) {
+							ex_204, err_205 := bcExpr_negI64(ex_200)
+							if err_205 != nil {
+								return T3{}, err_205
+							}
+							ex_206, err_207 := bcExpr_subI64(ex_204, int64(1))
+							if err_207 != nil {
+								return T3{}, err_207
+							}
+							ex_222 = ex_206
+						} else {
+							ex_208, err_209 := bcExpr_codePoint(ex_201)
+							if err_209 != nil {
+								return T3{}, err_209
+							}
+							var ex_212 bool = true
+							if !(ex_208 < int64(48)) {
+								ex_210, err_211 := bcExpr_codePoint(ex_201)
+								if err_211 != nil {
+									return T3{}, err_211
+								}
+								ex_212 = (ex_210 >= int64(120))
+							}
+							var ex_221 int64
+							if ex_212 {
+								ex_221 = ex_200
+							} else {
+								ex_213, err_214 := bcExpr_mulI64(ex_200, int64(10))
+								if err_214 != nil {
+									return T3{}, err_214
+								}
+								ex_215, err_216 := bcExpr_codePoint(ex_201)
+								if err_216 != nil {
+									return T3{}, err_216
+								}
+								ex_217, err_218 := bcExpr_subI64(ex_215, int64(48))
+								if err_218 != nil {
+									return T3{}, err_218
+								}
+								ex_219, err_220 := bcExpr_addI64(ex_213, ex_217)
+								if err_220 != nil {
+									return T3{}, err_220
+								}
+								ex_221 = ex_219
+							}
+							ex_222 = ex_221
+						}
+						ex_223 = ex_222
+					}
+					ex_200 = ex_223
 				}
-				if !ex_142 {
-					ex_140 = append(ex_140, ex_141)
+				var ex_224 int64 = ex_200
+				var ex_229 int64
+				if ex_224 < int64(0) {
+					ex_225, err_226 := bcExpr_negI64(ex_224)
+					if err_226 != nil {
+						return T3{}, err_226
+					}
+					ex_227, err_228 := bcExpr_subI64(ex_225, int64(1))
+					if err_228 != nil {
+						return T3{}, err_228
+					}
+					ex_229 = ex_227
+				} else {
+					ex_229 = ex_224
+				}
+				ex_230 = ex_229
+			} else {
+				ex_230 = ex_164.N
+			}
+			ex_231 = ex_230
+		}
+		var ex_232 int64 = ex_231
+		var ex_233 *int64 = oel_n0.IntOrNil()
+		var ex_241 string
+		if ((ex_164.K == int64(7)) || (ex_164.K == int64(11))) || (ex_164.K == int64(13)) {
+			var ex_234 strings.Builder
+			for _, ex_235_r := range ex_149 {
+				ex_235 := string(ex_235_r)
+				ex_236, err_237 := bcExpr_codePoint(ex_235)
+				if err_237 != nil {
+					return T3{}, err_237
+				}
+				var ex_240 bool = false
+				if ex_236 >= int64(43) {
+					ex_238, err_239 := bcExpr_codePoint(ex_235)
+					if err_239 != nil {
+						return T3{}, err_239
+					}
+					ex_240 = (ex_238 <= int64(101))
+				}
+				if ex_240 {
+					ex_234.WriteString(ex_235)
 				}
 			}
+			ex_241 = ex_234.String()
+		} else {
+			ex_241 = ""
 		}
-		var ex_160 ssotcheck.WireValue
-		if ex_95 {
-			var ex_151 ssotcheck.WireValue
-			if (ex_93 == "null") || (!func() bool {
+		var ex_256 ssotcheck.WireValue
+		if ex_150 {
+			var ex_247 ssotcheck.WireValue
+			if (ex_148 == "null") || (!func() bool {
 				if v := oel_n0.BoolOrNil(); v != nil {
 					return *v
 				}
 				return true
 			}()) {
-				ex_151 = ssotcheck.WireInt(int64(0))
+				ex_247 = ssotcheck.WireInt(int64(0))
 			} else {
-				var ex_150 ssotcheck.WireValue
+				var ex_246 ssotcheck.WireValue
 				if func() bool {
 					if v := oel_n0.BoolOrNil(); v != nil {
 						return *v
 					}
 					return false
 				}() {
-					ex_150 = ssotcheck.WireInt(int64(1))
+					ex_246 = ssotcheck.WireInt(int64(1))
 				} else {
-					var ex_149 ssotcheck.WireValue
-					if ex_99 || ex_103 {
-						ex_144, err_145 := bcReTest_4(ex_94)
-						if err_145 != nil {
-							return T2{}, err_145
-						}
-						var ex_148 int64
-						if ex_144 {
-							ex_146, err_147 := bcExpr_negI64(ex_135)
-							if err_147 != nil {
-								return T2{}, err_147
+					var ex_245 ssotcheck.WireValue
+					if ex_165 || ex_166 {
+						var ex_244 int64
+						if ex_164.Neg {
+							ex_242, err_243 := bcExpr_negI64(ex_232)
+							if err_243 != nil {
+								return T3{}, err_243
 							}
-							ex_148 = ex_146
+							ex_244 = ex_242
 						} else {
-							ex_148 = ex_135
+							ex_244 = ex_232
 						}
-						ex_149 = ssotcheck.WireInt(ex_148)
+						ex_245 = ssotcheck.WireInt(ex_244)
 					} else {
-						ex_149 = oel_n0
+						ex_245 = oel_n0
 					}
-					ex_150 = ex_149
+					ex_246 = ex_245
 				}
-				ex_151 = ex_150
+				ex_247 = ex_246
 			}
-			ex_160 = ex_151
+			ex_256 = ex_247
 		} else {
-			var ex_159 ssotcheck.WireValue
-			if ex_92 == "boolean" {
-				var ex_154 bool = true
-				if !(ex_94 == "true") {
-					var ex_152 bool
-					if ex_153 := oel_n0.IntOrNil(); ex_153 != nil {
-						ex_152 = ((*ex_153) == int64(1))
+			var ex_255 ssotcheck.WireValue
+			if ex_147 == "boolean" {
+				var ex_250 bool = true
+				if !(ex_149 == "true") {
+					var ex_248 bool
+					if ex_249 := oel_n0.IntOrNil(); ex_249 != nil {
+						ex_248 = ((*ex_249) == int64(1))
 					} else {
-						ex_152 = false
+						ex_248 = false
 					}
-					ex_154 = ex_152
+					ex_250 = ex_248
 				}
-				var ex_158 ssotcheck.WireValue
-				if ex_154 {
-					ex_158 = ssotcheck.WireBool(true)
+				var ex_254 ssotcheck.WireValue
+				if ex_250 {
+					ex_254 = ssotcheck.WireBool(true)
 				} else {
-					var ex_157 bool = true
-					if !(ex_94 == "false") {
-						var ex_155 bool
-						if ex_156 := oel_n0.IntOrNil(); ex_156 != nil {
-							ex_155 = ((*ex_156) == int64(0))
+					var ex_253 bool = true
+					if !(ex_149 == "false") {
+						var ex_251 bool
+						if ex_252 := oel_n0.IntOrNil(); ex_252 != nil {
+							ex_251 = ((*ex_252) == int64(0))
 						} else {
-							ex_155 = false
+							ex_251 = false
 						}
-						ex_157 = ex_155
+						ex_253 = ex_251
 					}
-					ex_158 = func() ssotcheck.WireValue {
-						if ex_157 || (ex_93 == "null") {
+					ex_254 = func() ssotcheck.WireValue {
+						if ex_253 || (ex_148 == "null") {
 							return ssotcheck.WireBool(false)
 						}
 						return oel_n0
 					}()
 				}
-				ex_159 = ex_158
+				ex_255 = ex_254
 			} else {
-				ex_159 = func() ssotcheck.WireValue {
-					if ex_92 == "string" {
-						if ex_93 == "null" {
+				ex_255 = func() ssotcheck.WireValue {
+					if ex_147 == "string" {
+						if ex_148 == "null" {
 							return ssotcheck.WireStr("")
 						}
-						if ex_93 == "boolean" {
+						if ex_148 == "boolean" {
 							return ssotcheck.WireStr(func() string {
 								if func() bool {
 									if v := oel_n0.BoolOrNil(); v != nil {
@@ -991,9 +1338,9 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 								return "false"
 							}())
 						}
-						if ex_136 != nil {
+						if ex_233 != nil {
 							return ssotcheck.WireStr(bcExpr_intToStr(func() int64 {
-								if v := ex_136; v != nil {
+								if v := ex_233; v != nil {
 									return *v
 								}
 								return int64(0)
@@ -1004,13 +1351,13 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 					return oel_n0
 				}()
 			}
-			ex_160 = ex_159
+			ex_256 = ex_255
 		}
-		t_n0 = append(t_n0, T0{Decimal: bcExpr_join(ex_140, ""), Value: ex_160})
+		t_n0 = append(t_n0, T2{Decimal: ex_241, Value: ex_256})
 	}
 	produced_n0 = true
-	var ex_161 bool = (self.Kind == "array")
-	return T2{Array: ex_161, Items: t_n0}, nil
+	var ex_257 bool = (self.Kind == "array")
+	return T3{Array: ex_257, Items: t_n0}, nil
 }
 
 // Wire entries (--wire-entry): each Behavior over the wire values of its arguments, de-boxed by this module's de-box.
@@ -1293,13 +1640,24 @@ func DecodeVerdictWithItemsWire(scope ssotcheck.WireRow, model, field string) (V
 	return decoded, nil
 }
 
+// MagnitudeWire — Magnitude over the wire values of its arguments (--wire-entry): scope holds each argument under
+// its name. Each is de-boxed against its declared type (MISSING_PROP / TYPE_MISMATCH as a result de-box; an int
+// position takes only an integer within ±(2^53-1)), then Magnitude runs.
+func MagnitudeWire(ctx context.Context, scope ssotcheck.WireRow) (int64, error) {
+	arg0, err := DecodeInputValueWire(scope, "magnitude", "self")
+	if err != nil {
+		return 0, err
+	}
+	return Magnitude(ctx, arg0)
+}
+
 // ScalarWire — Scalar over the wire values of its arguments (--wire-entry): scope holds each argument under
 // its name. Each is de-boxed against its declared type (MISSING_PROP / TYPE_MISMATCH as a result de-box; an int
 // position takes only an integer within ±(2^53-1)), then Scalar runs.
-func ScalarWire(ctx context.Context, scope ssotcheck.WireRow) (T0, error) {
+func ScalarWire(ctx context.Context, scope ssotcheck.WireRow) (T2, error) {
 	arg0, err := DecodeInputValueWire(scope, "scalar", "self")
 	if err != nil {
-		return T0{}, err
+		return T2{}, err
 	}
 	return Scalar(ctx, arg0)
 }
@@ -1307,10 +1665,10 @@ func ScalarWire(ctx context.Context, scope ssotcheck.WireRow) (T0, error) {
 // CoerceWire — Coerce over the wire values of its arguments (--wire-entry): scope holds each argument under
 // its name. Each is de-boxed against its declared type (MISSING_PROP / TYPE_MISMATCH as a result de-box; an int
 // position takes only an integer within ±(2^53-1)), then Coerce runs.
-func CoerceWire(ctx context.Context, scope ssotcheck.WireRow) (T2, error) {
+func CoerceWire(ctx context.Context, scope ssotcheck.WireRow) (T3, error) {
 	arg0, err := DecodeInputValueWire(scope, "coerce", "self")
 	if err != nil {
-		return T2{}, err
+		return T3{}, err
 	}
 	return Coerce(ctx, arg0)
 }
@@ -1319,4 +1677,4 @@ func CoerceWire(ctx context.Context, scope ssotcheck.WireRow) (T2, error) {
 // Each is a 1:1 entry <Method>(<positional params>) -> (T, error): a native return; the consumer keeps the
 // model native (no Value serialization on the read hot path — the boxing residue bc#77 removes) and
 // supplies the op-agnostic leaf transport symbols the entry calls. See INTEGRATION.md §6.
-var ComponentNamesNativeRaw = []string{"scalar", "coerce"}
+var ComponentNamesNativeRaw = []string{"magnitude", "scalar", "coerce"}

@@ -44,7 +44,8 @@ for (const lang of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   rows.forEach((r, i) => {
     const label = lang + ' ' + JSON.stringify(r);
     assert.equal(ajv.validate(r.schema, results[i]), !r.error, label + ' ' + JSON.stringify(results[i]));
-    if (!r.error) assert.deepEqual(results[i], r.out, label);
+    // JavaScript の負のゼロは、整数型に変換すると符号を持たない。
+    if (!r.error) assert.deepEqual(results[i], lang !== "ts" && Object.is(r.out, -0) ? 0 : r.out, label);
   });
   console.log(lang, rows.length, '件一致');
 }

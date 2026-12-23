@@ -1,0 +1,10 @@
+magnitude:
+  kind: operation
+  description: 十進整数と確定した長い入力を、小数点まで元の精度で読み直す。
+  source: |
+    @behavior static magnitude(self: Self): Int {
+      const text = {{#if typed}}self{{else}}Wire.asString(self.value) ?? ""{{/if}};
+      const raw = Array.from(text).reduce<Int>((a,ch) => (a < 0 ? a : ch.codePointAt(0)! === 46 ? -a - 1
+        : ch.codePointAt(0)! < 48 || ch.codePointAt(0)! >= 120 ? a : a * 10 + (ch.codePointAt(0)! - 48)) as Int, 0 as Int);
+      return raw < 0 ? -raw - 1 : raw;
+    }

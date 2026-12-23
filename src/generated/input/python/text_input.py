@@ -91,6 +91,12 @@ def _bc_i64(v):
     return v
 
 
+def _bc_code_point(s):
+    if not s:
+        raise BehaviorError("TYPE_MISMATCH", "codePoint: non-empty string expected")
+    return ord(s[0])
+
+
 # reTest patterns (expression-ir.md §2.4), compiled once on first use; an engine rejection is the failure REGEX_LIMIT.
 _bc_re_0_cache = []
 
@@ -98,7 +104,7 @@ _bc_re_0_cache = []
 def _bc_re_0(s):
     if not _bc_re_0_cache:
         try:
-            _bc_re_0_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*[+\\-]?[0-9]+(?:\\.0*)?[\t-\r    -  -   　﻿]*\\Z"))
+            _bc_re_0_cache.append(_bc_re.compile("\\+json\\Z"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_0_cache[0].search(s) is not None
@@ -110,134 +116,214 @@ _bc_re_1_cache = []
 def _bc_re_1(s):
     if not _bc_re_1_cache:
         try:
-            _bc_re_1_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\t-\r    -  -   　﻿]*\\Z"))
+            _bc_re_1_cache.append(_bc_re.compile("^text/"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_1_cache[0].search(s) is not None
-
-
-_bc_re_2_cache = []
-
-
-def _bc_re_2(s):
-    if not _bc_re_2_cache:
-        try:
-            _bc_re_2_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*0[Xx][0-9A-Fa-f]+[\t-\r    -  -   　﻿]*\\Z"))
-        except (_bc_re.error, RecursionError, OverflowError) as e:
-            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
-    return _bc_re_2_cache[0].search(s) is not None
-
-
-_bc_re_3_cache = []
-
-
-def _bc_re_3(s):
-    if not _bc_re_3_cache:
-        try:
-            _bc_re_3_cache.append(_bc_re.compile("[\t-\r    -  -   　﻿]"))
-        except (_bc_re.error, RecursionError, OverflowError) as e:
-            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
-    return _bc_re_3_cache[0].search(s) is not None
-
-
-_bc_re_4_cache = []
-
-
-def _bc_re_4(s):
-    if not _bc_re_4_cache:
-        try:
-            _bc_re_4_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*-"))
-        except (_bc_re.error, RecursionError, OverflowError) as e:
-            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
-    return _bc_re_4_cache[0].search(s) is not None
-
-
-_bc_re_5_cache = []
-
-
-def _bc_re_5(s):
-    if not _bc_re_5_cache:
-        try:
-            _bc_re_5_cache.append(_bc_re.compile("\\+json\\Z"))
-        except (_bc_re.error, RecursionError, OverflowError) as e:
-            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
-    return _bc_re_5_cache[0].search(s) is not None
-
-
-_bc_re_6_cache = []
-
-
-def _bc_re_6(s):
-    if not _bc_re_6_cache:
-        try:
-            _bc_re_6_cache.append(_bc_re.compile("^text/"))
-        except (_bc_re.error, RecursionError, OverflowError) as e:
-            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
-    return _bc_re_6_cache[0].search(s) is not None
 
 
 # The builtins the entries call, bound once — an entry parameter keeps its authored name without shadowing them.
 _bc_list = list
 
 
-def parse_number(self):
-    x1 = _bc_re_0(self)
-    x2 = ""
-    if ((not x1) and _bc_re_1(self)):
-        for x3 in self:
-            x2 = ((x2 + x3) if (not _bc_re_3(x3)) else x2)
-    x4 = x2
-    x5 = _bc_re_2(self)
-    x6 = 0
-    if (x1 or x5):
-        for x7 in self:
-            x7 = ord(x7)
-            if (x6 < 0):
-                x19 = x6
-            else:
-                if (x7 == 46):
-                    x8 = _bc_i64(-(x6))
-                    x9 = _bc_i64(x8 - 1)
-                    x18 = x9
-                else:
-                    if (((x7 < 48) or (x7 >= 120)) or (x7 == 88)):
-                        x17 = x6
-                    else:
-                        x10 = _bc_i64(x6 * (16 if x5 else 10))
-                        if (x7 >= 97):
-                            x11 = _bc_i64(x7 - 87)
-                            x15 = x11
-                        else:
-                            if (x7 >= 65):
-                                x12 = _bc_i64(x7 - 55)
-                                x14 = x12
-                            else:
-                                x13 = _bc_i64(x7 - 48)
-                                x14 = x13
-                            x15 = x14
-                        x16 = _bc_i64(x10 + x15)
-                        x17 = x16
-                    x18 = x17
-                x19 = x18
-            x6 = x19
-    x20 = x6
-    if (x20 < 0):
-        x21 = _bc_i64(-(x20))
-        x22 = _bc_i64(x21 - 1)
-        x23 = x22
-    else:
-        x23 = x20
-    x24 = x23
-    if (x1 or x5):
-        if _bc_re_4(self):
-            x25 = _bc_i64(-(x24))
-            x26 = x25
+def magnitude(self):
+    t_n0 = None
+    produced_n0 = False
+    # expr 'n0'
+    x1 = 0
+    for x2 in self:
+        if (x1 < 0):
+            x15 = x1
         else:
-            x26 = x24
-        x27 = x26
+            x3 = _bc_code_point(x2)
+            if (x3 == 46):
+                x4 = _bc_i64(-(x1))
+                x5 = _bc_i64(x4 - 1)
+                x14 = x5
+            else:
+                x6 = _bc_code_point(x2)
+                if (x6 < 48):
+                    x8 = True
+                else:
+                    x7 = _bc_code_point(x2)
+                    x8 = (x7 >= 120)
+                if x8:
+                    x13 = x1
+                else:
+                    x9 = _bc_i64(x1 * 10)
+                    x10 = _bc_code_point(x2)
+                    x11 = _bc_i64(x10 - 48)
+                    x12 = _bc_i64(x9 + x11)
+                    x13 = x12
+                x14 = x13
+            x15 = x14
+        x1 = x15
+    t_n0 = x1
+    produced_n0 = True
+    if (t_n0 < 0):
+        x16 = _bc_i64(-(t_n0))
+        x17 = _bc_i64(x16 - 1)
+        x18 = x17
     else:
-        x27 = None
-    return {"decimal": x4, "integer": x27}
+        x18 = t_n0
+    return x18
+
+
+def magnitude_wire(scope):
+    # magnitude_wire — magnitude over the JSON values of its arguments (--wire-entry): scope holds each argument under its name.
+    # Each is de-boxed against its declared type (an int position takes only an integer within ±(2^53-1)), then the entry runs.
+    if ("self" in scope):
+        arg0 = _bc_wire_scalar(scope["self"], "string", "magnitude", "self", "string")
+    else:
+        raise _bc_missing("magnitude", "self", "string")
+    return magnitude(arg0)
+
+
+def parse_number(self):
+    t_n0 = None
+    produced_n0 = False
+    t_n1 = None
+    produced_n1 = False
+    t_n2 = None
+    produced_n2 = False
+    t_n3 = None
+    produced_n3 = False
+    # map 'n0' (pure expression)
+    over_n0 = _bc_list(self)
+    col_n0 = []
+    for e_n0 in over_n0:
+        x1 = _bc_code_point(e_n0)
+        col_n0.append(x1)
+    t_n0 = col_n0
+    produced_n0 = True
+    # expr 'n1'
+    if produced_n0:
+        x2 = {"k": 0, "n": 0, "neg": False}
+        for x3 in t_n0:
+            if ((((x2["k"] <= 3) and (x3 >= 48)) and (x3 <= 57)) and (x2["n"] < 1000000000000000)):
+                x4 = _bc_i64(x2["n"] * 10)
+                x5 = _bc_i64(x3 - 48)
+                x6 = _bc_i64(x4 + x5)
+                x7 = x6
+            else:
+                x7 = x2["n"]
+            x2 = {"k": (3 if (((x2["k"] == 3) and (x3 >= 48)) and (x3 <= 57)) else ((0 if (x2["k"] == 0) else (12 if ((((x2["k"] == 2) or (x2["k"] == 3)) or (x2["k"] == 6)) or (x2["k"] == 12)) else (13 if (((x2["k"] == 7) or (x2["k"] == 11)) or (x2["k"] == 13)) else (15 if ((x2["k"] == 5) or (x2["k"] == 15)) else 14)))) if ((((((((((((x3 >= 9) and (x3 <= 13)) or (x3 == 32)) or (x3 == 160)) or (x3 == 5760)) or ((x3 >= 8192) and (x3 <= 8202))) or (x3 == 8232)) or (x3 == 8233)) or (x3 == 8239)) or (x3 == 8287)) or (x3 == 12288)) or (x3 == 65279)) else ((5 if ((((x3 >= 48) and (x3 <= 57)) or ((x3 >= 65) and (x3 <= 70))) or ((x3 >= 97) and (x3 <= 102))) else 14) if ((x2["k"] == 4) or (x2["k"] == 5)) else ((2 if ((x2["k"] == 0) and (x3 == 48)) else (3 if (x2["k"] <= 3) else (6 if ((x2["k"] == 6) and (x3 == 48)) else (7 if (x2["k"] <= 8) else (11 if (x2["k"] <= 11) else 14))))) if ((x3 >= 48) and (x3 <= 57)) else ((1 if (x2["k"] == 0) else (10 if (x2["k"] == 9) else 14)) if ((x3 == 45) or (x3 == 43)) else ((8 if (x2["k"] <= 1) else (6 if (x2["k"] <= 3) else 14)) if (x3 == 46) else (4 if (((x3 == 88) or (x3 == 120)) and (x2["k"] == 2)) else (9 if (((x3 == 69) or (x3 == 101)) and ((((x2["k"] == 2) or (x2["k"] == 3)) or (x2["k"] == 6)) or (x2["k"] == 7))) else 14)))))))), "n": x7, "neg": (x2["neg"] or ((x2["k"] == 0) and (x3 == 45)))}
+        t_n1 = x2
+        produced_n1 = True
+    # expr 'n2'
+    if produced_n1:
+        if (((t_n1["k"] == 7) or (t_n1["k"] == 11)) or (t_n1["k"] == 13)):
+            x8 = ""
+            for x9 in self:
+                x10 = _bc_code_point(x9)
+                if (x10 >= 43):
+                    x11 = _bc_code_point(x9)
+                    x12 = (x11 <= 101)
+                else:
+                    x12 = False
+                x8 = ((x8 + x9) if x12 else x8)
+            x13 = x8
+        else:
+            x13 = ""
+        t_n2 = x13
+        produced_n2 = True
+    # expr 'n3'
+    if produced_n1:
+        x14 = ((((t_n1["k"] == 2) or (t_n1["k"] == 3)) or (t_n1["k"] == 6)) or (t_n1["k"] == 12))
+        x15 = ((t_n1["k"] == 5) or (t_n1["k"] == 15))
+        if x15:
+            x16 = 0
+            for x17 in self:
+                x18 = _bc_code_point(x17)
+                if (x18 < 48):
+                    x20 = True
+                else:
+                    x19 = _bc_code_point(x17)
+                    x20 = (x19 >= 120)
+                if x20:
+                    x22 = True
+                else:
+                    x21 = _bc_code_point(x17)
+                    x22 = (x21 == 88)
+                if x22:
+                    x35 = x16
+                else:
+                    x23 = _bc_i64(x16 * 16)
+                    x24 = _bc_code_point(x17)
+                    if (x24 >= 97):
+                        x25 = _bc_code_point(x17)
+                        x26 = _bc_i64(x25 - 87)
+                        x33 = x26
+                    else:
+                        x27 = _bc_code_point(x17)
+                        if (x27 >= 65):
+                            x28 = _bc_code_point(x17)
+                            x29 = _bc_i64(x28 - 55)
+                            x32 = x29
+                        else:
+                            x30 = _bc_code_point(x17)
+                            x31 = _bc_i64(x30 - 48)
+                            x32 = x31
+                        x33 = x32
+                    x34 = _bc_i64(x23 + x33)
+                    x35 = x34
+                x16 = x35
+            x56 = x16
+        else:
+            if (x14 and (t_n1["n"] >= 1000000000000000)):
+                x36 = 0
+                for x37 in self:
+                    if (x36 < 0):
+                        x50 = x36
+                    else:
+                        x38 = _bc_code_point(x37)
+                        if (x38 == 46):
+                            x39 = _bc_i64(-(x36))
+                            x40 = _bc_i64(x39 - 1)
+                            x49 = x40
+                        else:
+                            x41 = _bc_code_point(x37)
+                            if (x41 < 48):
+                                x43 = True
+                            else:
+                                x42 = _bc_code_point(x37)
+                                x43 = (x42 >= 120)
+                            if x43:
+                                x48 = x36
+                            else:
+                                x44 = _bc_i64(x36 * 10)
+                                x45 = _bc_code_point(x37)
+                                x46 = _bc_i64(x45 - 48)
+                                x47 = _bc_i64(x44 + x46)
+                                x48 = x47
+                            x49 = x48
+                        x50 = x49
+                    x36 = x50
+                x51 = x36
+                if (x51 < 0):
+                    x52 = _bc_i64(-(x51))
+                    x53 = _bc_i64(x52 - 1)
+                    x54 = x53
+                else:
+                    x54 = x51
+                x55 = x54
+            else:
+                x55 = t_n1["n"]
+            x56 = x55
+        t_n3 = x56
+        produced_n3 = True
+    x57 = ((((t_n1["k"] == 2) or (t_n1["k"] == 3)) or (t_n1["k"] == 6)) or (t_n1["k"] == 12))
+    x58 = ((t_n1["k"] == 5) or (t_n1["k"] == 15))
+    if (x57 or x58):
+        if t_n1["neg"]:
+            x59 = _bc_i64(-(t_n3))
+            x60 = x59
+        else:
+            x60 = t_n3
+        x61 = x60
+    else:
+        x61 = None
+    return {"decimal": t_n2, "integer": x61}
 
 
 def parse_number_wire(scope):
@@ -265,7 +351,7 @@ def parse_boolean_wire(scope):
 
 
 def decoder(self):
-    return ("json" if ((self == "application/json") or _bc_re_5(self)) else ("text" if _bc_re_6(self) else "bytes"))
+    return ("json" if ((self == "application/json") or _bc_re_0(self)) else ("text" if _bc_re_1(self) else "bytes"))
 
 
 def decoder_wire(scope):
@@ -279,4 +365,4 @@ def decoder_wire(scope):
 
 
 # The components on the native path (declaration order) — each a 1:1 entry <name>(<positional params>).
-COMPONENT_NAMES_NATIVE = ("parseNumber", "parseBoolean", "decoder")
+COMPONENT_NAMES_NATIVE = ("magnitude", "parseNumber", "parseBoolean", "decoder")
