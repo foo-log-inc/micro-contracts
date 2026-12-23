@@ -2,6 +2,29 @@ import { lowestSuccess } from "../types.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
 
+type ParameterContext = Pick<ContextV1, 'overlays' | 'routes'>;
+
+// 描画中は context の宣言順を固定する。経路の優先順や呼び出し側の言語に依存させない。
+const indices = new WeakMap<ParameterContext, Map<ParameterV1, number>>();
+
+export function paramIndex(parameter: ParameterV1, context: ParameterContext): number {
+  let index = indices.get(context);
+  if (!index) {
+    index = new Map();
+    for (const group of [context.overlays, context.routes]) {
+      for (const { parameters } of group) {
+        for (const p of parameters) {
+          if (!index.has(p)) index.set(p, index.size);
+        }
+      }
+    }
+    indices.set(context, index);
+  }
+  const id = index.get(parameter);
+  if (id === undefined) throw new Error("描画対象の context にない引数です");
+  return id;
+}
+
 function remainingParameters(route: RouteV1, overlays: ContextV1['overlays']) {
   if (!route.overlays.length) return route.parameters;
   const injected = overlays.filter(o => route.overlays.includes(o.key)).flatMap(o => o.parameters);
@@ -35,6 +58,7 @@ const variable = /\{([^{}]+)\}/g;
 export function presetHelpers(reserved: readonly string[]) {
   return {
     planRoutes,
+    paramIndex,
     successStatus: (responses: RouteV1["responses"]) => lowestSuccess(responses.map(r => r.status)) ?? "200",
     identifier: (name: string, style: 'camel' | 'pascal' | 'snake') => identifier(name, style, reserved),
     remainingParameters,
