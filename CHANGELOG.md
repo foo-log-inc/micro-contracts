@@ -20,6 +20,28 @@
 - 整数の引数に指数の形の整数（`1e3` など）を書いた場合の扱いを、5 言語でそろえました。±(2^53−1) 以内の整数値なら整数で渡し、外なら 400 にします。`1.0` のような小数点付きの形は、文字から正確に読んで、言語の整数の範囲に入れば受けます（TypeScript は ±(2^53−1)）。`number` の引数の有限でない数（`1e999` など）も 400 にします。
 - 本文に `anyOf` で整数と文字列の両方を許す項目では、±(2^53−1) の外の整数は文字列として届きます（Ajv の型の変換による）。
 
+### 利用者のコードの変更
+
+- 5 言語の preset の経路は、サービスとフックを、契約の引数ごとの型付きの引数で呼ぶようになりました。引数を 1 つの map・dict・配列にまとめて渡す形は廃止しました。再生成した場合は、次の項目のとおりサービスとフックの実装を替えてください。
+- TypeScript（Fastify）: `registerRoutes(app, services, handlers)` の `services` は生成した `Services` 型に従い、各メソッドは宣言した引数を順に受け取り、本文がある操作では最後に `body` を受け取ります。各 handler は `(req, reply, <引数>...)` を受け取ります（以前は service が `(params, body, req)`、handler が `(req, reply, params)`）。
+- Go: `NewHandler(svc Service, hooks Hooks)` を使います。`Service` は操作ごとのメソッド（`*http.Request`・型付きの引数・本文の `any`）を、`Hooks` はフックごとのメソッドを持つ interface です（以前は `NewHandler(service, map[string]Overlay)` と `NewRouter`）。
+- Python（Starlette）: `routes(services, handlers)` の `services` はサービス名の属性に操作の関数を持つオブジェクト、`handlers` はフック名の属性に関数を持つオブジェクトです。各関数は型付きの引数を受け取ります（以前は dict と `(request, params)`）。
+- PHP（Slim）: 登録の関数は `(App $app, Services $services, Hooks $hooks)` を受け取ります。`Services` はサービスごとの property を持つ interface、各サービスと `Hooks` は操作・フックごとのメソッドを持つ interface です（以前は配列と PSR-15 の middleware）。
+- TypeScript: サービスの本文の引数の型が、`unknown` から契約に基づく型（生成する `handlerTypes.ts` の型。本文が必須でない操作では `| undefined` 付き）に変わります。生成し直すと、型の合わない実装で型検査のエラーが出る場合があり、修正が要ることがあります。
+- Python・PHP: サービスの本文の引数の型が、`object`・`mixed` から契約に基づく型に変わります。型検査を使う場合は、生成し直すと警告が出ることがあります。PHP で本文の引数を `mixed` で受ける今の実装はそのまま動きます。
+- Rust（Axum）の標準の生成で、サービスとフックが操作ごとの型付きの引数を受け取るようになりました。0.21.4 用の `Handlers` の実装は、再生成の後はそのままではコンパイルできません。生成された `overlay.rs` のサービス別の trait と `Handlers` を実装してください。
+
+  例えば、サービス `A` の操作 `getSecure` とフック `first` では、次のように引数の読み取りを変更します。関数名と型名の番号は生成結果に従ってください。
+
+  | 対象 | 0.21.4 | 再生成の後 |
+  | --- | --- | --- |
+  | サービス | `Handlers::service` で操作名を判別し `params["path"]["id"]` を読む | `ServiceA0::get_secure_0` で `input: Input0` の `input.path_id` を読む |
+  | フック | `Handlers::overlay_first_0` で `params["header"]["X-Key"]` を読む | `Handlers::before_first_0_0` で `params: Hook0_0` の `params.header_x_key` を読む |
+
+  サービスの応答は `Ok(response)`、フックの続行は `Ok(Ok(()))`、フックで応答を返す場合は `Ok(Err(response))` を返します。型が未指定の配列の要素は `WireValue`、本文で省略と `null` の両方を許す項目は `Option<WireValue>` で届きます。本文の `default` は値を補いません。
+
+- 生成した PHP は PHP 8.4 以上が必要になります（生成するサービスの interface が property を宣言するため）。
+
 ### 雛形の写しを持つ人が替える所
 
 `spec/default/templates` の雛形を複写して使っている場合に、次の 2 か所を替えてください。替えなくても生成は通ります。

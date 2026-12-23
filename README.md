@@ -72,6 +72,8 @@ Go の `Service` と `Hooks` は型付きの引数を受け取ります。省略
 | 従来の出力（Fastify と Lambda の雛形） | 整数の引数と JSON の本文は TypeScript と同じ ±(2^53−1) まで。空の path の引数（文字列）は 400 |
 | 全言語 | `number` の引数の、64 bit に入らない整数の表記（30 桁など）は、TypeScript だけ数として受け、ほかの言語は 400 を返す |
 
+Go で本文全体を型の無い値（`any`）として受ける操作と、TypeScript では、JSON の数は ±(2^53−1) まで正確です。大きい整数を扱う欄には `type: integer` を書いてください。型付きの本文の、型を一意に決められない欄は、Go でも整数を正確に受けます。
+
 ```bash
 # 1. この例の開発依存を追加
 npm install --save-dev micro-contracts typescript
