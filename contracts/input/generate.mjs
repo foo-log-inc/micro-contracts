@@ -1,4 +1,5 @@
 // リポジトリ直下で実行。利用者の schema に依存しない入力変換だけを事前生成する。
+import Handlebars from 'handlebars';
 import fs from 'node:fs';
 import { dirname } from 'node:path';
 import { build } from 'esbuild';
@@ -6,14 +7,24 @@ import { compileBehaviors, memorySource } from 'ssot-contracts';
 
 const out = process.argv[2] === '--out' ? process.argv[3] : 'src/generated/input';
 const check = process.argv.includes('--check');
-const contract = 'contracts/input/coercion.contract.yaml';
-const files = { [contract]: fs.readFileSync(contract, 'utf8') };
+const partials = {
+  numeric: fs.readFileSync('contracts/input/numeric.hbs', 'utf8'),
+  signed: String.raw`/^\s*-/.test(text) ? -n : n`,
+  truth: 'text === "true"',
+  falsity: 'text === "false"',
+};
+const files = {};
+for (const name of ['coercion', 'text']) {
+  const path = 'contracts/input/' + name + '.contract.yaml';
+  const render = Handlebars.compile(fs.readFileSync(path + '.hbs', 'utf8'), { strict: true });
+  files[path] = render({ typed: name === 'text' }, { partials });
+}
 const packages = { go: 'input', rust: 'crate::input', php: 'MicroContracts' };
 const modules = {
-  go: { 'inputvalue/gen.go': 'inputvalue/gen.go', 'ssotcheck/wire.go': 'ssotcheck/wire.go' },
-  rust: { 'gen.rs': 'input_value/gen.rs', 'ssotcheck.rs': 'ssotcheck/wire.rs' },
-  python: { 'gen.py': 'input_value/gen.py' },
-  php: { 'gen.php': 'InputValue/gen.php' },
+  go: { 'textinput/gen.go': 'textinput/gen.go', 'inputvalue/gen.go': 'inputvalue/gen.go', 'ssotcheck/wire.go': 'ssotcheck/wire.go' },
+  rust: { 'text.rs': 'text_input/gen.rs', 'gen.rs': 'input_value/gen.rs', 'ssotcheck.rs': 'ssotcheck/wire.rs' },
+  python: { 'text_input.py': 'text_input/gen.py', 'gen.py': 'input_value/gen.py' },
+  php: { 'TextInput.php': 'TextInput/gen.php', 'gen.php': 'InputValue/gen.php' },
 };
 const adapters = { go: 'input.go', rust: 'mod.rs', python: 'input.py', php: 'Input.php' };
 
@@ -37,9 +48,9 @@ for (const lang of ['javascript', ...Object.keys(modules)]) {
     const result = await build({
       entryPoints: ['contracts/input/adapters/input.js'], bundle: true, format: 'esm', write: false,
       plugins: [{ name: 'input', setup(ctx) {
-        ctx.onResolve({ filter: /micro\.input@/ }, args => ({ path: args.path, namespace: 'input' }));
-        ctx.onLoad({ filter: /.*/, namespace: 'input' }, () => ({
-          contents: source.readText('out/micro.input@1.0.0.js'), resolveDir: process.cwd(),
+        ctx.onResolve({ filter: /micro\.(input|text)@/ }, args => ({ path: args.path, namespace: 'input' }));
+        ctx.onLoad({ filter: /.*/, namespace: 'input' }, args => ({
+          contents: source.readText('out/' + args.path.slice(2)), resolveDir: process.cwd(),
         }));
       } }],
     });

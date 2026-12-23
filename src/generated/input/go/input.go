@@ -3,6 +3,7 @@ package input
 import (
 	"context"
 	"input/inputvalue"
+	"input/textinput"
 	w "input/ssotcheck"
 	"strconv"
 )
@@ -87,4 +88,27 @@ func Coerce(kind, itemKind string, present bool, value any, hasDefault bool, def
 		return values
 	}
 	return values[0]
+}
+
+func CoerceNumber(text string) any {
+	r, err := textinput.ParseNumber(context.Background(), text)
+	if err != nil {
+		return text
+	}
+	if r.Integer != nil {
+		return *r.Integer
+	}
+	if r.Decimal != "" {
+		n, _ := strconv.ParseFloat(r.Decimal, 64)
+		return n
+	}
+	return text
+}
+
+func CoerceBoolean(text string) any {
+	b, err := textinput.ParseBoolean(context.Background(), text)
+	if err != nil || b == nil {
+		return text
+	}
+	return *b
 }

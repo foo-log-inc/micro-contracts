@@ -99,7 +99,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   }
   if (lang === "ts") {
     emit("checks/index.d.ts", "export declare const validators: Record<string, (value: unknown) => readonly { code: string; message: string }[]>;\n");
-    emit("input.d.ts", "export declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n");
+    emit("input.d.ts", "export declare function coerceNumber(text: string): number | string;\nexport declare function coerceBoolean(text: string): boolean | string;\nexport declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n");
   }
   const base = path.join(inputs, lang);
   for (const entry of fs.readdirSync(base, { recursive: true, withFileTypes: true })) {

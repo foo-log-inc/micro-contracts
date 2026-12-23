@@ -1,0 +1,12 @@
+const integer = {{#unless typed}}numeric && {{/unless}}/^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
+const hex = {{#unless typed}}numeric && {{/unless}}/^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
+const floating = {{#unless typed}}numeric && {{/unless}}!integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+// 小数・指数だけを空白除去後に各言語の数値変換に渡す。
+const decimal = Array.from(floating ? text : "").filter(c => !/\s/.test(c)).join("");
+const digits = Array.from(integer || hex ? text : "").map((c): Int => c.codePointAt(0)!);
+// 整数・16進の正規表現が許す空白は全て 48 未満または 120 以上。
+// 小数部がゼロだけの表記も整数にする。小数点以降は負の値で桁の加算を止める。
+const parsed = digits.reduce<Int>((a,c) => a < 0 ? a : c === 46 ? -a - 1
+  : c < 48 || c >= 120 || c === 88 ? a
+  : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+const n = parsed < 0 ? -parsed - 1 : parsed;

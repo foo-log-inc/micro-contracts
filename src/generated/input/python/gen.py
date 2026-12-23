@@ -149,7 +149,7 @@ _bc_re_1_cache = []
 def _bc_re_1(s):
     if not _bc_re_1_cache:
         try:
-            _bc_re_1_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*0[Xx][0-9A-Fa-f]+[\t-\r    -  -   　﻿]*\\Z"))
+            _bc_re_1_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\t-\r    -  -   　﻿]*\\Z"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_1_cache[0].search(s) is not None
@@ -161,7 +161,7 @@ _bc_re_2_cache = []
 def _bc_re_2(s):
     if not _bc_re_2_cache:
         try:
-            _bc_re_2_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\t-\r    -  -   　﻿]*\\Z"))
+            _bc_re_2_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*0[Xx][0-9A-Fa-f]+[\t-\r    -  -   　﻿]*\\Z"))
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_2_cache[0].search(s) is not None
@@ -177,6 +177,18 @@ def _bc_re_3(s):
         except (_bc_re.error, RecursionError, OverflowError) as e:
             raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
     return _bc_re_3_cache[0].search(s) is not None
+
+
+_bc_re_4_cache = []
+
+
+def _bc_re_4(s):
+    if not _bc_re_4_cache:
+        try:
+            _bc_re_4_cache.append(_bc_re.compile("^[\t-\r    -  -   　﻿]*-"))
+        except (_bc_re.error, RecursionError, OverflowError) as e:
+            raise BehaviorError("REGEX_LIMIT", "reTest: pattern rejected by the re engine: " + str(e))
+    return _bc_re_4_cache[0].search(s) is not None
 
 
 # The builtins the entries call, bound once — an entry parameter keeps its authored name without shadowing them.
@@ -218,9 +230,7 @@ def scalar(self):
     x1 = ("" if _bc_wire_str(self["value"]) is None else _bc_wire_str(self["value"]))
     x2 = ((self["kind"] == "integer") or (self["kind"] == "number"))
     x3 = (x2 and _bc_re_0(x1))
-    x4 = (x2 and _bc_re_1(x1))
-    x5 = ((x2 and (not x3)) and _bc_re_2(x1))
-    over_n0 = _bc_list((x1 if ((x3 or x4) or x5) else ""))
+    over_n0 = _bc_list((x1 if ((x2 and (not x3)) and _bc_re_1(x1)) else ""))
     col_n0 = []
     for e_n0 in over_n0:
         if (not (not _bc_re_3(e_n0))):
@@ -229,159 +239,155 @@ def scalar(self):
     t_n0 = col_n0
     produced_n0 = True
     # map 'n1' (pure expression)
-    if produced_n0:
-        x6 = ("" if _bc_wire_str(self["value"]) is None else _bc_wire_str(self["value"]))
-        x7 = ((self["kind"] == "integer") or (self["kind"] == "number"))
-        x8 = (x7 and _bc_re_0(x6))
-        x9 = (x7 and _bc_re_1(x6))
-        x10 = "".join(t_n0)
-        over_n1 = _bc_list((x10 if (x8 or x9) else ""))
-        col_n1 = []
-        for e_n1 in over_n1:
-            x11 = _bc_code_point(e_n1)
-            col_n1.append(x11)
-        t_n1 = col_n1
-        produced_n1 = True
+    x4 = ("" if _bc_wire_str(self["value"]) is None else _bc_wire_str(self["value"]))
+    x5 = ((self["kind"] == "integer") or (self["kind"] == "number"))
+    x6 = (x5 and _bc_re_0(x4))
+    x7 = (x5 and _bc_re_2(x4))
+    over_n1 = _bc_list((x4 if (x6 or x7) else ""))
+    col_n1 = []
+    for e_n1 in over_n1:
+        x8 = _bc_code_point(e_n1)
+        col_n1.append(x8)
+    t_n1 = col_n1
+    produced_n1 = True
     # expr 'n2'
     if produced_n1:
-        x12 = ("" if _bc_wire_str(self["value"]) is None else _bc_wire_str(self["value"]))
-        x13 = ((self["kind"] == "integer") or (self["kind"] == "number"))
-        x14 = (x13 and _bc_re_1(x12))
-        x15 = 0
-        for x16 in t_n1:
-            if (x15 < 0):
-                x28 = x15
+        x9 = ("" if _bc_wire_str(self["value"]) is None else _bc_wire_str(self["value"]))
+        x10 = ((self["kind"] == "integer") or (self["kind"] == "number"))
+        x11 = (x10 and _bc_re_2(x9))
+        x12 = 0
+        for x13 in t_n1:
+            if (x12 < 0):
+                x25 = x12
             else:
-                if (x16 == 46):
-                    x17 = _bc_i64(-(x15))
-                    x18 = _bc_i64(x17 - 1)
-                    x27 = x18
+                if (x13 == 46):
+                    x14 = _bc_i64(-(x12))
+                    x15 = _bc_i64(x14 - 1)
+                    x24 = x15
                 else:
-                    if (((x16 < 48) or (x16 == 120)) or (x16 == 88)):
-                        x26 = x15
+                    if (((x13 < 48) or (x13 >= 120)) or (x13 == 88)):
+                        x23 = x12
                     else:
-                        x19 = _bc_i64(x15 * (16 if x14 else 10))
-                        if (x16 >= 97):
-                            x20 = _bc_i64(x16 - 87)
-                            x24 = x20
+                        x16 = _bc_i64(x12 * (16 if x11 else 10))
+                        if (x13 >= 97):
+                            x17 = _bc_i64(x13 - 87)
+                            x21 = x17
                         else:
-                            if (x16 >= 65):
-                                x21 = _bc_i64(x16 - 55)
-                                x23 = x21
+                            if (x13 >= 65):
+                                x18 = _bc_i64(x13 - 55)
+                                x20 = x18
                             else:
-                                x22 = _bc_i64(x16 - 48)
-                                x23 = x22
-                            x24 = x23
-                        x25 = _bc_i64(x19 + x24)
-                        x26 = x25
-                    x27 = x26
-                x28 = x27
-            x15 = x28
-        t_n2 = x15
+                                x19 = _bc_i64(x13 - 48)
+                                x20 = x19
+                            x21 = x20
+                        x22 = _bc_i64(x16 + x21)
+                        x23 = x22
+                    x24 = x23
+                x25 = x24
+            x12 = x25
+        t_n2 = x12
         produced_n2 = True
-    x29 = _bc_json_type(self["value"])
-    x30 = ("" if _bc_wire_str(self["value"]) is None else _bc_wire_str(self["value"]))
-    x31 = ((self["kind"] == "integer") or (self["kind"] == "number"))
-    x32 = (x31 and _bc_re_0(x30))
-    x33 = (x31 and _bc_re_1(x30))
-    x34 = ((x31 and (not x32)) and _bc_re_2(x30))
-    x35 = "".join(t_n0)
+    x26 = _bc_json_type(self["value"])
+    x27 = ("" if _bc_wire_str(self["value"]) is None else _bc_wire_str(self["value"]))
+    x28 = ((self["kind"] == "integer") or (self["kind"] == "number"))
+    x29 = (x28 and _bc_re_0(x27))
+    x30 = (x28 and _bc_re_2(x27))
     if (t_n2 < 0):
-        x36 = _bc_i64(-(t_n2))
-        x37 = _bc_i64(x36 - 1)
-        x38 = x37
+        x31 = _bc_i64(-(t_n2))
+        x32 = _bc_i64(x31 - 1)
+        x33 = x32
     else:
-        x38 = t_n2
-    x39 = x38
-    x40 = _bc_wire_int(self["value"])
-    if x31:
-        if ((x29 == "null") or (not (True if _bc_wire_bool(self["value"]) is None else _bc_wire_bool(self["value"])))):
-            x45 = 0
+        x33 = t_n2
+    x34 = x33
+    x35 = _bc_wire_int(self["value"])
+    if x28:
+        if ((x26 == "null") or (not (True if _bc_wire_bool(self["value"]) is None else _bc_wire_bool(self["value"])))):
+            x40 = 0
         else:
             if (False if _bc_wire_bool(self["value"]) is None else _bc_wire_bool(self["value"])):
-                x44 = 1
+                x39 = 1
             else:
-                if (x32 or x33):
-                    if x35.startswith("-"):
-                        x41 = _bc_i64(-(x39))
-                        x42 = x41
+                if (x29 or x30):
+                    if _bc_re_4(x27):
+                        x36 = _bc_i64(-(x34))
+                        x37 = x36
                     else:
-                        x42 = x39
-                    x43 = x42
+                        x37 = x34
+                    x38 = x37
                 else:
-                    x43 = self["value"]
-                x44 = x43
-            x45 = x44
-        x54 = x45
+                    x38 = self["value"]
+                x39 = x38
+            x40 = x39
+        x49 = x40
     else:
         if (self["kind"] == "boolean"):
-            if (x30 == "true"):
-                x48 = True
+            if (x27 == "true"):
+                x43 = True
             else:
-                x47 = _bc_wire_int(self["value"])
-                if x47 is not None:
-                    x46 = (x47 == 1)
+                x42 = _bc_wire_int(self["value"])
+                if x42 is not None:
+                    x41 = (x42 == 1)
                 else:
-                    x46 = False
-                x48 = x46
-            if x48:
-                x52 = True
+                    x41 = False
+                x43 = x41
+            if x43:
+                x47 = True
             else:
-                if (x30 == "false"):
-                    x51 = True
+                if (x27 == "false"):
+                    x46 = True
                 else:
-                    x50 = _bc_wire_int(self["value"])
-                    if x50 is not None:
-                        x49 = (x50 == 0)
+                    x45 = _bc_wire_int(self["value"])
+                    if x45 is not None:
+                        x44 = (x45 == 0)
                     else:
-                        x49 = False
-                    x51 = x49
-                x52 = (False if (x51 or (x29 == "null")) else self["value"])
-            x53 = x52
+                        x44 = False
+                    x46 = x44
+                x47 = (False if (x46 or (x26 == "null")) else self["value"])
+            x48 = x47
         else:
-            x53 = (("" if (x29 == "null") else (("true" if (False if _bc_wire_bool(self["value"]) is None else _bc_wire_bool(self["value"])) else "false") if (x29 == "boolean") else (_bc_str((0 if x40 is None else x40)) if (x40 is not None) else self["value"]))) if (self["kind"] == "string") else self["value"])
-        x54 = x53
-    return {"decimal": (x35 if x34 else ""), "value": x54}
+            x48 = (("" if (x26 == "null") else (("true" if (False if _bc_wire_bool(self["value"]) is None else _bc_wire_bool(self["value"])) else "false") if (x26 == "boolean") else (_bc_str((0 if x35 is None else x35)) if (x35 is not None) else self["value"]))) if (self["kind"] == "string") else self["value"])
+        x49 = x48
+    return {"decimal": "".join(t_n0), "value": x49}
 
 
 def scalar_wire(scope):
     # scalar_wire — scalar over the JSON values of its arguments (--wire-entry): scope holds each argument under its name.
     # Each is de-boxed against its declared type (an int position takes only an integer within ±(2^53-1)), then the entry runs.
     if ("self" in scope):
-        d55 = scope["self"]
-        if (not _bc_isinstance(d55, _bc_dict)):
-            raise _bc_wire_mismatch("scalar", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}", d55)
-        d56 = {}
-        if ("defaultValue" in d55):
-            d56["defaultValue"] = d55["defaultValue"]
+        d50 = scope["self"]
+        if (not _bc_isinstance(d50, _bc_dict)):
+            raise _bc_wire_mismatch("scalar", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}", d50)
+        d51 = {}
+        if ("defaultValue" in d50):
+            d51["defaultValue"] = d50["defaultValue"]
         else:
             raise _bc_missing("InputValue", "defaultValue", "value")
-        if ("hasDefault" in d55):
-            d56["hasDefault"] = _bc_wire_scalar(d55["hasDefault"], "bool", "InputValue", "hasDefault", "bool")
+        if ("hasDefault" in d50):
+            d51["hasDefault"] = _bc_wire_scalar(d50["hasDefault"], "bool", "InputValue", "hasDefault", "bool")
         else:
             raise _bc_missing("InputValue", "hasDefault", "bool")
-        if ("itemKind" in d55):
-            d56["itemKind"] = _bc_wire_scalar(d55["itemKind"], "string", "InputValue", "itemKind", "string")
+        if ("itemKind" in d50):
+            d51["itemKind"] = _bc_wire_scalar(d50["itemKind"], "string", "InputValue", "itemKind", "string")
         else:
             raise _bc_missing("InputValue", "itemKind", "string")
-        if ("kind" in d55):
-            d56["kind"] = _bc_wire_scalar(d55["kind"], "string", "InputValue", "kind", "string")
+        if ("kind" in d50):
+            d51["kind"] = _bc_wire_scalar(d50["kind"], "string", "InputValue", "kind", "string")
         else:
             raise _bc_missing("InputValue", "kind", "string")
-        if ("present" in d55):
-            d56["present"] = _bc_wire_scalar(d55["present"], "bool", "InputValue", "present", "bool")
+        if ("present" in d50):
+            d51["present"] = _bc_wire_scalar(d50["present"], "bool", "InputValue", "present", "bool")
         else:
             raise _bc_missing("InputValue", "present", "bool")
-        if ("value" in d55):
-            d56["value"] = d55["value"]
+        if ("value" in d50):
+            d51["value"] = d50["value"]
         else:
             raise _bc_missing("InputValue", "value", "value")
-        for d57, d58 in d55.items():
-            if ((((((not (d57 == "defaultValue")) and (not (d57 == "hasDefault"))) and (not (d57 == "itemKind"))) and (not (d57 == "kind"))) and (not (d57 == "present"))) and (not (d57 == "value"))):
-                if (d57 == "__proto__"):
+        for d52, d53 in d50.items():
+            if ((((((not (d52 == "defaultValue")) and (not (d52 == "hasDefault"))) and (not (d52 == "itemKind"))) and (not (d52 == "kind"))) and (not (d52 == "present"))) and (not (d52 == "value"))):
+                if (d52 == "__proto__"):
                     raise _bc_BehaviorError("FORBIDDEN_KEY", 'object key "__proto__" is forbidden (fail-closed)')
-                d56[d57] = d58
-        arg0 = d56
+                d51[d52] = d53
+        arg0 = d51
     else:
         raise _bc_missing("scalar", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}")
     return scalar(arg0)
@@ -427,148 +433,146 @@ def coerce(self):
         x9 = ("" if _bc_wire_str(e_n0) is None else _bc_wire_str(e_n0))
         x10 = ((x7 == "integer") or (x7 == "number"))
         x11 = (x10 and _bc_re_0(x9))
-        x12 = (x10 and _bc_re_1(x9))
-        x13 = ((x10 and (not x11)) and _bc_re_2(x9))
-        x14 = []
-        for x15 in _bc_list((x9 if ((x11 or x12) or x13) else "")):
-            if (not _bc_re_3(x15)):
-                x14.append(x15)
-        x16 = "".join(x14)
-        x20 = 0
-        x17 = []
-        for x18 in _bc_list((x16 if (x11 or x12) else "")):
-            x19 = _bc_code_point(x18)
-            x17.append(x19)
-        for x21 in x17:
-            if (x20 < 0):
-                x33 = x20
+        x12 = (x10 and _bc_re_2(x9))
+        x16 = 0
+        x13 = []
+        for x14 in _bc_list((x9 if (x11 or x12) else "")):
+            x15 = _bc_code_point(x14)
+            x13.append(x15)
+        for x17 in x13:
+            if (x16 < 0):
+                x29 = x16
             else:
-                if (x21 == 46):
-                    x22 = _bc_i64(-(x20))
-                    x23 = _bc_i64(x22 - 1)
-                    x32 = x23
+                if (x17 == 46):
+                    x18 = _bc_i64(-(x16))
+                    x19 = _bc_i64(x18 - 1)
+                    x28 = x19
                 else:
-                    if (((x21 < 48) or (x21 == 120)) or (x21 == 88)):
-                        x31 = x20
+                    if (((x17 < 48) or (x17 >= 120)) or (x17 == 88)):
+                        x27 = x16
                     else:
-                        x24 = _bc_i64(x20 * (16 if x12 else 10))
-                        if (x21 >= 97):
-                            x25 = _bc_i64(x21 - 87)
-                            x29 = x25
+                        x20 = _bc_i64(x16 * (16 if x12 else 10))
+                        if (x17 >= 97):
+                            x21 = _bc_i64(x17 - 87)
+                            x25 = x21
                         else:
-                            if (x21 >= 65):
-                                x26 = _bc_i64(x21 - 55)
-                                x28 = x26
+                            if (x17 >= 65):
+                                x22 = _bc_i64(x17 - 55)
+                                x24 = x22
                             else:
-                                x27 = _bc_i64(x21 - 48)
-                                x28 = x27
-                            x29 = x28
-                        x30 = _bc_i64(x24 + x29)
-                        x31 = x30
-                    x32 = x31
-                x33 = x32
-            x20 = x33
-        x34 = x20
-        if (x34 < 0):
-            x35 = _bc_i64(-(x34))
-            x36 = _bc_i64(x35 - 1)
-            x37 = x36
+                                x23 = _bc_i64(x17 - 48)
+                                x24 = x23
+                            x25 = x24
+                        x26 = _bc_i64(x20 + x25)
+                        x27 = x26
+                    x28 = x27
+                x29 = x28
+            x16 = x29
+        x30 = x16
+        if (x30 < 0):
+            x31 = _bc_i64(-(x30))
+            x32 = _bc_i64(x31 - 1)
+            x33 = x32
         else:
-            x37 = x34
-        x38 = x37
-        x39 = _bc_wire_int(e_n0)
+            x33 = x30
+        x34 = x33
+        x35 = _bc_wire_int(e_n0)
+        x36 = []
+        for x37 in _bc_list((x9 if ((x10 and (not x11)) and _bc_re_1(x9)) else "")):
+            if (not _bc_re_3(x37)):
+                x36.append(x37)
         if x10:
             if ((x8 == "null") or (not (True if _bc_wire_bool(e_n0) is None else _bc_wire_bool(e_n0)))):
-                x44 = 0
+                x42 = 0
             else:
                 if (False if _bc_wire_bool(e_n0) is None else _bc_wire_bool(e_n0)):
-                    x43 = 1
+                    x41 = 1
                 else:
                     if (x11 or x12):
-                        if x16.startswith("-"):
-                            x40 = _bc_i64(-(x38))
-                            x41 = x40
+                        if _bc_re_4(x9):
+                            x38 = _bc_i64(-(x34))
+                            x39 = x38
                         else:
-                            x41 = x38
-                        x42 = x41
+                            x39 = x34
+                        x40 = x39
                     else:
-                        x42 = e_n0
-                    x43 = x42
-                x44 = x43
-            x53 = x44
+                        x40 = e_n0
+                    x41 = x40
+                x42 = x41
+            x51 = x42
         else:
             if (x7 == "boolean"):
                 if (x9 == "true"):
-                    x47 = True
+                    x45 = True
                 else:
-                    x46 = _bc_wire_int(e_n0)
-                    if x46 is not None:
-                        x45 = (x46 == 1)
+                    x44 = _bc_wire_int(e_n0)
+                    if x44 is not None:
+                        x43 = (x44 == 1)
                     else:
-                        x45 = False
-                    x47 = x45
-                if x47:
-                    x51 = True
+                        x43 = False
+                    x45 = x43
+                if x45:
+                    x49 = True
                 else:
                     if (x9 == "false"):
-                        x50 = True
+                        x48 = True
                     else:
-                        x49 = _bc_wire_int(e_n0)
-                        if x49 is not None:
-                            x48 = (x49 == 0)
+                        x47 = _bc_wire_int(e_n0)
+                        if x47 is not None:
+                            x46 = (x47 == 0)
                         else:
-                            x48 = False
-                        x50 = x48
-                    x51 = (False if (x50 or (x8 == "null")) else e_n0)
-                x52 = x51
+                            x46 = False
+                        x48 = x46
+                    x49 = (False if (x48 or (x8 == "null")) else e_n0)
+                x50 = x49
             else:
-                x52 = (("" if (x8 == "null") else (("true" if (False if _bc_wire_bool(e_n0) is None else _bc_wire_bool(e_n0)) else "false") if (x8 == "boolean") else (_bc_str((0 if x39 is None else x39)) if (x39 is not None) else e_n0))) if (x7 == "string") else e_n0)
-            x53 = x52
-        col_n0.append({"decimal": (x16 if x13 else ""), "value": x53})
+                x50 = (("" if (x8 == "null") else (("true" if (False if _bc_wire_bool(e_n0) is None else _bc_wire_bool(e_n0)) else "false") if (x8 == "boolean") else (_bc_str((0 if x35 is None else x35)) if (x35 is not None) else e_n0))) if (x7 == "string") else e_n0)
+            x51 = x50
+        col_n0.append({"decimal": "".join(x36), "value": x51})
     t_n0 = col_n0
     produced_n0 = True
-    x54 = (self["kind"] == "array")
-    return {"array": x54, "items": t_n0}
+    x52 = (self["kind"] == "array")
+    return {"array": x52, "items": t_n0}
 
 
 def coerce_wire(scope):
     # coerce_wire — coerce over the JSON values of its arguments (--wire-entry): scope holds each argument under its name.
     # Each is de-boxed against its declared type (an int position takes only an integer within ±(2^53-1)), then the entry runs.
     if ("self" in scope):
-        d55 = scope["self"]
-        if (not _bc_isinstance(d55, _bc_dict)):
-            raise _bc_wire_mismatch("coerce", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}", d55)
-        d56 = {}
-        if ("defaultValue" in d55):
-            d56["defaultValue"] = d55["defaultValue"]
+        d53 = scope["self"]
+        if (not _bc_isinstance(d53, _bc_dict)):
+            raise _bc_wire_mismatch("coerce", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}", d53)
+        d54 = {}
+        if ("defaultValue" in d53):
+            d54["defaultValue"] = d53["defaultValue"]
         else:
             raise _bc_missing("InputValue", "defaultValue", "value")
-        if ("hasDefault" in d55):
-            d56["hasDefault"] = _bc_wire_scalar(d55["hasDefault"], "bool", "InputValue", "hasDefault", "bool")
+        if ("hasDefault" in d53):
+            d54["hasDefault"] = _bc_wire_scalar(d53["hasDefault"], "bool", "InputValue", "hasDefault", "bool")
         else:
             raise _bc_missing("InputValue", "hasDefault", "bool")
-        if ("itemKind" in d55):
-            d56["itemKind"] = _bc_wire_scalar(d55["itemKind"], "string", "InputValue", "itemKind", "string")
+        if ("itemKind" in d53):
+            d54["itemKind"] = _bc_wire_scalar(d53["itemKind"], "string", "InputValue", "itemKind", "string")
         else:
             raise _bc_missing("InputValue", "itemKind", "string")
-        if ("kind" in d55):
-            d56["kind"] = _bc_wire_scalar(d55["kind"], "string", "InputValue", "kind", "string")
+        if ("kind" in d53):
+            d54["kind"] = _bc_wire_scalar(d53["kind"], "string", "InputValue", "kind", "string")
         else:
             raise _bc_missing("InputValue", "kind", "string")
-        if ("present" in d55):
-            d56["present"] = _bc_wire_scalar(d55["present"], "bool", "InputValue", "present", "bool")
+        if ("present" in d53):
+            d54["present"] = _bc_wire_scalar(d53["present"], "bool", "InputValue", "present", "bool")
         else:
             raise _bc_missing("InputValue", "present", "bool")
-        if ("value" in d55):
-            d56["value"] = d55["value"]
+        if ("value" in d53):
+            d54["value"] = d53["value"]
         else:
             raise _bc_missing("InputValue", "value", "value")
-        for d57, d58 in d55.items():
-            if ((((((not (d57 == "defaultValue")) and (not (d57 == "hasDefault"))) and (not (d57 == "itemKind"))) and (not (d57 == "kind"))) and (not (d57 == "present"))) and (not (d57 == "value"))):
-                if (d57 == "__proto__"):
+        for d55, d56 in d53.items():
+            if ((((((not (d55 == "defaultValue")) and (not (d55 == "hasDefault"))) and (not (d55 == "itemKind"))) and (not (d55 == "kind"))) and (not (d55 == "present"))) and (not (d55 == "value"))):
+                if (d55 == "__proto__"):
                     raise _bc_BehaviorError("FORBIDDEN_KEY", 'object key "__proto__" is forbidden (fail-closed)')
-                d56[d57] = d58
-        arg0 = d56
+                d54[d55] = d56
+        arg0 = d54
     else:
         raise _bc_missing("coerce", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}")
     return coerce(arg0)
