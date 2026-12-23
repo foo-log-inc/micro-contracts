@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 0.21.2
+
+- Python の preset に FastAPI 用の `router` と、OpenAPI の定義を合成する `with_components` を追加しました。従来の Starlette 用の `routes` も引き続き利用できます。
+
 ## 0.21.1
 
 - 5言語の preset で入力検査専用のコードを生成します。Go、Python、PHP、Rust の `checks` 内の `gen.*` は新たに生成しません。
