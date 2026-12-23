@@ -67,6 +67,12 @@
             let Some(values) = items.into_iter().map(integer).collect::<Option<Vec<_>>>() else { return invalid(); };
             values
         }
+        {{else if (and (eq raw "Vec<Value>") (eq @root.handlerMode "typed"))}}
+        {
+            let Value::Array(items) = v else { return invalid(); };
+            let Some(values) = items.into_iter().map(wire_value).collect::<Option<Vec<_>>>() else { return invalid(); };
+            values
+        }
         {{else}}
         match serde_json::from_value::<{{{raw}}}>(v) { Ok(value) => value, Err(_) => return invalid() }
         {{/if}}
@@ -206,7 +212,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
                 {{{json name}}} => field_{{@index}} = map.next_value_seed(Read{{identifier kind "pascal"}})?,
                 {{/each}}
                 {{#if rest}}
-                _ => { rest.insert(key, wire_value(map.next_value()?)); }
+                _ => { rest.insert(key, wire_value(map.next_value()?).ok_or_else(|| serde::de::Error::custom("number out of range"))?); }
                 {{else}}
                 _ => return Err(serde::de::Error::custom("additional property")),
                 {{/if}}

@@ -5,22 +5,25 @@ mod text;
 use serde_json::Value;
 use ssotcheck::{WireList, WireRow, WireValue as W};
 
-fn wire(value: Value) -> W {
-    match value {
+fn wire(value: Value) -> Option<W> {
+    Some(match value {
         Value::Null => W::Null,
         Value::Bool(b) => W::Bool(b),
-        Value::Number(n) => n
-            .as_i64()
-            .map(W::Int)
-            .unwrap_or_else(|| W::Float(n.as_f64().unwrap())),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => W::Int(i),
+            None => W::Float(n.as_f64()?),
+        },
         Value::String(s) => W::Str(s.into()),
         Value::Array(a) => W::List(WireList {
-            items: a.into_iter().map(wire).collect(),
+            items: a.into_iter().map(wire).collect::<Option<_>>()?,
         }),
         Value::Object(o) => W::Row(WireRow {
-            entries: o.into_iter().map(|(k, v)| (k.into(), wire(v))).collect(),
+            entries: o
+                .into_iter()
+                .map(|(k, v)| Some((k.into(), wire(v)?)))
+                .collect::<Option<_>>()?,
         }),
-    }
+    })
 }
 
 fn json(value: W) -> Value {
@@ -48,13 +51,16 @@ pub fn coerce(
     has_default: bool,
     default_value: Value,
 ) -> Value {
+    let (Some(value), Some(default_value)) = (wire(value), wire(default_value)) else {
+        return Value::Null;
+    };
     let input = r#gen::InputValue {
         kind: kind.into(),
         itemKind: item_kind.into(),
         present,
-        value: wire(value),
+        value,
         hasDefault: has_default,
-        defaultValue: wire(default_value),
+        defaultValue: default_value,
         ..Default::default()
     };
     let Ok(result) = r#gen::coerce(input) else {
@@ -81,7 +87,11 @@ pub fn coerce_number(text: &str) -> Value {
     if let Some(n) = parsed.integer {
         n.into()
     } else if !parsed.decimal.is_empty() {
-        Value::from(parsed.decimal.parse::<f64>().unwrap())
+        // 有限の f64 に直せない数は数でない値として返し、型の検査で拒否させる。
+        match parsed.decimal.parse::<f64>() {
+            Ok(n) if n.is_finite() => Value::from(n),
+            _ => text.into(),
+        }
     } else {
         text.into()
     }

@@ -1,0 +1,106 @@
+openapi: 3.1.0
+info: { title: 本文の形, version: '1' }
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        label: { type: string, default: none }
+        count: { type: integer }
+paths:
+  /scalars:
+    post:
+      operationId: scalars
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: scalars
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [id], properties: { id: { type: integer }, name: { type: string, default: x }, ratio: { type: number, default: 1.5 }, flag: { type: boolean } } }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: { type: object } } } }
+  /nullable:
+    post:
+      operationId: nullable
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: nullable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [a], properties: { a: { type: [string, 'null'] }, b: { type: [integer, 'null'] }, c: { type: [array, 'null'], items: { type: string } }, d: { type: [string, 'null'], default: x } } }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: { type: object } } } }
+  /nested:
+    post:
+      operationId: nested
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: nested
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { inner: { type: object, properties: { name: { type: string, default: y }, size: { type: integer, default: 3 } } } } }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: { type: object } } } }
+  /reference:
+    post:
+      operationId: reference
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: reference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Item' }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: { type: object } } } }
+  /lists:
+    post:
+      operationId: lists
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: lists
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Item' } }, tags: { type: array, items: { type: string } }, rows: { type: array, items: { type: object, properties: { n: { type: integer, default: 1 } } } } } }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: { type: object } } } }
+  /extras:
+    post:
+      operationId: extras
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: extras
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { known: { type: number } } }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: { type: object } } } }
+  /whole_list:
+    post:
+      operationId: whole_list
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: whole_list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: [array, 'null'], items: { $ref: '#/components/schemas/Item' } }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: { type: object } } } }
+  /whole_nullable:
+    post:
+      operationId: whole_nullable
+      x-micro-contracts-service: Shapes
+      x-micro-contracts-method: whole_nullable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: [integer, 'null'] }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: { type: object } } } }
