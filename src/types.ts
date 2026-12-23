@@ -674,9 +674,6 @@ function resolveOutputs(
       if (variant !== undefined && (variant !== "static" || preset !== "rust")) {
         throw new Error(`outputs.${key}.server requires static and a rust preset`);
       }
-      if (Object.hasOwn(settings, 'handler') && preset && settings.handler !== 'typed' && settings.handler !== 'adapter') {
-        throw new Error(`outputs.${key}.config.handler must be typed or adapter`);
-      }
       if (Object.hasOwn(settings, 'bodyLimit') && (!variant || !Number.isInteger(settings.bodyLimit) || Number(settings.bodyLimit) < 1)) {
         throw new Error(`outputs.${key}.config.bodyLimit requires server: static and a positive integer`);
       }
@@ -694,7 +691,7 @@ function resolveOutputs(
         const base = { ...defaultConfig, ...moduleOverride };
         const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
         const variant = child.server ?? server;
-        const settings = { ...(variant ? { bodyLimit: 1048576, handler: 'typed', ...config } : base.config), ...child.config };
+        const settings = { ...(variant ? { bodyLimit: 1048576, ...config } : base.config), ...child.config };
         if (child.server !== undefined || child.config) checkServer(key, variant, settings);
         const name = preset === "php" && part === "validators" ? "Validators" : part;
         resolvedOutputs.push({
