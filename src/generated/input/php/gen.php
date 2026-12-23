@@ -153,172 +153,175 @@ namespace {
                 $x23 = 0;
                 foreach ($t_n1 as $x24) {
                     if (($x23 < 0)) {
-                        $x43 = $x23;
+                        $x44 = $x23;
                     } else {
                         if (($x24 === 46)) {
                             $x25 = self::i64(0 - $x23);
-                            $x42 = $x25;
+                            $x43 = $x25;
                         } else {
                             if (((($x24 < 48) || ($x24 >= 120)) || ($x24 === 88))) {
-                                $x41 = $x23;
+                                $x42 = $x23;
                             } else {
-                                if (($x23 > ($x22 ? 576460752303423487 : 922337203685477580))) {
-                                    $x32 = true;
-                                } else {
-                                    if (($x23 === ($x22 ? 576460752303423487 : 922337203685477580))) {
-                                        if (($x24 >= 97)) {
-                                            $x26 = self::i64($x24 - 87);
-                                            $x30 = $x26;
-                                        } else {
-                                            if (($x24 >= 65)) {
-                                                $x27 = self::i64($x24 - 55);
-                                                $x29 = $x27;
-                                            } else {
-                                                $x28 = self::i64($x24 - 48);
-                                                $x29 = $x28;
-                                            }
-                                            $x30 = $x29;
-                                        }
-                                        $x31 = ($x30 > ($x22 ? 15 : 7));
+                                if (($x23 > 9007199254740991)) {
+                                    if (($x23 > ($x22 ? 576460752303423487 : 922337203685477580))) {
+                                        $x32 = true;
                                     } else {
-                                        $x31 = false;
+                                        if (($x23 === ($x22 ? 576460752303423487 : 922337203685477580))) {
+                                            if (($x24 >= 97)) {
+                                                $x26 = self::i64($x24 - 87);
+                                                $x30 = $x26;
+                                            } else {
+                                                if (($x24 >= 65)) {
+                                                    $x27 = self::i64($x24 - 55);
+                                                    $x29 = $x27;
+                                                } else {
+                                                    $x28 = self::i64($x24 - 48);
+                                                    $x29 = $x28;
+                                                }
+                                                $x30 = $x29;
+                                            }
+                                            $x31 = ($x30 > ($x22 ? 15 : 7));
+                                        } else {
+                                            $x31 = false;
+                                        }
+                                        $x32 = $x31;
                                     }
-                                    $x32 = $x31;
-                                }
-                                if ($x32) {
-                                    $x40 = \PHP_INT_MIN;
+                                    $x33 = $x32;
                                 } else {
-                                    $x33 = self::i64($x23 * ($x22 ? 16 : 10));
+                                    $x33 = false;
+                                }
+                                if ($x33) {
+                                    $x41 = \PHP_INT_MIN;
+                                } else {
+                                    $x34 = self::i64($x23 * ($x22 ? 16 : 10));
                                     if (($x24 >= 97)) {
-                                        $x34 = self::i64($x24 - 87);
-                                        $x38 = $x34;
+                                        $x35 = self::i64($x24 - 87);
+                                        $x39 = $x35;
                                     } else {
                                         if (($x24 >= 65)) {
-                                            $x35 = self::i64($x24 - 55);
-                                            $x37 = $x35;
+                                            $x36 = self::i64($x24 - 55);
+                                            $x38 = $x36;
                                         } else {
-                                            $x36 = self::i64($x24 - 48);
-                                            $x37 = $x36;
+                                            $x37 = self::i64($x24 - 48);
+                                            $x38 = $x37;
                                         }
-                                        $x38 = $x37;
+                                        $x39 = $x38;
                                     }
-                                    $x39 = self::i64($x33 + $x38);
-                                    $x40 = $x39;
+                                    $x40 = self::i64($x34 + $x39);
+                                    $x41 = $x40;
                                 }
-                                $x41 = $x40;
+                                $x42 = $x41;
                             }
-                            $x42 = $x41;
+                            $x43 = $x42;
                         }
-                        $x43 = $x42;
+                        $x44 = $x43;
                     }
-                    $x23 = $x43;
+                    $x23 = $x44;
                 }
                 $t_n2 = $x23;
                 $produced_n2 = true;
             }
-            $x44 = self::vocabWireType($self->value);
-            $x45 = (self::vocabWireStr($self->value) ?? "");
-            $x46 = (($self->kind === "integer") || ($self->kind === "number"));
-            if ($x46) {
-                $x47 = self::vocabRe0($x45);
-                $x48 = $x47;
+            $x45 = self::vocabWireType($self->value);
+            $x46 = (self::vocabWireStr($self->value) ?? "");
+            $x47 = (($self->kind === "integer") || ($self->kind === "number"));
+            if ($x47) {
+                $x48 = self::vocabRe0($x46);
+                $x49 = $x48;
             } else {
-                $x48 = false;
+                $x49 = false;
             }
-            $x49 = $x48;
-            if ($x46) {
-                $x50 = self::vocabRe2($x45);
-                $x51 = $x50;
+            $x50 = $x49;
+            if ($x47) {
+                $x51 = self::vocabRe2($x46);
+                $x52 = $x51;
             } else {
-                $x51 = false;
+                $x52 = false;
             }
-            $x52 = $x51;
-            $x53 = self::vocabRe4($x45);
-            $x54 = $x53;
-            $x55 = (($t_n2 === \PHP_INT_MIN) && (!$x54));
+            $x53 = $x52;
             if (($t_n2 === \PHP_INT_MIN)) {
-                $x58 = 0;
+                $x54 = self::vocabRe4($x46);
+                $x55 = (!$x54);
             } else {
-                if (($t_n2 < 0)) {
-                    $x56 = self::i64(0 - $t_n2);
-                    $x57 = $x56;
-                } else {
-                    $x57 = $t_n2;
-                }
-                $x58 = $x57;
+                $x55 = false;
             }
-            $x59 = $x58;
-            $x60 = self::vocabWireInt($self->value);
-            if ($x46) {
-                if ((($x44 === "null") || (!(self::vocabWireBool($self->value) ?? true)))) {
-                    $x68 = 0;
+            $x56 = $x55;
+            $x57 = self::vocabWireInt($self->value);
+            if ($x47) {
+                if ((($x45 === "null") || (!(self::vocabWireBool($self->value) ?? true)))) {
+                    $x67 = 0;
                 } else {
                     if ((self::vocabWireBool($self->value) ?? false)) {
-                        $x67 = 1;
+                        $x66 = 1;
                     } else {
-                        if ((($x49 || $x52) && (!$x55))) {
-                            if ($x55) {
-                                $x65 = 0;
+                        if ((($x50 || $x53) && (!$x56))) {
+                            if (($t_n2 === \PHP_INT_MIN)) {
+                                $x64 = ($x56 ? 0 : \PHP_INT_MIN);
                             } else {
-                                if ($x54) {
-                                    $x64 = \PHP_INT_MIN;
-                                } else {
-                                    $x61 = self::vocabRe5($x45);
-                                    if ($x61) {
-                                        $x62 = self::i64(0 - $x59);
-                                        $x63 = $x62;
+                                $x58 = self::vocabRe5($x46);
+                                if ($x58) {
+                                    if (($t_n2 < 0)) {
+                                        $x60 = $t_n2;
                                     } else {
-                                        $x63 = $x59;
+                                        $x59 = self::i64(0 - $t_n2);
+                                        $x60 = $x59;
                                     }
-                                    $x64 = $x63;
+                                    $x63 = $x60;
+                                } else {
+                                    if (($t_n2 < 0)) {
+                                        $x61 = self::i64(0 - $t_n2);
+                                        $x62 = $x61;
+                                    } else {
+                                        $x62 = $t_n2;
+                                    }
+                                    $x63 = $x62;
                                 }
-                                $x65 = $x64;
+                                $x64 = $x63;
                             }
-                            $x66 = $x65;
+                            $x65 = $x64;
                         } else {
-                            $x66 = $self->value;
+                            $x65 = $self->value;
                         }
-                        $x67 = $x66;
+                        $x66 = $x65;
                     }
-                    $x68 = $x67;
+                    $x67 = $x66;
                 }
-                $x77 = $x68;
+                $x76 = $x67;
             } else {
                 if (($self->kind === "boolean")) {
-                    if (($x45 === "true")) {
-                        $x71 = true;
+                    if (($x46 === "true")) {
+                        $x70 = true;
                     } else {
-                        $x70 = self::vocabWireInt($self->value);
-                        if ($x70 !== null) {
-                            $x69 = ($x70 === 1);
+                        $x69 = self::vocabWireInt($self->value);
+                        if ($x69 !== null) {
+                            $x68 = ($x69 === 1);
                         } else {
-                            $x69 = false;
+                            $x68 = false;
                         }
-                        $x71 = $x69;
+                        $x70 = $x68;
                     }
-                    if ($x71) {
-                        $x75 = true;
+                    if ($x70) {
+                        $x74 = true;
                     } else {
-                        if (($x45 === "false")) {
-                            $x74 = true;
+                        if (($x46 === "false")) {
+                            $x73 = true;
                         } else {
-                            $x73 = self::vocabWireInt($self->value);
-                            if ($x73 !== null) {
-                                $x72 = ($x73 === 0);
+                            $x72 = self::vocabWireInt($self->value);
+                            if ($x72 !== null) {
+                                $x71 = ($x72 === 0);
                             } else {
-                                $x72 = false;
+                                $x71 = false;
                             }
-                            $x74 = $x72;
+                            $x73 = $x71;
                         }
-                        $x75 = (($x74 || ($x44 === "null")) ? false : $self->value);
+                        $x74 = (($x73 || ($x45 === "null")) ? false : $self->value);
                     }
-                    $x76 = $x75;
+                    $x75 = $x74;
                 } else {
-                    $x76 = (($self->kind === "string") ? (($x44 === "null") ? "" : (($x44 === "boolean") ? ((self::vocabWireBool($self->value) ?? false) ? "true" : "false") : (($x60 !== null) ? ((string) ($x60 ?? 0)) : $self->value))) : $self->value);
+                    $x75 = (($self->kind === "string") ? (($x45 === "null") ? "" : (($x45 === "boolean") ? ((self::vocabWireBool($self->value) ?? false) ? "true" : "false") : (($x57 !== null) ? ((string) ($x57 ?? 0)) : $self->value))) : $self->value);
                 }
-                $x77 = $x76;
+                $x76 = $x75;
             }
-            return (object) ["decimal" => \implode("", $t_n0), "value" => $x77];
+            return (object) ["decimal" => \implode("", $t_n0), "value" => $x76];
         }
 
         public static function scalarWire(mixed $scope): mixed
@@ -326,50 +329,50 @@ namespace {
             // scalarWire — scalar over the JSON values of its arguments (--wire-entry): scope holds each argument under its name.
             // Each is de-boxed against its declared type (an int position takes only an integer within ±(2^53-1)), then the entry runs.
             if (\property_exists($scope, "self")) {
-                $d78 = $scope->self;
-                if ((!($d78 instanceof \stdClass))) {
-                    throw self::wireMismatch("scalar", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}", $d78);
+                $d77 = $scope->self;
+                if ((!($d77 instanceof \stdClass))) {
+                    throw self::wireMismatch("scalar", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}", $d77);
                 }
-                $d79 = new \stdClass();
-                if (\property_exists($d78, "defaultValue")) {
-                    $d79->defaultValue = $d78->defaultValue;
+                $d78 = new \stdClass();
+                if (\property_exists($d77, "defaultValue")) {
+                    $d78->defaultValue = $d77->defaultValue;
                 } else {
                     throw self::missing("InputValue", "defaultValue", "value");
                 }
-                if (\property_exists($d78, "hasDefault")) {
-                    $d79->hasDefault = self::wireScalar($d78->hasDefault, "bool", "InputValue", "hasDefault", "bool");
+                if (\property_exists($d77, "hasDefault")) {
+                    $d78->hasDefault = self::wireScalar($d77->hasDefault, "bool", "InputValue", "hasDefault", "bool");
                 } else {
                     throw self::missing("InputValue", "hasDefault", "bool");
                 }
-                if (\property_exists($d78, "itemKind")) {
-                    $d79->itemKind = self::wireScalar($d78->itemKind, "string", "InputValue", "itemKind", "string");
+                if (\property_exists($d77, "itemKind")) {
+                    $d78->itemKind = self::wireScalar($d77->itemKind, "string", "InputValue", "itemKind", "string");
                 } else {
                     throw self::missing("InputValue", "itemKind", "string");
                 }
-                if (\property_exists($d78, "kind")) {
-                    $d79->kind = self::wireScalar($d78->kind, "string", "InputValue", "kind", "string");
+                if (\property_exists($d77, "kind")) {
+                    $d78->kind = self::wireScalar($d77->kind, "string", "InputValue", "kind", "string");
                 } else {
                     throw self::missing("InputValue", "kind", "string");
                 }
-                if (\property_exists($d78, "present")) {
-                    $d79->present = self::wireScalar($d78->present, "bool", "InputValue", "present", "bool");
+                if (\property_exists($d77, "present")) {
+                    $d78->present = self::wireScalar($d77->present, "bool", "InputValue", "present", "bool");
                 } else {
                     throw self::missing("InputValue", "present", "bool");
                 }
-                if (\property_exists($d78, "value")) {
-                    $d79->value = $d78->value;
+                if (\property_exists($d77, "value")) {
+                    $d78->value = $d77->value;
                 } else {
                     throw self::missing("InputValue", "value", "value");
                 }
-                foreach (\get_object_vars($d78) as $d80 => $d81) {
-                    if (((((((!($d80 === "defaultValue")) && (!($d80 === "hasDefault"))) && (!($d80 === "itemKind"))) && (!($d80 === "kind"))) && (!($d80 === "present"))) && (!($d80 === "value")))) {
-                        if (($d80 === "__proto__")) {
+                foreach (\get_object_vars($d77) as $d79 => $d80) {
+                    if (((((((!($d79 === "defaultValue")) && (!($d79 === "hasDefault"))) && (!($d79 === "itemKind"))) && (!($d79 === "kind"))) && (!($d79 === "present"))) && (!($d79 === "value")))) {
+                        if (($d79 === "__proto__")) {
                             throw new \BehaviorContractsNative\BehaviorError('FORBIDDEN_KEY', 'object key "__proto__" is forbidden (fail-closed)');
                         }
-                        $d79->{$d80} = $d81;
+                        $d78->{$d79} = $d80;
                     }
                 }
-                $arg0 = $d79;
+                $arg0 = $d78;
             } else {
                 throw self::missing("scalar", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}");
             }
@@ -448,171 +451,174 @@ namespace {
                 }
                 foreach ($x17 as $x21) {
                     if (($x20 < 0)) {
-                        $x40 = $x20;
+                        $x41 = $x20;
                     } else {
                         if (($x21 === 46)) {
                             $x22 = self::i64(0 - $x20);
-                            $x39 = $x22;
+                            $x40 = $x22;
                         } else {
                             if (((($x21 < 48) || ($x21 >= 120)) || ($x21 === 88))) {
-                                $x38 = $x20;
+                                $x39 = $x20;
                             } else {
-                                if (($x20 > ($x16 ? 576460752303423487 : 922337203685477580))) {
-                                    $x29 = true;
-                                } else {
-                                    if (($x20 === ($x16 ? 576460752303423487 : 922337203685477580))) {
-                                        if (($x21 >= 97)) {
-                                            $x23 = self::i64($x21 - 87);
-                                            $x27 = $x23;
-                                        } else {
-                                            if (($x21 >= 65)) {
-                                                $x24 = self::i64($x21 - 55);
-                                                $x26 = $x24;
-                                            } else {
-                                                $x25 = self::i64($x21 - 48);
-                                                $x26 = $x25;
-                                            }
-                                            $x27 = $x26;
-                                        }
-                                        $x28 = ($x27 > ($x16 ? 15 : 7));
+                                if (($x20 > 9007199254740991)) {
+                                    if (($x20 > ($x16 ? 576460752303423487 : 922337203685477580))) {
+                                        $x29 = true;
                                     } else {
-                                        $x28 = false;
+                                        if (($x20 === ($x16 ? 576460752303423487 : 922337203685477580))) {
+                                            if (($x21 >= 97)) {
+                                                $x23 = self::i64($x21 - 87);
+                                                $x27 = $x23;
+                                            } else {
+                                                if (($x21 >= 65)) {
+                                                    $x24 = self::i64($x21 - 55);
+                                                    $x26 = $x24;
+                                                } else {
+                                                    $x25 = self::i64($x21 - 48);
+                                                    $x26 = $x25;
+                                                }
+                                                $x27 = $x26;
+                                            }
+                                            $x28 = ($x27 > ($x16 ? 15 : 7));
+                                        } else {
+                                            $x28 = false;
+                                        }
+                                        $x29 = $x28;
                                     }
-                                    $x29 = $x28;
-                                }
-                                if ($x29) {
-                                    $x37 = \PHP_INT_MIN;
+                                    $x30 = $x29;
                                 } else {
-                                    $x30 = self::i64($x20 * ($x16 ? 16 : 10));
+                                    $x30 = false;
+                                }
+                                if ($x30) {
+                                    $x38 = \PHP_INT_MIN;
+                                } else {
+                                    $x31 = self::i64($x20 * ($x16 ? 16 : 10));
                                     if (($x21 >= 97)) {
-                                        $x31 = self::i64($x21 - 87);
-                                        $x35 = $x31;
+                                        $x32 = self::i64($x21 - 87);
+                                        $x36 = $x32;
                                     } else {
                                         if (($x21 >= 65)) {
-                                            $x32 = self::i64($x21 - 55);
-                                            $x34 = $x32;
+                                            $x33 = self::i64($x21 - 55);
+                                            $x35 = $x33;
                                         } else {
-                                            $x33 = self::i64($x21 - 48);
-                                            $x34 = $x33;
+                                            $x34 = self::i64($x21 - 48);
+                                            $x35 = $x34;
                                         }
-                                        $x35 = $x34;
+                                        $x36 = $x35;
                                     }
-                                    $x36 = self::i64($x30 + $x35);
-                                    $x37 = $x36;
+                                    $x37 = self::i64($x31 + $x36);
+                                    $x38 = $x37;
                                 }
-                                $x38 = $x37;
+                                $x39 = $x38;
                             }
-                            $x39 = $x38;
+                            $x40 = $x39;
                         }
-                        $x40 = $x39;
+                        $x41 = $x40;
                     }
-                    $x20 = $x40;
+                    $x20 = $x41;
                 }
-                $x41 = $x20;
-                $x42 = self::vocabRe4($x9);
-                $x43 = $x42;
-                $x44 = (($x41 === \PHP_INT_MIN) && (!$x43));
-                if (($x41 === \PHP_INT_MIN)) {
-                    $x47 = 0;
+                $x42 = $x20;
+                if (($x42 === \PHP_INT_MIN)) {
+                    $x43 = self::vocabRe4($x9);
+                    $x44 = (!$x43);
                 } else {
-                    if (($x41 < 0)) {
-                        $x45 = self::i64(0 - $x41);
-                        $x46 = $x45;
-                    } else {
-                        $x46 = $x41;
-                    }
-                    $x47 = $x46;
+                    $x44 = false;
                 }
-                $x48 = $x47;
-                $x49 = self::vocabWireInt($e_n0);
-                $x52 = [];
+                $x45 = $x44;
+                $x46 = self::vocabWireInt($e_n0);
+                $x49 = [];
                 if (($x10 && (!$x13))) {
-                    $x50 = self::vocabRe1($x9);
-                    $x51 = $x50;
+                    $x47 = self::vocabRe1($x9);
+                    $x48 = $x47;
                 } else {
-                    $x51 = false;
+                    $x48 = false;
                 }
-                foreach (\mb_str_split(($x51 ? $x9 : ""), 1, 'UTF-8') as $x53) {
-                    $x54 = self::vocabRe3($x53);
-                    if ((!$x54)) {
-                        $x52[] = $x53;
+                foreach (\mb_str_split(($x48 ? $x9 : ""), 1, 'UTF-8') as $x50) {
+                    $x51 = self::vocabRe3($x50);
+                    if ((!$x51)) {
+                        $x49[] = $x50;
                     }
                 }
                 if ($x10) {
                     if ((($x8 === "null") || (!(self::vocabWireBool($e_n0) ?? true)))) {
-                        $x62 = 0;
+                        $x61 = 0;
                     } else {
                         if ((self::vocabWireBool($e_n0) ?? false)) {
-                            $x61 = 1;
+                            $x60 = 1;
                         } else {
-                            if ((($x13 || $x16) && (!$x44))) {
-                                if ($x44) {
-                                    $x59 = 0;
+                            if ((($x13 || $x16) && (!$x45))) {
+                                if (($x42 === \PHP_INT_MIN)) {
+                                    $x58 = ($x45 ? 0 : \PHP_INT_MIN);
                                 } else {
-                                    if ($x43) {
-                                        $x58 = \PHP_INT_MIN;
-                                    } else {
-                                        $x55 = self::vocabRe5($x9);
-                                        if ($x55) {
-                                            $x56 = self::i64(0 - $x48);
-                                            $x57 = $x56;
+                                    $x52 = self::vocabRe5($x9);
+                                    if ($x52) {
+                                        if (($x42 < 0)) {
+                                            $x54 = $x42;
                                         } else {
-                                            $x57 = $x48;
+                                            $x53 = self::i64(0 - $x42);
+                                            $x54 = $x53;
                                         }
-                                        $x58 = $x57;
+                                        $x57 = $x54;
+                                    } else {
+                                        if (($x42 < 0)) {
+                                            $x55 = self::i64(0 - $x42);
+                                            $x56 = $x55;
+                                        } else {
+                                            $x56 = $x42;
+                                        }
+                                        $x57 = $x56;
                                     }
-                                    $x59 = $x58;
+                                    $x58 = $x57;
                                 }
-                                $x60 = $x59;
+                                $x59 = $x58;
                             } else {
-                                $x60 = $e_n0;
+                                $x59 = $e_n0;
                             }
-                            $x61 = $x60;
+                            $x60 = $x59;
                         }
-                        $x62 = $x61;
+                        $x61 = $x60;
                     }
-                    $x71 = $x62;
+                    $x70 = $x61;
                 } else {
                     if (($x7 === "boolean")) {
                         if (($x9 === "true")) {
-                            $x65 = true;
+                            $x64 = true;
                         } else {
-                            $x64 = self::vocabWireInt($e_n0);
-                            if ($x64 !== null) {
-                                $x63 = ($x64 === 1);
+                            $x63 = self::vocabWireInt($e_n0);
+                            if ($x63 !== null) {
+                                $x62 = ($x63 === 1);
                             } else {
-                                $x63 = false;
+                                $x62 = false;
                             }
-                            $x65 = $x63;
+                            $x64 = $x62;
                         }
-                        if ($x65) {
-                            $x69 = true;
+                        if ($x64) {
+                            $x68 = true;
                         } else {
                             if (($x9 === "false")) {
-                                $x68 = true;
+                                $x67 = true;
                             } else {
-                                $x67 = self::vocabWireInt($e_n0);
-                                if ($x67 !== null) {
-                                    $x66 = ($x67 === 0);
+                                $x66 = self::vocabWireInt($e_n0);
+                                if ($x66 !== null) {
+                                    $x65 = ($x66 === 0);
                                 } else {
-                                    $x66 = false;
+                                    $x65 = false;
                                 }
-                                $x68 = $x66;
+                                $x67 = $x65;
                             }
-                            $x69 = (($x68 || ($x8 === "null")) ? false : $e_n0);
+                            $x68 = (($x67 || ($x8 === "null")) ? false : $e_n0);
                         }
-                        $x70 = $x69;
+                        $x69 = $x68;
                     } else {
-                        $x70 = (($x7 === "string") ? (($x8 === "null") ? "" : (($x8 === "boolean") ? ((self::vocabWireBool($e_n0) ?? false) ? "true" : "false") : (($x49 !== null) ? ((string) ($x49 ?? 0)) : $e_n0))) : $e_n0);
+                        $x69 = (($x7 === "string") ? (($x8 === "null") ? "" : (($x8 === "boolean") ? ((self::vocabWireBool($e_n0) ?? false) ? "true" : "false") : (($x46 !== null) ? ((string) ($x46 ?? 0)) : $e_n0))) : $e_n0);
                     }
-                    $x71 = $x70;
+                    $x70 = $x69;
                 }
-                $col_n0[] = (object) ["decimal" => \implode("", $x52), "value" => $x71];
+                $col_n0[] = (object) ["decimal" => \implode("", $x49), "value" => $x70];
             }
             $t_n0 = $col_n0;
             $produced_n0 = true;
-            $x72 = ($self->kind === "array");
-            return (object) ["array" => $x72, "items" => $t_n0];
+            $x71 = ($self->kind === "array");
+            return (object) ["array" => $x71, "items" => $t_n0];
         }
 
         public static function coerceWire(mixed $scope): mixed
@@ -620,50 +626,50 @@ namespace {
             // coerceWire — coerce over the JSON values of its arguments (--wire-entry): scope holds each argument under its name.
             // Each is de-boxed against its declared type (an int position takes only an integer within ±(2^53-1)), then the entry runs.
             if (\property_exists($scope, "self")) {
-                $d73 = $scope->self;
-                if ((!($d73 instanceof \stdClass))) {
-                    throw self::wireMismatch("coerce", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}", $d73);
+                $d72 = $scope->self;
+                if ((!($d72 instanceof \stdClass))) {
+                    throw self::wireMismatch("coerce", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}", $d72);
                 }
-                $d74 = new \stdClass();
-                if (\property_exists($d73, "defaultValue")) {
-                    $d74->defaultValue = $d73->defaultValue;
+                $d73 = new \stdClass();
+                if (\property_exists($d72, "defaultValue")) {
+                    $d73->defaultValue = $d72->defaultValue;
                 } else {
                     throw self::missing("InputValue", "defaultValue", "value");
                 }
-                if (\property_exists($d73, "hasDefault")) {
-                    $d74->hasDefault = self::wireScalar($d73->hasDefault, "bool", "InputValue", "hasDefault", "bool");
+                if (\property_exists($d72, "hasDefault")) {
+                    $d73->hasDefault = self::wireScalar($d72->hasDefault, "bool", "InputValue", "hasDefault", "bool");
                 } else {
                     throw self::missing("InputValue", "hasDefault", "bool");
                 }
-                if (\property_exists($d73, "itemKind")) {
-                    $d74->itemKind = self::wireScalar($d73->itemKind, "string", "InputValue", "itemKind", "string");
+                if (\property_exists($d72, "itemKind")) {
+                    $d73->itemKind = self::wireScalar($d72->itemKind, "string", "InputValue", "itemKind", "string");
                 } else {
                     throw self::missing("InputValue", "itemKind", "string");
                 }
-                if (\property_exists($d73, "kind")) {
-                    $d74->kind = self::wireScalar($d73->kind, "string", "InputValue", "kind", "string");
+                if (\property_exists($d72, "kind")) {
+                    $d73->kind = self::wireScalar($d72->kind, "string", "InputValue", "kind", "string");
                 } else {
                     throw self::missing("InputValue", "kind", "string");
                 }
-                if (\property_exists($d73, "present")) {
-                    $d74->present = self::wireScalar($d73->present, "bool", "InputValue", "present", "bool");
+                if (\property_exists($d72, "present")) {
+                    $d73->present = self::wireScalar($d72->present, "bool", "InputValue", "present", "bool");
                 } else {
                     throw self::missing("InputValue", "present", "bool");
                 }
-                if (\property_exists($d73, "value")) {
-                    $d74->value = $d73->value;
+                if (\property_exists($d72, "value")) {
+                    $d73->value = $d72->value;
                 } else {
                     throw self::missing("InputValue", "value", "value");
                 }
-                foreach (\get_object_vars($d73) as $d75 => $d76) {
-                    if (((((((!($d75 === "defaultValue")) && (!($d75 === "hasDefault"))) && (!($d75 === "itemKind"))) && (!($d75 === "kind"))) && (!($d75 === "present"))) && (!($d75 === "value")))) {
-                        if (($d75 === "__proto__")) {
+                foreach (\get_object_vars($d72) as $d74 => $d75) {
+                    if (((((((!($d74 === "defaultValue")) && (!($d74 === "hasDefault"))) && (!($d74 === "itemKind"))) && (!($d74 === "kind"))) && (!($d74 === "present"))) && (!($d74 === "value")))) {
+                        if (($d74 === "__proto__")) {
                             throw new \BehaviorContractsNative\BehaviorError('FORBIDDEN_KEY', 'object key "__proto__" is forbidden (fail-closed)');
                         }
-                        $d74->{$d75} = $d76;
+                        $d73->{$d74} = $d75;
                     }
                 }
-                $arg0 = $d74;
+                $arg0 = $d73;
             } else {
                 throw self::missing("coerce", "self", "obj{defaultValue:value,hasDefault:bool,itemKind:string,kind:string,present:bool,value:value}");
             }

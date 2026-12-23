@@ -380,20 +380,17 @@ pub fn parseNumber(
     let ex_10: bool = ex_9;
     let mut ex_11: i64 = 0i64;
     if ex_1 || ex_10 {
-        for ex_32 in self_.as_str().chars() {
-            let ex_12 = i64::from(u32::from(ex_32));
-            let ex_31: i64 = if ex_11 < 0i64 { ex_11 } else if ex_12 == 46i64 { bc_expr_sub_i64(0i64, ex_11)? } else if ((ex_12 < 48i64) || (ex_12 >= 120i64)) || (ex_12 == 88i64) { ex_11 } else { let ex_20: bool = if ex_11 > (if ex_10 { 576460752303423487i64 } else { 922337203685477580i64 }) { true } else { if ex_11 == (if ex_10 { 576460752303423487i64 } else { 922337203685477580i64 }) { let ex_18: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; ex_18 > (if ex_10 { 15i64 } else { 7i64 }) } else { false } }; if ex_20 { -9223372036854775808i64 } else { let ex_21 = bc_expr_mul_i64(ex_11, if ex_10 { 16i64 } else { 10i64 })?; let ex_26: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; bc_expr_add_i64(ex_21, ex_26)? } };
-            ex_11 = ex_31;
+        for ex_33 in self_.as_str().chars() {
+            let ex_12 = i64::from(u32::from(ex_33));
+            let ex_32: i64 = if ex_11 < 0i64 { ex_11 } else if ex_12 == 46i64 { bc_expr_sub_i64(0i64, ex_11)? } else if ((ex_12 < 48i64) || (ex_12 >= 120i64)) || (ex_12 == 88i64) { ex_11 } else { let ex_21: bool = if ex_11 > 9007199254740991i64 { if ex_11 > (if ex_10 { 576460752303423487i64 } else { 922337203685477580i64 }) { true } else { if ex_11 == (if ex_10 { 576460752303423487i64 } else { 922337203685477580i64 }) { let ex_18: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; ex_18 > (if ex_10 { 15i64 } else { 7i64 }) } else { false } } } else { false }; if ex_21 { -9223372036854775808i64 } else { let ex_22 = bc_expr_mul_i64(ex_11, if ex_10 { 16i64 } else { 10i64 })?; let ex_27: i64 = if ex_12 >= 97i64 { bc_expr_sub_i64(ex_12, 87i64)? } else if ex_12 >= 65i64 { bc_expr_sub_i64(ex_12, 55i64)? } else { bc_expr_sub_i64(ex_12, 48i64)? }; bc_expr_add_i64(ex_22, ex_27)? } };
+            ex_11 = ex_32;
         }
     }
-    let ex_33: i64 = ex_11;
-    let ex_34 = bc_re_4(self_.as_str())?;
-    let ex_35: bool = ex_34;
-    let ex_36: bool = (ex_33 == -9223372036854775808i64) && (!ex_35);
-    let ex_39: i64 = if ex_33 == -9223372036854775808i64 { 0i64 } else if ex_33 < 0i64 { bc_expr_sub_i64(0i64, ex_33)? } else { ex_33 };
-    let ex_40: i64 = ex_39;
-    let ex_46: Option<i64> = if (ex_1 || ex_10) && (!ex_36) { if ex_36 { Some(0i64) } else if ex_35 { Some(-9223372036854775808i64) } else { let ex_41 = bc_re_5(self_.as_str())?; if ex_41 { let ex_42 = bc_expr_sub_i64(0i64, ex_40)?; Some(ex_42) } else { Some(ex_40) } } } else { Option::<i64>::None };
-    let __out = T0 { decimal: ex_8.clone(), integer: ex_46 };
+    let ex_34: i64 = ex_11;
+    let ex_36: bool = if ex_34 == -9223372036854775808i64 { let ex_35 = bc_re_4(self_.as_str())?; !ex_35 } else { false };
+    let ex_37: bool = ex_36;
+    let ex_45: Option<i64> = if (ex_1 || ex_10) && (!ex_37) { if ex_34 == -9223372036854775808i64 { if ex_37 { Some(0i64) } else { Some(-9223372036854775808i64) } } else { let ex_38 = bc_re_5(self_.as_str())?; if ex_38 { if ex_34 < 0i64 { Some(ex_34) } else { let ex_39 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_39) } } else if ex_34 < 0i64 { let ex_41 = bc_expr_sub_i64(0i64, ex_34)?; Some(ex_41) } else { Some(ex_34) } } } else { Option::<i64>::None };
+    let __out = T0 { decimal: ex_8.clone(), integer: ex_45 };
     Ok(__out)
 }
 
@@ -434,9 +431,9 @@ pub fn parseBoolean(
 pub fn decoder(
     self_: String,
 ) -> Result<String, BehaviorError> {
-    let ex_48: bool = if self_.as_str() == "application/json" { true } else { bc_re_6(self_.as_str())? };
-    let ex_50: String = if ex_48 { "json".to_string() } else { let ex_49 = bc_re_7(self_.as_str())?; if ex_49 { "text".to_string() } else { "bytes".to_string() } };
-    let __out = ex_50;
+    let ex_47: bool = if self_.as_str() == "application/json" { true } else { bc_re_6(self_.as_str())? };
+    let ex_49: String = if ex_47 { "json".to_string() } else { let ex_48 = bc_re_7(self_.as_str())?; if ex_48 { "text".to_string() } else { "bytes".to_string() } };
+    let __out = ex_49;
     Ok(__out)
 }
 
