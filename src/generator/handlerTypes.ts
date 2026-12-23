@@ -1,4 +1,4 @@
-import { goType } from "./goBody.js";
+import { goDeclarations, goType } from "./goBody.js";
 import type { ContextV1, ParameterV1, SchemaV1 } from '../generated/composition/types.js';
 import type { HandlerPlan, TypeRef } from './handlerPlan.js';
 import { presetHelpers } from './presetHelpers.js';
@@ -181,10 +181,9 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       continue;
     }
     ref.module = id;
-    output.set(file, text);
+    output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath) : text);
     if (lang === 'go') {
       if (ref.members) ref.name = id + '.Self';
-      ref.decoder = 'Decode' + name + 'Wire';
     } else if (lang === 'python') {
       ref.name = name;
     } else {

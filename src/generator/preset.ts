@@ -53,7 +53,7 @@ export function planInputValidation(context: ContextV1, lang: NonNullable<Resolv
   emitValidation: EmitValidation) {
   function bind(schema: object, prefix: string, scope: 'parameter' | 'body') {
     const { resolved } = resolveInputSchema(componentRefs(context), schema, integerRange(lang, scope));
-    return (value: string, invalid: string, knownType?: string) => {
+    const emit = (value: string, invalid: string, knownType?: string) => {
       let limited = false;
       const code = emitValidation(resolved, {
         lang: lang === 'ts' ? 'javascript' : lang, value, invalid, prefix,
@@ -62,6 +62,7 @@ export function planInputValidation(context: ContextV1, lang: NonNullable<Resolv
       });
       return limited ? limitGuards[lang]!(code, invalid) : code;
     };
+    return Object.assign(emit, { resolved, emitValidation });
   }
   const fieldChecks: { id: number; emit: ReturnType<typeof bind> }[] = [];
   for (const group of [context.overlays, context.routes]) {
