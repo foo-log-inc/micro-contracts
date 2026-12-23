@@ -1,6 +1,6 @@
 # micro-contracts
 
-[![npm version](https://img.shields.io/npm/v/micro-contracts.svg)](https://www.npmjs.com/package/micro-contracts) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.x-6BA539?logo=openapiinitiative&logoColor=white)](https://www.openapis.org/)
+[![npm version](https://img.shields.io/npm/v/micro-contracts.svg)](https://www.npmjs.com/package/micro-contracts) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![Node.js](https://img.shields.io/badge/Node.js-22.5.0%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.x-6BA539?logo=openapiinitiative&logoColor=white)](https://www.openapis.org/)
 
 **Contract-first vertical slices for TypeScript Web/API systems.**
 
@@ -47,11 +47,21 @@ The core architecture is organized along two axes:
 
 ## Quick Start
 
-> **Prerequisites**: Node.js 22.5.0+, TypeScript 5.0+, ESM (`"type": "module"`).
+> Node.js 22.5.0 以上が必要です。この例では TypeScript 5.0 以上と ESM（`"type": "module"`）を使います。
+
+micro-contracts は開発時のコード生成に使います。生成したアプリの実行に micro-contracts や ssot-contracts は不要です。Go・Python・PHP・Rust の検査を生成する場合は TypeScript を開発依存に追加してください（`npm install --save-dev typescript`）。Go の生成には gofmt も必要です。
+
+| 生成先 | 実行環境（試験版） | フレームワークと依存 |
+| --- | --- | --- |
+| TypeScript | Node.js 22.23.5（下限 22.5.0） | Fastify 5.12.8。従来の出力で Ajv と ajv-formats を import する場合は両方を追加 |
+| Go | Go 1.25 | 標準ライブラリと生成したパッケージ |
+| Python | Python 3.11.2（下限 3.11） | Starlette 1.11.2（HTTP 10件・競合経路4件合格） |
+| PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
+| Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
 ```bash
-# 1. Install
-npm install --save-dev micro-contracts
+# 1. この例の開発依存を追加
+npm install --save-dev micro-contracts typescript
 
 # 2. Initialize module structure
 npx micro-contracts init core --openapi path/to/your/spec.yaml

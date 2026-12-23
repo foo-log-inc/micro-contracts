@@ -12,6 +12,6 @@ export function bindDirect(Std) {
     };
 }
 
-export const digest = "sha256:0d91b048cc397b5b532eb06a3fc6cfadf3c72516805df14f11daeba09cab6e41";
+export const digest = "sha256:976f58de02ee1f6cae741fa5175e2c544d0061672cea029f430af035164b7174";
 export const className = "Identifier";
 export const methods = [{"method":"escape","behavior":"escape","kind":"operation","effective":true,"definedIn":{"id":"micro.identifier","version":"1.0.0","digest":"sha256:ce9770ef4940150b4b95e0288406156d049fbbd40360439ca06a838aa8625d7f"},"relations":[],"path":"contracts/routing/name.contract.yaml#/behaviors/escape"}];

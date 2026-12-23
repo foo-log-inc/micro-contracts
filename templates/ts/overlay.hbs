@@ -1,0 +1,15 @@
+import type { FastifyRequest, FastifyReply } from 'fastify';
+import { readParams, type Params } from './http.js';
+import { validateOverlay } from './validators.js';
+
+export type Handlers = Record<string, (req: FastifyRequest, reply: FastifyReply, params: Params) => Promise<void> | void>;
+
+export const overlays = {
+{{#each overlays}}
+  [{{json key}}]: async (req: FastifyRequest, reply: FastifyReply, handlers: Handlers, aliases: Record<string, string>) => {
+    const params = readParams(req, {{json parameters}}, aliases);
+    validateOverlay({{json key}}, params);
+    await handlers[{{json name}}](req, reply, params);
+  },
+{{/each}}
+};

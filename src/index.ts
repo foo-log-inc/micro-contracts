@@ -84,3 +84,9 @@ export type {
   InteractionDefinitionRaw,
   ScreenEventDefinition,
 } from './types.js';
+
+// 標準テンプレートと差し替えテンプレートが共有する context v1
+export type {
+  CommonContextV1, ContextV1, ScreenContextV1,
+  RouteV1, MethodV1, ParameterV1, ContentV1, MediaV1, SchemaV1, ScreenV1, EventV1,
+} from './generated/composition/types.js';

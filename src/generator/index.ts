@@ -5,6 +5,8 @@
 import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
+import { projectApi, validateDependsOn } from '../composition/api.js';
+import { renderPreset } from './preset.js';
 import type {
   OpenAPISpec,
   OperationObject,
@@ -39,7 +41,6 @@ import {
   buildTemplateContext,
   renderTemplate,
 } from './templateProcessor.js';
-import { validateDependsOn } from './dependencyGenerator.js';
 import { matchGlob } from '../glob.js';
 import { extractDependencies, collectReachableComponents } from '../types.js';
 
@@ -559,6 +560,7 @@ async function generateFromOutputs(
   const hasPublic = hasPublicEndpoints(spec);
   const formsSpec = splitDirections(spec);
   let selected = 0;
+  const projections = new Map<boolean, ReturnType<typeof projectApi>>();
 
   for (const output of config.outputs) {
     // Skip disabled outputs
@@ -599,6 +601,13 @@ async function generateFromOutputs(
     // An output under hasPublicEndpoints exists for the published contract, and
     // is rendered over what that contract carries: its operations and schemas.
     const renderedSpec = output.condition === 'hasPublicEndpoints' ? splitDirections(filterPublicSpec(spec)) : formsSpec;
+    if (output.preset) {
+      const published = output.condition === "hasPublicEndpoints";
+      const context = projections.get(published) ?? projectApi(renderedSpec, config.name, overlayResult?.extensionInfo);
+      projections.set(published, context);
+      await renderPreset(output, context, options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text));
+      continue;
+    }
     const templateContext = buildTemplateContext(renderedSpec, config.name, {
       servicesPath: expandPlaceholder(output.config?.servicesPath as string | undefined, `fastify.services.${config.name}`),
       contractPackage: expandPlaceholder(output.config?.contractPackage as string | undefined, `@project/contract/${config.name}`),

@@ -1,0 +1,36 @@
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { readParams, type Params } from './http.js';
+import { overlays, type Handlers } from './overlay.js';
+import { validateRequest } from './validators.js';
+
+type Service = (params: Params, body: unknown, req: FastifyRequest) => unknown;
+
+export function registerRoutes(app: FastifyInstance, services: Record<string, Record<string, Service>>, handlers: Handlers) {
+{{#each (planRoutes routes)}}
+  {
+    const aliases = {
+{{#each (lookup (fastifyPath route.path) "aliases")}}
+      [{{json name}}]: {{json alias}},
+{{/each}}
+    };
+    app.route({
+      method: {{json (uppercase route.method)}},
+      url: {{json (lookup (fastifyPath route.path) "path")}},
+{{#if route.overlays.length}}
+      async onRequest(req, reply) {
+{{#each route.overlays}}
+        await overlays[{{json this}}](req, reply, handlers, aliases);
+        if (reply.sent) return reply;
+{{/each}}
+      },
+{{/if}}
+      async handler(req, reply) {
+        const params = readParams(req, {{json (remainingParameters route @root.overlays)}}, aliases);
+        validateRequest({{json route.operationId}}, params, req.body, req.headers['content-type']?.split(';')[0].trim().toLowerCase());
+        const result = await services[{{json route.service}}][{{json route.serviceMethod}}](params, req.body, req);
+        return reply.code({{successStatus route.responses}}).send(result);
+      },
+    });
+  }
+{{/each}}
+}

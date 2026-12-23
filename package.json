@@ -1,6 +1,6 @@
 {
   "name": "micro-contracts",
-  "version": "0.20.11",
+  "version": "0.21.0",
   "description": "Contract-first OpenAPI toolchain that keeps TypeScript UI and microservices aligned via code generation",
   "type": "module",
   "main": "dist/index.js",
@@ -20,6 +20,11 @@
   },
   "files": [
     "dist",
+    "templates",
+    "tables",
+    "leaves",
+    "!leaves/**/*_test.go",
+    "src/generated/input",
     "!dist/**/*.map",
     "docs",
     "cli-contract.yaml",
@@ -39,7 +44,7 @@
     "generate": "tsx src/cli.ts generate",
     "contract:validate": "npx cli-contracts validate",
     "contract:generate": "npx cli-contracts generate",
-    "contract:check": "npx cli-contracts version-sync --check && npx cli-contracts generate && git diff --exit-code cli-contract.yaml src/generated docs/cli-reference.md",
+    "contract:check": "npx cli-contracts version-sync --check && npx cli-contracts generate && git diff --exit-code cli-contract.yaml src/generated docs/cli-reference.md && node scripts/generate-composition.mjs --check",
     "dsl:generate": "npx agent-runtime generate --config dsl/agent-runtime.config.yaml",
     "docs:sync": "npx embedoc build",
     "docs:check": "npx embedoc build && git diff --exit-code README.md docs/",
@@ -71,7 +76,15 @@
   "dependencies": {
     "handlebars": "^4.7.10",
     "js-yaml": "^4.3.2",
-    "ssot-contracts": "0.21.29"
+    "ssot-contracts": "0.21.30"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0 || ^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@fastify/multipart": "^10.1.8",

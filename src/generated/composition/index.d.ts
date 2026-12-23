@@ -6,6 +6,7 @@ export declare const compiledBehaviors: CompiledBehaviors;
 export declare function resolveSchemaRefs(schema: unknown, options: { file: string; source: Pick<import("ssot-contracts").SpecSource, "resolve" | "readDocuments"> }): boolean | Record<string, unknown>;
 export declare const validators: {
   readonly "micro.api@1.0.0": ContractValidate;
+  readonly "micro.apiInput@1.0.0": ContractValidate;
   readonly "micro.common@1.0.0": ContractValidate;
   readonly "micro.config@1.0.0": ContractValidate;
   readonly "micro.dependencies@1.0.0": ContractValidate;
@@ -14,10 +15,12 @@ export declare const validators: {
   readonly "micro.operation@1.0.0": ContractValidate;
   readonly "micro.parameter@1.0.0": ContractValidate;
   readonly "micro.screen@1.0.0": ContractValidate;
+  readonly "micro.screenInput@1.0.0": ContractValidate;
   readonly "micro.view@1.0.0": ContractValidate;
 };
 export declare const valueCheckers: {
   readonly "micro.api@1.0.0": ContractCheckValue;
+  readonly "micro.apiInput@1.0.0": ContractCheckValue;
   readonly "micro.common@1.0.0": ContractCheckValue;
   readonly "micro.config@1.0.0": ContractCheckValue;
   readonly "micro.dependencies@1.0.0": ContractCheckValue;
@@ -26,5 +29,6 @@ export declare const valueCheckers: {
   readonly "micro.operation@1.0.0": ContractCheckValue;
   readonly "micro.parameter@1.0.0": ContractCheckValue;
   readonly "micro.screen@1.0.0": ContractCheckValue;
+  readonly "micro.screenInput@1.0.0": ContractCheckValue;
   readonly "micro.view@1.0.0": ContractCheckValue;
 };

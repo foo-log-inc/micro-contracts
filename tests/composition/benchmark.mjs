@@ -15,6 +15,7 @@ const fixtures = ['micro-contracts.config.yaml', 'spec'];
 const samples = 31;
 
 function run(cli) {
+  const { version } = JSON.parse(fs.readFileSync(resolve(cli, '../../package.json'), 'utf8'));
   const start = performance.now();
   const { status, stdout, stderr } = spawnSync(process.execPath, [cli, 'generate'], { cwd, encoding: 'utf8' });
   const elapsed = performance.now() - start;
@@ -26,6 +27,8 @@ function run(cli) {
     let data = fs.readFileSync(file);
     if (name === '.generated-manifest.json') {
       const manifest = JSON.parse(data);
+      assert.equal(manifest.generatorVersion, version);
+      delete manifest.generatorVersion;
       delete manifest.updatedAt;
       data = JSON.stringify(manifest);
     }
@@ -46,6 +49,7 @@ try {
     const dir = join(root, String(i));
     fs.mkdirSync(join(dir, 'dist'), { recursive: true });
     fs.copyFileSync(resolve(bundle, '../../package.json'), join(dir, 'package.json'));
+    console.log('比較対象の generatorVersion', i, JSON.parse(fs.readFileSync(join(dir, 'package.json'), 'utf8')).version);
     const dest = join(dir, 'dist/micro-contracts.bundle.mjs');
     fs.copyFileSync(bundle, dest);
     return dest;

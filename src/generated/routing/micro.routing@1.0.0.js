@@ -11,6 +11,6 @@ export function bindDirect(Std) {
     };
 }
 
-export const digest = "sha256:81941d63b77c92f121a80017a37169506e9c40f948270f1a5a612e4803957d5b";
+export const digest = "sha256:e397694edd590c4ae07f304d49b022b248e30a1873d407823257614ce8d20461";
 export const className = "RouteSegment";
 export const methods = [{"method":"rank","behavior":"rank","kind":"operation","effective":true,"definedIn":{"id":"micro.routing","version":"1.0.0","digest":"sha256:2565dd9a7522fcb5bf4d1983da22a51dcb0d96a9754340243ad0cb15106424b6"},"relations":[],"path":"contracts/routing/route.contract.yaml#/behaviors/rank"}];

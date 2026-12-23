@@ -18,7 +18,7 @@ export { Pure$Direct as ScreenEvent };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:18693bf76ae4aa05390c8aebcbf7a449a57fc292adcdef30b44aebc24a92398e";
+export const digest = "sha256:a2ad43a5817854a6588bf5813bcc1c2e599cd2d14399b8ab2f47e56d152a1015";
 
 export const className = "ScreenEvent";
 

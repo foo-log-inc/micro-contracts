@@ -184,6 +184,7 @@ _bc_isinstance = isinstance
 _bc_len = len
 _bc_dict = dict
 _bc_list = list
+_bc_str = str
 _bc_BehaviorError = BehaviorError
 
 
@@ -338,7 +339,7 @@ def scalar(self):
                 x52 = (False if (x51 or (x29 == "null")) else self["value"])
             x53 = x52
         else:
-            x53 = (("" if (x29 == "null") else (("true" if (False if _bc_wire_bool(self["value"]) is None else _bc_wire_bool(self["value"])) else "false") if (x29 == "boolean") else (str((0 if x40 is None else x40)) if (x40 is not None) else self["value"]))) if (self["kind"] == "string") else self["value"])
+            x53 = (("" if (x29 == "null") else (("true" if (False if _bc_wire_bool(self["value"]) is None else _bc_wire_bool(self["value"])) else "false") if (x29 == "boolean") else (_bc_str((0 if x40 is None else x40)) if (x40 is not None) else self["value"]))) if (self["kind"] == "string") else self["value"])
         x54 = x53
     return {"decimal": (x35 if x34 else ""), "value": x54}
 
@@ -521,7 +522,7 @@ def coerce(self):
                     x51 = (False if (x50 or (x8 == "null")) else e_n0)
                 x52 = x51
             else:
-                x52 = (("" if (x8 == "null") else (("true" if (False if _bc_wire_bool(e_n0) is None else _bc_wire_bool(e_n0)) else "false") if (x8 == "boolean") else (str((0 if x39 is None else x39)) if (x39 is not None) else e_n0))) if (x7 == "string") else e_n0)
+                x52 = (("" if (x8 == "null") else (("true" if (False if _bc_wire_bool(e_n0) is None else _bc_wire_bool(e_n0)) else "false") if (x8 == "boolean") else (_bc_str((0 if x39 is None else x39)) if (x39 is not None) else e_n0))) if (x7 == "string") else e_n0)
             x53 = x52
         col_n0.append({"decimal": (x16 if x13 else ""), "value": x53})
     t_n0 = col_n0

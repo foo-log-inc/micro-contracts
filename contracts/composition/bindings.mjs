@@ -29,10 +29,11 @@ function keys(schema) {
   return schema.additionalProperties ? { '*': keys(schema.additionalProperties) } : null;
 }
 
-export function compositionTables(methods, configSchema) {
+export function compositionTables(methods, configSchema, apiSchema) {
   return [
     '// ssot-contracts で解決した契約から生成。',
     'export const methods = ' + JSON.stringify(methods) + ' as const;',
+    "export const operationExtensions: readonly string[] = " + JSON.stringify(Object.keys(apiSchema.properties)) + ";",
     'export const configKeys = ' + JSON.stringify(keys(configSchema), null, 2) + ';',
     '',
   ].join('\n');

@@ -41,8 +41,9 @@ describe('context v1', () => {
     const input = spec('screen');
     expect(lintSpec(input, { screen: true }).valid).toBe(true);
     const context = projectScreen(input, 'user');
-    expect(context).toEqual(expected('screen'));
-    expect(context.screens).toEqual(buildTemplateContext(input, 'user', { screen: true }).screens);
+    const expectedScreen = expected('screen') as typeof context;
+    expect(context).toEqual(expectedScreen);
+    expect(buildTemplateContext(input, 'user', { screen: true }).screens).toEqual(expectedScreen.screens);
     expect(validators['micro.screen@1.0.0'](context)).toEqual([]);
   });
 
@@ -88,4 +89,52 @@ describe('context v1', () => {
       if (valid) expect(obj.value).toEqual(row.nonFinite ? Number(row.nonFinite) : row.out);
     }
   });
+});
+
+it('画面・旧イベント・リンク・操作の診断を従来の順序と位置で返す', () => {
+  const input = spec('screen');
+  const path = '/detail/{id}';
+  const op = input.paths[path].get!;
+  delete op.operationId;
+  delete op['x-screen-const'];
+  delete op['x-screen-name'];
+  Object.assign(op, {
+    'x-events': [{}, { type: 'view' }],
+    'x-event': {},
+    'x-interactions': [
+      { 'x-event': { $ref: '#/components/x-event-defs/unknown' } },
+      { 'x-event': 42 },
+    ],
+  });
+  delete input.components!['x-event-defs'];
+  const response = op.responses['200'];
+  if ('links' in response) Object.assign(response.links!.next, { 'x-event': {} });
+  const { errors, warnings } = lintSpec(input, { screen: true });
+  const location = 'GET ' + path;
+  expect(warnings).toEqual([{ path, location, type: 'warning', code: 'SCREEN_DEPRECATED_X_EVENTS',
+    message: 'x-events (flat list) is deprecated. Use inline x-event instead.' }]);
+  expect(errors).toEqual([
+    ['SCREEN_MISSING_CONST', 'Operation has x-screen-id but missing x-screen-const'],
+    ['SCREEN_MISSING_NAME', 'Operation has x-screen-id but missing x-screen-name'],
+    ['SCREEN_MISSING_OPERATION_ID', 'Screen operation requires operationId'],
+    ['SCREEN_INVALID_EVENT', 'x-events[0] must have name and type'],
+    ['SCREEN_INVALID_EVENT', 'x-events[1] must have name and type'],
+    ['SCREEN_CONFLICTING_EVENT_DEFS', 'x-events and x-event cannot coexist on the same operation'],
+    ['SCREEN_INVALID_X_EVENT', 'x-event object must have either $ref or name'],
+    ['SCREEN_INVALID_X_EVENT', 'x-event object must have either $ref or name', '.responses.200.links.next'],
+    ['SCREEN_INVALID_INTERACTION', 'x-interactions[0] must have a name'],
+    ['SCREEN_UNKNOWN_EVENT_REF', "x-event references '#/components/x-event-defs/unknown' but components.x-event-defs has no 'unknown' (defined: none)", '.x-interactions[0]'],
+    ['SCREEN_INVALID_INTERACTION', 'x-interactions[1] must have a name'],
+    ['SCREEN_INVALID_X_EVENT', 'x-event must be a string, object with {name}, or {$ref}', '.x-interactions[1]'],
+  ].map(([code, message, suffix = '']) => ({ type: 'error', code, message, path: path + suffix, location })));
+});
+
+it('API の識別子違反と欠落は service、method の順で返す', () => {
+  const input = spec('screen');
+  input.paths['/detail/{id}'].get!['x-micro-contracts-service'] = 'bad-name';
+  expect(lintSpec(input).errors.slice(0, 2).map(e => [e.code, e.message])).toEqual([
+    ['INVALID_X_SERVICE', "x-micro-contracts-service 'bad-name' is not a valid TypeScript identifier (used verbatim in generated type and interface names)"],
+    ['MISSING_X_METHOD', 'Missing x-micro-contracts-method extension (operation would be dropped from routes and services)'],
+  ]);
+  expect(lintSpec(input, { screen: true }).errors).toEqual([]);
 });
