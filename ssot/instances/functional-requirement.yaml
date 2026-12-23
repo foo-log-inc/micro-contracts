@@ -1,7 +1,7 @@
 id: FR-101
 level: L1
-name: "本文の上限を超える要求は 413 を返す"
-description: "要求の本文の上限は既定 1 MiB で、超える要求には 413 を返す。"
+name: "Rust の静的サーバーは本文の上限を超える要求に 413 を返す"
+description: "Rust の静的サーバーは、要求の本文の上限が既定 1 MiB で、超える要求には 413 を返す。"
 type: functional
 priority: must
 category: request
@@ -503,6 +503,32 @@ category: failure
 acceptanceCriteria:
   - id: FR-122-01
     description: "status を持つ失敗はその status、持たない失敗は 500 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-123
+level: L1
+name: "Go と Python は利用者が掛けた本文の上限を超える要求に 413 を返す"
+description: "Go と Python の生成したサーバーは本文の大きさに上限を設けず、利用者が middleware で掛けた上限を超える要求には 413 を返す。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-123-01
+    description: "Go は http.MaxBytesHandler で包むと、長さの分かる本文と長さの分からない本文の両方で 413 になる"
+    verificationMethod: test
+  - id: FR-123-02
+    description: "Python は上限の middleware を足すと、長さの分かる本文と長さの分からない本文の両方で 413 になる"
     verificationMethod: test
 implementsTargets: []
 satisfiesTargets: []
