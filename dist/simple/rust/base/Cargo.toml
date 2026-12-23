@@ -1,0 +1,14 @@
+[package]
+name="rustbase"
+version="0.1.0"
+edition="2024"
+[dependencies]
+ntex={version="=4.13.4", default-features=false, features=["tokio"]}
+tokio={version="1",features=["rt","macros","net","io-util"]}
+hyper={version="=1.13.1",features=["server","http1"]}
+hyper-util={version="=0.1.21",features=["tokio"]}
+http-body-util="0.1"
+axum-core="=0.5.6"
+socket2={version="0.6",features=["all"]}
+[profile.release]
+codegen-units=16
