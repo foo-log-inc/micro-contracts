@@ -223,6 +223,7 @@ foreach ($coercion as $row) {
     }
     $want = $row['bodyPhp'];
     $got = is_array($trace->body) ? ($trace->body['n'] ?? null) : (is_object($trace->body) ? ($trace->body->n ?? null) : null);
+    // @verifies FR-105
     $ok = $want === null ? $status === 400 : ($status === 204 && is_int($got) && (string) $got === $want);
     if (!$ok) $unmet[] = [substr($row['in'], 0, 24), $want, $status, is_scalar($got) ? $got : gettype($got)];
 }

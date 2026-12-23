@@ -10,6 +10,7 @@ interface Selection {
 }
 
 /** update は既存の操作だけを変更する。marker は action ごとに合成側で再評価する。 */
+// @implements FR-212
 export function overlayApplications(paths: OpenAPISpec['paths'], actions: readonly Selection[],
   collision: NonNullable<OverlayConfig['collision']> = 'error') {
   const items = Object.values(paths);

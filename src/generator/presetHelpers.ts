@@ -64,6 +64,7 @@ export function presetHelpers(reserved: readonly string[]) {
     planRoutes,
     rustPlan: (context: ContextV1) => rustPlan(context, reserved, paramIndex, remainingParameters),
     paramIndex,
+    // @implements FR-106
     successStatus: (responses: RouteV1["responses"]) => lowestSuccess(responses.map(r => r.status)) ?? "200",
     identifier: (name: string, style: 'camel' | 'pascal' | 'snake') => identifier(name, style, reserved),
     remainingParameters,

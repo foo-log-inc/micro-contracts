@@ -1000,6 +1000,7 @@ export interface {{interfaceName}} {
   });
 
   describe('published contract', () => {
+    // @verifies FR-302
     it('keeps only components the public endpoints reach', async () => {
       const specPath = path.join(tmpDir, 'spec.yaml');
       fs.writeFileSync(specPath, JSON.stringify({
@@ -1170,6 +1171,7 @@ components:
       expect(fs.existsSync(path.join(tmpDir, 'out/other.generated.ts'))).toBe(false);
     });
 
+    // @verifies FR-402
     it('fails when --output matches no configured output', async () => {
       const config = setupOutputs({
         routes: { output: path.join(tmpDir, 'out/routes.generated.ts'), template: path.join(tmpDir, 'routes.hbs') },
@@ -1180,6 +1182,7 @@ components:
       );
     });
 
+    // @verifies FR-402
     it('rejects --server-only against an outputs configuration', async () => {
       const config = setupOutputs({
         routes: { output: path.join(tmpDir, 'out/routes.generated.ts'), template: path.join(tmpDir, 'routes.hbs') },
@@ -1323,6 +1326,7 @@ components:
       };
     }
 
+    // @verifies FR-304
     it('re-exports only the types the declared dependency reaches', async () => {
       await generate(setupCrossModule('core.User.getUsers'), { contractsOnly: true });
 
@@ -1338,6 +1342,7 @@ components:
         .rejects.toThrow(/no operation with x-micro-contracts-service 'User'/);
     });
 
+    // @verifies FR-304
     it('fails when a declared dependency is not published by the target', async () => {
       const config = setupCrossModule('core.User.getUsers');
       const corePath = path.join(tmpDir, 'core.yaml');
@@ -1411,6 +1416,7 @@ ${screenSchemas}`);
       };
     }
 
+    // @verifies FR-208
     it('brings the referenced schema, and what it references, into the module', async () => {
       await generate(setupScreenReferencingApi(), { contractsOnly: true, modules: 'screens' });
 
@@ -1425,6 +1431,7 @@ ${screenSchemas}`);
       expect(validators).toMatch(/allSchemas = \[[^\]]*\bOrder,/);
     });
 
+    // @verifies FR-209
     it('fails when the referenced name is already a different schema in the module', async () => {
       const config = setupScreenReferencingApi(`    Order:
       type: object
@@ -1493,6 +1500,7 @@ paths:
       expect(loadOpenAPISpec(specPath)).not.toHaveProperty('components');
     });
 
+    // @verifies FR-209
     it('fails on a reference to another file that does not name a component', () => {
       const specPath = path.join(tmpDir, 'spec.yaml');
       fs.writeFileSync(path.join(tmpDir, 'order.yaml'), 'type: object\n');
@@ -1621,6 +1629,7 @@ components:
       expect(route.paramsType).toBe('Order_getOrderParams');
     });
 
+    // @verifies FR-210
     it('fails on a parameter $ref that does not resolve', async () => {
       const { config } = setupSpec(`
 openapi: 3.0.3
@@ -1784,6 +1793,7 @@ components:
       expect(createOrder.responseType).toBe('Order');
     });
 
+    // @verifies FR-210
     it('fails on a response $ref that does not resolve', async () => {
       const { config } = setupSpec(`
 openapi: 3.0.3
@@ -2005,6 +2015,7 @@ paths:
           content:
             application/pdf:
               schema: { type: string, format: binary }`, /POST \/files response 200 declares 'application\/pdf', which generated code cannot carry\. Remove it, and declare the body as one of application\/json, text\/event-stream, application\/x-ndjson, application\/jsonl\./],
+    // @verifies FR-206
     ])('fails on a %s in a media type generated code cannot carry', async (_label, operation, message) => {
       const { specPath, config } = setupSpec(`
 openapi: 3.0.3
@@ -2193,6 +2204,7 @@ components:
         });
       });
 
+      // @verifies FR-207
       it.each(['text/event-stream', 'application/x-ndjson'])('fails on a %s response without x-stream-event', (mediaType) => {
         const { specPath } = setupSpec(streamSpec(mediaType, `              schema: { type: string }`));
         expect(() => lintSpec(loadOpenAPISpec(specPath))).toThrow(new RegExp(`POST /chat response 200 declares '${mediaType}' without x-stream-event`));

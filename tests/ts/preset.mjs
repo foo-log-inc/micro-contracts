@@ -78,6 +78,7 @@ for (const row of rows) {
   calls.length = 0;
   received = undefined;
   overlayParams = {};
+  // @verifies CR-001
   const response = await send(app, row);
   if (row.notCalled) {
     assert.equal(received, undefined, row.name);

@@ -604,6 +604,7 @@ function collectUnknownKeys(value: unknown, spec: KeySpec, trail: string, found:
  * Reject unknown config keys. A mistyped or removed key must fail loudly:
  * silently ignoring it looks like the setting was honored.
  */
+// @implements FR-401
 export function validateConfigKeys(config: unknown): void {
   const unknown: string[] = [];
   collectUnknownKeys(config, CONFIG_KEYS, '', unknown);
@@ -677,6 +678,7 @@ function resolveOutputs(
       if (Object.hasOwn(settings, 'handler') && preset && settings.handler !== 'typed' && settings.handler !== 'adapter') {
         throw new Error(`outputs.${key}.config.handler must be typed or adapter`);
       }
+      // @implements FR-706
       if (Object.hasOwn(settings, 'bodyLimit') && (!variant || !Number.isInteger(settings.bodyLimit) || Number(settings.bodyLimit) < 1)) {
         throw new Error(`outputs.${key}.config.bodyLimit requires server: static and a positive integer`);
       }
@@ -805,6 +807,7 @@ export function resolveModuleConfig(
   } : null;
 
   // Overlays (shared + module-specific)
+  // @implements FR-213
   const overlays: string[] = [
     ...(defaults.overlays?.shared || []),
     ...(moduleConfig.overlays || []),
@@ -969,6 +972,7 @@ export function extractDependencies(spec: OpenAPISpec): ModuleDependencies {
  * `visit` sees each definition (excluding literal data), with the component that holds it (none for
  * what `root` holds itself), so a check of what is published reads exactly that.
  */
+// @implements FR-302
 export function collectReachableComponents(
   root: unknown,
   spec: OpenAPISpec,
@@ -1067,6 +1071,7 @@ export function parseComponentRef(ref: string): { section: string; name?: string
  * A reference that points elsewhere or at nothing is an error, never skipped:
  * a skipped parameter, body or response silently vanishes from every artifact.
  */
+// @implements FR-210
 export function resolveComponent<T extends object>(
   value: T | ReferenceObject,
   section: string,
@@ -1105,6 +1110,7 @@ export function resolveComponent<T extends object>(
  * error here for every artifact: generated code would pass its text through
  * undecoded and unchecked.
  */
+// @implements FR-205
 export function resolveParameter(
   param: ParameterObject | ReferenceObject,
   spec: OpenAPISpec,
@@ -1245,6 +1251,7 @@ function jsonBody(content: Record<string, MediaTypeObject> | undefined): JsonBod
  * A stream body: its events' schema (`x-stream-event`) and the property that
  * names each event's type, both of which a stream cannot be generated without.
  */
+// @implements FR-207
 function streamBody(
   mediaType: string,
   format: StreamFormat,
@@ -1326,6 +1333,7 @@ function formPart(
  * that is not an object of properties, or a property that is neither a field
  * nor a file, is an error: generated code could not carry it.
  */
+// @implements FR-115
 function formBody(
   mediaType: string,
   media: MediaTypeObject,
@@ -1426,6 +1434,7 @@ export function lowestSuccess(codes: string[]): string | undefined {
  * answers with one status and a service returns one value, so this is the one
  * response both are generated for.
  */
+// @implements FR-206
 function selectSuccessResponse(
   responses: Record<string, ResponseObject>,
   spec: OpenAPISpec,
@@ -1460,6 +1469,7 @@ function selectSuccessResponse(
  * request body and success response each artifact is generated for are the
  * same ones.
  */
+// @implements FR-204
 export function resolveOperation(
   spec: OpenAPISpec,
   apiPath: string,

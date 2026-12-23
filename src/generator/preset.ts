@@ -102,6 +102,7 @@ async function validationModule(context: ContextV1, scope: string,
   return [imports, declarations, body].filter(Boolean).join('\n');
 }
 
+// @implements CR-001
 export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
   write: (file: string, content: string) => void, plans = new Map<ContextV1, PresetPlans>()) {
   const lang = output.preset!;
@@ -115,6 +116,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   if (handlerMode || lang === 'rust') plans.set(context, shared);
   let staticPlan: StaticPlan | undefined;
   if (variant) {
+    // @implements FR-101
     const bodyLimit = (output.config.bodyLimit ?? 1048576) as number;
     const cached = shared.tree;
     staticPlan = cached ? (cached.bodyLimit === bodyLimit ? cached : { ...cached, bodyLimit })

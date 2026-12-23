@@ -286,6 +286,7 @@ export function loadManifest(baseDir: string): GeneratedManifest | null {
 /**
  * Verify generated files against manifest
  */
+// @implements FR-501
 export async function verifyManifest(baseDir: string, rule: GeneratedFilesRule): Promise<ManifestResult> {
   const manifest = loadManifest(baseDir);
   
@@ -357,6 +358,7 @@ function outputsOutside(dir: string, configPath?: string): string[] {
 /**
  * Run manifest verification check
  */
+// @implements FR-503
 export async function runManifestCheck(options: CheckOptions): Promise<CheckResult> {
   const start = Date.now();
   const rule = generatedFilesRule(options.guardrailsPath);
