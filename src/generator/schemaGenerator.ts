@@ -251,12 +251,13 @@ function parametersSchema(params: ParameterObject[], spec: OpenAPISpec, path = f
  * A path parameter that is text must not be empty: the router matches an empty
  * segment, and the service would be called with ''. A number or a boolean is
  * not coerced from '' by the validator, so it is left as it is.
+ * The string check comes first: a later one would turn a value the schema coerced to a number back into text.
  */
 function nonEmpty(schema: SchemaObject | ReferenceObject, spec: OpenAPISpec): SchemaObject | ReferenceObject {
   if (!isText(schema, spec, 0)) return schema;
   return !isReference(schema) && [schema.type].flat().includes('string')
     ? { ...schema, minLength: Math.max(schema.minLength ?? 0, 1) }
-    : { allOf: [schema, { type: 'string', minLength: 1 }] };
+    : { allOf: [{ type: 'string', minLength: 1 }, schema] };
 }
 
 function isText(schema: SchemaObject | ReferenceObject, spec: OpenAPISpec, depth: number): boolean {

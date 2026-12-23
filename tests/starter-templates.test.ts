@@ -249,6 +249,24 @@ paths:
         - { name: seat, in: path, required: true, schema: { type: string, minLength: 3 } }
       responses:
         '204': { description: ok }
+  /alloc/{id}:
+    get:
+      operationId: getAlloc
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getAlloc
+      parameters:
+        - { name: id, in: path, required: true, schema: { allOf: [{ $ref: '#/components/schemas/IntId' }], description: id } }
+      responses:
+        '204': { description: ok }
+  /any/{id}:
+    get:
+      operationId: getAnyId
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getAnyId
+      parameters:
+        - { name: id, in: path, required: true, schema: { anyOf: [{ type: integer }, { type: string, format: uuid }] } }
+      responses:
+        '204': { description: ok }
   /count/{id}:
     get:
       operationId: getCount
@@ -261,6 +279,7 @@ paths:
 components:
   schemas:
     Ten: { type: integer }
+    IntId: { type: integer }
     Order:
       type: object
       properties:
@@ -305,6 +324,8 @@ components:
         getOpen: async (input: unknown) => { seen.push(input); },
         getCount: async (input: unknown) => { seen.push(input); },
         getCode: async (input: unknown) => { seen.push(input); },
+        getAlloc: async (input: unknown) => { seen.push(input); },
+        getAnyId: async (input: unknown) => { seen.push(input); },
         getSeat: async (input: unknown) => { seen.push(input); },
       },
     };
@@ -352,6 +373,28 @@ components:
         expect(seen).toEqual([]);
         expect((await app.inject('/open/a')).statusCode).toBe(204);
         expect(seen).toHaveLength(1);
+      } finally {
+        await app.close();
+      }
+    });
+
+    it('整数を allOf・anyOf で指す path の引数は、数のまま service に届く', { timeout: 180_000 }, async () => {
+      await generateProject(rangeSpec);
+      const app = await serve({ order: services.order });
+      const { createHandler } = await import(path.join(tmpDir, 'server/lambda.generated.ts'));
+      const handle = createHandler({ services: { order: services.order } });
+      try {
+        for (const rawPath of ['/alloc/5', '/any/5']) {
+          seen.length = 0;
+          expect((await app.inject(rawPath)).statusCode, rawPath).toBe(204);
+          const event = await handle({ rawPath, rawQueryString: '', isBase64Encoded: false, requestContext: { http: { method: 'GET' } }, headers: {} });
+          expect(event.statusCode, rawPath).toBe(204);
+          // 届いた値の型を見る: 数 5 であり、文字列 '5' ではない。
+          expect(seen.map(input => (input as { id: unknown }).id), rawPath).toEqual([5, 5]);
+        }
+        seen.length = 0;
+        expect((await app.inject('/any/00000000-0000-4000-8000-000000000000')).statusCode).toBe(204);
+        expect((seen[0] as { id: unknown }).id).toBe('00000000-0000-4000-8000-000000000000');
       } finally {
         await app.close();
       }
