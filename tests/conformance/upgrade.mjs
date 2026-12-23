@@ -32,6 +32,7 @@ try {
     console.log(preset, '旧 gen.* を保持', old.length);
     if (preset === 'go') {
       cpSync(join(tests, 'go/http_test.go'), join(dir, 'http_test.go'));
+      cpSync(join(tests, 'go/preset_test.go'), join(dir, 'preset_test.go'));
       run('go', ['mod', 'init', 'user'], {}, dir);
       run('go', ['test', '.'], { FIXTURES: fixture }, dir);
     } else if (preset === 'python') {

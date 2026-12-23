@@ -1,3 +1,4 @@
+import { goType } from "./goBody.js";
 import type { ContextV1, ParameterV1, SchemaV1 } from '../generated/composition/types.js';
 import type { HandlerPlan, TypeRef } from './handlerPlan.js';
 import { presetHelpers } from './presetHelpers.js';
@@ -144,7 +145,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   if (!units.size) return { plan, output };
   const { compileBehaviors, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
-  const packages = { go: modulePath + '/checks', rust: 'crate::input', php: 'Checks', python: undefined };
+  const packages = { go: modulePath + '/input', rust: 'crate::input', php: 'Checks', python: undefined };
   await compileBehaviors(source, { out: 'types', lang, package: packages[lang] });
   const locations = new Map<TypeRef,string>();
   for (const op of [...plan.operations, ...plan.hooks]) {
@@ -167,6 +168,9 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
         names.has(key) ? expand(names.get(key)!) : key);
       ref.name = expand(type);
       continue;
+    } else if (lang === 'go') {
+      Object.assign(ref, goType(text, id, type, schema, locations.get(ref) ?? id));
+      if (!ref.name.includes(id + '.')) continue;
     } else if (type !== name && !(lang === 'python' && text.includes('_bc_typing.TypedDict('))) {
       ref.name = type;
       continue;
@@ -174,7 +178,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     ref.module = id;
     output.set(file, text);
     if (lang === 'go') {
-      ref.name = id + '.Self';
+      if (ref.members) ref.name = id + '.Self';
       ref.decoder = 'Decode' + name + 'Wire';
     } else if (lang === 'python') {
       ref.name = name;

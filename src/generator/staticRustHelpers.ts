@@ -140,7 +140,7 @@ function rustBody(type: TypeRef, value: string): string {
 
 // オブジェクト全体の制約がある場合は、元の schema の検査を維持する。
 export function directObject(route: RouteV1, type: TypeRef | undefined,
-  emit: Parameters<typeof planInputValidation>[2]) {
+  emit: Parameters<typeof planInputValidation>[2], lang: 'rust' | 'go' = 'rust') {
   const schema = route.body?.content[0]?.schema;
   if (!type?.members || schema?.type !== 'object' || !schema.properties ||
       Object.keys(schema).some(k => !['type', 'required', 'properties', 'additionalProperties', 'description', 'title'].includes(k)) ||
@@ -148,14 +148,14 @@ export function directObject(route: RouteV1, type: TypeRef | undefined,
   const props = schema.properties as Record<string, SchemaV1>;
   const required = new Set(schema.required as string[] | undefined);
   if ([...required].some(name => !Object.hasOwn(props, name)) || type.members.some(m =>
-    m.optional || m.nullable || !required.has(m.name) ||
+    (lang === 'go' && !/^[a-zA-Z0-9_]+$/.test(m.name)) || m.optional || m.nullable || !required.has(m.name) ||
     !['string', 'integer', 'number', 'boolean'].includes(props[m.name].type as string) ||
     JSON.stringify(props[m.name]).includes('"$ref"'))) return;
   const fields = type.members.map((m, i) => {
     const knownType = props[m.name].type as string;
     return { ...m, kind: knownType, check: emit(props[m.name], {
-      lang: 'rust', value: 'v', invalid: 'return invalid();', prefix: 'member' + i, knownType,
+      lang, value: 'v', invalid: lang === 'go' ? 'return result, false' : 'return invalid();', prefix: 'member' + i, knownType,
     }) };
   });
-  return { fields, rest: type.rest, name: type.name };
+  return { fields, rest: type.rest, optionalRest: type.optionalRest, name: type.name };
 }
