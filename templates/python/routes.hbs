@@ -1,4 +1,4 @@
-"""共通の経路判定が返した優先順を Starlette の登録順にする。"""
+"""共通の優先順で Starlette と FastAPI に経路を登録する。"""
 
 from json import loads
 
@@ -28,19 +28,60 @@ def _endpoint(operation_id, service, chain, parameters, has_body):
     return endpoint
 
 
-def routes(services, handlers):
+def _bindings(services, handlers):
     return [
 {{#each (planRoutes routes)}}
-        Route(
-            {{json route.path}},
-            _endpoint(
-                {{json route.operationId}},
-                services[{{json route.service}}][{{json route.serviceMethod}}],
-                bind_overlays({{json route.overlays}}, handlers),
-                loads({{json (json (remainingParameters route @root.overlays))}}),
-                {{#if route.body}}True{{else}}False{{/if}},
-            ),
-            methods=[{{json route.method}}], name={{json route.operationId}},
-        ),
+        ({{json route.path}}, {{json route.method}}, {{json route.operationId}},
+         _endpoint(
+             {{json route.operationId}},
+             services[{{json route.service}}][{{json route.serviceMethod}}],
+             bind_overlays({{json route.overlays}}, handlers),
+             loads({{json (json (remainingParameters route @root.overlays))}}),
+             {{#if route.body}}True{{else}}False{{/if}},
+         )),
 {{/each}}
     ]
+
+
+def routes(services, handlers):
+    return [Route(path, endpoint, methods=[method], name=name)
+            for path, method, name, endpoint in _bindings(services, handlers)]
+
+
+def router(services, handlers):
+    from fastapi import APIRouter, Request
+
+    api = APIRouter()
+    operations = loads({{json (json operations)}})
+    for path, method, name, endpoint in _bindings(services, handlers):
+        # FastAPI には Request だけを注入させ、引数と本文は共通の生成コードで読む。
+        endpoint.__annotations__["request"] = Request
+        doc = operations[name]
+        api.add_api_route(
+            path, endpoint, methods=[method], name=name, operation_id=name,
+            status_code=int(doc.get("status", 200)), response_class=Response,
+            response_model=None, openapi_extra=doc["extra"],
+        )
+        # Starlette の GET と同じく HEAD でも同じ経路を通す。契約の操作は増やさない。
+        if method == "get":
+            api.add_api_route(path, endpoint, methods=["HEAD"], name=name, include_in_schema=False)
+    return api
+
+
+def with_components(openapi):
+    """利用者が明示的に app.openapi に設定する。元の生成処理と定義を保持する。"""
+    definitions = loads({{json (json components)}})
+
+    def combined(*args, **kwargs):
+        document = openapi(*args, **kwargs)
+        components = dict(document.get("components", {}))
+        for group, entries in definitions.items():
+            merged = dict(components.get(group, {}))
+            for key, value in entries.items():
+                if key in merged and merged[key] != value:
+                    raise ValueError(f"OpenAPI の定義が競合しています: components/{group}/{key}")
+                merged[key] = value
+            components[group] = merged
+        return {**document, "components": components}
+
+    return combined

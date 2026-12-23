@@ -40,7 +40,7 @@ async def send_request(app, case, *, json_body=False):
     return route.name if route else None, messages[0]["status"], messages[1]["body"]
 
 
-async def check_routes(routes):
+async def check_routes(routes, application=Starlette):
     calls = []
     inputs = {}
 
@@ -67,7 +67,7 @@ async def check_routes(routes):
         "User": {n: service(n) for n in ("posts", "myTab", "orgSettings", "adminPage")},
         "Item": {"activate": service("activate")},
     }
-    app = Starlette(routes=routes(services, {"session": session, "tenant": tenant}))
+    app = application(routes=routes(services, {"session": session, "tenant": tenant}))
     cases = json.loads((FIXTURES / "http.json").read_text())
     for case in cases:
         calls.clear()
@@ -102,7 +102,7 @@ async def check_routes(routes):
     print("競合経路の認証対象・対象外 4 件合格")
 
 
-async def check_preset(routes):
+async def check_preset(routes, application=Starlette):
     fixture = FIXTURES / "preset"
     cases = json.loads((fixture / "http.json").read_text())
     registrations = json.loads((fixture / "registration.json").read_text())
@@ -139,7 +139,7 @@ async def check_preset(routes):
         else:
             raise AssertionError(case)
 
-    app = Starlette(routes=routes(services, handlers))
+    app = application(routes=routes(services, handlers))
     for case in cases:
         calls.clear()
         inputs.clear()
