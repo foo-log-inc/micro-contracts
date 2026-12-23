@@ -605,9 +605,7 @@ async function generateFromOutputs(
       const published = output.condition === "hasPublicEndpoints";
       const context = projections.get(published) ?? projectApi(renderedSpec, config.name, overlayResult?.extensionInfo);
       projections.set(published, context);
-      await renderPreset(output, context,
-        output.preset === "python" && output.part === "routes" && !output.template ? renderedSpec : undefined,
-        options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text));
+      await renderPreset(output, context, options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text));
       continue;
     }
     const templateContext = buildTemplateContext(renderedSpec, config.name, {

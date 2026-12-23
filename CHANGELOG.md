@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 0.21.3
+
+- Python の preset から FastAPI 用の router と with_components を外しました。Starlette 用の routes は変わりません。
+
 ## 0.21.2
 
 - Python の preset に FastAPI 用の `router` と、OpenAPI の定義を合成する `with_components` を追加しました。従来の Starlette 用の `routes` も引き続き利用できます。
