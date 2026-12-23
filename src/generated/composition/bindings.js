@@ -18,15 +18,56 @@ const b1 = (function b1(d, f, l) {
   I.push({ pointer: p0, captures: c0, value: d, addedMembers: K0, scope: "global", contract: K1 });
   return E.length > 0 ? { errors: E } : { instances: I };
 });
+const b2 = (function b2(d, f, l) {
+  l ??= f;
+  const I = [];
+  const E = [];
+  const p0 = "";
+  const c0 = [];
+  I.push({ pointer: p0, captures: c0, value: d, addedMembers: K0, scope: "global", contract: K2 });
+  return E.length > 0 ? { errors: E } : { instances: I };
+});
+const b3 = (function b3(d, f, l) {
+  l ??= f;
+  const I = [];
+  const E = [];
+  const p0 = "";
+  const c0 = [];
+  I.push({ pointer: p0, captures: c0, value: d, addedMembers: K0, scope: "global", contract: K2 });
+  return E.length > 0 ? { errors: E } : { instances: I };
+});
+const b4 = (function b4(d, f, l) {
+  l ??= f;
+  const I = [];
+  const E = [];
+  const p0 = "";
+  const c0 = [];
+  I.push({ pointer: p0, captures: c0, value: d, addedMembers: K0, scope: "global", contract: K2 });
+  return E.length > 0 ? { errors: E } : { instances: I };
+});
+const b5 = (function b5(d, f, l) {
+  l ??= f;
+  const I = [];
+  const E = [];
+  const p0 = "";
+  const c0 = [];
+  I.push({ pointer: p0, captures: c0, value: d, addedMembers: K0, scope: "global", contract: K2 });
+  return E.length > 0 ? { errors: E } : { instances: I };
+});
 const bt = (function bt() {
-  return K2;
+  return K3;
 });
 export { b0 as binding0 };
 export { b1 as binding1 };
+export { b2 as binding2 };
+export { b3 as binding3 };
+export { b4 as binding4 };
+export { b5 as binding5 };
 export { bt as bindingTable };
 const K0 = [];
 const K1 = {"id":"micro.document","version":"1.0.0"};
-const K2 = [{ index: 0, contract: {"id":"micro.document","version":"1.0.0"}, scope: "global", members: [], split: b0 }, { index: 1, contract: {"id":"micro.document","version":"1.0.0"}, scope: "global", members: [], split: b1 }];
+const K2 = {"id":"micro.configSources","version":"1.0.0"};
+const K3 = [{ index: 0, contract: {"id":"micro.document","version":"1.0.0"}, scope: "global", members: [], split: b0 }, { index: 1, contract: {"id":"micro.document","version":"1.0.0"}, scope: "global", members: [], split: b1 }, { index: 2, contract: {"id":"micro.configSources","version":"1.0.0"}, scope: "global", members: [], split: b2 }, { index: 3, contract: {"id":"micro.configSources","version":"1.0.0"}, scope: "global", members: [], split: b3 }, { index: 4, contract: {"id":"micro.configSources","version":"1.0.0"}, scope: "global", members: [], split: b4 }, { index: 5, contract: {"id":"micro.configSources","version":"1.0.0"}, scope: "global", members: [], split: b5 }];
 import { ResolveError } from "ssot-contracts/resolve-error";
 export { ResolveError };
 export const composeDocuments = (() => {
@@ -1529,6 +1570,30 @@ const mergeLiteral = function mergeLiteral(base, overlay, ops) {
     }
     return result;
 };
+const PLACEHOLDER = /\{([1-9][0-9]*|\*\*|value|file|id)(?::([^{}|]+))?(?:\|(capitalize|upperSnake))?\}/g;
+const TRANSFORMS = {["capitalize"]:(text) => text.charAt(0).toUpperCase() + text.slice(1),["upperSnake"]:(text) => text.toUpperCase().replaceAll("-", "_")};
+const fillTemplate = function fillTemplate(template, values) {
+    let usable = true;
+    const text = template.replace(PLACEHOLDER, (_, source, separator, transform) => {
+        let filled;
+        if (source === "file")
+            filled = values.file;
+        else if (source === "value")
+            filled = typeof values.value === "string" ? values.value : undefined;
+        else if (source === "id")
+            filled = values.id;
+        else if (source === "**")
+            filled = separator === undefined ? undefined : values.deep?.join(separator);
+        else
+            filled = values.captures[Number(source) - 1];
+        if (filled === undefined) {
+            usable = false;
+            return "";
+        }
+        return transform === undefined ? filled : TRANSFORMS[transform](filled);
+    });
+    return usable ? text : undefined;
+};
 const nodeObjects = {["isObject"]:(value) => value.kind === "object",["copy"]:(base, overlay) => ({ kind: "object", at: overlay.at, members: new Map(base.members) }),["keys"]:(value) => value.members.keys(),["get"]:(value, key) => value.members.get(key),["set"]:(value, key, member) => value.members.set(key, member)};
 const overlayMerge = function overlayMerge(ctx, over, patterns, arrays) {
     const context = methodsContext({ ...ctx, literal: true, arrays }, patterns, over, true);
@@ -1539,6 +1604,66 @@ const overlayMerge = function overlayMerge(ctx, over, patterns, arrays) {
             write();
         return result;
     };
+};
+const inheritFrom = function inheritFrom(child, base, rule, kept, ctx) {
+    const members = new Map();
+    for (const member of new Set([...child.members.keys(), ...Object.keys(rule.merge ?? {}), ...base.members.keys()])) {
+        const implied = { file: child.at.file, path: child.at.path + pointerOf(member) };
+        const value = member === kept ? child.members.get(member) : inheritMember(methodOf(rule, member), child.members.get(member), base.members.get(member), implied, memberContext(ctx, member));
+        if (value !== undefined)
+            members.set(member, value);
+    }
+    return { kind: "object", members, at: child.at };
+};
+const membersOf = (rule) => Object.entries((rule.members ?? {}));
+const defaultParent = function defaultParent(tree, rule, element) {
+    const parent = rule.values !== undefined ? fromValue(rule.values, element.at.file, element.at.path) : nodeAt(tree, pointerTokens(rule.from));
+    if (parent?.kind !== "object")
+        return undefined;
+    const members = new Map(parent.members);
+    for (const [name, member] of membersOf(rule)) {
+        if (member.from === undefined)
+            continue;
+        const value = nodeAt(parent, pointerTokens(member.from));
+        if (value === undefined)
+            members.delete(name);
+        else
+            members.set(name, value);
+    }
+    return { ...parent, members };
+};
+const applyDefaultValues = function applyDefaultValues(root, rules, contextOf) {
+    let tree = root;
+    for (const rule of rules) {
+        const inheritance = { select: rule.select, merge: Object.fromEntries(membersOf(rule).map(([name, member]) => [name, member.method ?? "absent"])), default: "absent" };
+        const ctx = contextOf(tree);
+        for (const match of selectMatches(tree, rule.tokens ?? pointerTokens(rule.select), rule.when)) {
+            const pointer = pointerOf(...match.tokens);
+            if (rule.from !== undefined && pointer === rule.from)
+                continue;
+            const element = nodeAt(tree, match.tokens);
+            if (element?.kind !== "object")
+                continue;
+            const parent = defaultParent(tree, rule, element);
+            const at = ctx.methods === undefined ? ctx : { ...ctx, methods: { ...ctx.methods, pointer } };
+            if (parent !== undefined)
+                tree = replaceAt(tree, match.tokens, inheritFrom(element, parent, inheritance, undefined, at));
+        }
+    }
+    return tree;
+};
+const substitutePlaceholders = function substitutePlaceholders(value, file, location, rules) {
+    let tree = fromValue(value, location, "");
+    for (const rule of rules) {
+        const templates = Object.entries(rule.names);
+        for (const match of selectMatches(tree, rule.tokens ?? pointerTokens(rule.select), rule.when).reverse()) {
+            const values = { file, captures: match.captures, ...(match.deep === undefined ? {} : { deep: match.deep }), value: toValue(match.value) };
+            const element = nodeAt(tree, match.tokens);
+            const names = new Map(templates.map(([name, template]) => [name, fillTemplate(template, values) ?? problem("placeholder-unfilled", `the template ${JSON.stringify(template)} of the name ${JSON.stringify(name)} has a placeholder without a value for the element`, element.at)]));
+            tree = replaceAt(tree, match.tokens, substituteStrings(element, NAME_PLACEHOLDER, (name, text) => names.get(name) ?? text));
+        }
+    }
+    return toValue(tree);
 };
 const group0 = (() => {
 const ctx = {elementKey:"id"};
@@ -1592,7 +1717,80 @@ node = resolveClones(node, ctx);
 const over = applyOverlay(source, node, rules(), lay); node = over.node; findings.push(...over.findings);
 return { location, ...materialize(node, location, bases, findings) }; },
 }; })();
-const table = [{group:group0},{group:group1}];
+const group2 = (() => {
+const ctx = {elementKey:"id"};
+const patterns = {["concat"]:[],["shallow"]:[],["replace"]:[],["keys"]:[]};
+class Parents extends ParentChain {
+constructor(io) { super(io, specDocumentReader(io), undefined, undefined, undefined, undefined, false, []); }
+positionContext(node) { return methodsContext(ctx, patterns, node); }
+prepare(file, root) {
+return root; } }
+return {  run(source, file, location, value, vars, rules) {
+const parents = new Parents(source);
+const root = parents.prepare(file, fromValue(value, location, ''));
+let {node,bases} = parents.chain(file, root);
+const findings = parents.findings;
+if (node.members.has(CLONE)) problem('clone-format', CLONE + ' is a member of an object, not the document itself', node.at, CLONE);
+node = resolveClones(node, ctx);
+node = applyDefaultValues(node, [{...{["from"]:"/module",["members"]:{["contractOutput"]:{["from"]:"/contract/output"},["contractPublicOutput"]:{["from"]:"/contractPublic/output"},["serviceTemplate"]:{["from"]:"/contract/serviceTemplate"},["serverOutput"]:{["from"]:"/server/output"},["serverTemplate"]:{["from"]:"/server/template"},["servicesPath"]:{["from"]:"/server/servicesPath"},["frontendOutput"]:{["from"]:"/frontend/output"},["frontendTemplate"]:{["from"]:"/frontend/template"},["client"]:{["from"]:"/frontend/client"},["service"]:{["from"]:"/frontend/service"}},["tokens"]:["resolved","*"]}, when:undefined},{...{["from"]:"/defaults",["members"]:{["contractOutput"]:{["from"]:"/contract/output"},["contractPublicOutput"]:{["from"]:"/contractPublic/output"},["serviceTemplate"]:{["from"]:"/contract/serviceTemplate"},["serverOutput"]:{["from"]:"/server/output"},["serverTemplate"]:{["from"]:"/server/template"},["servicesPath"]:{["from"]:"/server/servicesPath"},["frontendOutput"]:{["from"]:"/frontend/output"},["frontendTemplate"]:{["from"]:"/frontend/template"},["client"]:{["from"]:"/frontend/client"},["service"]:{["from"]:"/frontend/service"}},["tokens"]:["resolved","*"]}, when:undefined},{...{["values"]:{["contractOutput"]:"packages/contract/{module}",["contractPublicOutput"]:"packages/contract-published/{module}",["serverOutput"]:"server/src/{module}/routes.generated.ts",["servicesPath"]:"fastify.services.{module}",["frontendOutput"]:"frontend/src/{module}",["client"]:"api.generated.ts",["service"]:"service.generated.ts"},["tokens"]:["resolved","*"]}, when:undefined}], doc => parents.positionContext(doc));
+return { location, ...materialize(node, location, bases, findings) }; },
+}; })();
+const group3 = (() => {
+const ctx = {elementKey:"id"};
+const patterns = {["concat"]:[],["shallow"]:[],["replace"]:[],["keys"]:[]};
+class Parents extends ParentChain {
+constructor(io) { super(io, specDocumentReader(io), undefined, undefined, undefined, undefined, false, []); }
+positionContext(node) { return methodsContext(ctx, patterns, node); }
+prepare(file, root) {
+return root; } }
+return {  run(source, file, location, value, vars, rules) {
+const parents = new Parents(source);
+const root = parents.prepare(file, fromValue(value, location, ''));
+let {node,bases} = parents.chain(file, root);
+const findings = parents.findings;
+if (node.members.has(CLONE)) problem('clone-format', CLONE + ' is a member of an object, not the document itself', node.at, CLONE);
+node = resolveClones(node, ctx);
+node = applyDefaultValues(node, [{...{["from"]:"/module",["tokens"]:["resolved","*"]}, when:undefined},{...{["from"]:"/defaults",["tokens"]:["resolved","*"]}, when:undefined},{...{["values"]:{["output"]:"",["template"]:"",["overwrite"]:true,["condition"]:"always",["enabled"]:true},["tokens"]:["resolved","*"]}, when:undefined}], doc => parents.positionContext(doc));
+return { location, ...materialize(node, location, bases, findings) }; },
+}; })();
+const group4 = (() => {
+const ctx = {elementKey:"id"};
+const patterns = {["concat"]:[],["shallow"]:[],["replace"]:[],["keys"]:[]};
+class Parents extends ParentChain {
+constructor(io) { super(io, specDocumentReader(io), undefined, undefined, undefined, undefined, false, []); }
+positionContext(node) { return methodsContext(ctx, patterns, node); }
+prepare(file, root) {
+return root; } }
+const places = [{...{["names"]:{["module"]:"{1}",["Module"]:"{1|capitalize}",["MODULE"]:"{1|upperSnake}"},["tokens"]:["resolved","*","value"]}, when:undefined}];
+return {  run(source, file, location, value, vars, rules) {
+const parents = new Parents(source);
+const root = parents.prepare(file, fromValue(value, location, ''));
+let {node,bases} = parents.chain(file, root);
+const findings = parents.findings;
+if (node.members.has(CLONE)) problem('clone-format', CLONE + ' is a member of an object, not the document itself', node.at, CLONE);
+node = resolveClones(node, ctx);
+return { location, ...materialize(node, location, bases, findings) }; },
+finish(doc, file) { doc.value = substitutePlaceholders(doc.value, file, doc.location, places); }
+}; })();
+const group5 = (() => {
+const ctx = {elementKey:"id"};
+const patterns = {["concat"]:[],["shallow"]:[],["replace"]:[],["keys"]:[]};
+class Parents extends ParentChain {
+constructor(io) { super(io, specDocumentReader(io), undefined, undefined, undefined, undefined, false, []); }
+positionContext(node) { return methodsContext(ctx, patterns, node); }
+prepare(file, root) {
+return root; } }
+return {  run(source, file, location, value, vars, rules) {
+const parents = new Parents(source);
+const root = parents.prepare(file, fromValue(value, location, ''));
+let {node,bases} = parents.chain(file, root);
+const findings = parents.findings;
+if (node.members.has(CLONE)) problem('clone-format', CLONE + ' is a member of an object, not the document itself', node.at, CLONE);
+node = resolveClones(node, ctx);
+node = applyDefaultValues(node, [{...{["from"]:"/config",["tokens"]:["resolved","*"]}, when:undefined},{...{["from"]:"/defaults",["tokens"]:["resolved","*"]}, when:undefined}], doc => parents.positionContext(doc));
+return { location, ...materialize(node, location, bases, findings) }; },
+}; })();
+const table = [{group:group0},{group:group1},{group:group2},{group:group3},{group:group4},{group:group5}];
 
 return function composeDocuments(bindings, file, input, source, vars, overlay) {
   const indices = bindings.every((n, i) => !i || n > bindings[i - 1]) ? bindings : [...new Set(bindings)].sort((a, b) => a - b);

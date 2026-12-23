@@ -12,6 +12,7 @@ import os from 'os';
 import { loadConfig } from '../src/generator/index.js';
 import { resolveModuleConfig, validateConfigKeys } from '../src/types.js';
 import { lintSpec } from '../src/generator/linter.js';
+import { loadGuardrailsConfig, DEFAULT_GUARDRAILS } from '../src/guardrails/config.js';
 import type { OpenAPISpec } from '../src/types.js';
 
 // @verifies FR-213
@@ -182,6 +183,86 @@ describe('resolveModuleConfig', () => {
     expect(() => resolveModuleConfig('bff', { openapi: 'a.yaml' }, {
       outputs: { routes: { output: 'routes.ts' } as never },
     })).toThrow(/outputs\.routes for module 'bff' is missing template/);
+  });
+});
+
+describe('設定の継承', () => {
+  it('モジュールの節と値が空か未指定なら defaults の値を使う', () => {
+    const defaults = {
+      contract: { output: 'c/{module}', serviceTemplate: 's.hbs' },
+      outputs: { a: { output: 'o/{Module}', template: 't.hbs', overwrite: false } },
+    };
+    for (const empty of [null, undefined]) {
+      const resolved = resolveModuleConfig('bff', {
+        openapi: 'a.yaml',
+        contract: empty as never,
+        outputs: { a: { output: empty as never, overwrite: empty as never } },
+      }, defaults);
+      expect(resolved.contractOutput).toBe('c/bff');
+      expect(resolved.serviceTemplate).toBe('s.hbs');
+      expect(resolved.outputs).toMatchObject([{ output: 'o/Bff', template: 't.hbs', overwrite: false }]);
+    }
+  });
+
+  it('テンプレートの config の値をそのまま渡し、浅く重ねる', () => {
+    const since = new Date(0);
+    const resolved = resolveModuleConfig('bff', {
+      openapi: 'a.yaml',
+      outputs: { a: { config: { list: { $replace: [1] } } } },
+    }, { outputs: { a: { output: 'o', template: 't', config: { since, list: { kept: true } } } } });
+    expect(resolved.outputs[0].config).toEqual({ since, list: { $replace: [1] } });
+  });
+
+  it('空の server の指定は拒否する', () => {
+    expect(() => resolveModuleConfig('bff', { openapi: 'a.yaml' }, {
+      outputs: { a: { output: 'o', template: 't', server: null as never } },
+    })).toThrow('outputs.a.server requires static and a rust preset');
+  });
+
+  it('文字列でないパスは誤りにする', () => {
+    expect(() => resolveModuleConfig('bff', { openapi: 'a.yaml', server: { servicesPath: 1 as never } }))
+      .toThrow(TypeError);
+  });
+
+  it('JSON で表せない値があっても、定義の無いキーを書いた順に報告する', () => {
+    expect(() => validateConfigKeys({
+      modules: { bff: { zz: 1, outputs: { a: { config: { since: new Date(0) }, yy: Number.NaN } } } },
+      aa: new Date(0),
+    })).toThrow(/modules\.bff\.zz\n  - modules\.bff\.outputs\.a\.yy\n  - aa$/);
+  });
+});
+
+describe('guardrails の設定の読み込み', () => {
+  let tmpDir: string;
+
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'guardrails-test-'));
+  });
+
+  afterEach(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  function load(text: string) {
+    const file = path.join(tmpDir, 'custom.yaml');
+    fs.writeFileSync(file, text);
+    return loadGuardrailsConfig(file);
+  }
+
+  it('値の無い節は既定値を使い、保護の一覧に設定ファイル自身を加える', () => {
+    const config = load('allowed: [a]\nprotected:\nsince: 2020-01-01\n');
+    expect(config.allowed).toEqual(['a']);
+    expect(config.protected).toEqual([...DEFAULT_GUARDRAILS.protected, 'micro-contracts.guardrails.yaml',
+      'micro-contracts.guardrails.yml', 'guardrails.yaml', 'guardrails.yml', 'custom.yaml']);
+    expect(config.generated).toEqual(DEFAULT_GUARDRAILS.generated);
+  });
+
+  it('列の文書は全ての節に既定値を使う', () => {
+    expect(load('[a]').allowed).toEqual(DEFAULT_GUARDRAILS.allowed);
+  });
+
+  it('object でない文書は拒否する', () => {
+    for (const text of ['', 'x', '1']) expect(() => load(text)).toThrow('Invalid guardrails config');
   });
 });
 

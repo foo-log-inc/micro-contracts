@@ -30,6 +30,10 @@ export interface BindingRow {
 }
 export declare const binding0: BindingSplit;
 export declare const binding1: BindingSplit;
+export declare const binding2: BindingSplit;
+export declare const binding3: BindingSplit;
+export declare const binding4: BindingSplit;
+export declare const binding5: BindingSplit;
 export declare function bindingTable(): readonly BindingRow[];
 
 export { ResolveError } from "ssot-contracts/resolve-error";

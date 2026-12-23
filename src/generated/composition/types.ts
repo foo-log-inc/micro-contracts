@@ -96,6 +96,8 @@ export interface ConfigKeys {
   };
 }
 
+export type ConfigSources = Record<string, unknown>;
+
 export interface ModuleDependenciesInput {
   moduleName: string;
   declared: string[];
@@ -128,6 +130,8 @@ export interface ScreenEventRef {
   found: boolean;
   defined: string[];
 }
+
+export type GuardrailsDocument = Record<string, unknown> | unknown[];
 
 export interface ApiOperation {
   fallback: string;

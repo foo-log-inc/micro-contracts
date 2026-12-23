@@ -1,0 +1,6 @@
+id: micro.configSources
+version: 1.0.0
+typeName: ConfigSources
+authority: 設定の継承と名前の置換に渡す、読み込み済みの値を並べた文書。
+schema:
+  type: object

@@ -1,0 +1,6 @@
+id: micro.guardrails
+version: 1.0.0
+typeName: GuardrailsDocument
+authority: guardrails の設定は、読んだ値が object（列を含む）である。節の値は利用者が定める。
+schema:
+  type: [object, array]

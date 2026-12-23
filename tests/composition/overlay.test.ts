@@ -5,14 +5,16 @@ import { expect, it, vi } from 'vitest';
 import { processOverlays } from '../../src/index.js';
 import { projectApi } from '../../src/composition/api.js';
 import { overlayApplications, appliedOperations } from '../../src/composition/overlay.js';
-import { configKeys, methods } from '../../src/generated/composition/tables.js';
+import { validateConfigKeys } from '../../src/types.js';
+import { methods } from '../../src/generated/composition/tables.js';
 import type { OpenAPISpec } from '../../src/types.js';
 
 it('設定の preset を認め、自由な config の中を検査しない', () => {
-  expect(configKeys.defaults.outputs['*'].preset).toBeNull();
-  expect(configKeys.modules['*'].outputs['*'].config).toBeNull();
-  expect(configKeys.defaults.server).not.toHaveProperty('enabled');
-  expect(configKeys.modules['*'].server.enabled).toBeNull();
+  expect(() => validateConfigKeys({
+    defaults: { outputs: { a: { preset: 'go', config: { free: { nested: true } } } } },
+    modules: { m: { server: { enabled: true }, outputs: { a: { config: { free: 1 } } } } },
+  })).not.toThrow();
+  expect(() => validateConfigKeys({ defaults: { server: { enabled: true } } })).toThrow('defaults.server.enabled');
 });
 
 it('複数ファイルの action を同じ5規則で順に指定する', () => {

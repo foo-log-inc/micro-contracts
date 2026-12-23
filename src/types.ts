@@ -1,6 +1,6 @@
 import type { ApiExtensions, ScreenExtensions, InlineEventRaw } from "./generated/composition/types.js";
 export type { ScreenEventDefinition, InlineEventRaw, InteractionDefinitionRaw } from "./generated/composition/types.js";
-import { configKeys as CONFIG_KEYS } from "./generated/composition/tables.js";
+import { inheritModule, inheritOutput, substituteName, unknownConfigKeys } from "./composition/config.js";
 /**
  * OpenAPI specification types for code generation
  */
@@ -550,18 +550,6 @@ export function selectModules(config: MultiModuleConfig, names?: string[] | null
 // Config Validation
 // =============================================================================
 
-/**
- * Allowed keys per config object, mirroring the interfaces above.
- *
- * A key absent here is rejected, so a key added to an interface without being
- * added here fails loudly on first use instead of being silently ignored —
- * which is how `server.template` went unnoticed.
- *
- * `'*'` means "any key, each value validated against the given spec"
- * (used for the `modules` and `outputs` records).
- */
-type KeySpec = { [key: string]: KeySpec | null };
-
 /** Keys removed from the config format, with the replacement to use instead. */
 const REMOVED_KEYS: Record<string, string> = {
   'defaults.docs': 'documentation generation was removed; run @redocly/cli against the generated spec',
@@ -573,41 +561,20 @@ const REMOVED_KEYS: Record<string, string> = {
   'defaults.frontend.shared': 'no longer generated; declare an entry under outputs instead',
 };
 
-function collectUnknownKeys(value: unknown, spec: KeySpec, trail: string, found: string[]): void {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return;
-
-  const wildcard = spec['*'];
-  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-    const keyPath = trail ? `${trail}.${key}` : key;
-
-    if (wildcard !== undefined) {
-      if (wildcard) collectUnknownKeys(child, wildcard, keyPath, found);
-      continue;
-    }
-
-    if (!(key in spec)) {
-      // Report against the shape, not the module name, so `modules.a.templates`
-      // and `defaults.templates` share one migration hint.
-      const shapePath = trail.replace(/^modules\.[^.]+/, 'defaults');
-      const hint = REMOVED_KEYS[shapePath ? `${shapePath}.${key}` : key]
-        ?? REMOVED_KEYS[`defaults.${key}`];
-      found.push(`${keyPath}${hint ? ` (${hint})` : ''}`);
-      continue;
-    }
-
-    const childSpec = spec[key];
-    if (childSpec) collectUnknownKeys(child, childSpec, keyPath, found);
-  }
-}
-
 /**
  * Reject unknown config keys. A mistyped or removed key must fail loudly:
  * silently ignoring it looks like the setting was honored.
  */
 // @implements FR-401
 export function validateConfigKeys(config: unknown): void {
-  const unknown: string[] = [];
-  collectUnknownKeys(config, CONFIG_KEYS, '', unknown);
+  const unknown = unknownConfigKeys(config).map(tokens => {
+    // Report against the shape, not the module name, so `modules.a.templates`
+    // and `defaults.templates` share one migration hint.
+    const shapePath = tokens.slice(0, -1).join('.').replace(/^modules\.[^.]+/, 'defaults');
+    const key = tokens[tokens.length - 1];
+    const hint = REMOVED_KEYS[shapePath ? `${shapePath}.${key}` : key] ?? REMOVED_KEYS[`defaults.${key}`];
+    return `${tokens.join('.')}${hint ? ` (${hint})` : ''}`;
+  });
 
   if (unknown.length > 0) {
     throw new Error(
@@ -621,13 +588,9 @@ export function validateConfigKeys(config: unknown): void {
  * Expand placeholders in a string
  */
 export function expandPlaceholders(template: string, moduleName: string): string {
-  const pascalCase = moduleName.charAt(0).toUpperCase() + moduleName.slice(1);
-  const upperSnake = moduleName.toUpperCase().replace(/-/g, '_');
-  
-  return template
-    .replace(/\{module\}/g, moduleName)
-    .replace(/\{Module\}/g, pascalCase)
-    .replace(/\{MODULE\}/g, upperSnake);
+  // 文字列でない値は、置換の対象が無いまま通さず、誤りにする。
+  if (typeof template !== 'string') throw new TypeError('template.replace is not a function');
+  return substituteName(template, moduleName);
 }
 
 /**
@@ -653,9 +616,11 @@ function resolveOutputs(
     ...Object.keys(moduleOutputs),
   ]);
   
+  const inherited = new Map([...allOutputIds].map(id =>
+    [id, inheritOutput(id, moduleOutputs[id], defaultOutputs[id])]));
   const children = new Set<string>();
   for (const id of allOutputIds) {
-    if (moduleOutputs[id]?.preset ?? defaultOutputs[id]?.preset) {
+    if (inherited.get(id)!.preset) {
       for (const part of ["routes", "overlay", "validators"]) children.add(id + "." + part);
     }
   }
@@ -667,8 +632,10 @@ function resolveOutputs(
     // Skip if explicitly disabled
     if (moduleOverride?.enabled === false) continue;
 
-    const output = expand(moduleOverride?.output ?? defaultConfig?.output ?? '');
-    const preset = moduleOverride?.preset ?? defaultConfig?.preset;
+    const entry = inherited.get(id)! as unknown as ResolvedOutputConfig;
+    const output = expand(entry.output);
+    const { preset } = entry;
+    // 空の値（null）の server は拒否の対象なので、値の無い指定を飛ばす合成を通さない。
     const server = moduleOverride?.server ?? defaultConfig?.server;
     const config = { ...defaultConfig?.config, ...moduleOverride?.config };
     function checkServer(key: string, variant: unknown, settings: Record<string, unknown>) {
@@ -709,7 +676,7 @@ function resolveOutputs(
       }
       continue;
     }
-    const template = moduleOverride?.template ?? defaultConfig?.template ?? '';
+    const { template, overwrite, condition, enabled } = entry;
 
     // An output that resolves to no file or no template generates nothing:
     // say so instead of skipping it silently.
@@ -722,18 +689,7 @@ function resolveOutputs(
       );
     }
 
-    resolvedOutputs.push({
-      id,
-      output,
-      template,
-      overwrite: moduleOverride?.overwrite ?? defaultConfig?.overwrite ?? true,
-      condition: moduleOverride?.condition ?? defaultConfig?.condition ?? 'always',
-      enabled: moduleOverride?.enabled ?? defaultConfig?.enabled ?? true,
-      config: {
-        ...(defaultConfig?.config || {}),
-        ...(moduleOverride?.config || {}),
-      },
-    });
+    resolvedOutputs.push({ id, output, template, overwrite, condition, enabled, config });
   }
   
   return resolvedOutputs;
@@ -749,22 +705,14 @@ export function resolveModuleConfig(
 ): ResolvedModuleConfig {
   const expand = (s: string) => expandPlaceholders(s, moduleName);
   
-  // Contract output
-  const contractOutput = expand(
-    moduleConfig.contract?.output ?? 
-    defaults.contract?.output ?? 
-    `packages/contract/${moduleName}`
-  );
-  
-  // Public contract output
-  const contractPublicOutput = expand(
-    moduleConfig.contractPublic?.output ?? 
-    defaults.contractPublic?.output ?? 
-    `packages/contract-published/${moduleName}`
-  );
-  
-  // Service template (module overrides defaults)
-  const serviceTemplate = moduleConfig.contract?.serviceTemplate ?? defaults.contract?.serviceTemplate;
+  // 節が空（null）の設定は、読み出しの時点で誤りになる。
+  const sections = (source: ModuleConfig | ModuleDefaults) =>
+    ({ contract: source.contract, contractPublic: source.contractPublic, server: source.server, frontend: source.frontend });
+  const settings = inheritModule(moduleName, sections(moduleConfig), sections(defaults)) as Record<string, string>;
+
+  const contractOutput = expand(settings.contractOutput);
+  const contractPublicOutput = expand(settings.contractPublicOutput);
+  const serviceTemplate = settings.serviceTemplate;
   
   // Server config (legacy). Only generated when the section is declared:
   // an undeclared section must not demand a template.
@@ -772,35 +720,20 @@ export function resolveModuleConfig(
     (moduleConfig.server !== undefined || defaults.server !== undefined) &&
     moduleConfig.server?.enabled !== false;
   const server = serverEnabled ? {
-    output: expand(
-      moduleConfig.server?.output ??
-      defaults.server?.output ??
-      `server/src/${moduleName}/routes.generated.ts`
-    ),
-    template: moduleConfig.server?.template ?? defaults.server?.template,
-    servicesPath: expand(
-      moduleConfig.server?.servicesPath ??
-      defaults.server?.servicesPath ??
-      `fastify.services.${moduleName}`
-    ),
+    output: expand(settings.serverOutput),
+    template: settings.serverTemplate,
+    servicesPath: expand(settings.servicesPath),
   } : null;
   
   // Frontend config (legacy). Declared-only, as with server above.
   const frontendEnabled =
     (moduleConfig.frontend !== undefined || defaults.frontend !== undefined) &&
     moduleConfig.frontend?.enabled !== false;
-  const frontendDefaults = defaults.frontend;
-  const frontendOverride = moduleConfig.frontend;
-
   const frontend = frontendEnabled ? {
-    output: expand(
-      frontendOverride?.output ??
-      frontendDefaults?.output ??
-      `frontend/src/${moduleName}`
-    ),
-    template: frontendOverride?.template ?? frontendDefaults?.template,
-    client: frontendOverride?.client ?? frontendDefaults?.client ?? 'api.generated.ts',
-    service: frontendOverride?.service ?? frontendDefaults?.service ?? 'service.generated.ts',
+    output: expand(settings.frontendOutput),
+    template: settings.frontendTemplate,
+    client: settings.client,
+    service: settings.service,
   } : null;
 
   // Overlays (shared + module-specific)

@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
 import type { GuardrailsConfig } from './types.js';
+import { inheritGuardrails, isGuardrailsDocument } from '../composition/config.js';
 
 /**
  * The names a guardrails config is loaded under, in the order they are looked for.
@@ -127,23 +128,24 @@ export function loadGuardrailsConfigWithPath(configPath?: string): LoadedGuardra
   const content = fs.readFileSync(resolvedPath, 'utf-8');
   const config = yaml.load(content) as GuardrailsConfig;
   
-  // Validate basic structure
-  if (typeof config !== 'object' || config === null) {
+  if (!isGuardrailsDocument(config)) {
     throw new Error(`Invalid guardrails config: ${resolvedPath}`);
   }
   
-  // Merge with defaults for any missing sections.
+  // Sections the config does not state come from the defaults.
   // The config is protected whatever its own `protected` says, under every name it is
   // loaded as and the one it was loaded from: a change that edits the list deciding what
   // needs approval is read against that very list, so a list leaving itself out would
   // approve its own edit. Last, so that no negation before it can lift it.
+  const { allowed, protected: listed, generated } = config;
+  const sections = inheritGuardrails({ allowed, protected: listed, generated }, DEFAULT_GUARDRAILS) as typeof DEFAULT_GUARDRAILS;
   const mergedConfig: GuardrailsConfig = {
-    allowed: config.allowed ?? DEFAULT_GUARDRAILS.allowed,
+    allowed: sections.allowed,
     protected: [
-      ...(config.protected ?? DEFAULT_GUARDRAILS.protected),
+      ...sections.protected,
       ...new Set([...GUARDRAILS_CONFIG_NAMES, path.basename(resolvedPath)]),
     ],
-    generated: config.generated ?? DEFAULT_GUARDRAILS.generated,
+    generated: sections.generated,
     checks: config.checks,  // Pass through checks config
   };
   

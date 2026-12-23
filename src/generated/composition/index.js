@@ -213,17 +213,19 @@ import { contractChecks as module1 } from "./micro.apiInput@1.0.0.js";
 import { contractChecks as module2 } from "./micro.common@1.0.0.js";
 import { contractChecks as module3 } from "./micro.componentSchema@1.0.0.js";
 import { contractChecks as module4 } from "./micro.config@1.0.0.js";
-import { contractChecks as module5 } from "./micro.dependencies@1.0.0.js";
-import { contractChecks as module6 } from "./micro.document@1.0.0.js";
-import { contractChecks as module7 } from "./micro.event@1.0.0.js";
-import { contractChecks as module8 } from "./micro.eventRef@1.0.0.js";
-import { contractChecks as module9 } from "./micro.operation@1.0.0.js";
-import { contractChecks as module10 } from "./micro.parameter@1.0.0.js";
-import { contractChecks as module11 } from "./micro.pathItemInput@1.0.0.js";
-import { contractChecks as module12 } from "./micro.publication@1.0.0.js";
-import { contractChecks as module13 } from "./micro.screen@1.0.0.js";
-import { contractChecks as module14 } from "./micro.screenInput@1.0.0.js";
-import { contractChecks as module15 } from "./micro.view@1.0.0.js";
+import { contractChecks as module5 } from "./micro.configSources@1.0.0.js";
+import { contractChecks as module6 } from "./micro.dependencies@1.0.0.js";
+import { contractChecks as module7 } from "./micro.document@1.0.0.js";
+import { contractChecks as module8 } from "./micro.event@1.0.0.js";
+import { contractChecks as module9 } from "./micro.eventRef@1.0.0.js";
+import { contractChecks as module10 } from "./micro.guardrails@1.0.0.js";
+import { contractChecks as module11 } from "./micro.operation@1.0.0.js";
+import { contractChecks as module12 } from "./micro.parameter@1.0.0.js";
+import { contractChecks as module13 } from "./micro.pathItemInput@1.0.0.js";
+import { contractChecks as module14 } from "./micro.publication@1.0.0.js";
+import { contractChecks as module15 } from "./micro.screen@1.0.0.js";
+import { contractChecks as module16 } from "./micro.screenInput@1.0.0.js";
+import { contractChecks as module17 } from "./micro.view@1.0.0.js";
 
 export const compiledBehaviors = {
   "micro.componentSchema@1.0.0": { digest: "sha256:b0d491d9813639f0000c8f4c6e991fa86bbdcb2eadd055e07cc0e64957012a63", load: () => import("./micro.componentSchema@1.0.0.js") },
@@ -241,17 +243,19 @@ export const validators = {
   get "micro.common@1.0.0"() { return module2().validate; },
   get "micro.componentSchema@1.0.0"() { return module3().validate; },
   get "micro.config@1.0.0"() { return module4().validate; },
-  get "micro.dependencies@1.0.0"() { return module5().validate; },
-  get "micro.document@1.0.0"() { return module6().validate; },
-  get "micro.event@1.0.0"() { return module7().validate; },
-  get "micro.eventRef@1.0.0"() { return module8().validate; },
-  get "micro.operation@1.0.0"() { return module9().validate; },
-  get "micro.parameter@1.0.0"() { return module10().validate; },
-  get "micro.pathItemInput@1.0.0"() { return module11().validate; },
-  get "micro.publication@1.0.0"() { return module12().validate; },
-  get "micro.screen@1.0.0"() { return module13().validate; },
-  get "micro.screenInput@1.0.0"() { return module14().validate; },
-  get "micro.view@1.0.0"() { return module15().validate; },
+  get "micro.configSources@1.0.0"() { return module5().validate; },
+  get "micro.dependencies@1.0.0"() { return module6().validate; },
+  get "micro.document@1.0.0"() { return module7().validate; },
+  get "micro.event@1.0.0"() { return module8().validate; },
+  get "micro.eventRef@1.0.0"() { return module9().validate; },
+  get "micro.guardrails@1.0.0"() { return module10().validate; },
+  get "micro.operation@1.0.0"() { return module11().validate; },
+  get "micro.parameter@1.0.0"() { return module12().validate; },
+  get "micro.pathItemInput@1.0.0"() { return module13().validate; },
+  get "micro.publication@1.0.0"() { return module14().validate; },
+  get "micro.screen@1.0.0"() { return module15().validate; },
+  get "micro.screenInput@1.0.0"() { return module16().validate; },
+  get "micro.view@1.0.0"() { return module17().validate; },
 };
 
 export const valueCheckers = {
@@ -260,15 +264,17 @@ export const valueCheckers = {
   get "micro.common@1.0.0"() { return module2().checkValue; },
   get "micro.componentSchema@1.0.0"() { return module3().checkValue; },
   get "micro.config@1.0.0"() { return module4().checkValue; },
-  get "micro.dependencies@1.0.0"() { return module5().checkValue; },
-  get "micro.document@1.0.0"() { return module6().checkValue; },
-  get "micro.event@1.0.0"() { return module7().checkValue; },
-  get "micro.eventRef@1.0.0"() { return module8().checkValue; },
-  get "micro.operation@1.0.0"() { return module9().checkValue; },
-  get "micro.parameter@1.0.0"() { return module10().checkValue; },
-  get "micro.pathItemInput@1.0.0"() { return module11().checkValue; },
-  get "micro.publication@1.0.0"() { return module12().checkValue; },
-  get "micro.screen@1.0.0"() { return module13().checkValue; },
-  get "micro.screenInput@1.0.0"() { return module14().checkValue; },
-  get "micro.view@1.0.0"() { return module15().checkValue; },
+  get "micro.configSources@1.0.0"() { return module5().checkValue; },
+  get "micro.dependencies@1.0.0"() { return module6().checkValue; },
+  get "micro.document@1.0.0"() { return module7().checkValue; },
+  get "micro.event@1.0.0"() { return module8().checkValue; },
+  get "micro.eventRef@1.0.0"() { return module9().checkValue; },
+  get "micro.guardrails@1.0.0"() { return module10().checkValue; },
+  get "micro.operation@1.0.0"() { return module11().checkValue; },
+  get "micro.parameter@1.0.0"() { return module12().checkValue; },
+  get "micro.pathItemInput@1.0.0"() { return module13().checkValue; },
+  get "micro.publication@1.0.0"() { return module14().checkValue; },
+  get "micro.screen@1.0.0"() { return module15().checkValue; },
+  get "micro.screenInput@1.0.0"() { return module16().checkValue; },
+  get "micro.view@1.0.0"() { return module17().checkValue; },
 };

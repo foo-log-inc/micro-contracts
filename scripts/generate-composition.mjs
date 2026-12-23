@@ -12,7 +12,7 @@ const report = await compileBehaviors(source, { out, validators: true });
 const outputs = new Map(report.files.map(({ path }) => [path, source.readText(path)]));
 outputs.set(out + '/types.ts', contractTypes(source, {}));
 outputs.set(out + '/tables.ts', compositionTables(methods,
-  resolve(source, { contract: 'micro.config' }).schema, resolve(source, { contract: 'micro.apiInput' }).schema,
+  resolve(source, { contract: 'micro.apiInput' }).schema,
   resolve(source, { contract: 'micro.publication' }).schema));
 
 const check = process.argv.includes('--check');
