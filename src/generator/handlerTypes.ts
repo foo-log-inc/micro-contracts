@@ -7,30 +7,31 @@ const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: '
 const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
 
 // 型を共有するため、検査制約はplanInputValidation に残し、型を決める部分だけを集める。
-function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>()): SchemaV1 {
+function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>(), preserveNull = false): SchemaV1 {
   if (parents.has(schema)) return {};
   const seen = new Set(parents).add(schema);
   if (typeof schema.$ref === 'string' && schema.$ref.startsWith('#/components/schemas/')) {
     const name = schema.$ref.slice(21).replaceAll('~1', '/').replaceAll('~0', '~');
-    return shape(schemas[name] ?? {}, schemas, seen);
+    return shape(schemas[name] ?? {}, schemas, seen, preserveNull);
   }
-  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return shape(schema.allOf[0], schemas, seen);
+  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return shape(schema.allOf[0], schemas, seen, preserveNull);
   const type = Array.isArray(schema.type) ? schema.type.filter(t => t !== 'null') : [schema.type];
   if (type.length !== 1) return {};
-  if (type[0] === 'array') return { type: 'array', items: shape((schema.items ?? {}) as SchemaV1, schemas, seen) };
+  const declared = preserveNull && Array.isArray(schema.type) && schema.type.includes('null') ? [type[0], 'null'] : type[0];
+  if (type[0] === 'array') return { type: declared, items: shape((schema.items ?? {}) as SchemaV1, schemas, seen, preserveNull) };
   if (type[0] === 'object' && schema.properties) {
     const properties: SchemaV1 = {};
     const required = new Set(schema.required as string[] | undefined);
     for (const [key, child] of Object.entries(schema.properties as Record<string, SchemaV1>)) {
-      const field = shape(child, schemas, seen);
-      const nullable = Array.isArray(child.type) && child.type.includes('null');
+      const field = shape(child, schemas, seen, preserveNull);
+      const nullable = Array.isArray(field.type) || (Array.isArray(child.type) && child.type.includes('null'));
       if (child.default !== undefined) required.add(key);
       Object.defineProperty(properties, key, { enumerable: true,
-        value: nullable && !required.has(key) ? {} : nullable && field.type ? { ...field, type: [field.type, 'null'] } : field });
+        value: nullable && !required.has(key) ? {} : nullable && typeof field.type === 'string' ? { ...field, type: [field.type, 'null'] } : field });
     }
-    return { type: 'object', properties, required: [...required], ...(schema.additionalProperties === false && { additionalProperties: false }) };
+    return { type: declared, properties, required: [...required], ...(schema.additionalProperties === false && { additionalProperties: false }) };
   }
-  return ['string', 'integer', 'number', 'boolean'].includes(type[0] as string) ? { type: type[0] } : {};
+  return ['string', 'integer', 'number', 'boolean'].includes(type[0] as string) ? { type: declared } : {};
 }
 
 // ssot の公開する Self 別名を参照し、言語別の Schema → 型変換表を持たない。
@@ -46,12 +47,53 @@ function alias(lang: Language, text: string) {
   return value;
 }
 
+// SSOT の出力に現れる型名と欄の対応を、生成時に同じモジュールの中で解決する。
+function rustType(text: string, id: string, root: string, schema: SchemaV1, location: string): TypeRef {
+  const structs = new Map([...text.matchAll(/^pub struct (\w+) \{\n([^]*?)^\}/gm)].map(m => [m[1], m[2]]));
+  const resolve = (raw: string, shape: SchemaV1, path: string): TypeRef => {
+    const option = /^Option<(.+)>$/.exec(raw);
+    if (option) {
+      const inner = resolve(option[1], shape, path);
+      return { name: 'Option<' + inner.name + '>', json: false, inner };
+    }
+    const vector = /^Vec<(.+)>$/.exec(raw);
+    if (vector) {
+      const element = resolve(vector[1], (shape.items ?? {}) as SchemaV1, path + '[]');
+      return { name: 'Vec<' + element.name + '>', json: false, element };
+    }
+    if (raw === 'WireValue') return { name: 'crate::input::ssotcheck::WireValue', json: false, wire: true };
+    if (['String', 'bool', 'i64', 'f64'].includes(raw)) return { name: raw, json: false };
+    const block = structs.get(raw);
+    if (block === undefined) throw new Error(path + ': SSOT の構造体を解決できません: ' + raw);
+    const members: NonNullable<TypeRef['members']> = [];
+    const ref: TypeRef = { name: 'crate::validators::types::' + id + '::' + raw, json: false, members };
+    const required = new Set(shape.required as string[] | undefined);
+    const properties = (shape.properties ?? {}) as Record<string, SchemaV1>;
+    for (const match of block.matchAll(/^\s*pub (\S+): (.+), \/\/ (".*")$/gm)) {
+      const key = JSON.parse(match[3]);
+      if (key === '*' && !Object.hasOwn(properties, key)) {
+        ref.rest = match[1];
+        ref.optionalRest = match[2].endsWith(', Option<WireValue>>');
+        continue;
+      }
+      const child = properties[key];
+      if (!child) throw new Error(path + '.' + key + ': SSOT の欄に対応する宣言がありません');
+      const inner = match[2].replace(/^Option<(.+)>$/, '$1');
+      members.push({ name: key, field: match[1], optional: !required.has(key), nullable: Array.isArray(child.type),
+        type: resolve(inner, child, path + '.' + key) });
+    }
+    if (members.length !== Object.keys(properties).length) throw new Error(path + ': SSOT の欄と宣言が一致しません');
+    return ref;
+  };
+  return resolve(root, schema, location);
+}
+
 export async function compileHandlerPlan(context: ContextV1, lang: Language, modulePath: string) {
   const files: Record<string, string> = {};
   const units = new Map<string, { ref: TypeRef; schema: SchemaV1; id: string; name: string }>();
   const opaque = { name: jsonName[lang], json: true };
-  function add(schema: SchemaV1): TypeRef {
-    const value = shape(schema, context.schemas);
+  function add(schema: SchemaV1, body = false): TypeRef {
+    const value = shape(schema, context.schemas, new Set(), lang === 'rust' && body);
     if (!value.type) return opaque;
     const key = JSON.stringify(value);
     const known = units.get(key);
@@ -73,7 +115,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   const plan: HandlerPlan = {
     operations: context.routes.map(route => ({
       route, parameters: remainingParameters(route, context.overlays).map(field),
-      ...(route.body && { body: route.body.content.length === 1 ? add(route.body.content[0].schema ?? {}) : opaque }),
+      ...(route.body && { body: route.body.content.length === 1 ? add(route.body.content[0].schema ?? {}, true) : opaque }),
     })),
     hooks: context.overlays.map(o => ({
       key: o.key, name: o.name, parameters: o.parameters.map(field),
@@ -86,12 +128,22 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
   const packages = { go: modulePath + '/checks', rust: 'crate::input', php: 'Checks', python: undefined };
   await compileBehaviors(source, { out: 'types', lang, package: packages[lang] });
+  const locations = new Map<TypeRef,string>();
+  for (const op of [...plan.operations, ...plan.hooks]) {
+    const location = 'route' in op ? op.route.operationId : op.key;
+    const type = 'route' in op ? op.body : op.provides;
+    if (type) locations.set(type, location);
+    for (const field of op.parameters) locations.set(field.type, location + '.' + field.parameter.name);
+  }
   const modules: string[] = [];
   for (const { ref, schema, id, name } of units.values()) {
     const file = `types/${lang === 'php' ? name : id}/gen.${suffix[lang]}`;
     const text = source.readText(file);
     const type = alias(lang, text);
-    if (type !== name) {
+    if (lang === 'rust') {
+      Object.assign(ref, rustType(text, id, type, schema, locations.get(ref) ?? id));
+      if (!ref.members && !type.includes('WireValue') && !text.includes('pub struct ')) continue;
+    } else if (type !== name) {
       ref.name = type;
       continue;
     }
@@ -108,21 +160,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       ref.name = name;
     } else {
       modules.push(`#[path = "${id}/gen.rs"] pub mod ${id};`);
-      ref.name = 'crate::validators::types::' + id + '::Self_';
-      const members: NonNullable<TypeRef['members']> = [];
-      const required = new Set(schema.required as string[] | undefined);
-      const properties = schema.properties as Record<string, SchemaV1>;
-      const block = text.split('pub struct ' + name + ' {')[1]?.split('\n}')[0] ?? '';
-      for (const match of block.matchAll(/^\s*pub (\S+): (.+), \/\/ (".*")$/gm)) {
-        const key = JSON.parse(match[3]);
-        if (key === '*' && !Object.hasOwn(properties, key)) { ref.rest = match[1]; continue; }
-        const child = properties[key];
-        const raw = match[2].replace(/^Option<(.+)>$/, '$1');
-        members.push({ name: key, field: match[1], optional: !required.has(key), nullable: Array.isArray(child.type),
-          type: { name: raw, json: !child.type } });
-      }
-      if (members.length !== Object.keys(properties).length) throw new Error('Missing ssot fields for ' + name);
-      ref.members = members;
+      if (ref.members) ref.name = 'crate::validators::types::' + id + '::Self_';
     }
   }
   if (modules.length) output.set('types/mod.rs', modules.join('\n') + '\n');

@@ -91,7 +91,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
     return Array.from(services, ([name, members]) => ({ name, members }));
   }
   function needsWire(type?: TypeRef): boolean {
-    return !!type?.rest || !!type?.members?.some(m => needsWire(m.type));
+    return (!!type?.inner && needsWire(type.inner)) || !!type?.wire || !!type?.rest || (!!type?.element && needsWire(type.element)) || !!type?.members?.some(m => needsWire(m.type));
   }
   const rustHasRest = ({ handlerPlan }: RenderContext) => handlerPlan.operations.some(op => needsWire(op.body));
   const rustNeedsValue = ({ handlerPlan }: RenderContext) =>
@@ -100,9 +100,21 @@ export function staticRustHelpers(reserved: readonly string[]) {
   return { rustHasRest, rustNeedsValue, rustBody, rustBranches, rustOperations, rustServices };
 }
 
+function customBody(type: TypeRef): boolean {
+  return type.name === 'i64' || !!type.wire || !!type.members || (!!type.inner && customBody(type.inner)) || (!!type.element && customBody(type.element));
+}
+
 // 検査済みの本文から ssot の構造体へ移す。schema を実行時に解釈しない。
 function rustBody(type: TypeRef, value: string): string {
   if (type.json) return value;
+  if (type.name === 'i64') return 'match integer(' + value + ') { Some(n) => n, None => return invalid() }';
+  if (type.inner) return 'if ' + value + '.is_null() { None } else { Some(' + rustBody(type.inner, value) + ') }';
+  if (type.wire) return 'wire_value(' + value + ')';
+  if (type.element && customBody(type.element)) {
+    const inner = rustBody(type.element, 'item');
+    return '{ let Value::Array(items) = ' + value + ' else { unreachable!() }; '
+      + 'let mut values = Vec::with_capacity(items.len()); for item in items { values.push(' + inner + '); } values }';
+  }
   if (!type.members) return 'serde_json::from_value(' + value + ')?';
   const members = type.members.map(m => {
     const read = 'object.remove(' + JSON.stringify(m.name) + ')';
@@ -112,7 +124,10 @@ function rustBody(type: TypeRef, value: string): string {
       : '{ let item = ' + read + '.unwrap(); ' + mapped + ' }';
     return m.field + ': ' + expr;
   });
-  if (type.rest) members.push(type.rest + ': object.into_iter().map(|(k,v)| (k, wire_value(v))).collect()');
+  if (type.rest) {
+    const extra = type.optionalRest ? 'Some(wire_value(v))' : 'wire_value(v)';
+    members.push(type.rest + ': object.into_iter().map(|(k,v)| (k, ' + extra + ')).collect()');
+  }
   return '{ let Value::Object(mut object) = ' + value + ' else { unreachable!() }; '
     + type.name + ' { ' + members.join(', ') + ' } }';
 }
