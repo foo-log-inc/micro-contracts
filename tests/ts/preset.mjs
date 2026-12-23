@@ -6,7 +6,8 @@ import Fastify from 'fastify';
 
 const { registerRoutes } = await import(pathToFileURL(process.argv[2]));
 const fixture = name => JSON.parse(readFileSync(new URL('../fixtures/context/preset/' + name + '.json', import.meta.url)));
-const rows = fixture('http');
+// 言語ごとに結果が異なる行は overrides.ts で置き換える。
+const rows = fixture('http').map(row => ({ ...row, ...row.overrides?.ts }));
 rows.push(
   ...[
     ['', {}],
@@ -31,7 +32,7 @@ let overlayParams;
 // 共通fixtureの期待値を、サービスとフックに宣言順で渡す引数へ変換する。
 const injected = ['query.injected', 'cookie.sid', 'query.values', 'query.forwarded'];
 const argumentsOf = {
-  q: [...'ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s'.split(' ').map(k => 'query.' + k), 'header.X-Num'],
+  q: [...'ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s'.split(' ').map(k => 'query.' + k), 'header.X-Num', 'query.ratio'],
   getSecure: ['path.id'], postSecure: ['path.id'],
   openOp: ['path.id', 'header.X-Limit'],
   extra: 'ids csv repeated numbers integers limit code one refs'.split(' ').map(k => 'query.' + k),

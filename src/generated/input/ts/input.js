@@ -6,10 +6,14 @@ var Pure$Direct = class {
     const hex = /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
     const floating = !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
-    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
-    const n = parsed < 0 ? -parsed - 1 : parsed;
-    return { integer: integer || hex ? /^\s*-/.test(text) ? -n : n : null, decimal };
+    const leading = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0)).reduce((a, c) => a.includes(46) ? a : a.concat([c]), []).filter((c) => c !== 46);
+    const digits = leading.map((c) => c < 48 || c >= 120 || c === 88 ? -1 : c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48);
+    const limit = hex ? -576460752303423488n : -922337203685477580n;
+    const parsed = digits.reduce((a, d) => a > 0 || d < 0 ? a : a > limit || a === limit && d <= (hex ? 0 : 8) ? a * (hex ? 16 : 10) - d : 1, 0);
+    const negative = /^\s*-/.test(text);
+    const wide = parsed > 0 || !negative && parsed === -9223372036854775808n;
+    const n = wide ? 0 : negative ? parsed : -parsed;
+    return { integer: (integer || hex) && !wide ? n : null, decimal };
   }
   static parseBoolean(self) {
     const text = self;
@@ -107,11 +111,15 @@ var Pure$Direct2 = class {
     const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
     const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
-    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
-    const n = parsed < 0 ? -parsed - 1 : parsed;
+    const leading = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0)).reduce((a, c) => a.includes(46) ? a : a.concat([c]), []).filter((c) => c !== 46);
+    const digits = leading.map((c) => c < 48 || c >= 120 || c === 88 ? -1 : c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48);
+    const limit = hex ? -576460752303423488n : -922337203685477580n;
+    const parsed = digits.reduce((a, d) => a > 0 || d < 0 ? a : a > limit || a === limit && d <= (hex ? 0 : 8) ? a * (hex ? 16 : 10) - d : 1, 0);
+    const negative = /^\s*-/.test(text);
+    const wide = parsed > 0 || !negative && parsed === -9223372036854775808n;
+    const n = wide ? 0 : negative ? parsed : -parsed;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
-    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(/^\s*-/.test(text) ? -n : n) : value;
+    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : (integer || hex) && !wide ? Wire.of(n) : value;
     const whole = Wire.asInt(value);
     const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false") : whole != null ? Wire.of((whole ?? 0).toString()) : value;
     return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal };
@@ -140,11 +148,15 @@ var Pure$Direct2 = class {
     const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
     const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
-    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
-    const n = parsed < 0 ? -parsed - 1 : parsed;
+    const leading = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0)).reduce((a, c) => a.includes(46) ? a : a.concat([c]), []).filter((c) => c !== 46);
+    const digits = leading.map((c) => c < 48 || c >= 120 || c === 88 ? -1 : c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48);
+    const limit = hex ? -576460752303423488n : -922337203685477580n;
+    const parsed = digits.reduce((a, d) => a > 0 || d < 0 ? a : a > limit || a === limit && d <= (hex ? 0 : 8) ? a * (hex ? 16 : 10) - d : 1, 0);
+    const negative = /^\s*-/.test(text);
+    const wide = parsed > 0 || !negative && parsed === -9223372036854775808n;
+    const n = wide ? 0 : negative ? parsed : -parsed;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
-    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(/^\s*-/.test(text) ? -n : n) : value;
+    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : (integer || hex) && !wide ? Wire.of(n) : value;
     const whole = Wire.asInt(value);
     const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false") : whole != null ? Wire.of((whole ?? 0).toString()) : value;
     return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal };

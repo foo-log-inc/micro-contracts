@@ -335,6 +335,16 @@ func bcExpr_chars(s string) []string {
 	}
 	return out
 }
+
+// includes — == on the element type: a float NaN equals nothing (the interpreter's eq).
+func bcExpr_includes[T comparable](a []T, v T) bool {
+	for _, e := range a {
+		if e == v {
+			return true
+		}
+	}
+	return false
+}
 func bcExpr_join(a []string, sep string) string { return strings.Join(a, sep) }
 
 // Combined read runners (STRUCT-returning — the fully de-plumbed path).
@@ -359,10 +369,18 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 	produced_n1 := false
 	_ = t_n1
 	_ = produced_n1
-	var t_n2 int64
+	var t_n2 []int64
 	produced_n2 := false
 	_ = t_n2
 	_ = produced_n2
+	var t_n3 []int64
+	produced_n3 := false
+	_ = t_n3
+	_ = produced_n3
+	var t_n4 int64
+	produced_n4 := false
+	_ = t_n4
+	_ = produced_n4
 	// ── bc#87 real-concurrency stage {"n0", "n1"} — static parallel
 	// orchestration (goroutine per op, bound=16); preflight+commit in ascending index order.
 	// ── map 'n0' (pure expression, per-element, into:null) ──
@@ -449,223 +467,247 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 		t_n1 = append(t_n1, ex_21)
 	}
 	produced_n1 = true
-	// ── expr 'n2' (parent:n1) — pure Expression (no handler) ──
+	// ── map 'n2' (pure expression, per-element, into:null, parent:n1) ──
 	if produced_n1 {
-		var ex_23 string = func() string {
+		var ex_23 []int64 = []int64{}
+		for _, ex_24 := range t_n1 {
+			if bcExpr_includes(ex_23, int64(46)) {
+			} else {
+				ex_23 = append(ex_23, ex_24)
+			}
+		}
+		over_n2 := ex_23
+		t_n2 = make([]int64, 0, len(over_n2))
+		for _, oel_n2 := range over_n2 {
+			if !(oel_n2 != int64(46)) {
+				continue
+			}
+			t_n2 = append(t_n2, oel_n2)
+		}
+		produced_n2 = true
+	}
+	// ── map 'n3' (pure expression, per-element, into:null, parent:n2) ──
+	if produced_n2 {
+		over_n3 := t_n2
+		t_n3 = make([]int64, 0, len(over_n3))
+		for _, oel_n3 := range over_n3 {
+			var ex_33 int64
+			if ((oel_n3 < int64(48)) || (oel_n3 >= int64(120))) || (oel_n3 == int64(88)) {
+				ex_33 = int64(-1)
+			} else {
+				var ex_32 int64
+				if oel_n3 >= int64(97) {
+					ex_25, err_26 := bcExpr_subI64(oel_n3, int64(87))
+					if err_26 != nil {
+						return T0{}, err_26
+					}
+					ex_32 = ex_25
+				} else {
+					var ex_31 int64
+					if oel_n3 >= int64(65) {
+						ex_27, err_28 := bcExpr_subI64(oel_n3, int64(55))
+						if err_28 != nil {
+							return T0{}, err_28
+						}
+						ex_31 = ex_27
+					} else {
+						ex_29, err_30 := bcExpr_subI64(oel_n3, int64(48))
+						if err_30 != nil {
+							return T0{}, err_30
+						}
+						ex_31 = ex_29
+					}
+					ex_32 = ex_31
+				}
+				ex_33 = ex_32
+			}
+			t_n3 = append(t_n3, ex_33)
+		}
+		produced_n3 = true
+	}
+	// ── expr 'n4' (parent:n3) — pure Expression (no handler) ──
+	if produced_n3 {
+		var ex_34 string = func() string {
 			if v := self.Value.StringOrNil(); v != nil {
 				return *v
 			}
 			return ""
 		}()
-		var ex_24 bool = ((self.Kind == "integer") || (self.Kind == "number"))
-		var ex_27 bool = false
-		if ex_24 {
-			ex_25, err_26 := bcReTest_3(ex_23)
-			if err_26 != nil {
-				return T0{}, err_26
+		var ex_35 bool = ((self.Kind == "integer") || (self.Kind == "number"))
+		var ex_38 bool = false
+		if ex_35 {
+			ex_36, err_37 := bcReTest_3(ex_34)
+			if err_37 != nil {
+				return T0{}, err_37
 			}
-			ex_27 = ex_25
+			ex_38 = ex_36
 		}
-		var ex_28 bool = ex_27
-		var ex_29 int64 = int64(0)
-		for _, ex_30 := range t_n1 {
-			var ex_49 int64
-			if ex_29 < int64(0) {
-				ex_49 = ex_29
+		var ex_39 bool = ex_38
+		var ex_40 int64 = func() int64 {
+			if ex_39 {
+				return int64(-576460752303423488)
+			}
+			return int64(-922337203685477580)
+		}()
+		var ex_41 int64 = int64(0)
+		for _, ex_42 := range t_n3 {
+			var ex_48 int64
+			if (ex_41 > int64(0)) || (ex_42 < int64(0)) {
+				ex_48 = ex_41
 			} else {
-				var ex_48 int64
-				if ex_30 == int64(46) {
-					ex_31, err_32 := bcExpr_negI64(ex_29)
-					if err_32 != nil {
-						return T0{}, err_32
+				var ex_47 int64
+				if (ex_41 > ex_40) || ((ex_41 == ex_40) && (ex_42 <= func() int64 {
+					if ex_39 {
+						return int64(0)
 					}
-					ex_33, err_34 := bcExpr_subI64(ex_31, int64(1))
-					if err_34 != nil {
-						return T0{}, err_34
+					return int64(8)
+				}())) {
+					ex_43, err_44 := bcExpr_mulI64(ex_41, func() int64 {
+						if ex_39 {
+							return int64(16)
+						}
+						return int64(10)
+					}())
+					if err_44 != nil {
+						return T0{}, err_44
 					}
-					ex_48 = ex_33
+					ex_45, err_46 := bcExpr_subI64(ex_43, ex_42)
+					if err_46 != nil {
+						return T0{}, err_46
+					}
+					ex_47 = ex_45
 				} else {
-					var ex_47 int64
-					if ((ex_30 < int64(48)) || (ex_30 >= int64(120))) || (ex_30 == int64(88)) {
-						ex_47 = ex_29
-					} else {
-						ex_35, err_36 := bcExpr_mulI64(ex_29, func() int64 {
-							if ex_28 {
-								return int64(16)
-							}
-							return int64(10)
-						}())
-						if err_36 != nil {
-							return T0{}, err_36
-						}
-						var ex_44 int64
-						if ex_30 >= int64(97) {
-							ex_37, err_38 := bcExpr_subI64(ex_30, int64(87))
-							if err_38 != nil {
-								return T0{}, err_38
-							}
-							ex_44 = ex_37
-						} else {
-							var ex_43 int64
-							if ex_30 >= int64(65) {
-								ex_39, err_40 := bcExpr_subI64(ex_30, int64(55))
-								if err_40 != nil {
-									return T0{}, err_40
-								}
-								ex_43 = ex_39
-							} else {
-								ex_41, err_42 := bcExpr_subI64(ex_30, int64(48))
-								if err_42 != nil {
-									return T0{}, err_42
-								}
-								ex_43 = ex_41
-							}
-							ex_44 = ex_43
-						}
-						ex_45, err_46 := bcExpr_addI64(ex_35, ex_44)
-						if err_46 != nil {
-							return T0{}, err_46
-						}
-						ex_47 = ex_45
-					}
-					ex_48 = ex_47
+					ex_47 = int64(1)
 				}
-				ex_49 = ex_48
+				ex_48 = ex_47
 			}
-			ex_29 = ex_49
+			ex_41 = ex_48
 		}
-		t_n2 = ex_29
-		produced_n2 = true
+		t_n4 = ex_41
+		produced_n4 = true
 	}
-	var ex_50 string = self.Value.WireType()
-	var ex_51 string = func() string {
+	var ex_49 string = self.Value.WireType()
+	var ex_50 string = func() string {
 		if v := self.Value.StringOrNil(); v != nil {
 			return *v
 		}
 		return ""
 	}()
-	var ex_52 bool = ((self.Kind == "integer") || (self.Kind == "number"))
-	var ex_55 bool = false
-	if ex_52 {
-		ex_53, err_54 := bcReTest_0(ex_51)
-		if err_54 != nil {
-			return T0{}, err_54
+	var ex_51 bool = ((self.Kind == "integer") || (self.Kind == "number"))
+	var ex_54 bool = false
+	if ex_51 {
+		ex_52, err_53 := bcReTest_0(ex_50)
+		if err_53 != nil {
+			return T0{}, err_53
 		}
-		ex_55 = ex_53
+		ex_54 = ex_52
 	}
-	var ex_56 bool = ex_55
-	var ex_59 bool = false
-	if ex_52 {
-		ex_57, err_58 := bcReTest_3(ex_51)
-		if err_58 != nil {
-			return T0{}, err_58
+	var ex_55 bool = ex_54
+	var ex_58 bool = false
+	if ex_51 {
+		ex_56, err_57 := bcReTest_3(ex_50)
+		if err_57 != nil {
+			return T0{}, err_57
 		}
-		ex_59 = ex_57
+		ex_58 = ex_56
 	}
-	var ex_60 bool = ex_59
-	var ex_65 int64
-	if t_n2 < int64(0) {
-		ex_61, err_62 := bcExpr_negI64(t_n2)
-		if err_62 != nil {
-			return T0{}, err_62
-		}
-		ex_63, err_64 := bcExpr_subI64(ex_61, int64(1))
-		if err_64 != nil {
-			return T0{}, err_64
-		}
-		ex_65 = ex_63
-	} else {
-		ex_65 = t_n2
+	var ex_59 bool = ex_58
+	ex_60, err_61 := bcReTest_4(ex_50)
+	if err_61 != nil {
+		return T0{}, err_61
 	}
-	var ex_66 int64 = ex_65
-	var ex_67 *int64 = self.Value.IntOrNil()
-	var ex_84 ssotcheck.WireValue
-	if ex_52 {
-		var ex_75 ssotcheck.WireValue
-		if (ex_50 == "null") || (!func() bool {
+	var ex_62 bool = ex_60
+	var ex_63 bool = ((t_n4 > int64(0)) || ((!ex_62) && (t_n4 == int64(-9223372036854775808))))
+	var ex_64 *int64 = self.Value.IntOrNil()
+	var ex_80 ssotcheck.WireValue
+	if ex_51 {
+		var ex_71 ssotcheck.WireValue
+		if (ex_49 == "null") || (!func() bool {
 			if v := self.Value.BoolOrNil(); v != nil {
 				return *v
 			}
 			return true
 		}()) {
-			ex_75 = ssotcheck.WireInt(int64(0))
+			ex_71 = ssotcheck.WireInt(int64(0))
 		} else {
-			var ex_74 ssotcheck.WireValue
+			var ex_70 ssotcheck.WireValue
 			if func() bool {
 				if v := self.Value.BoolOrNil(); v != nil {
 					return *v
 				}
 				return false
 			}() {
-				ex_74 = ssotcheck.WireInt(int64(1))
+				ex_70 = ssotcheck.WireInt(int64(1))
 			} else {
-				var ex_73 ssotcheck.WireValue
-				if ex_56 || ex_60 {
-					ex_68, err_69 := bcReTest_4(ex_51)
-					if err_69 != nil {
-						return T0{}, err_69
-					}
-					var ex_72 int64
-					if ex_68 {
-						ex_70, err_71 := bcExpr_negI64(ex_66)
-						if err_71 != nil {
-							return T0{}, err_71
+				var ex_69 ssotcheck.WireValue
+				if (ex_55 || ex_59) && (!ex_63) {
+					var ex_68 int64
+					if ex_63 {
+						ex_68 = int64(0)
+					} else {
+						var ex_67 int64
+						if ex_62 {
+							ex_67 = t_n4
+						} else {
+							ex_65, err_66 := bcExpr_negI64(t_n4)
+							if err_66 != nil {
+								return T0{}, err_66
+							}
+							ex_67 = ex_65
 						}
-						ex_72 = ex_70
-					} else {
-						ex_72 = ex_66
+						ex_68 = ex_67
 					}
-					ex_73 = ssotcheck.WireInt(ex_72)
+					ex_69 = ssotcheck.WireInt(ex_68)
 				} else {
-					ex_73 = self.Value
+					ex_69 = self.Value
 				}
-				ex_74 = ex_73
+				ex_70 = ex_69
 			}
-			ex_75 = ex_74
+			ex_71 = ex_70
 		}
-		ex_84 = ex_75
+		ex_80 = ex_71
 	} else {
-		var ex_83 ssotcheck.WireValue
+		var ex_79 ssotcheck.WireValue
 		if self.Kind == "boolean" {
-			var ex_78 bool = true
-			if !(ex_51 == "true") {
-				var ex_76 bool
-				if ex_77 := self.Value.IntOrNil(); ex_77 != nil {
-					ex_76 = ((*ex_77) == int64(1))
+			var ex_74 bool = true
+			if !(ex_50 == "true") {
+				var ex_72 bool
+				if ex_73 := self.Value.IntOrNil(); ex_73 != nil {
+					ex_72 = ((*ex_73) == int64(1))
 				} else {
-					ex_76 = false
+					ex_72 = false
 				}
-				ex_78 = ex_76
+				ex_74 = ex_72
 			}
-			var ex_82 ssotcheck.WireValue
-			if ex_78 {
-				ex_82 = ssotcheck.WireBool(true)
+			var ex_78 ssotcheck.WireValue
+			if ex_74 {
+				ex_78 = ssotcheck.WireBool(true)
 			} else {
-				var ex_81 bool = true
-				if !(ex_51 == "false") {
-					var ex_79 bool
-					if ex_80 := self.Value.IntOrNil(); ex_80 != nil {
-						ex_79 = ((*ex_80) == int64(0))
+				var ex_77 bool = true
+				if !(ex_50 == "false") {
+					var ex_75 bool
+					if ex_76 := self.Value.IntOrNil(); ex_76 != nil {
+						ex_75 = ((*ex_76) == int64(0))
 					} else {
-						ex_79 = false
+						ex_75 = false
 					}
-					ex_81 = ex_79
+					ex_77 = ex_75
 				}
-				ex_82 = func() ssotcheck.WireValue {
-					if ex_81 || (ex_50 == "null") {
+				ex_78 = func() ssotcheck.WireValue {
+					if ex_77 || (ex_49 == "null") {
 						return ssotcheck.WireBool(false)
 					}
 					return self.Value
 				}()
 			}
-			ex_83 = ex_82
+			ex_79 = ex_78
 		} else {
-			ex_83 = func() ssotcheck.WireValue {
+			ex_79 = func() ssotcheck.WireValue {
 				if self.Kind == "string" {
-					if ex_50 == "null" {
+					if ex_49 == "null" {
 						return ssotcheck.WireStr("")
 					}
-					if ex_50 == "boolean" {
+					if ex_49 == "boolean" {
 						return ssotcheck.WireStr(func() string {
 							if func() bool {
 								if v := self.Value.BoolOrNil(); v != nil {
@@ -678,9 +720,9 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 							return "false"
 						}())
 					}
-					if ex_67 != nil {
+					if ex_64 != nil {
 						return ssotcheck.WireStr(bcExpr_intToStr(func() int64 {
-							if v := ex_67; v != nil {
+							if v := ex_64; v != nil {
 								return *v
 							}
 							return int64(0)
@@ -691,9 +733,9 @@ func Scalar(ctx context.Context, self InputValue) (T0, error) {
 				return self.Value
 			}()
 		}
-		ex_84 = ex_83
+		ex_80 = ex_79
 	}
-	return T0{Decimal: bcExpr_join(t_n0, ""), Value: ex_84}, nil
+	return T0{Decimal: bcExpr_join(t_n0, ""), Value: ex_80}, nil
 }
 
 // Coerce — the STRUCT-RETURNING combined read (bc#77/#87): the fully
@@ -714,271 +756,284 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 	_ = t_n0
 	_ = produced_n0
 	// ── map 'n0' (pure expression, per-element, into:null) ──
-	var ex_85 ssotcheck.WireValue = func() ssotcheck.WireValue {
+	var ex_81 ssotcheck.WireValue = func() ssotcheck.WireValue {
 		if (!self.Present) && self.HasDefault {
 			return self.DefaultValue
 		}
 		return self.Value
 	}()
-	var ex_86 []ssotcheck.WireValue = func() []ssotcheck.WireValue {
-		if v := ex_85.ArrayOrNil(); v != nil {
+	var ex_82 []ssotcheck.WireValue = func() []ssotcheck.WireValue {
+		if v := ex_81.ArrayOrNil(); v != nil {
 			return *v
 		}
-		return []ssotcheck.WireValue{ex_85}
+		return []ssotcheck.WireValue{ex_81}
 	}()
-	var ex_87 bool = (self.Kind == "array")
-	var ex_90 bool = true
-	if !(ex_87) {
-		ex_88, err_89 := bcExpr_lenArr(ex_86)
-		if err_89 != nil {
-			return T2{}, err_89
+	var ex_83 bool = (self.Kind == "array")
+	var ex_86 bool = true
+	if !(ex_83) {
+		ex_84, err_85 := bcExpr_lenArr(ex_82)
+		if err_85 != nil {
+			return T2{}, err_85
 		}
-		ex_90 = (ex_88 == int64(1))
+		ex_86 = (ex_84 == int64(1))
 	}
 	over_n0 := func() []ssotcheck.WireValue {
-		if ex_90 {
-			return ex_86
+		if ex_86 {
+			return ex_82
 		}
-		return []ssotcheck.WireValue{ex_85}
+		return []ssotcheck.WireValue{ex_81}
 	}()
 	t_n0 = make([]T0, 0, len(over_n0))
 	for _, oel_n0 := range over_n0 {
-		var ex_91 bool = (self.Kind == "array")
-		var ex_92 string = func() string {
-			if ex_91 {
+		var ex_87 bool = (self.Kind == "array")
+		var ex_88 string = func() string {
+			if ex_87 {
 				return self.ItemKind
 			}
 			return self.Kind
 		}()
-		var ex_93 string = oel_n0.WireType()
-		var ex_94 string = func() string {
+		var ex_89 string = oel_n0.WireType()
+		var ex_90 string = func() string {
 			if v := oel_n0.StringOrNil(); v != nil {
 				return *v
 			}
 			return ""
 		}()
-		var ex_95 bool = ((ex_92 == "integer") || (ex_92 == "number"))
+		var ex_91 bool = ((ex_88 == "integer") || (ex_88 == "number"))
+		var ex_94 bool = false
+		if ex_91 {
+			ex_92, err_93 := bcReTest_0(ex_90)
+			if err_93 != nil {
+				return T2{}, err_93
+			}
+			ex_94 = ex_92
+		}
+		var ex_95 bool = ex_94
 		var ex_98 bool = false
-		if ex_95 {
-			ex_96, err_97 := bcReTest_0(ex_94)
+		if ex_91 {
+			ex_96, err_97 := bcReTest_3(ex_90)
 			if err_97 != nil {
 				return T2{}, err_97
 			}
 			ex_98 = ex_96
 		}
 		var ex_99 bool = ex_98
-		var ex_102 bool = false
-		if ex_95 {
-			ex_100, err_101 := bcReTest_3(ex_94)
-			if err_101 != nil {
-				return T2{}, err_101
+		var ex_100 int64 = func() int64 {
+			if ex_99 {
+				return int64(-576460752303423488)
 			}
-			ex_102 = ex_100
-		}
-		var ex_103 bool = ex_102
-		var ex_108 int64 = int64(0)
-		var ex_104 []int64 = []int64{}
-		if ex_99 || ex_103 {
-			for _, ex_105_r := range ex_94 {
-				ex_105 := string(ex_105_r)
-				ex_106, err_107 := bcExpr_codePoint(ex_105)
-				if err_107 != nil {
-					return T2{}, err_107
+			return int64(-922337203685477580)
+		}()
+		var ex_120 int64 = int64(0)
+		var ex_109 []int64 = []int64{}
+		var ex_107 []int64 = []int64{}
+		var ex_105 []int64 = []int64{}
+		var ex_101 []int64 = []int64{}
+		if ex_95 || ex_99 {
+			for _, ex_102_r := range ex_90 {
+				ex_102 := string(ex_102_r)
+				ex_103, err_104 := bcExpr_codePoint(ex_102)
+				if err_104 != nil {
+					return T2{}, err_104
 				}
-				ex_104 = append(ex_104, ex_106)
+				ex_101 = append(ex_101, ex_103)
 			}
 		}
-		for _, ex_109 := range ex_104 {
-			var ex_128 int64
-			if ex_108 < int64(0) {
-				ex_128 = ex_108
+		for _, ex_106 := range ex_101 {
+			if bcExpr_includes(ex_105, int64(46)) {
 			} else {
-				var ex_127 int64
-				if ex_109 == int64(46) {
-					ex_110, err_111 := bcExpr_negI64(ex_108)
-					if err_111 != nil {
-						return T2{}, err_111
+				ex_105 = append(ex_105, ex_106)
+			}
+		}
+		for _, ex_108 := range ex_105 {
+			if ex_108 != int64(46) {
+				ex_107 = append(ex_107, ex_108)
+			}
+		}
+		for _, ex_110 := range ex_107 {
+			var ex_119 int64
+			if ((ex_110 < int64(48)) || (ex_110 >= int64(120))) || (ex_110 == int64(88)) {
+				ex_119 = int64(-1)
+			} else {
+				var ex_118 int64
+				if ex_110 >= int64(97) {
+					ex_111, err_112 := bcExpr_subI64(ex_110, int64(87))
+					if err_112 != nil {
+						return T2{}, err_112
 					}
-					ex_112, err_113 := bcExpr_subI64(ex_110, int64(1))
-					if err_113 != nil {
-						return T2{}, err_113
-					}
-					ex_127 = ex_112
+					ex_118 = ex_111
 				} else {
-					var ex_126 int64
-					if ((ex_109 < int64(48)) || (ex_109 >= int64(120))) || (ex_109 == int64(88)) {
-						ex_126 = ex_108
+					var ex_117 int64
+					if ex_110 >= int64(65) {
+						ex_113, err_114 := bcExpr_subI64(ex_110, int64(55))
+						if err_114 != nil {
+							return T2{}, err_114
+						}
+						ex_117 = ex_113
 					} else {
-						ex_114, err_115 := bcExpr_mulI64(ex_108, func() int64 {
-							if ex_103 {
-								return int64(16)
-							}
-							return int64(10)
-						}())
-						if err_115 != nil {
-							return T2{}, err_115
+						ex_115, err_116 := bcExpr_subI64(ex_110, int64(48))
+						if err_116 != nil {
+							return T2{}, err_116
 						}
-						var ex_123 int64
-						if ex_109 >= int64(97) {
-							ex_116, err_117 := bcExpr_subI64(ex_109, int64(87))
-							if err_117 != nil {
-								return T2{}, err_117
-							}
-							ex_123 = ex_116
-						} else {
-							var ex_122 int64
-							if ex_109 >= int64(65) {
-								ex_118, err_119 := bcExpr_subI64(ex_109, int64(55))
-								if err_119 != nil {
-									return T2{}, err_119
-								}
-								ex_122 = ex_118
-							} else {
-								ex_120, err_121 := bcExpr_subI64(ex_109, int64(48))
-								if err_121 != nil {
-									return T2{}, err_121
-								}
-								ex_122 = ex_120
-							}
-							ex_123 = ex_122
-						}
-						ex_124, err_125 := bcExpr_addI64(ex_114, ex_123)
-						if err_125 != nil {
-							return T2{}, err_125
-						}
-						ex_126 = ex_124
+						ex_117 = ex_115
 					}
-					ex_127 = ex_126
+					ex_118 = ex_117
 				}
-				ex_128 = ex_127
+				ex_119 = ex_118
 			}
-			ex_108 = ex_128
+			ex_109 = append(ex_109, ex_119)
 		}
-		var ex_129 int64 = ex_108
-		var ex_134 int64
-		if ex_129 < int64(0) {
-			ex_130, err_131 := bcExpr_negI64(ex_129)
-			if err_131 != nil {
-				return T2{}, err_131
-			}
-			ex_132, err_133 := bcExpr_subI64(ex_130, int64(1))
-			if err_133 != nil {
-				return T2{}, err_133
-			}
-			ex_134 = ex_132
-		} else {
-			ex_134 = ex_129
-		}
-		var ex_135 int64 = ex_134
-		var ex_136 *int64 = oel_n0.IntOrNil()
-		var ex_140 []string = []string{}
-		var ex_139 bool = false
-		if ex_95 && (!ex_99) {
-			ex_137, err_138 := bcReTest_1(ex_94)
-			if err_138 != nil {
-				return T2{}, err_138
-			}
-			ex_139 = ex_137
-		}
-		if ex_139 {
-			for _, ex_141_r := range ex_94 {
-				ex_141 := string(ex_141_r)
-				ex_142, err_143 := bcReTest_2(ex_141)
-				if err_143 != nil {
-					return T2{}, err_143
+		for _, ex_121 := range ex_109 {
+			var ex_127 int64
+			if (ex_120 > int64(0)) || (ex_121 < int64(0)) {
+				ex_127 = ex_120
+			} else {
+				var ex_126 int64
+				if (ex_120 > ex_100) || ((ex_120 == ex_100) && (ex_121 <= func() int64 {
+					if ex_99 {
+						return int64(0)
+					}
+					return int64(8)
+				}())) {
+					ex_122, err_123 := bcExpr_mulI64(ex_120, func() int64 {
+						if ex_99 {
+							return int64(16)
+						}
+						return int64(10)
+					}())
+					if err_123 != nil {
+						return T2{}, err_123
+					}
+					ex_124, err_125 := bcExpr_subI64(ex_122, ex_121)
+					if err_125 != nil {
+						return T2{}, err_125
+					}
+					ex_126 = ex_124
+				} else {
+					ex_126 = int64(1)
 				}
-				if !ex_142 {
-					ex_140 = append(ex_140, ex_141)
+				ex_127 = ex_126
+			}
+			ex_120 = ex_127
+		}
+		var ex_128 int64 = ex_120
+		ex_129, err_130 := bcReTest_4(ex_90)
+		if err_130 != nil {
+			return T2{}, err_130
+		}
+		var ex_131 bool = ex_129
+		var ex_132 bool = ((ex_128 > int64(0)) || ((!ex_131) && (ex_128 == int64(-9223372036854775808))))
+		var ex_133 *int64 = oel_n0.IntOrNil()
+		var ex_137 []string = []string{}
+		var ex_136 bool = false
+		if ex_91 && (!ex_95) {
+			ex_134, err_135 := bcReTest_1(ex_90)
+			if err_135 != nil {
+				return T2{}, err_135
+			}
+			ex_136 = ex_134
+		}
+		if ex_136 {
+			for _, ex_138_r := range ex_90 {
+				ex_138 := string(ex_138_r)
+				ex_139, err_140 := bcReTest_2(ex_138)
+				if err_140 != nil {
+					return T2{}, err_140
+				}
+				if !ex_139 {
+					ex_137 = append(ex_137, ex_138)
 				}
 			}
 		}
-		var ex_160 ssotcheck.WireValue
-		if ex_95 {
-			var ex_151 ssotcheck.WireValue
-			if (ex_93 == "null") || (!func() bool {
+		var ex_156 ssotcheck.WireValue
+		if ex_91 {
+			var ex_147 ssotcheck.WireValue
+			if (ex_89 == "null") || (!func() bool {
 				if v := oel_n0.BoolOrNil(); v != nil {
 					return *v
 				}
 				return true
 			}()) {
-				ex_151 = ssotcheck.WireInt(int64(0))
+				ex_147 = ssotcheck.WireInt(int64(0))
 			} else {
-				var ex_150 ssotcheck.WireValue
+				var ex_146 ssotcheck.WireValue
 				if func() bool {
 					if v := oel_n0.BoolOrNil(); v != nil {
 						return *v
 					}
 					return false
 				}() {
-					ex_150 = ssotcheck.WireInt(int64(1))
+					ex_146 = ssotcheck.WireInt(int64(1))
 				} else {
-					var ex_149 ssotcheck.WireValue
-					if ex_99 || ex_103 {
-						ex_144, err_145 := bcReTest_4(ex_94)
-						if err_145 != nil {
-							return T2{}, err_145
-						}
-						var ex_148 int64
-						if ex_144 {
-							ex_146, err_147 := bcExpr_negI64(ex_135)
-							if err_147 != nil {
-								return T2{}, err_147
+					var ex_145 ssotcheck.WireValue
+					if (ex_95 || ex_99) && (!ex_132) {
+						var ex_144 int64
+						if ex_132 {
+							ex_144 = int64(0)
+						} else {
+							var ex_143 int64
+							if ex_131 {
+								ex_143 = ex_128
+							} else {
+								ex_141, err_142 := bcExpr_negI64(ex_128)
+								if err_142 != nil {
+									return T2{}, err_142
+								}
+								ex_143 = ex_141
 							}
-							ex_148 = ex_146
-						} else {
-							ex_148 = ex_135
+							ex_144 = ex_143
 						}
-						ex_149 = ssotcheck.WireInt(ex_148)
+						ex_145 = ssotcheck.WireInt(ex_144)
 					} else {
-						ex_149 = oel_n0
+						ex_145 = oel_n0
 					}
-					ex_150 = ex_149
+					ex_146 = ex_145
 				}
-				ex_151 = ex_150
+				ex_147 = ex_146
 			}
-			ex_160 = ex_151
+			ex_156 = ex_147
 		} else {
-			var ex_159 ssotcheck.WireValue
-			if ex_92 == "boolean" {
-				var ex_154 bool = true
-				if !(ex_94 == "true") {
-					var ex_152 bool
-					if ex_153 := oel_n0.IntOrNil(); ex_153 != nil {
-						ex_152 = ((*ex_153) == int64(1))
+			var ex_155 ssotcheck.WireValue
+			if ex_88 == "boolean" {
+				var ex_150 bool = true
+				if !(ex_90 == "true") {
+					var ex_148 bool
+					if ex_149 := oel_n0.IntOrNil(); ex_149 != nil {
+						ex_148 = ((*ex_149) == int64(1))
 					} else {
-						ex_152 = false
+						ex_148 = false
 					}
-					ex_154 = ex_152
+					ex_150 = ex_148
 				}
-				var ex_158 ssotcheck.WireValue
-				if ex_154 {
-					ex_158 = ssotcheck.WireBool(true)
+				var ex_154 ssotcheck.WireValue
+				if ex_150 {
+					ex_154 = ssotcheck.WireBool(true)
 				} else {
-					var ex_157 bool = true
-					if !(ex_94 == "false") {
-						var ex_155 bool
-						if ex_156 := oel_n0.IntOrNil(); ex_156 != nil {
-							ex_155 = ((*ex_156) == int64(0))
+					var ex_153 bool = true
+					if !(ex_90 == "false") {
+						var ex_151 bool
+						if ex_152 := oel_n0.IntOrNil(); ex_152 != nil {
+							ex_151 = ((*ex_152) == int64(0))
 						} else {
-							ex_155 = false
+							ex_151 = false
 						}
-						ex_157 = ex_155
+						ex_153 = ex_151
 					}
-					ex_158 = func() ssotcheck.WireValue {
-						if ex_157 || (ex_93 == "null") {
+					ex_154 = func() ssotcheck.WireValue {
+						if ex_153 || (ex_89 == "null") {
 							return ssotcheck.WireBool(false)
 						}
 						return oel_n0
 					}()
 				}
-				ex_159 = ex_158
+				ex_155 = ex_154
 			} else {
-				ex_159 = func() ssotcheck.WireValue {
-					if ex_92 == "string" {
-						if ex_93 == "null" {
+				ex_155 = func() ssotcheck.WireValue {
+					if ex_88 == "string" {
+						if ex_89 == "null" {
 							return ssotcheck.WireStr("")
 						}
-						if ex_93 == "boolean" {
+						if ex_89 == "boolean" {
 							return ssotcheck.WireStr(func() string {
 								if func() bool {
 									if v := oel_n0.BoolOrNil(); v != nil {
@@ -991,9 +1046,9 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 								return "false"
 							}())
 						}
-						if ex_136 != nil {
+						if ex_133 != nil {
 							return ssotcheck.WireStr(bcExpr_intToStr(func() int64 {
-								if v := ex_136; v != nil {
+								if v := ex_133; v != nil {
 									return *v
 								}
 								return int64(0)
@@ -1004,13 +1059,13 @@ func Coerce(ctx context.Context, self InputValue) (T2, error) {
 					return oel_n0
 				}()
 			}
-			ex_160 = ex_159
+			ex_156 = ex_155
 		}
-		t_n0 = append(t_n0, T0{Decimal: bcExpr_join(ex_140, ""), Value: ex_160})
+		t_n0 = append(t_n0, T0{Decimal: bcExpr_join(ex_137, ""), Value: ex_156})
 	}
 	produced_n0 = true
-	var ex_161 bool = (self.Kind == "array")
-	return T2{Array: ex_161, Items: t_n0}, nil
+	var ex_157 bool = (self.Kind == "array")
+	return T2{Array: ex_157, Items: t_n0}, nil
 }
 
 // Wire entries (--wire-entry): each Behavior over the wire values of its arguments, de-boxed by this module's de-box.

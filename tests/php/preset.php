@@ -11,7 +11,10 @@ use Slim\Routing\RouteContext;
 
 // php tests/php/preset.php <context/preset の api.yaml と ov.yaml から生成したディレクトリ>
 $fixtures = __DIR__ . '/../fixtures/context/preset';
-$cases = json_decode(file_get_contents("$fixtures/http.json"), true, flags: JSON_THROW_ON_ERROR);
+$cases = array_map(
+    static fn(array $case): array => array_replace($case, $case['overrides']['php'] ?? []),
+    json_decode(file_get_contents("$fixtures/http.json"), true, flags: JSON_THROW_ON_ERROR),
+);
 $registration = json_decode(file_get_contents("$fixtures/registration.json"), true, flags: JSON_THROW_ON_ERROR);
 $dir = realpath($argv[1]);
 $vendor = __DIR__ . '/vendor';
@@ -92,11 +95,12 @@ final class Services implements MicroContracts\Services, MicroContracts\AService
 
     public function q(?array $ids, mixed $lim, int|float|null $opt, mixed $composed, mixed $maybe,
         mixed $choice, mixed $single, mixed $mixed, mixed $mode, mixed $serial, ?array $modes, ?array $choices,
-        ?bool $flag, int|float|null $userName, ?string $s, int|float|null $xNum): null
+        ?bool $flag, int|float|null $userName, ?string $s, int|float|null $xNum, int|float|null $ratio): null
     {
         $query = compact('ids', 'lim', 'opt', 'composed', 'maybe', 'choice', 'single', 'mixed', 'mode',
             'serial', 'modes', 'choices', 'flag', 's');
         $query['user.name'] = $userName;
+        $query['ratio'] = $ratio;
         return $this->record(__FUNCTION__, ['query' => $query, 'header' => ['X-Num' => $xNum]]);
     }
 

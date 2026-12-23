@@ -115,7 +115,9 @@ async def check_routes(routes):
 
 async def check_preset(routes):
     fixture = FIXTURES / "preset"
-    cases = json.loads((fixture / "http.json").read_text())
+    # 言語ごとに結果が異なる行は overrides.python で置き換える。
+    cases = [{**case, **case.get("overrides", {}).get("python", {})}
+             for case in json.loads((fixture / "http.json").read_text())]
     # 標準の json.loads が受け入れる非有限数も Schema 外で拒否する。
     example = next(case for case in cases if case["name"] == "追加キーの非有限数")
     for token in ("NaN", "Infinity", "-Infinity"):
@@ -133,7 +135,7 @@ async def check_preset(routes):
     # 共通 fixture の期待値を、サービスが受け取る宣言順に並べる。
     forwarded = "injected sid values forwarded"
     fields = {
-        "q": "ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s X-Num",
+        "q": "ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s X-Num ratio",
         "extra": "ids csv repeated numbers integers limit code one refs",
         "getSecure": "id", "postSecure": "id body", "openOp": "id X-Limit",
         "getExtra": "id " + forwarded, "sharedValues": forwarded,
@@ -177,7 +179,7 @@ async def check_preset(routes):
             continue
         actual = (operation, status, calls)
         assert actual == (case["operationId"], case["status"], case["calls"]), (case, actual)
-        if "params" in case:
+        if case.get("params"):
             values = expected(case["params"], fields[operation])
             if operation == "postSecure" and case.get("body"):
                 values[-1] = json.loads(case["body"])

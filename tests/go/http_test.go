@@ -2,6 +2,7 @@
 package generated
 
 import (
+	"bytes"
 	"encoding/json"
 	"math"
 	"net/http"
@@ -84,7 +85,7 @@ func (s *recordingService) GetExtra(_ *http.Request, id string, injected *int64,
 func (s *recordingService) SharedValues(_ *http.Request, injected *int64, sid *string, values *[]any, forwarded *any) Response {
 	return s.record("sharedValues", forwardedParams(injected, sid, values, forwarded))
 }
-func (s *recordingService) Q(_ *http.Request, ids *[]any, lim *int64, opt, composed, maybe, choice, single *any, mixed *int64, mode, serial *any, modes, choices *[]any, flag *bool, userName *int64, str *string, num *int64) Response {
+func (s *recordingService) Q(_ *http.Request, ids *[]any, lim *int64, opt, composed, maybe, choice, single *any, mixed *int64, mode, serial *any, modes, choices *[]any, flag *bool, userName *int64, str *string, num *int64, ratio *float64) Response {
 	p := params{}
 	add(p, "query", "ids", ids)
 	add(p, "query", "lim", lim)
@@ -102,6 +103,7 @@ func (s *recordingService) Q(_ *http.Request, ids *[]any, lim *int64, opt, compo
 	add(p, "query", "user.name", userName)
 	add(p, "query", "s", str)
 	add(p, "header", "X-Num", num)
+	add(p, "query", "ratio", ratio)
 	return s.record("q", p)
 }
 func (s *recordingService) Extra(_ *http.Request, ids *[]any, csv, repeated, numbers, integers *any, limit int64, code *string, one *int64, refs *[]any) Response {
@@ -166,13 +168,16 @@ func readCases(t *testing.T, name string, dst any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(data, dst); err != nil {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode(dst); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestHTTP(t *testing.T) {
 	var cases []struct {
+		Overrides                            map[string]json.RawMessage
 		Name, Method, URL, Body, OperationID string
 		Headers, Cookie                      map[string]string
 		Status                               int
@@ -184,6 +189,14 @@ func TestHTTP(t *testing.T) {
 	s := &recordingService{}
 	router := NewHandler(s, s)
 	for _, c := range cases {
+		if raw, ok := c.Overrides["go"]; ok {
+			// 言語ごとに結果が異なる行は overrides.go で置き換える。
+			decoder := json.NewDecoder(bytes.NewReader(raw))
+			decoder.UseNumber()
+			if err := decoder.Decode(&c); err != nil {
+				t.Fatal(err)
+			}
+		}
 		t.Run(c.OperationID+" "+c.Method+" "+c.URL+" "+c.Name, func(t *testing.T) {
 			*s = recordingService{calls: []string{}, overlays: map[string]any{}}
 			r := httptest.NewRequest(c.Method, c.URL, strings.NewReader(c.Body))
@@ -241,10 +254,10 @@ func TestHTTP(t *testing.T) {
 					}
 					s.params = flat
 				}
-				checkParams(t, s.params, c.Params)
+				checkParams(t, s.params, exact(c.Params).(map[string]any))
 			}
 			if c.OverlayParams != nil {
-				checkParams(t, s.overlays, c.OverlayParams)
+				checkParams(t, s.overlays, exact(c.OverlayParams).(map[string]any))
 			}
 		})
 	}
@@ -327,4 +340,29 @@ func TestInvalidPresetBody(t *testing.T) {
 			}
 		})
 	}
+}
+
+// fixture の整数を int64 の正確な値、それ以外の数を float64 にする。
+func exact(v any) any {
+	switch v := v.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(v))
+		for k, x := range v {
+			out[k] = exact(x)
+		}
+		return out
+	case []any:
+		out := make([]any, len(v))
+		for i, x := range v {
+			out[i] = exact(x)
+		}
+		return out
+	case json.Number:
+		if n, err := v.Int64(); err == nil {
+			return n
+		}
+		n, _ := v.Float64()
+		return n
+	}
+	return v
 }

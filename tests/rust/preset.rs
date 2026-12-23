@@ -42,7 +42,14 @@ fn check_fields(actual: &Value, expected: &Value) {
 async fn preset_http() {
     let app = App::default();
     let router = routes::router(app.clone());
-    let cases: Vec<Value> = serde_json::from_str(include_str!("../fixtures/context/preset/http.json")).unwrap();
+    // 言語ごとに結果が異なる行は overrides.rust で置き換える。
+    let cases: Vec<Value> = serde_json::from_str::<Vec<Value>>(include_str!("../fixtures/context/preset/http.json")).unwrap()
+        .into_iter().map(|mut case| {
+            if let Some(over) = case["overrides"]["rust"].as_object().cloned() {
+                case.as_object_mut().unwrap().extend(over);
+            }
+            case
+        }).collect();
     for case in cases {
         let mut req = Request::builder().method(case["method"].as_str().unwrap()).uri(case["url"].as_str().unwrap());
         if let Some(headers) = case["headers"].as_object() {
@@ -62,7 +69,7 @@ async fn preset_http() {
         if let Some(expected) = case.get("overlayParams") {
             check_fields(&trace.overlays, expected);
         }
-        if let Some(expected) = case.get("params") {
+        if let Some(expected) = case.get("params").filter(|v| !v.is_null()) {
             let params = trace.service.unwrap();
             check_fields(&params, expected);
             assert!(params["header"].get("X-Key").is_none() && params["header"].get("X-Ten").is_none(), "{case}");
@@ -131,10 +138,10 @@ impl overlay::Handlers for App {
         composed: Option<Option<i64>>, maybe: Option<Option<i64>>, choice: Option<Option<i64>>,
         single: Option<Option<i64>>, mixed: Option<i64>, mode: Option<Value>, serial: Option<Value>,
         modes: Option<Vec<Value>>, choices: Option<Vec<i64>>, flag: Option<bool>,
-        user_name: Option<i64>, s: Option<String>, x_num: Option<i64>) -> Response {
+        user_name: Option<i64>, s: Option<String>, x_num: Option<i64>, ratio: Option<f64>) -> Response {
         self.service("q", json!({"query":{"ids":ids,"lim":lim,"opt":opt,"composed":composed,
             "maybe":maybe,"choice":choice,"single":single,"mixed":mixed,"mode":mode,"serial":serial,
-            "modes":modes,"choices":choices,"flag":flag,"user.name":user_name,"s":s},"header":{"X-Num":x_num}}))
+            "modes":modes,"choices":choices,"flag":flag,"user.name":user_name,"s":s,"ratio":ratio},"header":{"X-Num":x_num}}))
     }
 
     async fn extra(&self, ids: Option<Vec<i64>>, csv: Option<Option<Vec<String>>>,

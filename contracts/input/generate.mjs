@@ -9,7 +9,7 @@ const out = process.argv[2] === '--out' ? process.argv[3] : 'src/generated/input
 const check = process.argv.includes('--check');
 const partials = {
   numeric: fs.readFileSync('contracts/input/numeric.hbs', 'utf8'),
-  signed: String.raw`/^\s*-/.test(text) ? -n : n`,
+  signed: "n",
   truth: 'text === "true"',
   falsity: 'text === "false"',
 };

@@ -61,6 +61,7 @@ paths:
         - { name: user.name, in: query, schema: { type: integer } }
         - { name: s, in: query, schema: { type: string } }
         - { name: X-Num, in: header, schema: { type: integer } }
+        - { name: ratio, in: query, schema: { type: number } }
       responses: { '204': { description: none } }
   /secure/{id}:
     get:
