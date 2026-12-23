@@ -168,14 +168,14 @@
       "sha256": "cac988d55a0d359d2a47c17c4511bac28685cb182a95d6231cc67d28abc6b1f9"
     },
     "server/src/billing/routes.generated.ts": {
-      "sha256": "2b2f59295938fdad93e6ff2997d031aecd0a883decb796d17d024a05713b3035"
+      "sha256": "14ccde64725a565897d64bc0d2cb097fe9813faf2c93ecde14d1187799d56c8f"
     },
     "server/src/core/overlayAdapter.generated.ts": {
       "sha256": "e3e1a6cdac476d200427c7bba24c231558eea5648d58e57fa42804514b1bb6d6"
     },
     "server/src/core/routes.generated.ts": {
-      "sha256": "065b68c44e39bf16064bc75bc42c862fbaae571c87a1e1d891ecff825050a953"
+      "sha256": "8d5abe73b1b10c5fc5fab05702255a6e431311e7e1062b7a8697b342e5cfc5c4"
     }
   },
-  "updatedAt": "2026-12-23T08:56:30.728Z"
+  "updatedAt": "2026-12-23T17:45:21.521Z"
 }
