@@ -1,6 +1,6 @@
 # 静的 HTTP サーバー
 
-OpenAPI と overlay から、経路の選択、入力の検査、前後のフック、ハンドラの呼び出しを行う関数を生成する。HTTP の解析と通信は Go の net/http、TypeScript の node:http、Rust の hyper 1 が担う。起動、TLS、タイムアウト、接続数の制限、圧縮、送信結果の記録はアプリケーション側で設定する。
+OpenAPI と overlay から、経路の選択、入力の検査、前後のフック、ハンドラの呼び出しを行う関数を生成する。HTTP の解析と通信は Rust の hyper 1 が担う。起動、TLS、タイムアウト、接続数の制限、圧縮、送信結果の記録はアプリケーション側で設定する。
 
 ## 設定
 
@@ -8,7 +8,7 @@ OpenAPI と overlay から、経路の選択、入力の検査、前後のフッ
 defaults:
   outputs:
     backend:
-      preset: go
+      preset: rust
       server: static
       output: gen/{module}
       config:
@@ -19,7 +19,7 @@ modules:
     overlays: [overlay.yaml]
 ```
 
-`preset` は `go`、`ts`、`rust` から選ぶ。`server` を省略すると既存の preset を使う。`php` と `python` は静的出力を選べない。本文の上限はバイト単位の正の整数で、既定は 1 MiB。静的出力以外での `bodyLimit` は生成時のエラーになる。
+`server: static` は `preset: rust` でのみ使用できる。`server` を省略すると各言語の標準の preset を使う。本文の上限はバイト単位の正の整数で、既定は 1 MiB。静的出力以外での `bodyLimit` は生成時のエラーになる。
 
 `backend.routes`、`backend.overlay`、`backend.validators` は親の設定を継承する。個別に指定した `template` が優先される。経路の描画時には [context v1](context-v1.md) の経路とフックから作った `staticPlan` を渡す。`server` と経路木は context v1 に保存しない。
 
@@ -41,7 +41,7 @@ Rust の静的出力では hyper 1、http-body-util、serde、serde_json、form_
 | `POST /items/x%3Aactivate` | 生の区間に接尾辞がないので `/items/{id}` の id は `x:activate` になる |
 | 末尾のスラッシュ、連続するスラッシュ、`.`、`..` | 補正や転送をしない。空の区間は引数に一致しない |
 | `GET http://other/users/me` | パス部分を同じ規則で照合する |
-| 壊れたパーセント符号化、不正な UTF-8 | 400。壊れた `%` には Go の net/http がハンドラの前に本文付きで答える |
+| 壊れたパーセント符号化、不正な UTF-8 | 400 |
 | `GET /users/me` と `POST /users/{id}` に対する `POST /users/me` | POST の引数経路に一致する |
 | パスに一致するメソッドがない | パスが存在すれば 405。すべての一致候補から Allow を作り、GET があれば HEAD も含める。パスがなければ 404 |
 | HEAD | GET と同じ処理を行い、応答本文を送らない |
@@ -74,7 +74,7 @@ Rust の静的出力では hyper 1、http-body-util、serde、serde_json、form_
 - パス引数にはスラッシュ、`..`、NUL が入り得る。ファイル名などに使う前にハンドラで検査する。
 - 404、405、壊れたパスによる 400 ではフックが動かない。全要求の記録や共通の応答 header は外側で扱う。
 - HEAD は GET のフックを通る。メソッドで処理を分ける場合も両者を同じに扱う。
-- タイムアウトと接続数の上限を外側で設定する。Go のタイムアウトは既定で無制限。
+- タイムアウトと接続数の上限を外側で設定する。
 - 本文の上限は 1 要求ごとに適用する。同時に処理する件数に応じてメモリが必要になる。
 - CORS の事前確認は外側で応答する。対象の経路が存在する場合、未処理の OPTIONS は 405 になる。
 - 署名付き Webhook など、元のバイト列を必要とする検証には対応していない。

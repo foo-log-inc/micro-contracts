@@ -6,7 +6,7 @@ type Language = 'go' | 'rust' | 'php' | 'python';
 const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: 'object' };
 const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
 
-// 型を共有するため、検査制約は既存の validationPlan に残し、型を決める部分だけを集める。
+// 型を共有するため、検査制約はplanInputValidation に残し、型を決める部分だけを集める。
 function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>()): SchemaV1 {
   if (parents.has(schema)) return {};
   const seen = new Set(parents).add(schema);

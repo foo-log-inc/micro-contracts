@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
-import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
+import type { ContextV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
 import { pythonHooks, pythonPlan } from './pythonPlan.js';
@@ -11,26 +11,12 @@ import { paramIndex, presetHelpers } from './presetHelpers.js';
 import { directObject, staticRustHelpers } from './staticRustHelpers.js';
 import { planStaticServer, type StaticPlan } from './staticServer.js';
 import { compileHandlerPlan } from './handlerTypes.js';
-import { staticTsHelpers } from './staticTsHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, path.basename(here) === 'generator' ? '../..' : '..');
 const inputs = path.join(root, 'src/generated/input');
 const leaf = { go: 'http.go', python: 'http.py', php: 'Http.php', rust: 'http.rs', ts: 'http.ts' };
-
-function parameterSchema(params: ParameterV1[]) {
-  const groups = Array.from(new Set(params.map(p => p.in)), location => {
-    const fields = params.filter(p => p.in === location);
-    const required = fields.filter(p => p.required).map(p => p.name);
-    return [location, {
-      type: 'object', properties: Object.fromEntries(fields.map(p => [p.name, p.schema])),
-      ...(required.length ? { required } : {}),
-    }] as const;
-  });
-  const required = groups.filter(([, group]) => group.required).map(([location]) => location);
-  return { type: 'object', properties: Object.fromEntries(groups), ...(required.length ? { required } : {}) };
-}
 
 function resolveInputSchema(context: ContextV1, schema: object) {
   const defs: Record<string, unknown> = Object.create(null);
@@ -87,34 +73,6 @@ export function planInputValidation(context: ContextV1, lang: NonNullable<Resolv
   return { fieldChecks, requests };
 }
 
-function validationPlan(context: ContextV1, helpers: ReturnType<typeof presetHelpers>) {
-  const files: Record<string, string> = {};
-  const ids = new Map<string, string>();
-  function add(schema: object) {
-    const resolved = resolveInputSchema(context, schema);
-    const key = JSON.stringify(resolved);
-    const known = ids.get(key);
-    if (known) return known;
-    const id = 'check' + ids.size;
-    files['contracts/' + id + '.contract.yaml'] = JSON.stringify({
-      id, version: '1.0.0', typeName: 'Check' + ids.size, authority: 'HTTP 入力', schema: resolved,
-    });
-    const ref = id + '@1.0.0';
-    ids.set(key, ref);
-    return ref;
-  }
-  const handlers = context.overlays.map(o => ({ key: o.key, check: add(parameterSchema(o.parameters)) }));
-  const requests = context.routes.map(r => {
-    const parameters = helpers.remainingParameters(r, context.overlays);
-    return {
-      op: r.operationId, check: add(parameterSchema(parameters)), hasParameters: parameters.length > 0,
-      required: r.body?.required ?? false,
-      bodies: r.body?.content.map(c => ({ media: c.mediaType, check: add(c.schema ?? {}) })) ?? [],
-    };
-  });
-  return { files, handlers, requests };
-}
-
 export interface PresetPlans {
   tree?: StaticPlan;
   handlers?: Map<string, Awaited<ReturnType<typeof compileHandlerPlan>>>;
@@ -165,8 +123,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       cache.set(key, compiled);
     }
   }
-  const extraHelpers = handlerMode && lang === 'ts' ? staticTsHelpers(reserved)
-    : handlerMode && lang === 'rust' ? staticRustHelpers(reserved) : undefined;
+  const extraHelpers = handlerMode && lang === "rust" ? staticRustHelpers(reserved) : undefined;
   const data = handlerMode ? { ...context, handlerMode, staticPlan, handlerPlan: compiled?.plan,
     hasHandlerTypes: Boolean(compiled?.output.size) } : context;
   const templates = path.join(root, 'templates', lang);
@@ -177,7 +134,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const template = output.template ? path.resolve(inputDir, output.template)
     : path.join(templates, folder, output.part + '.hbs');
   if (output.part !== 'validators') {
-    if (lang === "ts" && !variant && output.part === "routes") {
+    if (lang === "ts" && output.part === "routes") {
       const inputs = inputDeclarations(context);
       write(output.output, await validationModule(context, output.part, plan => renderTemplate(template, {
         ...data, ...plan, modulePath,
@@ -255,23 +212,10 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     return;
   }
   write(path.join(dir, "input.js"), fs.readFileSync(path.join(inputs, lang, "input.js"), "utf8"));
-  if (!variant) {
-    write(path.join(dir, 'input.d.ts'), [
-      'export declare function coerceNumber(text: string): number | string;',
-      'export declare function coerceBoolean(text: string): boolean | string;',
-      '',
-    ].join('\n'));
-    write(output.output, 'export {};\n');
-    return;
-  }
-  const { files, ...plan } = validationPlan(context, helpers);
-  const { compileBehaviors, memorySource } = await import('ssot-contracts');
-  const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
-  const result = await compileBehaviors(source, { out: "checks", lang: "javascript", validatorsOnly: true });
-  for (const f of result.files) {
-    if (!f.path.endsWith(".d.ts")) write(path.join(dir, f.path), source.readText(f.path));
-  }
-  write(path.join(dir, "checks/index.d.ts"), "export declare const validators: Record<string, (value: unknown) => readonly { code: string; message: string }[]>;\n");
-  write(path.join(dir, "input.d.ts"), "export declare function coerce(kind: string, itemKind: string, present: boolean, value: unknown, hasDefault: boolean, defaultValue: unknown): unknown;\n");
-  write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved, extraHelpers));
+  write(path.join(dir, 'input.d.ts'), [
+    'export declare function coerceNumber(text: string): number | string;',
+    'export declare function coerceBoolean(text: string): boolean | string;',
+    '',
+  ].join('\n'));
+  write(output.output, 'export {};\n');
 }

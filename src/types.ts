@@ -259,12 +259,14 @@ export interface OverlayConfig {
   collision?: 'error' | 'warn' | 'last-wins';
 }
 
+type PresetServer =
+  | { preset?: Preset; server?: undefined }
+  | { preset?: "rust"; server: "static" };
+
 /**
  * Output configuration for flexible template-based generation
  */
-export interface OutputConfig {
-  preset?: Preset;
-  server?: "static";
+export type OutputConfig = PresetServer & {
   /** Output file/directory path (supports {module} placeholder) */
   output: string;
   /** Template file path (relative to spec/) */
@@ -388,9 +390,7 @@ export interface FrontendConfig {
 /**
  * Resolved output configuration
  */
-export interface ResolvedOutputConfig {
-  preset?: Preset;
-  server?: "static";
+export type ResolvedOutputConfig = PresetServer & {
   part?: "routes" | "overlay" | "validators";
   /** Output ID */
   id: string;
@@ -667,8 +667,8 @@ function resolveOutputs(
     const server = moduleOverride?.server ?? defaultConfig?.server;
     const config = { ...defaultConfig?.config, ...moduleOverride?.config };
     function checkServer(key: string, variant: unknown, settings: Record<string, unknown>) {
-      if (variant !== undefined && (variant !== 'static' || !preset || !['go', 'ts', 'rust'].includes(preset))) {
-        throw new Error(`outputs.${key}.server requires static and a go, ts or rust preset`);
+      if (variant !== undefined && (variant !== "static" || preset !== "rust")) {
+        throw new Error(`outputs.${key}.server requires static and a rust preset`);
       }
       if (Object.hasOwn(settings, 'handler') && preset && settings.handler !== 'typed' && settings.handler !== 'adapter') {
         throw new Error(`outputs.${key}.config.handler must be typed or adapter`);
@@ -689,12 +689,12 @@ function resolveOutputs(
         if (child.server !== undefined || child.config) checkServer(key, variant, settings);
         const name = preset === "php" && part === "validators" ? "Validators" : part;
         resolvedOutputs.push({
-          id: key, preset, part, template: child.template ?? "",
+          id: key, part, template: child.template ?? "",
           output: child.output ? expand(child.output) : output + "/" + name + "." + extensions[preset],
           overwrite: child.overwrite ?? base.overwrite ?? true,
           condition: child.condition ?? base.condition ?? "always",
           enabled: child.enabled ?? base.enabled ?? true,
-          ...(variant && { server: variant }),
+          ...(variant ? { preset: "rust" as const, server: variant } : { preset }),
           config: settings,
         });
       }

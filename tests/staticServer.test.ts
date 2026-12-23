@@ -26,13 +26,21 @@ function withActions(actions: object[]) {
 
 describe('静的サーバーの生成', () => {
   it('設定を3出力へ継承し、明示したテンプレートを維持する', () => {
-    const { outputs } = resolveModuleConfig('example', { openapi: 'api.yaml' }, { outputs: {
-      backend: { preset: 'go', server: 'static', output: 'generated' },
-      'backend.routes': { template: 'custom.hbs' },
+    const { outputs } = resolveModuleConfig('example', {
+      openapi: 'api.yaml', outputs: { 'backend.routes': { template: 'custom.hbs' } },
+    }, { outputs: {
+      backend: { preset: 'rust', server: 'static', output: 'generated' },
     } });
     expect(outputs).toHaveLength(3);
     for (const output of outputs) expect(output).toMatchObject({ server: 'static', config: { bodyLimit: 1048576, handler: 'typed' } });
     expect(outputs[0].template).toBe('custom.hbs');
+  });
+
+  it('子の静的指定は親の Rust preset を継承する', () => {
+    const { outputs } = resolveModuleConfig('m', { openapi: 'api.yaml', outputs: {
+      backend: { preset: 'rust', output: 'gen' }, 'backend.routes': { server: 'static' },
+    } });
+    expect(outputs[0]).toMatchObject({ preset: 'rust', server: 'static' });
   });
 
   it('型付きと移行用の設定を区別し、未指定時は既存の設定を保つ', () => {
@@ -48,7 +56,7 @@ describe('静的サーバーの生成', () => {
 
   it.each([0, -1, 1.5, '1', null, false])('上限 %j を拒否する', bodyLimit => {
     expect(() => resolveModuleConfig('m', { openapi: 'api.yaml' }, { outputs: {
-      backend: { preset: 'ts', server: 'static', output: 'out', config: { bodyLimit } },
+      backend: { preset: 'rust', server: 'static', output: 'out', config: { bodyLimit } },
     } })).toThrow(/bodyLimit/);
   });
 
@@ -76,8 +84,12 @@ describe('静的サーバーの生成', () => {
     const normal = { preset: 'go' as const, output: 'gen' };
     const resolve = (backend: OutputConfig) => resolveModuleConfig('m', { openapi: 'api.yaml' }, { outputs: { backend } });
     expect(() => resolve({ ...normal, config: { bodyLimit: 1 } })).toThrow(/bodyLimit/);
-    for (const preset of ['php', 'python'] as const) {
+    for (const preset of ['go', 'ts', 'php', 'python'] as const) {
+      // @ts-expect-error 設定ファイルから渡る未検査の組み合わせも拒否する。
       expect(() => resolve({ ...normal, preset, server: 'static' })).toThrow(/server/);
+      expect(() => resolveModuleConfig('m', { openapi: 'api.yaml', outputs: {
+        backend: { ...normal, preset }, 'backend.routes': { server: 'static' },
+      } })).toThrow(/backend.routes.server/);
     }
     await expect(renderPreset(resolve(normal).outputs[0], context, root, () => {})).rejects.toThrow(/server: static/);
   });

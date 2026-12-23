@@ -321,8 +321,8 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 
 | preset | server 省略時 | server: static |
 |---|---|---|
-| go | net/http | net/http |
-| ts | Fastify | node:http |
+| go | net/http | 非対応 |
+| ts | Fastify | 非対応 |
 | rust | axum | hyper 1 |
 | python | Starlette | 非対応 |
 | php | Slim | 非対応 |
