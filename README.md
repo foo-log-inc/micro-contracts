@@ -354,7 +354,7 @@ modules:
 
 この例では `gen/user/routes.ts` の `registerRoutes(app, services, handlers)` を呼びます。
 たとえば overlay 名が `session` と `tenant` なら、第3引数に `{ session, tenant }` を渡します。
-各 handler は `(request, reply, params)` を受け取り、応答を返すと後続の処理を終了します。必要な handler が欠けていると経路の登録時に例外になります。
+各 handler は `(req, reply, <overlay の引数>...)` を受け取ります。overlay の引数は宣言順に別々の引数で渡り、型は生成する `Handlers` で確認できます。handler が応答を返すと後続の処理を終了します。必要な handler が欠けていると経路の登録時に例外になります。
 
 経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
 `backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。
