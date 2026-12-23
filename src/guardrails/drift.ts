@@ -15,6 +15,7 @@ import { generatedFilesRule, isGeneratedFile, resolveManifestDir, type Generated
  * in `generatedDir`. Only what `rule` calls generated counts: the directory may
  * hold hand-written files as well.
  */
+// @implements FR-502
 export function checkUncommittedChanges(generatedDir: string, rule: GeneratedFilesRule): DriftResult {
   try {
     // git names files from the repository root by their real path; the rule's

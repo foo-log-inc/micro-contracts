@@ -49,6 +49,7 @@ it('適用順を action、入力 path、method の順に戻し、JSON Pointer �
   ]);
 });
 
+// @verifies FR-212
 it('衝突は既定で拒否し、warn と last-wins では後勝ちで warn のみ警告する', () => {
   const dir = mkdtempSync(join(tmpdir(), 'collision-'));
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

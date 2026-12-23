@@ -149,6 +149,7 @@ function expandPlaceholders(command: string, context: {
  * Run a custom command check (generic check execution)
  * This is used for checks defined in guardrails.yaml
  */
+// @implements FR-507
 export async function runCustomCommandCheck(
   name: string,
   commandTemplate: string,

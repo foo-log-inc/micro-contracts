@@ -10,6 +10,7 @@ function pathParams(path: string) {
 }
 
 /** API の service と overlay に依存せず、文書内の operationId から遷移先を引く。 */
+// @implements FR-603, FR-604, FR-605
 export function projectScreen(spec: OpenAPISpec, moduleName: string): ScreenContextV1 {
   const screens: ScreenV1[] = [];
   const targets = new Map<string, string>();

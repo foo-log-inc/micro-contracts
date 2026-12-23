@@ -55,7 +55,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     const steps: string[] = [];
     const names = new Set(['request', 'handlers', 'services', 'body', 'media', 'raw', 'refusal', 'result',
       'self', 'input', 'json', '_JsonNumber', '_finite', '_number', 'float', 'int', 'type', 'bool', 'str',
-      'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError']);
+      'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError', 'RecursionError', 'OverflowError']);
     const operation = operations.get(route)!;
     const values = new Map<Field['parameter'], string>();
     function read({parameter: p, type, optional, nullable}: Field) {
@@ -70,7 +70,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       const query = p.in === 'query';
       const key = JSON.stringify(p.name);
       const source = p.in === 'path' ? 'request.path_params[' + key + ']' : 'request.' + sources[p.in] + '(' + key + ')';
-      const convert = (v: string) => d.conversion === 'identity' ? v : 'input.coerce_' + d.conversion + '(' + v + ')';
+      const convert = (v: string) => d.conversion === 'identity' ? v : 'input.coerce_' + (d.integer ? 'integer' : d.conversion) + '(' + v + ')';
       const raw = query ? 'raw[0]' : 'raw';
       let value = convert(raw);
       if (d.array) {
@@ -126,8 +126,8 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
           }
           steps.push('        try:', '            body = ' + (json
             ? 'json.loads(raw, parse_float=_number, parse_constant=_number)' : 'raw.decode()'),
-            '        except ValueError:', '            ' + invalid);
-          if (json) steps.push('        if _number.nonfinite and not _finite(body):', '            ' + invalid);
+            ...(json ? ['            if _number.nonfinite and not _finite(body):', '                ' + invalid] : []),
+            json ? '        except (ValueError, RecursionError):' : '        except ValueError:', '            ' + invalid);
         }
         for (const line of b.emit('body', invalid).trimEnd().split('\n')) if (line) steps.push('        ' + line);
       }

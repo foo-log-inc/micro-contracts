@@ -56,6 +56,7 @@ describe('静的サーバーの生成', () => {
     expect(() => resolve({ handler: 'unknown' })).toThrow(/config.handler/);
   });
 
+  // @verifies FR-706
   it.each([0, -1, 1.5, '1', null, false])('上限 %j を拒否する', bodyLimit => {
     expect(() => resolveModuleConfig('m', { openapi: 'api.yaml' }, { outputs: {
       backend: { preset: 'rust', server: 'static', output: 'out', config: { bodyLimit } },
@@ -64,6 +65,7 @@ describe('静的サーバーの生成', () => {
 
   const invalid: { id: string; actions: object[]; error: string }[] =
     JSON.parse(readFileSync(join(root, 'invalid.json'), 'utf8'));
+  // @verifies FR-705
   it.each(invalid)('フックの不正な宣言を拒否する $id', ({ actions, error }) => {
     expect(() => planStaticServer(withActions(actions), 16)).toThrow(error);
   });
@@ -82,6 +84,7 @@ describe('静的サーバーの生成', () => {
     for (const op of result.operations) expect(op.hooks[0].key).toBe(op.route.overlays[0]);
   });
 
+  // @verifies FR-706
   it('通常の出力で静的サーバー専用の設定と拡張を拒否する', async () => {
     const normal = { preset: 'go' as const, output: 'gen' };
     const resolve = (backend: OutputConfig) => resolveModuleConfig('m', { openapi: 'api.yaml' }, { outputs: { backend } });
@@ -129,6 +132,7 @@ describe('静的サーバーの生成', () => {
     ]);
   });
 
+  // @verifies FR-704
   it('同じ区間の複数引数とストリームを拒否する', () => {
     const route = context.routes[0];
     expect(() => planStaticServer({ ...context, routes: [{ ...route, path: '/{a}-{b}' }] }, 16)).toThrow(/multiple/);
@@ -187,6 +191,7 @@ describe('整数の範囲の生成', () => {
   }
   const safe = Number.MAX_SAFE_INTEGER;
 
+  // @verifies FR-105
   it('TypeScript の整数に ±(2^53−1) の範囲を足し、契約の範囲が狭ければ残す', () => {
     const { properties: p } = bodySchema('ts');
     expect(p.n).toMatchObject({ type: 'integer', minimum: -safe, maximum: safe });

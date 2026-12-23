@@ -6,6 +6,7 @@ use serde_json::Value;
 
 {{> integers direct}}
 {{#if rust.validate}}
+{{!-- @implements FR-102 --}}
 fn invalid() -> Result<Response> { Ok(http::status(StatusCode::BAD_REQUEST)) }
 {{/if}}
 
@@ -94,6 +95,7 @@ fn select(method: &str, path: &str) -> std::result::Result<Hit, Response> {
     }
     {{/each}}
     if allow.is_empty() { return Err(http::status(StatusCode::NOT_FOUND)); }
+    {{!-- @implements FR-703 --}}
     let mut response = http::status(StatusCode::METHOD_NOT_ALLOWED);
     response.headers_mut().insert(header::ALLOW, allow.join(", ").parse().unwrap());
     Err(response)
@@ -127,6 +129,7 @@ async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/un
     let {{#if afters}}mut {{/if}}outcome = Outcome::new(http::invoke(async {
         {{> typedCall static=true suffix=true}}
     }).await);
+    {{!-- @implements FR-103 --}}
     {{#each afters}}
     if completed > {{slot}} {
         let mut status = outcome.response.status();
