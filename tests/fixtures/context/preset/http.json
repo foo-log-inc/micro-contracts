@@ -114,5 +114,7 @@
   {"name":"整数の範囲の外 query 非有限","method":"GET","url":"/q?lim=1e999","operationId":"q","status":400,"calls":[]},
   {"name":"整数の範囲の外 header 非有限","method":"GET","url":"/q","operationId":"q","status":400,"calls":[],"headers":{"x-num":"1e999"}},
   {"name":"空の必須の path の引数","method":"GET","url":"/open/","operationId":"openOp","notCalled":true,"overrides":{"ts":{"notCalled":false,"status":400,"calls":[]}}},
+  {"name":"整数の範囲 then の中の整数","method":"POST","url":"/secure/1","headers":{"x-key":"ok","x-ten":"2","content-type":"application/json"},"body":"{\"title\":\"a\",\"conditional\":{\"inner\":9007199254740992}}","operationId":"postSecure","status":204,"calls":["first","second","postSecure"],"overrides":{"ts":{"status":400,"calls":["first","second"]}}},
+  {"name":"整数の範囲 then の中の整数の範囲内","method":"POST","url":"/secure/1","headers":{"x-key":"ok","x-ten":"2","content-type":"application/json"},"body":"{\"title\":\"a\",\"conditional\":{\"inner\":9007199254740991}}","operationId":"postSecure","status":204,"calls":["first","second","postSecure"]},
   {"name":"整数の範囲の外 number に 20 桁の整数の表記","method":"GET","url":"/q?ratio=10000000000000000000","operationId":"q","status":400,"calls":[],"overrides":{"ts":{"status":204,"calls":["q"],"params":{"query":{"ratio":10000000000000000000}}}}}
 ]

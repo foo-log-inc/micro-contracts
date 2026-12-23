@@ -194,11 +194,14 @@ describe('整数の範囲の生成', () => {
     expect(p.open).toMatchObject({ exclusiveMaximum: 9007199254740992, maximum: safe, minimum: -safe });
   });
 
-  it('否定・排他・条件・contains の中には範囲を足さない', () => {
+  it('否定・排他・条件そのもの・contains の中には範囲を足さず、then の中には足す', () => {
     const { properties: p } = bodySchema('ts');
     expect(p.excluded.not).toEqual({ type: 'integer' });
     expect(p.either.oneOf[0]).toEqual({ type: 'integer' });
     expect(p.either.oneOf[0]).not.toHaveProperty('maximum');
+    // then の中は否定ではないので、範囲を足す。条件そのもの（if）には足さない。
+    expect(p.conditional.then.properties.inner).toMatchObject({ type: 'integer', minimum: -safe, maximum: safe });
+    expect(p.conditional.if).toEqual({ type: 'object' });
   });
 
   it('範囲を足す側と足さない側から指される部品だけ、範囲を足した写しを置く', () => {

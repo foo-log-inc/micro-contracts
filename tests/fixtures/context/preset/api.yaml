@@ -28,6 +28,7 @@ components:
         either: { oneOf: [{ type: integer }, { type: string }] }
         narrow: { type: integer, maximum: 100 }
         open: { type: integer, exclusiveMaximum: 9007199254740992 }
+        conditional: { if: { type: object }, then: { properties: { inner: { type: integer } } } }
         alternative:
           anyOf:
             - { type: object, required: [ok] }

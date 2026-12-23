@@ -35,8 +35,8 @@ function integerRange(lang: NonNullable<ResolvedOutputConfig['preset']>, scope: 
   return lang === 'php' ? { exclusiveMinimum: -INT64_LIMIT, exclusiveMaximum: INT64_LIMIT } : undefined;
 }
 
-// 否定・排他・条件の中では範囲を足さない。意味が逆になる（not の中で足すと、範囲外の整数を通してしまう）。
-const NEGATED = new Set(['not', 'if', 'then', 'else', 'oneOf', 'contains']);
+// 否定・排他・条件そのもの・contains の中では範囲を足さない。意味が逆になる（not の中で足すと、範囲外の整数を通してしまう）。then・else は否定ではないので足す。
+const NEGATED = new Set(['not', 'if', 'oneOf', 'contains']);
 
 // 契約の境界が狭ければ残し、広ければ範囲に置き換える。別の形の境界（minimum と exclusiveMinimum）は両方を残す。
 function bounded(node: Record<string, unknown>, range: IntegerRange) {
