@@ -6,6 +6,7 @@ import { resolveModuleConfig } from '../../src/types.js';
 import { planInputValidation, renderPreset } from '../../src/generator/preset.js';
 import { pythonHooks, pythonPlan } from '../../src/generator/pythonPlan.js';
 import { presetHelpers } from '../../src/generator/presetHelpers.js';
+import { compileHandlerPlan } from '../../src/generator/handlerTypes.js';
 import { inputDeclarations, tsParameter } from '../../src/generator/inputDeclarations.js';
 import type { ContextV1 } from '../../src/generated/composition/types.js';
 
@@ -37,22 +38,23 @@ it.each([false, true])('Rust Axum で個別テンプレートの有無に応じ�
   }
 });
 
-function tsContext(source: ContextV1) {
+async function tsContext(source: ContextV1) {
   const inputs = inputDeclarations(source);
+  const { plan: handlerPlan } = await compileHandlerPlan(source, 'ts', source.moduleName);
   return {
-    ...source, ...planInputValidation(source, 'ts', () => ''),
+    ...source, handlerPlan, ...planInputValidation(source, 'ts', () => ''),
     convert: (id: number, local: string, raw: string) => tsParameter(inputs[id], local, raw),
   };
 }
 
-it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
+it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', async lang => {
   const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
   const data = lang === 'python' ? {
     ...context, hooks: pythonHooks(context, reserved),
     direct: pythonPlan({
       ...context, ...planInputValidation(context, lang, () => ''), inputs: inputDeclarations(context),
     }, reserved),
-  } : lang === "ts" ? tsContext(context) : context;
+  } : lang === "ts" ? await tsContext(context) : context;
   const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', data, name, name, reserved,
     undefined, lang === 'rust' && name === 'routes' ? readFileSync('templates/rust/inputs.hbs', 'utf8') : '');
   const routes = render('routes');
@@ -66,12 +68,12 @@ it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレート�
   expect(render('overlay')).toContain('session');
 });
 
-it('ts の必須本文は一度だけ判定し、複数の単値 cookie は hook と handler で各一度だけ読む', () => {
+it('ts の必須本文は一度だけ判定し、複数の単値 cookie は hook と handler で各一度だけ読む', async () => {
   const session = context.overlays.find(o => o.name === 'session')!;
   const sid = session.parameters[0];
   const hook = { ...session, parameters: [sid, { ...sid, name: 'other' }] };
   const route = context.routes.find(r => r.operationId === 'activate')!;
-  const data = tsContext({ ...context, overlays: [hook], routes: [{
+  const data = await tsContext({ ...context, overlays: [hook], routes: [{
     ...route, overlays: [hook.key], body: { required: true, content: [{ mediaType: 'application/json', schema: {} }] },
     parameters: [...route.parameters.filter(p => p.in === 'path'), { ...sid, name: 'one' }, { ...sid, name: 'two' }],
   }] });
