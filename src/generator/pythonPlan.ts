@@ -1,9 +1,9 @@
-import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
+import type { ContextV1 } from '../generated/composition/types.js';
 import { bodyMedia } from '../generated/input/ts/input.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
-import type { HandlerPlan } from './handlerPlan.js';
+import type { Field, HandlerPlan, TypeRef } from './handlerPlan.js';
 import { canonicalMedia, type inputDeclarations, pythonConstant } from './inputDeclarations.js';
-import { paramIndex, presetHelpers } from './presetHelpers.js';
+import { paramIndex } from './presetHelpers.js';
 import type { planInputValidation } from './preset.js';
 
 type TypedContext = ContextV1 & { handlerPlan?: HandlerPlan };
@@ -11,23 +11,14 @@ type Plan = TypedContext & ReturnType<typeof planInputValidation> & { inputs: Re
 
 const invalid = 'return Response(status_code=400)';
 const sources = { query: 'query_params.getlist', header: 'headers.get', cookie: 'cookies.get' };
-function annotations(context: TypedContext) {
-  const parameters = new Map<ParameterV1,string>();
-  const imports = new Map<string,string>();
-  const bodies = new Map(context.handlerPlan?.operations.map(o => [o.route, o.body]));
-  for (const op of [...context.handlerPlan?.operations ?? [], ...context.handlerPlan?.hooks ?? []]) {
-    for (const { parameter, type, optional, nullable } of op.parameters) {
-      if (type.module) imports.set(type.module, type.name);
-      parameters.set(parameter, type.name + (optional || nullable ? ' | None' : ''));
-    }
-  }
+function annotations() {
+  const imports = new Map<string, string>();
+  const annotation = (type: TypeRef, optional: boolean) => {
+    if (type.module) imports.set(type.module, type.name);
+    return type.name + (optional ? ' | None' : '');
+  };
   return {
-    parameter: (p: ParameterV1) => parameters.get(p) ?? 'object',
-    body(route: ContextV1['routes'][number]) {
-      const type = bodies.get(route);
-      if (type?.module) imports.set(type.module, type.name);
-      return (type?.name ?? 'object') + (route.body?.required ? '' : ' | None');
-    },
+    annotation,
     imports: () => Array.from(imports, ([module, name]) => ({ module, name })),
   };
 }
@@ -37,16 +28,16 @@ function symbolFor(reserved: readonly string[]) {
     ? name : identifier(name, 'snake', reserved);
 }
 
-export function pythonHooks(context: TypedContext, reserved: readonly string[], types = annotations(context)) {
-  const annotation = types.parameter;
+export function pythonHooks(context: TypedContext, reserved: readonly string[]) {
+  const types = annotations();
   const symbol = symbolFor(reserved);
-  const hooks = context.overlays.map(o => {
+  const hooks = context.handlerPlan!.hooks.map(o => {
     const names = new Set(['self', 'request']);
-    const fields = o.parameters.map(p => {
+    const fields = o.parameters.map(({parameter: p, type, optional, nullable}) => {
       let name = symbol(p.name);
       while (names.has(name)) name = p.in + '_' + name;
       names.add(name);
-      return { name, type: annotation(p), p };
+      return { name, type: types.annotation(type, optional || nullable) };
     });
     return { key: o.key, name: symbol(o.name), fields };
   });
@@ -55,10 +46,9 @@ export function pythonHooks(context: TypedContext, reserved: readonly string[], 
 
 export function pythonPlan(context: Plan, reserved: readonly string[]) {
   const symbol = symbolFor(reserved);
-  const { remainingParameters } = presetHelpers(reserved);
-  const types = annotations(context);
-  const annotation = types.parameter;
-  const hooks = new Map(pythonHooks(context, reserved, types).hooks.map(h => [h.key, h]));
+  const types = annotations();
+  const operations = new Map(context.handlerPlan!.operations.map(op => [op.route, op]));
+  const hooks = new Map(context.handlerPlan!.hooks.map(h => [h.key, h]));
   const requests = new Map(context.requests.map(r => [r.op, r]));
   let hasJson = false;
   const endpoints = planRoutes(context.routes).map(({ route }) => {
@@ -66,7 +56,12 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     const names = new Set(['request', 'handlers', 'services', 'body', 'media', 'raw', 'refusal', 'result',
       'self', 'input', 'json', '_JsonNumber', '_finite', '_number', 'float', 'int', 'type', 'bool', 'str',
       'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError']);
-    function read(p: ParameterV1) {
+    const operation = operations.get(route)!;
+    const values = new Map<Field['parameter'], string>();
+    function read({parameter: p, type, optional, nullable}: Field) {
+      const existing = values.get(p);
+      const annotation = types.annotation(type, optional || nullable);
+      if (existing) return {name: existing, type: annotation};
       const id = paramIndex(p, context);
       const d = context.inputs[id];
       let name = symbol(p.name);
@@ -100,22 +95,20 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       }
       const check = context.fieldChecks[id].emit(name, invalid);
       for (const line of check.trimEnd().split('\n')) if (line) steps.push((p.hasDefault ? '' : pad) + line);
-      return { name, type: annotation(p), p };
+      values.set(p, name);
+      return { name, type: annotation };
     }
 
-    const forwarded = new Map<string, ReturnType<typeof read>>();
     for (const key of route.overlays) {
       const hook = hooks.get(key)!;
-      const fields = hook.fields.map(({ p }) => read(p));
-      for (const f of fields) if (f.p.in !== 'header') forwarded.set(f.p.in + ':' + f.p.name, f);
-      steps.push('refusal = await handlers.' + hook.name + '(request' + fields.map(f => ', ' + f.name).join('') + ')',
+      const fields = hook.parameters.map(read);
+      steps.push('refusal = await handlers.' + symbol(hook.name) + '(request' + fields.map(f => ', ' + f.name).join('') + ')',
         'if refusal is not None:', '    return refusal');
     }
-    const args: { name: string; type: string }[] = remainingParameters(route, context.overlays).map(read);
-    args.push(...forwarded.values());
+    const args = operation.parameters.map(read);
     if (route.body) {
       const request = requests.get(route.operationId)!;
-      args.push({ name: 'body', type: types.body(route) });
+      args.push({ name: 'body', type: types.annotation(operation.body!, !route.body.required) });
       steps.push('raw = await request.body()', 'if not raw:', request.required ? '    ' + invalid : '    body = None',
         'else:', '    media = request.headers.get("content-type", "application/octet-stream")');
       const exact = request.bodies.filter(b => canonicalMedia(b.media));
