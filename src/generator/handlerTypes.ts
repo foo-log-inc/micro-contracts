@@ -45,12 +45,12 @@ export function bodyIntegers(schema: SchemaV1, schemas: ContextV1['schemas'], ph
     const start = php ? (loop ? 'for' : 'if') + ' (' + test + ') {' : (loop ? 'for ' : 'if ') + test + ':';
     return [start, ...lines.map(line => '    ' + line), ...(php ? ['}'] : [])];
   };
-  function visit(node: SchemaV1, path: string, depth: number, optional: boolean): string[] {
+  function visit(node: SchemaV1, path: string, depth: number, optional: boolean, target = path): string[] {
     const [kind, nullable] = Array.isArray(node.type) ? node.type : [node.type];
     let lines: string[] = [];
     if (kind === 'integer') {
       if (php) return block('is_float(' + path + (optional ? ' ?? null' : '') + ')', [path + ' = (int) ' + path + ';']);
-      lines = block('type(' + path + ') is float', [path + ' = int(' + path + ')']);
+      lines = block('type(' + path + ') is float', [target + ' = int(' + path + ')']);
     } else if (kind === 'object' && node.properties) {
       const required = new Set(node.required as string[]);
       for (const [key, child] of Object.entries(node.properties as Record<string, SchemaV1>)) {
@@ -59,9 +59,17 @@ export function bodyIntegers(schema: SchemaV1, schemas: ContextV1['schemas'], ph
         if (sub.length) lines.push(...(!php && !required.has(key) ? block(JSON.stringify(key) + ' in ' + path, sub) : sub));
       }
     } else if (kind === 'array') {
+      const items = node.items as SchemaV1;
       const i = (php ? '$' : '') + '_bodyIndex' + depth;
-      const sub = visit(node.items as SchemaV1, path + '[' + i + ']', depth + 1, false);
-      if (sub.length) lines = block(php ? i + ' = 0; ' + i + ' < count(' + path + '); ++' + i : i + ' in range(len(' + path + '))', sub, true);
+      const item = '_bodyItem' + depth;
+      const slot = path + '[' + i + ']';
+      const sub = visit(items, php ? slot : item, depth + 1, false, slot);
+      if (!sub.length) return [];
+      // スカラーの値だけは、変換した要素を同じ位置に書き戻す。
+      if (php) lines = block(i + ' = 0; ' + i + ' < count(' + path + '); ++' + i, sub, true);
+      else if ((Array.isArray(items.type) ? items.type[0] : items.type) === 'integer') {
+        lines = block(i + ', ' + item + ' in enumerate(' + path + ')', sub, true);
+      } else lines = block(item + ' in ' + path, sub, true);
     }
     if (lines.length && kind !== 'integer' && (nullable || (php && optional))) {
       return block(php ? 'isset(' + path + ')' : path + ' is not None', lines);

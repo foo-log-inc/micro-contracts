@@ -193,7 +193,7 @@ async def check_preset(routes):
         if case.get("params") is not None:
             values = expected(case["params"], fields[operation])
             if operation == "postSecure" and request_body(case):
-                values[-1] = json.loads(request_body(case).decode("utf-8-sig"))
+                values[-1] = case["expectedBody"] if "expectedBody" in case else json.loads(request_body(case).decode("utf-8-sig"))
             # == は 1・1.0・True を区別しないため、JSON の表記でも照合する。
             assert inputs == values, (case, inputs, values)
             assert json.dumps(inputs, sort_keys=True) == json.dumps(values, sort_keys=True), (case, inputs, values)
