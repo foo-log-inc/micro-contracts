@@ -68,8 +68,8 @@ export function presetHelpers(reserved: readonly string[]) {
     tsHooks: (context: ParameterContext) => context.overlays.map(h => ({
       ...h, fields: tsFields(context, reserved, h.parameters),
     })),
-    tsRead: (field: { p: ParameterV1; id: number; local: string }, path: Parameters<typeof tsRaw>[1], context: TsContext) =>
-      context.convert(field.id, field.local, tsRaw(field.p, path)),
+    tsRead: (field: { p: ParameterV1; id: number; local: string; raw?: string }, path: Parameters<typeof tsRaw>[1], context: TsContext) =>
+      context.convert(field.id, field.local, field.raw ?? tsRaw(field.p, path)),
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),
     hasPathSuffix: (routes: RouteV1[]) => routes.some(r => /}[^/]/.test(r.path)),
     goPathNames: (path: string) => Array.from(path.matchAll(variable), m => m[1]),
@@ -120,8 +120,16 @@ function tsFields(context: ParameterContext, reserved: readonly string[], parame
 function tsPlan(context: TsContext, reserved: readonly string[]) {
   const requests = new Map(context.requests.map(r => [r.op, r]));
   function fields(parameters: ParameterV1[], used: Set<string>) {
-    return tsFields(context, reserved, parameters, used).map(field => ({
-      ...field, check: context.fieldChecks[field.id].emit(field.local, invalid)
+    const group = tsFields(context, reserved, parameters, used);
+    // hook ごとにヘッダーが変わり得るため、同じ段の最初の cookie でだけまとめて読む。
+    const cookies = group.filter(f => f.p.in === 'cookie');
+    const batch = cookies.length > 1 ? cookies.map(f => ({
+      raw: 'routes_cookie_' + f.local, prefix: f.p.name + '=', offset: f.p.name.length + 1,
+    })) : undefined;
+    return group.map(field => ({
+      ...field, cookies: field === cookies[0] ? batch : undefined,
+      raw: batch && field.p.in === 'cookie' ? 'routes_cookie_' + field.local : undefined,
+      check: context.fieldChecks[field.id].emit(field.local, invalid)
         .replaceAll('\n', field.p.required ? '\n        ' : '\n          '),
     }));
   }
@@ -150,7 +158,7 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
     methods.push({ method: route.serviceMethod, signature: signature.join(', ') });
     groups.set(route.service, methods);
     const bodies = requests.get(route.operationId)!.bodies.map(b => ({
-      media: b.media, check: b.emit('body', invalid).replaceAll('\n', '\n            '),
+      media: b.media, check: b.emit('body', invalid).replaceAll('\n', '\n          '),
     }));
     return { route, args, overlays, forwarded, values: values.join(', '), bodies };
   });

@@ -172,7 +172,7 @@ export function tsParameter(p: Declaration, name: string, raw: string) {
     }
     lines.push('}');
   } else {
-    lines.push(`${branch}if (Array.isArray(${name}) && ${name}.length === 1) ${name} = ${name}[0];`);
+    if (p.location !== 'cookie') lines.push(`${branch}if (Array.isArray(${name}) && ${name}.length === 1) ${name} = ${name}[0];`);
     if (p.conversion !== 'identity') lines.push(`if (typeof ${name} === 'string') ${name} = ${convert}(${name});`);
   }
   return lines.join('\n        ');

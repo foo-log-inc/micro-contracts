@@ -4,6 +4,17 @@ import * as http from './http.js';
 import * as input from './input.js';
 
 {{#*inline "field"}}
+{{#if cookies}}
+{{#each cookies}}
+        let {{raw}}: string | undefined;
+{{/each}}
+        for (const routes_entry of req.headers.cookie?.split(';') ?? []) {
+          const routes_pair = routes_entry.trim();
+{{#each cookies}}
+          if ({{raw}} === undefined && routes_pair.startsWith({{json prefix}})) {{raw}} = routes_pair.slice({{offset}});
+{{/each}}
+        }
+{{/if}}
         {{{tsRead this pathInfo @root}}}
 {{#if p.required}}
         if ({{local}} === undefined) http.invalidInput();
@@ -13,6 +24,18 @@ import * as input from './input.js';
           {{{check}}}
         }
 {{/if}}
+{{/inline}}
+{{#*inline "bodyCheck"}}
+        const contentType = req.headers['content-type'];
+        if (contentType === undefined) http.invalidInput();
+        const separator = contentType.indexOf(';');
+        const media = (separator < 0 ? contentType : contentType.slice(0, separator)).trim().toLowerCase();
+{{#each bodies}}
+        {{#unless @first}}else {{/unless}}if (media === {{json media}}) {
+          {{{check}}}
+        }
+{{/each}}
+        {{#if bodies.length}}else {{/if}}http.invalidInput();
 {{/inline}}
 {{#with (tsPlan @root)}}
 export interface Services {
@@ -62,19 +85,12 @@ export function registerRoutes(app: FastifyInstance, services: Services, handler
         const body = req.body;
 {{#if route.body.required}}
         if (body === undefined) http.invalidInput();
-{{/if}}
+{{> bodyCheck}}
+{{else}}
         if (body !== undefined) {
-          const contentType = req.headers['content-type'];
-          if (contentType === undefined) http.invalidInput();
-          const separator = contentType.indexOf(';');
-          const media = (separator < 0 ? contentType : contentType.slice(0, separator)).trim().toLowerCase();
-{{#each bodies}}
-          {{#unless @first}}else {{/unless}}if (media === {{json media}}) {
-            {{{check}}}
-          }
-{{/each}}
-          {{#if bodies.length}}else {{/if}}http.invalidInput();
+  {{> bodyCheck}}
         }
+{{/if}}
 {{else}}
         if (req.body !== undefined) http.invalidInput();
 {{/if}}
