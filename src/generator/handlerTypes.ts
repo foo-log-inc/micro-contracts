@@ -1,9 +1,10 @@
+import { goType } from "./goBody.js";
 import type { ContextV1, ParameterV1, SchemaV1 } from '../generated/composition/types.js';
 import type { HandlerPlan, TypeRef } from './handlerPlan.js';
 import { presetHelpers } from './presetHelpers.js';
 
-type Language = 'go' | 'rust' | 'php' | 'python';
-const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: 'object' };
+type Language = 'go' | 'rust' | 'php' | 'python' | 'ts';
+const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: 'object', ts: 'unknown' };
 const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
 
 // 型を共有するため、検査制約はplanInputValidation に残し、型を決める部分だけを集める。
@@ -37,7 +38,7 @@ function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Se
 }
 
 // ssot の公開する Self 別名を参照し、言語別の Schema → 型変換表を持たない。
-function alias(lang: Language, text: string) {
+function alias(lang: Exclude<Language, 'ts'>, text: string) {
   const pattern = {
     go: /^type Self = (.+)$/m,
     rust: /^pub type Self_ = (.+);$/m,
@@ -95,7 +96,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   const units = new Map<string, { ref: TypeRef; schema: SchemaV1; id: string; name: string }>();
   const opaque = { name: jsonName[lang], json: true };
   function add(schema: SchemaV1, body = false): TypeRef {
-    const value = shape(schema, context.schemas, new Set(), lang === 'rust' && body);
+    const value = shape(schema, context.schemas, new Set(), body);
     if (!value.type) return opaque;
     const key = JSON.stringify(value);
     const known = units.get(key);
@@ -109,14 +110,30 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     });
     return ref;
   }
+  function parameterType({ kind, itemKind, schema }: ParameterV1) {
+    if (kind === 'array' && itemKind && itemKind !== 'object' && itemKind !== 'array' && !schema.prefixItems) {
+      return add({ type: 'array', items: { type: itemKind } });
+    }
+    return add(kind && kind !== 'array' && kind !== 'object' ? { type: kind } : schema);
+  }
   const field = (parameter: ParameterV1) => ({
-    parameter, type: add(parameter.schema), optional: !parameter.required && !parameter.hasDefault,
+    parameter, type: parameterType(parameter), optional: !parameter.required && !parameter.hasDefault,
     nullable: parameter.nullable,
   });
   const { remainingParameters } = presetHelpers([]);
+  const overlays = new Map(context.overlays.map(o => [o.key, o]));
+  function serviceParameters(route: ContextV1['routes'][number]) {
+    const forwarded = new Map<string, ParameterV1>();
+    for (const key of route.overlays) {
+      for (const p of overlays.get(key)!.parameters) {
+        if (p.in !== 'header') forwarded.set(p.in + ':' + p.name, p);
+      }
+    }
+    return [...remainingParameters(route, context.overlays), ...forwarded.values()].map(field);
+  }
   const plan: HandlerPlan = {
     operations: context.routes.map(route => ({
-      route, parameters: remainingParameters(route, context.overlays).map(field),
+      route, parameters: serviceParameters(route),
       ...(route.body && { body: route.body.content.length === 1 ? add(route.body.content[0].schema ?? {}, true) : opaque }),
     })),
     hooks: context.overlays.map(o => ({
@@ -126,9 +143,14 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   };
   const output = new Map<string, string>();
   if (!units.size) return { plan, output };
-  const { compileBehaviors, memorySource } = await import('ssot-contracts');
+  const { compileBehaviors, contractTypes, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
-  const packages = { go: modulePath + '/checks', rust: 'crate::input', php: 'Checks', python: undefined };
+  if (lang === 'ts') {
+    output.set('handlerTypes.ts', contractTypes(source));
+    for (const { ref, name } of units.values()) ref.name = "import('./handlerTypes.js')." + name;
+    return { plan, output };
+  }
+  const packages = { go: modulePath + '/input', rust: 'crate::input', php: 'Checks', python: undefined };
   await compileBehaviors(source, { out: 'types', lang, package: packages[lang] });
   const locations = new Map<TypeRef,string>();
   for (const op of [...plan.operations, ...plan.hooks]) {
@@ -145,18 +167,23 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     if (lang === 'rust') {
       Object.assign(ref, rustType(text, id, type, schema, locations.get(ref) ?? id));
       if (!ref.members && !type.includes('WireValue') && !text.includes('pub struct ')) continue;
-    } else if (type !== name) {
-      ref.name = type;
+    } else if (lang === 'php') {
+      const names = new Map([...text.matchAll(/^\s*"(\w+)" => "(.+)",$/gm)].map(m => [m[1], m[2]]));
+      const expand = (value: string): string => value.replace(/\b\w+\b(?!\??:)/g, key =>
+        names.has(key) ? expand(names.get(key)!) : key);
+      ref.name = expand(type);
       continue;
-    }
-    if (lang === 'php') {
-      ref.name = text.split('"' + name + '" => "')[1]?.split('",\n')[0] ?? opaque.name;
+    } else if (lang === 'go') {
+      Object.assign(ref, goType(text, id, type, schema, locations.get(ref) ?? id));
+      if (!ref.name.includes(id + '.')) continue;
+    } else if (type !== name && !(lang === 'python' && text.includes('_bc_typing.TypedDict('))) {
+      ref.name = type;
       continue;
     }
     ref.module = id;
     output.set(file, text);
     if (lang === 'go') {
-      ref.name = id + '.Self';
+      if (ref.members) ref.name = id + '.Self';
       ref.decoder = 'Decode' + name + 'Wire';
     } else if (lang === 'python') {
       ref.name = name;

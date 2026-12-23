@@ -1,6 +1,10 @@
 """経路に適用するフックの型。"""
 
 from typing import Protocol
+import typing as _bc_typing
+{{#each hookImports}}
+from .types.{{module}}.gen import Self as {{name}}
+{{/each}}
 from starlette.requests import Request
 from starlette.responses import Response
 

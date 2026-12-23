@@ -2,16 +2,22 @@ package generated
 
 import "net/http"
 
+{{#with (goDirect @root)}}
+{{#each modules}}
+import "{{@root.modulePath}}/types/{{this}}"
+{{/each}}
+{{#if wire}}
+import "{{@root.modulePath}}/input/ssotcheck"
+{{/if}}
 type Response struct {
 	Status int
 	MediaType string
 	Body []byte
 }
 
-{{#with (goDirect @root)}}
 type Service interface {
 {{#each routes}}
-	{{method}}(*http.Request{{#each args}}, {{{type}}}{{/each}}{{#if route.body}}, any{{/if}}) Response
+	{{method}}(*http.Request{{#each args}}, {{{type}}}{{/each}}{{#if route.body}}, {{{bodyType}}}{{/if}}) Response
 {{/each}}
 }
 

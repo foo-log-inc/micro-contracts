@@ -34,7 +34,7 @@ describe('静的サーバーの生成', () => {
       backend: { preset: 'rust', server: 'static', output: 'generated' },
     } });
     expect(outputs).toHaveLength(3);
-    for (const output of outputs) expect(output).toMatchObject({ server: 'static', config: { bodyLimit: 1048576, handler: 'typed' } });
+    for (const output of outputs) expect(output).toMatchObject({ server: 'static', config: { bodyLimit: 1048576 } });
     expect(outputs[0].template).toBe('custom.hbs');
   });
 
@@ -43,17 +43,6 @@ describe('静的サーバーの生成', () => {
       backend: { preset: 'rust', output: 'gen' }, 'backend.routes': { server: 'static' },
     } });
     expect(outputs[0]).toMatchObject({ preset: 'rust', server: 'static' });
-  });
-
-  it('型付きと移行用の設定を区別し、未指定時は既存の設定を保つ', () => {
-    const resolve = (config: Record<string, unknown>) => resolveModuleConfig('m', { openapi: 'api.yaml' }, {
-      outputs: { backend: { preset: 'python', output: 'gen', config } },
-    }).outputs;
-    expect(resolve({})[0].config).not.toHaveProperty('handler');
-    for (const handler of ['typed', 'adapter']) {
-      expect(resolve({ handler }).map(o => o.config.handler)).toEqual([handler, handler, handler]);
-    }
-    expect(() => resolve({ handler: 'unknown' })).toThrow(/config.handler/);
   });
 
   // @verifies FR-706

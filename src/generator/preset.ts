@@ -111,9 +111,8 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const helpers = presetHelpers(reserved);
   const variant = output.server ?? '';
   const modulePath = String(output.config.modulePath ?? context.moduleName);
-  const handlerMode = output.config.handler ?? (variant ? 'typed' : undefined);
   const shared: PresetPlans = plans.get(context) ?? {};
-  if (handlerMode || lang === 'rust') plans.set(context, shared);
+  plans.set(context, shared);
   let staticPlan: StaticPlan | undefined;
   if (variant) {
     // @implements FR-101
@@ -125,26 +124,20 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   } else if (context.overlays.some(o => o.after !== undefined || o.provides || o.uses)) {
     throw new Error(`${output.id}: overlay after, provides and uses require server: static`);
   }
-  let compiled: Awaited<ReturnType<typeof compileHandlerPlan>> | undefined;
-  if (handlerMode && lang !== 'ts') {
-    const key = lang === 'go' ? lang + ':' + modulePath : lang;
-    const cache = shared.handlers ??= new Map();
-    compiled = cache.get(key);
-    if (!compiled) {
-      compiled = await compileHandlerPlan(context, lang, modulePath);
-      cache.set(key, compiled);
-    }
+  const key = lang === 'go' ? lang + ':' + modulePath : lang;
+  const cache = shared.handlers ??= new Map();
+  let compiled = cache.get(key);
+  if (!compiled) {
+    compiled = await compileHandlerPlan(context, lang, modulePath);
+    cache.set(key, compiled);
   }
-  const extraHelpers = handlerMode && lang === "rust" ? staticRustHelpers(reserved) : undefined;
+  const extraHelpers = lang === "rust" ? staticRustHelpers(reserved) : undefined;
   const fullRustInput = output.fullRustInput || (!staticPlan && !!output.template);
   const rust = lang === "rust" && !fullRustInput ? shared.rust ??= rustUsage(context) : undefined;
-  const data = handlerMode ? { ...context, handlerMode, staticPlan, rust, handlerPlan: compiled?.plan,
-    hasHandlerTypes: Boolean(compiled?.output.size) } : context;
+  const data = { ...context, staticPlan, rust, handlerPlan: compiled.plan,
+    hasHandlerTypes: Boolean(compiled.output.size) };
   const templates = path.join(root, 'templates', lang);
-  let folder: string = variant;
-  if (output.part === 'validators') folder = '';
-  else if (handlerMode && lang === 'go') folder = output.part === 'overlay' ? 'static' : variant;
-  else if (handlerMode && (!variant || lang === 'rust' && output.part === 'overlay')) folder = 'typed';
+  const folder = output.part === 'routes' ? variant : '';
   const template = output.template ? path.resolve(inputDir, output.template)
     : path.join(templates, folder, output.part + '.hbs');
   if (output.part !== 'validators') {
@@ -163,7 +156,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       };
       const emitter = createValidationEmitter({ lang, scope: "request" });
       const plan = planInputValidation(context, lang, emitter.emitValidation);
-      const direct = helpers.phpPreset({ ...context, ...plan, inputs: inputDeclarations(context) });
+      const direct = helpers.phpPreset({ ...data, ...plan, inputs: inputDeclarations(context) });
       write(output.output, renderTemplate(template, { ...data, modulePath, direct, support: emitter.finish() },
         output.id, output.output, reserved, extraHelpers));
     } else if ((lang === "rust" || lang === "go" || lang === "python") && output.part === "routes") {
@@ -177,18 +170,18 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       const plan = planInputValidation(context, lang, emitter.emitValidation);
       const objects = new Map<string, NonNullable<ReturnType<typeof directObject>>>();
       const visitors = new Set<string>();
-      if (lang === 'rust' && staticPlan && handlerMode === 'typed') {
-        for (const { route, body } of compiled!.plan.operations) {
-          const object = directObject(route, body, emitter.emitValidation);
+      if (lang === 'go' || (lang === 'rust' && staticPlan)) {
+        for (const { route, body } of compiled.plan.operations) {
+          const object = directObject(route, body, emitter.emitValidation, lang);
           if (object) {
             objects.set(route.operationId, object);
             for (const field of object.fields) visitors.add(field.kind);
           }
         }
       }
-      const valueBody = lang === "rust" && handlerMode && context.routes.some(r => r.body && !objects.has(r.operationId));
+      const valueBody = lang === "rust" && context.routes.some(r => r.body && !objects.has(r.operationId));
       const args = { ...data, modulePath, ...plan, inputs: inputDeclarations(context), objects, visitors: [...visitors], valueBody, fullRustInput };
-      const direct = lang === "go" ? helpers.goDirect(args) : lang === 'python' ? pythonPlan(args, reserved) : handlerMode ? helpers.rustPlan(args) : undefined;
+      const direct = lang === "go" ? helpers.goDirect(args) : lang === 'python' ? pythonPlan(args, reserved) : helpers.rustPlan(args);
       const routes = renderTemplate(template, { ...args, direct }, output.id, output.output, reserved, extraHelpers,
         output.template || lang !== 'rust' ? '' : fs.readFileSync(path.join(templates, 'inputs.hbs'), 'utf8'));
       const support = emitter.finish();
@@ -199,32 +192,27 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
         write(output.output, [support.imports, support.declarations, routes].filter(Boolean).join("\n"));
       }
     } else {
-      const hooks = lang === 'python' ? pythonHooks(context, reserved) : undefined;
-      write(output.output, renderTemplate(template, { ...data, modulePath, hooks }, output.id, output.output, reserved, extraHelpers));
+      const hookPlan = lang === 'python' ? pythonHooks(data, reserved) : undefined;
+      write(output.output, renderTemplate(template, { ...data, modulePath, hooks: hookPlan?.hooks, hookImports: hookPlan?.imports }, output.id, output.output, reserved, extraHelpers));
     }
-    if (output.part === 'routes' && lang !== 'python') {
-      for (const [name, text] of compiled?.output ?? []) write(path.join(dir, name), text);
-      if (handlerMode === 'adapter') {
-        const file = path.join(dir, 'adapter' + path.extname(leaf[lang]));
-        write(file, renderTemplate(path.join(templates, 'typed', 'adapter.hbs'), { ...data, modulePath },
-          output.id, file, reserved, extraHelpers));
-      }
+    if (output.part === 'routes') {
+      for (const [name, text] of compiled.output) write(path.join(dir, name), text);
+      if (lang === 'python') return;
       if (rust && staticPlan) {
         const captures = staticPlan.operations.some(op => op.captures.length > 0);
         write(path.join(dir, 'http.rs'), renderTemplate(path.join(templates, 'static/http.hbs'), { ...rust, captures }, output.id));
         return;
       }
-      const leafFolder = handlerMode && lang === 'go' ? 'static' : variant;
       const names = [leaf[lang]];
       if (!variant && lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
-      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, leafFolder, name), 'utf8'));
+      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, variant, name), 'utf8'));
     }
     return;
   }
   if (lang === "rust" || lang === "go" || lang === "php" || lang === "python") {
     const base = path.join(inputs, lang);
     if (rust) {
-      const wire = rust.text || !!compiled?.output.size;
+      const wire = rust.text || !!compiled.output.size;
       write(path.join(dir, 'input/mod.rs'), renderTemplate(path.join(templates, 'input.hbs'), { ...rust, wire }, output.id));
       for (const name of [rust.text && 'text.rs', wire && 'ssotcheck.rs']) {
         if (name) write(path.join(dir, 'input', name), fs.readFileSync(path.join(base, name), 'utf8'));
@@ -236,7 +224,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
         const name = path.relative(base, file);
         let source = fs.readFileSync(file, "utf8");
         if (lang === "go") source = source.replace(/"input\//g, "\"" + modulePath + "/input/");
-        if (compiled?.output.size && name === "mod.rs") source = source.replace("mod ssotcheck;", "pub(crate) mod ssotcheck;");
+        if (compiled.output.size && name === "mod.rs") source = source.replace("mod ssotcheck;", "pub(crate) mod ssotcheck;");
         write(lang === "php" || lang === "python" ? path.join(dir, name) : path.join(dir, "input", name), source);
       }
     }

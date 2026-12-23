@@ -1,10 +1,23 @@
 {{#*inline "invalid"}}w.WriteHeader(http.StatusBadRequest); return{{/inline}}
 {{#*inline "scalar"}}{{#if (eq input.conversion "number")}}{{#if input.integer}}input.CoerceInteger({{{text}}}){{else}}input.CoerceNumber({{{text}}}){{/if}}{{else if (eq input.conversion "boolean")}}input.CoerceBoolean({{{text}}}){{else}}{{{text}}}{{/if}}{{/inline}}
 {{#*inline "convert"}}{{#if (eq native "int64")}}integerInput(input.CoerceInteger({{{source}}})){{else if (eq native "float64")}}numberInput(input.CoerceNumber({{{source}}})){{else if (eq native "bool")}}input.CoerceBoolean({{{source}}}).(bool){{else}}{{{source}}}{{/if}}{{/inline}}
+{{#*inline "typedValue"}}
+{{#if convert}}
+	parsed, ok := {{{convert}}}({{{expr}}})
+{{else}}
+	parsed, ok := {{{expr}}}.({{{scalar}}})
+{{/if}}
+	if !ok { {{> invalid}} }
+{{/inline}}
 {{#*inline "read"}}
 {{#if hookArg}}
 	// フックでの再代入は本体に伝えず、配列の要素だけ共有する。
 	var {{hookArg}} {{{type}}}
+{{/if}}
+{{#if shared}}
+{{#if check}}
+	var {{shared}} []any
+{{/if}}
 {{/if}}
 {{#if firstQuery}}
 	query := r.URL.Query()
@@ -57,11 +70,19 @@
 	{{rawName}} := r.Header.Values({{{json name}}})
 {{/if}}
 	var {{variable}} {{{type}}}
+	{
+	var value any
+{{#if optional}}
+	present := false
+{{/if}}
 {{#unless (eq in "path")}}
 	if {{#if (eq in "cookie")}}{{rawName}} != nil{{else}}len({{rawName}}) != 0{{/if}} {
 {{else}}
 	{
 {{/unless}}
+{{#if optional}}
+		present = true
+{{/if}}
 {{#if (eq in "cookie")}}
 		raw := {{rawName}}.Value
 {{else if (eq in "path")}}
@@ -73,7 +94,6 @@
 		raw := {{rawName}}[0]
 {{/if}}
 {{#if input.emptyAsNull}}
-		var value any
 		if {{#if (and array (and (ne in "cookie") (ne in "path")))}}len(raw) != 1 || raw[0] != ""{{else}}raw != ""{{/if}} {
 {{/if}}
 {{#if array}}
@@ -94,9 +114,9 @@
 {{/if}}
 		}
 {{/if}}
-		{{#if input.emptyAsNull}}value = items{{else}}value := items{{/if}}
+		value = items
 {{else}}
-		{{#if input.emptyAsNull}}value ={{else}}var value any ={{/if}} {{> scalar text="raw"}}
+		value = {{> scalar text="raw"}}
 {{#if (eq input.conversion "number")}}
 		if n, ok := value.(float64); ok && nonFinite(n) { {{> invalid}} }
 {{/if}}
@@ -104,23 +124,64 @@
 {{#if input.emptyAsNull}}
 		}
 {{/if}}
-		{{variable}} = {{#if optional}}&{{/if}}value
-{{#if hookArg}}
-		hookValue := value
-		{{hookArg}} = &hookValue
-{{/if}}
 {{#unless (eq in "path")}}
 {{#if hasDefault}}
 	} else {
-		{{variable}} = {{{goValue input.fallback}}}
+		value = {{{goValue input.fallback}}}
 {{else unless optional}}
 	} else {
 		{{> invalid}}
 {{/if}}
 {{/unless}}
 	}
+{{#if optional}}
+	if present {
+{{else}}
+	{
 {{/if}}
+		{{{check}}}
+		var converted {{#if nullable}}*{{/if}}{{{base}}}
+{{#if nullable}}
+		if value != nil {
+{{/if}}
+{{#if array}}
+		list, ok := value.([]any)
+		if !ok { {{> invalid}} }
+{{#if shared}}
+{{#if check}}
+		{{shared}} = list
+{{/if}}
+{{/if}}
+		typed := make({{{base}}}, len(list))
+		for i, item := range list {
+			{{> typedValue expr="item"}}
+			typed[i] = parsed
+		}
+		converted = {{#if nullable}}&{{/if}}typed
+{{else}}
+		{{> typedValue expr="value"}}
+		converted = {{#if nullable}}&{{/if}}parsed
+{{/if}}
+{{#if nullable}}
+		}
+{{/if}}
+		{{variable}} = {{#if optional}}&{{/if}}converted
+{{#if hookArg}}
+		hookValue := converted
+{{#if nullable}}
+		if converted != nil {
+			hookCopy := *converted
+			hookValue = &hookCopy
+		}
+{{/if}}
+		{{hookArg}} = {{#if optional}}&{{/if}}hookValue
+{{/if}}
+	}
+	}
+{{/if}}
+{{#if native}}
 	{{> validate}}
+{{/if}}
 {{/inline}}
 {{#*inline "validate"}}
 {{#if check}}
@@ -149,6 +210,18 @@
 {{/if}}
 {{#*inline "router"}}
 import "net/http"
+{{#each modules}}
+import "{{@root.modulePath}}/types/{{this}}"
+{{/each}}
+{{#if routeWire}}
+import "{{@root.modulePath}}/input/ssotcheck"
+{{/if}}
+{{#if typed}}
+import "bytes"
+{{/if}}
+{{#if fast}}
+import jsonv2 "encoding/json/v2"
+{{/if}}
 {{#if input}}
 import "{{@root.modulePath}}/input"
 {{/if}}
@@ -160,6 +233,15 @@ import "io"
 import "strings"
 {{/if}}
 
+{{#if fast}}
+var rejectUnknown = jsonv2.RejectUnknownMembers(true)
+{{/if}}
+{{#each routes}}
+{{#if decode}}
+{{{decode.fast}}}
+{{{decode.generic}}}
+{{/if}}
+{{/each}}
 func NewHandler(svc Service, hooks Hooks) http.Handler {
 {{#if hooks.length}}
 	if hooks == nil { panic("フックが未登録です") }
@@ -187,8 +269,25 @@ func NewHandler(svc Service, hooks Hooks) http.Handler {
 				data, err = io.ReadAll(r.Body)
 				if err != nil { {{> invalid}} }
 			}
-			media, decoder, err := input.BodyMedia(len(data) != 0, r.Header.Get("Content-Type"))
+			media, decoder, err := input.BodyMedia(len(data) != 0, r.Header.Get("Content-Type"){{#each exactMedia}}, {{{json this}}}{{/each}})
 			if err != nil { {{> invalid}} }
+{{#if decode}}
+			var body {{{bodyType}}}
+			if decoder == "json" && media == {{{json route.body.content.[0].mediaType}}} {
+{{#if decode.fast}}
+				parsed, ok := fast{{method}}(data)
+				if !ok {
+					var status int
+					parsed, status = decode{{method}}(data)
+					if status != 0 { w.WriteHeader(status); return }
+				}
+{{else}}
+				parsed, status := decode{{method}}(data)
+				if status != 0 { w.WriteHeader(status); return }
+{{/if}}
+				body = {{#unless route.body.required}}&{{/unless}}parsed
+			} else {{#unless route.body.required}}if decoder != "none" {{/unless}}{ {{> invalid}} }
+{{else}}
 			var body any
 			switch decoder {
 			case "json":
@@ -208,11 +307,19 @@ func NewHandler(svc Service, hooks Hooks) http.Handler {
 			default: {{> invalid}}
 			}
 {{/if}}
+{{/if}}
 {{#each inputs}}
 			{{> read}}
 {{/each}}
 {{#each shared}}
-			{{> validate}}
+			// フックが変更した要素を、引数の検査で使った一覧に反映する。
+			{{#if present}}if {{{present}}} {{/if}}{
+				for i, item := range {{{sharedExpr}}} {
+					{{shared}}[i] = {{#if (eq scalar "ssotcheck.WireValue")}}input.Unwrap(item){{else}}item{{/if}}
+				}
+				var value any = {{shared}}
+				{{{check}}}
+			}
 {{/each}}
 			result := svc.{{method}}(r{{#each args}}, {{variable}}{{/each}}{{#if route.body}}, body{{/if}})
 			{{> write}}

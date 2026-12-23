@@ -70,14 +70,17 @@ export function staticRustHelpers(reserved: readonly string[]) {
         const hook = byKey.get(key)!;
         const step = planned?.hooks[slot];
         return { ...hook, slot, field: snake(hook.name), fn: snake(hook.name) + '_' + index + '_' + slot,
-          parameters: hook.parameters.map(f => f.parameter), fields: fields(hook.parameters).map((f, i) => ({ ...f, arg: args?.chain[slot].fields[i] })),
+          parameters: hook.parameters.map(f => f.parameter), fields: fields(hook.parameters).map((f, i) => ({
+            ...f, arg: args?.chain[slot].fields[i],
+            clone: f.in !== 'header' && !['i64', 'f64', 'bool'].includes(f.ref.name),
+          })),
           result: hook.provides ? typeName(hook.provides) : '()', after: step?.after,
           sources: (step?.uses ?? []).map(source => route.overlays.indexOf(source)) };
       });
       const parameters = spec.parameters.map(f => f.parameter);
       const body = spec.body && typeName(spec.body);
       return { index, route, captures: planned?.captures, parameters, service, fn: snake(route.serviceMethod) + '_' + index,
-        bodyRef: spec.body, fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.own[i] })), bodyType: route.body?.required ? body : 'Option<' + body + '>',
+        bodyRef: spec.body, fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.args[i] })), bodyType: route.body?.required ? body : 'Option<' + body + '>',
         args, hooks,
         provided: hooks.filter(h => h.provides), afters: hooks.filter(h => h.after).reverse() };
     });
@@ -99,7 +102,9 @@ export function staticRustHelpers(reserved: readonly string[]) {
     rustHasRest(context) ||
     context.handlerPlan.operations.some(op => op.body?.json || op.parameters.some(f => f.type.json)) ||
     context.handlerPlan.hooks.some(h => h.provides?.json || h.parameters.some(f => f.type.json));
-  return { rustHasRest, rustNeedsValue, rustBody, rustBranches, rustOperations, rustServices };
+  const rustBorrow = (name: string) => name === "String" ? "&str" :
+    name.startsWith("Vec<") ? "&[" + name.slice(4, -1) + "]" : "&" + name;
+  return { rustBorrow, rustHasRest, rustNeedsValue, rustBody, rustBranches, rustOperations, rustServices };
 }
 
 function customBody(type: TypeRef): boolean {
@@ -140,7 +145,7 @@ function rustBody(type: TypeRef, value: string): string {
 
 // オブジェクト全体の制約がある場合は、元の schema の検査を維持する。
 export function directObject(route: RouteV1, type: TypeRef | undefined,
-  emit: Parameters<typeof planInputValidation>[2]) {
+  emit: Parameters<typeof planInputValidation>[2], lang: 'rust' | 'go' = 'rust') {
   const schema = route.body?.content[0]?.schema;
   if (!type?.members || schema?.type !== 'object' || !schema.properties ||
       Object.keys(schema).some(k => !['type', 'required', 'properties', 'additionalProperties', 'description', 'title'].includes(k)) ||
@@ -148,14 +153,14 @@ export function directObject(route: RouteV1, type: TypeRef | undefined,
   const props = schema.properties as Record<string, SchemaV1>;
   const required = new Set(schema.required as string[] | undefined);
   if ([...required].some(name => !Object.hasOwn(props, name)) || type.members.some(m =>
-    m.optional || m.nullable || !required.has(m.name) ||
+    (lang === 'go' && !/^[a-zA-Z0-9_]+$/.test(m.name)) || m.optional || m.nullable || !required.has(m.name) ||
     !['string', 'integer', 'number', 'boolean'].includes(props[m.name].type as string) ||
     JSON.stringify(props[m.name]).includes('"$ref"'))) return;
   const fields = type.members.map((m, i) => {
     const knownType = props[m.name].type as string;
     return { ...m, kind: knownType, check: emit(props[m.name], {
-      lang: 'rust', value: 'v', invalid: 'return invalid();', prefix: 'member' + i, knownType,
+      lang, value: 'v', invalid: lang === 'go' ? 'return result, false' : 'return invalid();', prefix: 'member' + i, knownType,
     }) };
   });
-  return { fields, rest: type.rest, name: type.name };
+  return { fields, rest: type.rest, optionalRest: type.optionalRest, name: type.name };
 }
