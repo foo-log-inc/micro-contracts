@@ -18,6 +18,7 @@ type recordingService struct {
 	params   map[string]any
 	overlays map[string]any
 	mutate   bool
+	body     any
 }
 
 func (s *recordingService) record(id string, params map[string]any) Response {
@@ -26,7 +27,7 @@ func (s *recordingService) record(id string, params map[string]any) Response {
 	if id == "posts" {
 		return Response{Status: 200, MediaType: "application/json", Body: []byte("[]")}
 	}
-	return Response{Status: 204}
+	return Response{Status: 204, MediaType: "application/json"}
 }
 
 // 共通の期待値と照らす時だけ、型付き引数を fixture の形式に戻す。
@@ -61,6 +62,7 @@ func (s *recordingService) GetSecure(_ *http.Request, id string) Response {
 	return s.record("getSecure", params{"path": params{"id": id}})
 }
 func (s *recordingService) PostSecure(_ *http.Request, id string, body any) Response {
+	s.body = body
 	return s.record("postSecure", params{"path": params{"id": id}})
 }
 func (s *recordingService) OpenOp(_ *http.Request, id string, limit any) Response {
@@ -208,6 +210,27 @@ func TestHTTP(t *testing.T) {
 			if w.Code != c.Status || !reflect.DeepEqual(s.calls, c.Calls) {
 				t.Fatalf("応答と順序 %d %v、期待 %d %v", w.Code, s.calls, c.Status, c.Calls)
 			}
+			switch c.Status {
+			case http.StatusOK:
+				if w.Body.String() != "[]" || w.Result().Header.Get("Content-Type") != "application/json" {
+					t.Fatalf("JSON 応答: %q %v", w.Body.String(), w.Result().Header)
+				}
+			case http.StatusNoContent:
+				if w.Body.Len() != 0 || w.Result().Header.Get("Content-Type") != "" {
+					t.Fatalf("空の応答: %q %v", w.Body.String(), w.Result().Header)
+				}
+			}
+			if c.OperationID == "postSecure" && w.Code == http.StatusNoContent {
+				var want any
+				if c.Body != "" {
+					if err := json.Unmarshal([]byte(c.Body), &want); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if !reflect.DeepEqual(s.body, want) {
+					t.Fatalf("サービスの本文: %#v、期待 %#v", s.body, want)
+				}
+			}
 			if c.Params != nil {
 				if c.Name == "" {
 					flat := map[string]any{}
@@ -284,4 +307,24 @@ func TestRegistration(t *testing.T) {
 		}
 	}()
 	NewHandler(&recordingService{}, nil)
+}
+
+func TestInvalidPresetBody(t *testing.T) {
+	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
+		t.Skip("preset 専用の入力")
+	}
+	for _, body := range []string{"null", `{"title":"a"}{"title":"a"}`} {
+		t.Run(body, func(t *testing.T) {
+			s := &recordingService{overlays: params{}}
+			r := httptest.NewRequest(http.MethodPost, "/secure/1", strings.NewReader(body))
+			r.Header.Set("X-Key", "ok")
+			r.Header.Set("X-Ten", "2")
+			r.Header.Set("Content-Type", "application/json")
+			w := httptest.NewRecorder()
+			NewHandler(s, s).ServeHTTP(w, r)
+			if w.Code != http.StatusBadRequest || !reflect.DeepEqual(s.calls, []string{"first", "second"}) {
+				t.Fatalf("不正な本文: %d %v", w.Code, s.calls)
+			}
+		})
+	}
 }
