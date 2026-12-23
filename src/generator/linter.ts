@@ -13,7 +13,8 @@ import type {
   ResolvedOperation,
 } from '../types.js';
 import { isReference, collectReferencedSchemas, collectReachableComponents, parseComponentRef, resolveOperation } from '../types.js';
-import { validators } from "../generated/composition/index.js";
+import { validate as validateApi } from "../generated/composition/micro.apiInput@1.0.0.js";
+import { validate as validateScreen } from "../generated/composition/micro.screenInput@1.0.0.js";
 import type { CheckViolation } from "ssot-contracts/check";
 import { duplicateOperationTypes, namedOperations } from './typeGenerator.js';
 
@@ -319,7 +320,7 @@ function lintExtensions(
     target.push({ type: v.severity, code: v.code, message: v.reason, path: at, location });
   }
   if (!screen) {
-    const api = validators['micro.apiInput@1.0.0'](op);
+    const api = validateApi(op);
     // required と pattern の評価順に依存せず、service を method より先に報告する。
     if (api.length) {
       for (const v of api) if (v.code?.endsWith('_SERVICE')) report(v);
@@ -329,8 +330,7 @@ function lintExtensions(
 
   const links = get?.responses['200']?.links;
   if (!op['x-screen-id'] && !op['x-events'] && op['x-event'] == null && !links && !(get && op['x-interactions'])) return;
-  const validate = validators['micro.screenInput@1.0.0'];
-  const issues = validate(op);
+  const issues = validateScreen(op);
   let conflict: CheckViolation | undefined;
   let inline: CheckViolation | undefined;
   const interactions: CheckViolation[] = [];
@@ -351,7 +351,7 @@ function lintExtensions(
     const raw = link['x-event'];
     if (raw == null) continue;
     const at = path + '.responses.200.links.' + name;
-    for (const issue of validate({ 'x-event': raw })) report(issue, at);
+    for (const issue of validateScreen({ 'x-event': raw })) report(issue, at);
     checkEventRef(raw, at, location, errors, definitions);
   }
   const items = op['x-interactions'];
