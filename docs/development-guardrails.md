@@ -108,7 +108,6 @@ Options:
   --contracts-only            Generate contract packages only
   --server-only               Generate server routes only
   --frontend-only             Generate frontend clients only
-  --docs-only                 Generate documentation only
 ```
 
 **Examples:**
