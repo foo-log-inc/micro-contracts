@@ -1,3 +1,4 @@
+import { goDirect } from "./goDirect.js";
 import { lowestSuccess } from "../types.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
@@ -74,6 +75,7 @@ export function presetHelpers(reserved: readonly string[]) {
     }),
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),
     hasPathSuffix: (routes: RouteV1[]) => routes.some(r => /}[^/]/.test(r.path)),
+    goDirect: (context: ContextV1) => goDirect(context, reserved),
     goPathNames: (path: string) => Array.from(path.matchAll(variable), m => m[1]),
     goPattern: (path: string) => '^' + path.split(variable).map((part, i) =>
       i % 2 ? '([^/]+)' : part.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&')).join('') + '$',
