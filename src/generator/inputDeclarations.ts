@@ -13,6 +13,7 @@ function declaration(p: ParameterV1, id: number) {
   const kind = array ? p.itemKind : p.kind;
   return {
     id, array, location: p.in,
+    headerArray: p.in === 'header' && p.name.toLowerCase() === 'set-cookie',
     // integer の引数は、小数・指数の形の整数の範囲を入口の変換が判定する。
     integer: kind === 'integer',
     conversion: kind === 'integer' || kind === 'number' ? 'number' : kind === 'boolean' ? 'boolean' : 'identity',
@@ -76,7 +77,8 @@ export function tsParameter(p: Declaration, name: string, raw: string) {
     }
     lines.push('}');
   } else {
-    if (p.location !== 'cookie') lines.push(`${branch}if (Array.isArray(${name}) && ${name}.length === 1) ${name} = ${name}[0];`);
+    if (p.location === 'query' || (p.location === 'header' && p.headerArray))
+      lines.push(`${branch}if (Array.isArray(${name}) && ${name}.length === 1) ${name} = ${name}[0];`);
     if (p.conversion !== 'identity') lines.push(`if (typeof ${name} === 'string') ${name} = ${convert}(${name});`);
   }
   return lines.join('\n        ');
