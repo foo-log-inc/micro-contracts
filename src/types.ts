@@ -807,6 +807,7 @@ export function resolveModuleConfig(
   } : null;
 
   // Overlays (shared + module-specific)
+  // @implements FR-213
   const overlays: string[] = [
     ...(defaults.overlays?.shared || []),
     ...(moduleConfig.overlays || []),
