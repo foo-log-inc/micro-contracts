@@ -77,7 +77,10 @@ pub(super) fn wire_value(value: Value) -> Option<crate::input::ssotcheck::WireVa
     Some(match value {
         Value::Null => W::Null,
         Value::Bool(b) => W::Bool(b),
-        Value::Number(n) => W::Float(n.as_f64()?),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => W::Int(i),
+            None => W::Float(n.as_f64()?),
+        },
         Value::String(s) => W::Str(s.into()),
         Value::Array(a) => W::List(WireList { items: a.into_iter().map(wire_value).collect::<Option<_>>()? }),
         Value::Object(o) => W::Row(WireRow {

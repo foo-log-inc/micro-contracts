@@ -46,16 +46,6 @@ fn wire_json(v: input::ssotcheck::WireValue) -> Value {
     }
 }
 
-// WireValue の数は f64。型付き整数の欄は i64 のまま比較する。
-fn normalize_wire_numbers(value: &mut Value) {
-    match value {
-        Value::Object(fields) => fields.values_mut().for_each(normalize_wire_numbers),
-        Value::Array(items) => items.iter_mut().for_each(normalize_wire_numbers),
-        Value::Number(n) => *value = json!(n.as_f64().unwrap()),
-        _ => (),
-    }
-}
-
 fn received_body(body: validators::types::field6::Self_) -> Value {
     let mut value = json!({"title":body.title});
     for (k, v) in [("n",body.n), ("narrow",body.narrow), ("nested",body.nested), ("open",body.open), ("plain",body.plain)] {
@@ -122,13 +112,8 @@ async fn preset_http() {
         }
         if case["operationId"] == "postSecure" && res.status() == StatusCode::NO_CONTENT {
             let mut expected: Value = if body.is_empty() { Value::Null } else { serde_json::from_slice(&body).unwrap() };
-            if let Some(fields) = expected.as_object_mut() {
-                for (key, v) in fields {
-                    if !matches!(key.as_str(), "n" | "narrow" | "nested" | "open" | "plain" | "closed") {
-                        normalize_wire_numbers(v);
-                    } else if v.as_f64() == Some(0.0) { *v = json!(0); }
-                }
-            }
+            // 型付き整数の -0 は i64 の 0 になる。
+            if expected.get("n").and_then(Value::as_f64) == Some(0.0) { expected["n"] = json!(0); }
             assert_eq!(trace.body, expected, "{case}");
         }
         if let Some(expected) = case.get("params").filter(|expected| !expected.is_null()) {
