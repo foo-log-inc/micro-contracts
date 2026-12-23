@@ -1,33 +1,82 @@
+{{#*inline "convert"}}{{#if (eq input.conversion "identity")}}Value::from(raw){{else}}input::coerce_{{input.conversion}}(raw){{/if}}{{/inline}}
 {{#*inline "field"}}
-    {{#if (eq in "query")}}
-    let {{local}} = query_{{id}}.convert(input::param_{{id}});
-    {{else}}
-    let {{local}} = input::param_{{id}}({{#if (eq in "path")}}{{#if op.single}}{{#unless suffix}}Some(path.as_str()){{else}}path.get({{capture}}).map(String::as_str){{/unless}}{{else}}path.get({{capture}}).map(String::as_str){{/if}}{{else if (eq in "cookie")}}cookie_{{id}}{{else}}http::header_text(&req, {{{json name}}}).as_deref(){{/if}});
+    {{#if (and (and directPath (ne suffix true)) (and native (eq raw "String")))}}
+    {{#if check}}
+    let v = path.as_str();
+    {{{check}}}
     {{/if}}
-    let {{local}} = {{#if required}}{{local}}.ok_or_else(invalid).and_then({{else}}{{local}}.map({{/if}}|v| {
-        {{#with (lookup @root.fieldChecks id)}}
-        if !validators::checks::{{name}}::valid_request(&v) { return Err(invalid()); }
-        {{/with}}
-        {{#if nullable}}
-        if v.is_null() { return Ok(None); }
-        {{/if}}
-        {{#if (eq raw "Value")}}
-        Ok(v)
+    let {{local}} = path;
+    {{else}}
+    {{#if (eq in "header")}}
+    {{#if input.array}}
+    let raw = http::header_text(&req, {{{json name}}});
+    {{else}}
+    let mut headers = req.headers().get_all({{{json name}}}).iter();
+    let raw = headers.next().map(|h| String::from_utf8_lossy(h.as_bytes()));
+    if headers.next().is_some() { return invalid(); }
+    {{/if}}
+    {{else if (eq in "query")}}
+    {{#unless input.array}}
+    if duplicate_{{id}} { return invalid(); }
+    {{/unless}}
+    {{/if}}
+    {{#if (and directPath (ne suffix true))}}
+    let v = {
+        let raw = path.as_str();
+    {{else}}
+    let v = match {{#if (eq in "query")}}{{#if input.array}}query_{{id}}.first().map(|v| v.as_ref()){{else}}query_{{id}}.as_deref(){{/if}}{{else if (eq in "path")}}path.get({{capture}}).map(String::as_str){{else if (eq in "cookie")}}cookie_{{id}}{{else}}raw.as_deref(){{/if}} {
+        Some(raw) => {
+    {{/if}}
+            {{#if native}}
+            {{#if (eq raw "String")}}
+            let v = raw;
+            {{else if (eq raw "i64")}}
+            let Some(v) = integer(input::coerce_number(raw)) else { return invalid(); };
+            {{else if (eq raw "f64")}}
+            let Some(v) = input::coerce_number(raw).as_f64() else { return invalid(); };
+            {{else}}
+            let Some(v) = input::coerce_boolean(raw).as_bool() else { return invalid(); };
+            {{/if}}
+            {{else}}
+            let v = {{#if (and input.array (eq in "query"))}}if query_{{id}}.len() > 1 {
+                Value::Array(query_{{id}}.iter().map(|s| { let raw = s.as_ref(); {{> convert}} }).collect())
+            } else {{/if}}{{#if (and input.emptyAsNull (ne input.split true))}}if raw.is_empty() { Value::Null } else {{/if}}{ {{#if input.split}}Value::Array(raw.split(',').map(|raw| {{> convert}}).collect()){{else if input.array}}Value::Array(vec![{{> convert}}]){{else}}{{> convert}}{{/if}} };
+            {{/if}}
+            {{#unless required}}Some({{/unless}}v{{#unless required}}){{/unless}}
+        {{#unless (and directPath (ne suffix true))}}
+        }
+        {{#if hasDefault}}
+        None => {{#if native}}{{#if (eq raw "String")}}{{{fallback}}}{{else}}{{{fallback}}}{{#if (eq raw "f64")}}f64{{/if}}{{/if}}{{else}}serde_json::json!({{{fallback}}}){{/if}},
         {{else}}
-        {{#if (eq raw "i64")}}
-        integer(v){{#if nullable}}.map(Some){{/if}}
+        None => {{#if required}}return invalid(){{else}}None{{/if}},
+        {{/if}}
+        {{/unless}}
+    };
+    let {{local}} = {{#unless required}}if let Some(v) = v {{/unless}}{
+        {{{check}}}
+        {{#unless required}}Some({{/unless}}{{#if nullable}}if v.is_null() { None } else { Some({{/if}}
+        {{#if native}}
+        {{#if (eq raw "String")}}v.to_owned(){{else}}v{{/if}}
+        {{else if (eq raw "Value")}}
+        v
+        {{else if (eq raw "i64")}}
+        match integer(v) { Some(n) => n, None => return invalid() }
         {{else if (eq raw "Vec<i64>")}}
-        let Value::Array(items) = v else { return Err(invalid()); };
-        items.into_iter().map(integer).collect::<Result<Vec<_>, _>>(){{#if nullable}}.map(Some){{/if}}
+        {
+            let Value::Array(items) = v else { return invalid(); };
+            let Some(values) = items.into_iter().map(integer).collect::<Option<Vec<_>>>() else { return invalid(); };
+            values
+        }
         {{else}}
-        serde_json::from_value::<{{{raw}}}>(v).map_err(|_| invalid()){{#if nullable}}.map(Some){{/if}}
+        match serde_json::from_value::<{{{raw}}}>(v) { Ok(value) => value, Err(_) => return invalid() }
         {{/if}}
-        {{/if}}
-    }){{#unless required}}.transpose(){{/unless}}?;
+        {{#if nullable}}) }{{/if}}{{#unless required}}){{/unless}}
+    }{{#unless required}} else { None }{{/unless}};
+    {{/if}}
 {{/inline}}
 {{#with (rustPlan @root) as |plan|}}
 #[allow(unused_imports)]
-use super::{http, input, overlay::Handlers, validators};
+use super::{http, input, overlay::Handlers};
 use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
 use serde_json::Value;
 use std::sync::Arc;
@@ -36,10 +85,10 @@ use std::sync::Arc;
 fn invalid() -> Response { StatusCode::BAD_REQUEST.into_response() }
 
 #[allow(dead_code)]
-fn integer(value: Value) -> Result<i64, Response> {
-    if let Some(n) = value.as_i64() { return Ok(n); }
-    value.as_f64().filter(|n| n.abs() <= 9_007_199_254_740_991.0)
-        .map(|n| n as i64).ok_or_else(invalid)
+fn integer(value: Value) -> Option<i64> {
+    if let Some(n) = value.as_i64() { return Some(n); }
+    value.as_f64().filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0)
+        .map(|n| n as i64)
 }
 
 pub fn router(handlers: impl Handlers) -> Router {
@@ -49,7 +98,7 @@ pub fn router(handlers: impl Handlers) -> Router {
     {{else}}
     let mut routes = Router::new();
     {{/if}}
-    {{#each operations as |op|}}
+    {{#each operations}}
     {
         let handlers = handlers.clone();
         let method = axum::routing::{{route.method}}(move |{{#if hasPath}}{{#unless plan.suffix}}axum::extract::Path(path): axum::extract::Path<{{#if single}}String{{else}}Vec<String>{{/if}}>, {{/unless}}{{/if}}{{#if (or request (and plan.suffix hasPath))}}{{#if (and plan.suffix hasPath)}}mut {{/if}}req: Request{{/if}}| {
@@ -58,39 +107,20 @@ pub fn router(handlers: impl Handlers) -> Router {
                 {{#if (and plan.suffix hasPath)}}
                 let path = req.extensions_mut().remove::<super::suffix::Params>().unwrap().0;
                 {{/if}}
-                {{#if (or (length fields) (length chain) route.body)}}
-                operation_{{fn}}(&*handlers{{#if hasPath}}, path{{/if}}{{#if request}}, req{{/if}}).await.unwrap_or_else(|r| r)
-                {{else}}
-                handlers.{{fn}}().await
-                {{/if}}
-            }
-        });
-        {{#if plan.suffix}}
-        routes.push(({{{json route.path}}}, method));
-        {{else}}
-        routes = routes.route({{{json route.path}}}, method);
-        {{/if}}
-    }
-    {{/each}}
-    {{#if suffix}}
-    super::suffix::router(routes)
-    {{else}}
-    routes
-    {{/if}}
-}
-
-{{#each operations as |op|}}
-{{#if (or (length fields) (length chain) route.body)}}
-async fn operation_{{fn}}(handlers: &impl Handlers{{#if hasPath}}, path: {{#if (and single (ne plan.suffix true))}}String{{else}}Vec<String>{{/if}}{{/if}}{{#if request}}, req: Request{{/if}}) -> Result<Response, Response> {
     {{#if query}}
     {{#each query}}
-    let mut query_{{id}} = http::QueryValues::default();
+    {{#if input.array}}
+    let mut query_{{id}} = Vec::new();
+    {{else}}
+    let mut query_{{id}} = None;
+    let mut duplicate_{{id}} = false;
+    {{/if}}
     {{/each}}
     if let Some(query) = req.uri().query() {
         for (key, value) in form_urlencoded::parse(query.as_bytes()) {
             match key.as_ref() {
                 {{#each query}}
-                {{{json name}}} => query_{{id}}.push(value),
+                {{{json name}}} => {{#if input.array}}query_{{id}}.push(value){{else}}if query_{{id}}.is_none() { query_{{id}} = Some(value); } else { duplicate_{{id}} = true; }{{/if}},
                 {{/each}}
                 _ => (),
             }
@@ -112,29 +142,51 @@ async fn operation_{{fn}}(handlers: &impl Handlers{{#if hasPath}}, path: {{#if (
     {{/if}}
     {{#each chain}}
     {{#each fields}}
-    {{> field op=op suffix=plan.suffix}}
+    {{> field suffix=plan.suffix}}
     {{/each}}
-    handlers.{{fn}}({{#each fields}}{{#unless @first}}, {{/unless}}&{{local}}{{/each}}).await?;
+    if let Err(response) = handlers.{{fn}}({{#each fields}}{{#unless @first}}, {{/unless}}&{{local}}{{/each}}).await { return response; }
     {{/each}}
     {{#each own}}
-    {{> field op=op suffix=plan.suffix}}
+    {{> field suffix=plan.suffix}}
     {{/each}}
     {{#if route.body}}
-    let content_type = req.headers().get("content-type").cloned();
-    let body = http::json_body(req).await.map_err(|status| status.into_response())?;
-    let media = input::body_media(body.is_some(), content_type.as_ref().and_then(|v| v.to_str().ok())).media;
-    match (body.as_ref(), media.as_deref()) {
-        {{#each bodies}}
-        (Some(v), Some({{json (lowercase media)}})) if validators::checks::{{name}}::valid_request(v) => (),
-        {{/each}}
-        {{#unless route.body.required}}
-        (None, _) => (),
-        {{/unless}}
-        _ => return Err(invalid()),
-    }
+    let media = input::body_media(true, req.headers().get("content-type").and_then(|h| h.to_str().ok())).media;
+    let body = match http::json_body(req).await {
+        Ok(body) => body,
+        Err(status) => return status.into_response(),
+    };
+    {{#if route.body.required}}
+    let Some(body) = body else { return invalid(); };
+    let v = &body;
+    {{else}}
+    if let Some(v) = &body {
     {{/if}}
-    Ok(handlers.{{fn}}({{#each args}}{{#unless @first}}, {{/unless}}{{local}}{{/each}}{{#if route.body}}{{#if args}}, {{/if}}body{{#if route.body.required}}.ok_or_else(invalid)?{{/if}}{{/if}}).await)
+    match media.as_deref() {
+        {{#each bodies}}
+        Some({{{json (lowercase media)}}}) => {
+            {{{check}}}
+        }
+        {{/each}}
+        _ => return invalid(),
+    }
+    {{#unless route.body.required}}
+    }
+    {{/unless}}
+    {{/if}}
+    handlers.{{fn}}({{#each args}}{{#unless @first}}, {{/unless}}{{local}}{{/each}}{{#if route.body}}{{#if args}}, {{/if}}body{{/if}}).await
+            }
+        });
+        {{#if plan.suffix}}
+        routes.push(({{{json route.path}}}, method));
+        {{else}}
+        routes = routes.route({{{json route.path}}}, method);
+        {{/if}}
+    }
+    {{/each}}
+    {{#if suffix}}
+    super::suffix::router(routes)
+    {{else}}
+    routes
+    {{/if}}
 }
-{{/if}}
-{{/each}}
 {{/with}}

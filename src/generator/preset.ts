@@ -5,7 +5,7 @@ import { load } from 'js-yaml';
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
-import { goParameters, inputDeclarations, phpParameters, pythonParameters, rustParameters, tsParameters } from './inputDeclarations.js';
+import { goParameters, inputDeclarations, phpParameters, pythonParameters, tsParameters } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
@@ -119,11 +119,37 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const template = output.template ? path.resolve(inputDir, output.template)
     : path.join(root, 'templates', lang, output.part + '.hbs');
   const modulePath = String(output.config.modulePath ?? context.moduleName);
+  if (lang === "rust") {
+    const data = { ...context, modulePath };
+    if (output.part === "routes") {
+      const ssot = await import("ssot-contracts");
+      const { createValidationEmitter } = ssot as typeof ssot & {
+        createValidationEmitter(options: { lang: "rust"; scope: string }): {
+          emitValidation: EmitValidation; finish(): { imports: string; declarations: string };
+        };
+      };
+      const emitter = createValidationEmitter({ lang, scope: "request" });
+      const plan = planInputValidation(context, lang, emitter.emitValidation);
+      const routes = renderTemplate(template, { ...data, ...plan, inputs: inputDeclarations(context) }, output.id, output.output, reserved);
+      const support = emitter.finish();
+      write(output.output, [support.imports, support.declarations, routes].filter(Boolean).join("\n"));
+      const files = ["http.rs"];
+      if (helpers.hasPathSuffix(context.routes)) files.push("suffix.rs");
+      for (const name of files) write(path.join(dir, name), fs.readFileSync(path.join(root, "leaves", lang, name), "utf8"));
+    } else {
+      if (output.part === "validators") {
+        for (const name of fs.readdirSync(path.join(inputs, lang))) {
+          write(path.join(dir, "input", name), fs.readFileSync(path.join(inputs, lang, name), "utf8"));
+        }
+      }
+      write(output.output, renderTemplate(template, data, output.id, output.output, reserved));
+    }
+    return;
+  }
   if (output.part !== 'validators') {
     write(output.output, renderTemplate(template, { ...context, modulePath }, output.id, output.output, reserved));
     if (output.part === 'routes') {
       const names = [leaf[lang]];
-      if (lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
       for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, name), 'utf8'));
     }
     return;
@@ -160,7 +186,6 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     const name = path.relative(base, file);
     let content = fs.readFileSync(file, 'utf8');
     if (lang === 'ts' && name === 'input.js') content += tsParameters(declarations);
-    if (lang === 'rust' && name === 'mod.rs') content += rustParameters(declarations);
     if (lang === 'python' && name === 'input.py') {
       content += pythonParameters(declarations);
     }
@@ -168,7 +193,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       const methods = phpParameters(declarations, helpers.phpValue);
       content = content.replace(/}\s*$/, () => methods + '}\n');
     }
-    emit(lang === 'go' || lang === 'rust' ? path.join('input', name) : name, content);
+    emit(lang === 'go' ? path.join('input', name) : name, content);
   }
   write(output.output, renderTemplate(template, { ...context, ...plan, modulePath }, output.id, output.output, reserved));
 }

@@ -1,3 +1,5 @@
+import type { planInputValidation } from "./preset.js";
+import type { inputDeclarations } from "./inputDeclarations.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
 
@@ -34,18 +36,32 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
   const hooks = context.overlays.map(o => {
     const used = new Set<string>();
     return {
-    key: o.key, fn: method('before_' + o.name), fields: o.parameters.map(p => ({ ...field(p), local: method(p.name, used) })),
+      key: o.key, fn: method('before_' + o.name), fields: o.parameters.map(p => ({ ...field(p), local: method(p.name, used) })),
     };
   });
   const byKey = new Map(hooks.map(h => [h.key, h]));
-  const requests = (context as ContextV1 & { requests: {op: string; bodies: {name: string; media: string}[]}[] }).requests;
-  const checks = new Map(requests.map(r => [r.op, r.bodies]));
+  const plan = context as ContextV1 & Partial<ReturnType<typeof planInputValidation>> & { inputs?: ReturnType<typeof inputDeclarations> };
+  const checks = new Map(plan.requests?.map(r => [r.op, r.bodies]));
   const operations = planRoutes(context.routes).map(({ route }) => {
     const ordered = route.overlays.map(key => byKey.get(key)!);
     const path = Array.from(route.path.matchAll(/\{([^{}]+)\}/g), m => m[1]);
-    const used = new Set(["handlers", "req", "body", "media", "path", "content_type"]);
-    const capture = (f: ReturnType<typeof field>) => ({ ...f, local: method(f.name, used), capture: path.indexOf(f.name) });
-    const own = remaining(route, context.overlays).map(field).map(capture);
+    const used = new Set(["handlers", "headers", "req", "body", "media", "path", "content_type", "invalid", "integer", "query", "key", "value", "raw", "v"]);
+    const params = remaining(route, context.overlays).map(field);
+    for (const f of [...params, ...ordered.flatMap(h => h.fields)]) {
+      if (f.in === 'query') used.add('query_' + f.id).add('duplicate_' + f.id);
+      if (f.in === 'cookie') used.add('cookie_' + f.id);
+    }
+    const capture = (f: ReturnType<typeof field>) => {
+      const local = method(f.name, used);
+      const input = plan.inputs?.[f.id];
+      const emit = plan.fieldChecks?.[f.id].emit;
+      const native = !f.nullable && f.kind !== "array" && f.raw !== "Value";
+      return { ...f, local, directPath: f.in === 'path' && path.length === 1 && f.required, capture: path.indexOf(f.name), input, native,
+        fallback: input?.fallback === undefined ? undefined : JSON.stringify(input.fallback),
+        check: emit?.("v", "return invalid();", native ? f.kind : undefined),
+      };
+    };
+    const own = params.map(capture);
     const chain = ordered.map(h => ({ ...h, fields: h.fields.map(capture) }));
     const fields = [...chain.flatMap(h => h.fields), ...own];
     const forwarded = new Map<string, ReturnType<typeof field>>();
@@ -53,7 +69,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
       if (f.in !== 'header') forwarded.set(f.in + ':' + f.name, f);
     }
     return { route, fn: method(route.operationId), chain, own, fields,
-      args: [...own, ...forwarded.values()], bodies: checks.get(route.operationId),
+      args: [...own, ...forwarded.values()], bodies: checks.get(route.operationId)?.map(b => ({ media: b.media, check: b.emit("v", "return invalid();") })),
       hasPath: path.length > 0, single: path.length === 1,
       query: fields.filter(f => f.in === 'query'), cookie: fields.filter(f => f.in === 'cookie'),
       request: !!route.body || fields.some(f => f.in !== 'path'),
