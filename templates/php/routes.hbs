@@ -25,7 +25,7 @@ return static function (App $app, array $services, array $handlers): void {
             }
 {{/if}}
 {{#each (remainingParameters route @root.overlays)}}
-            Http::bind($params, $request, {{{phpString in}}}, {{{phpString name}}}, '{{schema.type}}', '{{schema.items.type}}', {{#if (hasDefault schema)}}true, {{{phpValue schema.default}}}{{else}}false, null{{/if}});
+            Http::bind($params, $request, {{{phpString in}}}, {{{phpString name}}}, {{{phpString kind}}}, {{{phpString itemKind}}}, {{this.hasDefault}}, {{{phpValue defaultValue}}}, {{nullable}}, {{effectiveExplode}});
 {{/each}}
             Validators::validateRequest({{{phpString route.operationId}}}, $params, $body, $mediaType);
         } catch (\InvalidArgumentException | \JsonException) {
