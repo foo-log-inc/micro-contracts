@@ -11,18 +11,21 @@ return static function (App $app, array $handlers): array {
     return [
 {{#each overlays}}
         {{{phpString key}}} => static function (string $operation) use ($app, $handlers) {
-            $middleware = $handlers[{{{phpString name}}}];
+            $middleware = $handlers[{{{phpString name}}}] ?? throw new \InvalidArgumentException(
+                'overlay が未登録です: ' . {{{phpString name}}});
             return static function (Request $request, Next $next) use ($app, $operation, $middleware) {
                 $args = [];
                 try {
 {{#each parameters}}
-                    Http::bind($args, $request, {{{phpString in}}}, {{{phpString name}}}, '{{schema.type}}', '{{schema.items.type}}', {{#if (hasDefault schema)}}true, {{{phpValue schema.default}}}{{else}}false, null{{/if}});
+                    Http::bind($args, $request, {{{phpString in}}}, {{{phpString name}}}, {{{phpString kind}}}, {{{phpString itemKind}}}, {{this.hasDefault}}, {{{phpValue defaultValue}}}, {{nullable}}, {{effectiveExplode}});
 {{/each}}
                     Validators::validateOverlay($operation, {{{phpString key}}}, $args);
                 } catch (\InvalidArgumentException) {
                     return $app->getResponseFactory()->createResponse(400);
                 }
-                $params = array_replace_recursive($request->getAttribute('micro.params', []), $args);
+                $forward = $args;
+                unset($forward['header']);
+                $params = array_replace_recursive($request->getAttribute('micro.params', []), $forward);
                 return $middleware->process($request->withAttribute('micro.params', $params)
                     ->withAttribute('micro.overlay', $args), $next);
             };

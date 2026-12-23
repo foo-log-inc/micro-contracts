@@ -9,6 +9,22 @@ use Slim\Routing\RouteContext;
 
 final class Http
 {
+    /** PSR-7 の URI ごとに一度だけ分解する。PHP の parse_str は点と同名の値を保持しない。 */
+    private static function query(Request $request): array
+    {
+        static $cache;
+        $cache ??= new \WeakMap();
+        $uri = $request->getUri();
+        if (isset($cache[$uri])) return $cache[$uri];
+        $values = [];
+        foreach (explode('&', $uri->getQuery()) as $pair) {
+            if ($pair === '') continue;
+            $parts = explode('=', $pair, 2);
+            $values[urldecode($parts[0])][] = urldecode($parts[1] ?? '');
+        }
+        return $cache[$uri] = $values;
+    }
+
     /** 欠落と明示値を区別し、宣言された場所からだけ取得する。 */
     public static function parameter(Request $request, string $in, string $name): array
     {
@@ -17,10 +33,12 @@ final class Http
         }
         $source = match ($in) {
             'path' => RouteContext::fromRequest($request)->getRoute()->getArguments(),
-            'query' => $request->getQueryParams(),
+            'query' => self::query($request),
             'cookie' => $request->getCookieParams(),
         };
-        return [array_key_exists($name, $source), $source[$name] ?? null];
+        $value = $source[$name] ?? null;
+        if ($in === 'query' && $value !== null && count($value) === 1) $value = $value[0];
+        return [array_key_exists($name, $source), $value];
     }
 
     /** 全 middleware を通過した操作だけが本文を読む。 */
@@ -37,11 +55,17 @@ final class Http
     }
 
     public static function bind(array &$params, Request $request, string $in, string $name,
-        string $kind, string $itemKind, bool $hasDefault, mixed $default): void
+        string $kind, string $itemKind, bool $hasDefault, mixed $default, bool $nullable, bool $explode): void
     {
         [$present, $value] = self::parameter($request, $in, $name);
-        if ($present || $hasDefault) {
-            $params[$in][$name] = Input::coerce($kind, $itemKind, $present, $value, $hasDefault, $default);
+        if (!$present && !$hasDefault) return;
+        if ($nullable && $kind !== 'string' && $value === '') {
+            $params[$in][$name] = null;
+            return;
         }
+        if ($in === 'query' && $kind === 'array' && !$explode && is_string($value)) {
+            $value = explode(',', $value);
+        }
+        $params[$in][$name] = Input::coerce($kind, $itemKind, $present, $value, $hasDefault, $default);
     }
 }
