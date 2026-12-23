@@ -71,6 +71,11 @@ func unwrap(v w.WireValue) any {
 }
 
 func Coerce(kind, itemKind string, present bool, value any, hasDefault bool, defaultValue any) any {
+	if text, ok := value.(string); ok && present && (kind == "integer" || kind == "number") {
+		if n, ok := fastInteger(text); ok {
+			return n
+		}
+	}
 	r, err := inputvalue.Coerce(context.Background(), inputvalue.InputValue{
 		Kind: kind, ItemKind: itemKind, Present: present, Value: wire(value), HasDefault: hasDefault, DefaultValue: wire(defaultValue),
 	})
@@ -91,7 +96,24 @@ func Coerce(kind, itemKind string, present bool, value any, hasDefault bool, def
 	return values[0]
 }
 
+// 1〜15 桁の ASCII の数字（先頭の - は 1 つまで）は i64 にも安全な整数にも必ず入る。標準の変換 1 回で整数にする。
+// 桁の検査は ParseInt が行う。+ だけは ParseInt が受けるため除く。それ以外は従来の変換に渡す。
+func fastInteger(text string) (int64, bool) {
+	digits := len(text)
+	if digits > 0 && text[0] == '-' {
+		digits--
+	}
+	if digits < 1 || digits > 15 || text[0] == '+' {
+		return 0, false
+	}
+	n, err := strconv.ParseInt(text, 10, 64)
+	return n, err == nil
+}
+
 func CoerceNumber(text string) any {
+	if n, ok := fastInteger(text); ok {
+		return n
+	}
 	r, err := textinput.ParseNumber(context.Background(), text)
 	if err != nil {
 		return text

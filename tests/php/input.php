@@ -9,7 +9,10 @@ require __DIR__ . '/vendor/autoload.php';
 require $argv[1];
 require __DIR__ . '/../../leaves/php/Http.php';
 
-$cases = json_decode(file_get_contents(__DIR__ . '/../fixtures/context/coercion.json'), true, flags: JSON_THROW_ON_ERROR);
+$cases = [];
+foreach (['coercion.json', 'integer-boundary.json'] as $file) {
+    $cases = array_merge($cases, json_decode(file_get_contents(__DIR__ . '/../fixtures/context/' . $file), true, flags: JSON_THROW_ON_ERROR));
+}
 $request = (new ServerRequestFactory())->createServerRequest('GET', '/');
 $count = 0;
 foreach ($cases as $i => $case) {

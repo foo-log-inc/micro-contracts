@@ -158,13 +158,32 @@ var Pure$Direct2 = class {
 var plain = (value) => typeof value === "bigint" ? Number(value) : value;
 var WIDE = /^\s*([+-]?[0-9]+(\.0*)?|0[xX][0-9a-fA-F]+)\s*$/;
 function coerce(kind, itemKind, present, value, hasDefault, defaultValue) {
+  if (present && (kind === "integer" || kind === "number")) {
+    const fast = fastInteger(value);
+    if (fast !== null) return fast;
+  }
   const result = Pure$Direct2.coerce({ kind, itemKind, present, value, hasDefault, defaultValue });
   const itemType = result.array ? itemKind : kind;
   const numeric = itemType === "integer" || itemType === "number";
   const values = result.items.map((x) => x.decimal ? Number(x.decimal) : numeric && typeof x.value === "string" && WIDE.test(x.value) ? Number(x.value) : plain(x.value));
   return result.array ? values : values[0];
 }
+function fastInteger(text) {
+  if (typeof text !== "string") return null;
+  const length = text.length;
+  const negative = text.charCodeAt(0) === 45;
+  const digits = negative ? length - 1 : length;
+  if (digits < 1 || digits > 15) return null;
+  for (let i = negative ? 1 : 0; i < length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 48 || c > 57) return null;
+  }
+  const n = Number(text);
+  return negative && n === 0 ? null : n;
+}
 function coerceNumber(text) {
+  const fast = fastInteger(text);
+  if (fast !== null) return fast;
   const { integer, decimal } = Pure$Direct.parseNumber(text);
   return integer !== null && integer !== void 0 ? plain(integer) : decimal ? Number(decimal) : WIDE.test(text) ? Number(text) : text;
 }
