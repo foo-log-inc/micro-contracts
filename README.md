@@ -317,7 +317,17 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 ### サーバーコードの生成（preset）
 
 `micro-contracts generate` で経路、overlay、入力検査をまとめて生成できます。
-`preset` は `ts`（Fastify）、`go`（net/http）、`python`（Starlette）、`php`（Slim）、`rust`（axum）から選びます。
+使用する HTTP サーバーは `preset` と `server` で選びます。
+
+| preset | server 省略時 | server: static |
+|---|---|---|
+| go | net/http | net/http |
+| ts | Fastify | node:http |
+| rust | axum | hyper 1 |
+| python | Starlette | 非対応 |
+| php | Slim | 非対応 |
+
+経路の優先順、本文の上限、前後のフックと運用上の注意は[静的 HTTP サーバー](docs/static-server.md)を参照してください。
 
 ```yaml
 modules:

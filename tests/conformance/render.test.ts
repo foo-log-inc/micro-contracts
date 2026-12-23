@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 import { expect, it } from 'vitest';
 import { renderTemplate } from '../../src/generator/templateProcessor.js';
+import { planInputValidation } from '../../src/generator/preset.js';
+import { inputDeclarations } from '../../src/generator/inputDeclarations.js';
+import { pythonHooks, pythonPlan } from '../../src/generator/pythonPlan.js';
 import { presetHelpers } from '../../src/generator/presetHelpers.js';
 import type { ContextV1 } from '../../src/generated/composition/types.js';
 
@@ -9,10 +12,20 @@ const context = load(readFileSync('tests/fixtures/context/api.expected.yaml', 'u
 
 it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
   const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
-  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', context, name, name, reserved);
+  const data = lang === 'python' ? {
+    ...context, hooks: pythonHooks(context, reserved),
+    direct: pythonPlan({
+      ...context, ...planInputValidation(context, lang, () => ''), inputs: inputDeclarations(context),
+    }, reserved),
+  } : context;
+  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', data, name, name, reserved,
+    undefined, lang === 'rust' && name === 'routes' ? readFileSync('templates/rust/inputs.hbs', 'utf8') : '');
   const routes = render('routes');
   expect(routes).toContain('activate');
-  expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
+  if (lang === 'rust') {
+    expect(routes).toMatch(/handlers\.my_tab\([\s\S]*handlers\.posts\(/);
+    expect(routes).not.toMatch(/operation_|QueryValues|param_\d+|\.cloned\(\)/);
+  } else expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
   expect(render('overlay')).toContain('session');
 });
 

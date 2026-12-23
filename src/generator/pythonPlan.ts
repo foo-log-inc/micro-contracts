@@ -1,14 +1,11 @@
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import { bodyMedia } from '../generated/input/ts/input.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
-import { inputDeclarations, pythonConstant } from './inputDeclarations.js';
+import { type inputDeclarations, pythonConstant } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
+import type { planInputValidation } from './preset.js';
 
-type Check = { name: string };
-type Plan = ContextV1 & {
-  fieldChecks: Check[];
-  requests: { op: string; required: boolean; bodies: (Check & { media: string })[] }[];
-};
+type Plan = ContextV1 & ReturnType<typeof planInputValidation> & { inputs: ReturnType<typeof inputDeclarations> };
 
 const invalid = 'return Response(status_code=400)';
 const sources = { query: 'query_params.getlist', header: 'headers.get', cookie: 'cookies.get' };
@@ -19,22 +16,39 @@ function annotation(p: ParameterV1) {
   return base + (p.nullable || (!p.required && !p.hasDefault) ? ' | None' : '');
 }
 
-export function pythonPlan(context: Plan, reserved: readonly string[]) {
-  const declarations = inputDeclarations(context);
-  const { remainingParameters } = presetHelpers(reserved);
-  const symbol = (name: string) => /^[a-zA-Z_]\w*$/.test(name) && !reserved.includes(name)
+function symbolFor(reserved: readonly string[]) {
+  return (name: string) => /^[a-zA-Z_]\w*$/.test(name) && !reserved.includes(name)
     ? name : identifier(name, 'snake', reserved);
-  const hooks = new Map(context.overlays.map(o => [o.key, {
-    name: symbol(o.name), fields: o.parameters.map(p => ({ name: symbol(p.name), type: annotation(p), p })),
-  }]));
+}
+
+export function pythonHooks(context: ContextV1, reserved: readonly string[]) {
+  const symbol = symbolFor(reserved);
+  return context.overlays.map(o => {
+    const names = new Set(['self', 'request']);
+    const fields = o.parameters.map(p => {
+      let name = symbol(p.name);
+      while (names.has(name)) name = p.in + '_' + name;
+      names.add(name);
+      return { name, type: annotation(p), p };
+    });
+    return { key: o.key, name: symbol(o.name), fields };
+  });
+}
+
+export function pythonPlan(context: Plan, reserved: readonly string[]) {
+  const symbol = symbolFor(reserved);
+  const { remainingParameters } = presetHelpers(reserved);
+  const hooks = new Map(pythonHooks(context, reserved).map(h => [h.key, h]));
   const requests = new Map(context.requests.map(r => [r.op, r]));
+  let hasJson = false;
   const endpoints = planRoutes(context.routes).map(({ route }) => {
     const steps: string[] = [];
     const names = new Set(['request', 'handlers', 'services', 'body', 'media', 'raw', 'refusal', 'result',
-      'self', 'input', 'validators', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError']);
+      'self', 'input', 'json', '_JsonNumber', '_finite', '_number', 'float', 'int', 'type', 'bool', 'str',
+      'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError']);
     function read(p: ParameterV1) {
       const id = paramIndex(p, context);
-      const d = declarations[id];
+      const d = context.inputs[id];
       let name = symbol(p.name);
       while (names.has(name)) name = p.in + '_' + name;
       names.add(name);
@@ -51,7 +65,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       }
       if (d.emptyAsNull) value = 'None if ' + (query && d.array ? 'len(raw) == 1 and ' : '') + raw + ' == "" else ' + value;
       let pad = '';
-      if (p.in === 'path' && !d.emptyAsNull) {
+      if (p.in === 'path' && !d.emptyAsNull && !d.array) {
         steps.push(name + ' = ' + convert(source));
       } else {
         steps.push('raw = ' + source);
@@ -64,7 +78,8 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
         }
         steps.push(pad + name + ' = ' + value);
       }
-      steps.push(pad + 'if not validators.' + context.fieldChecks[id].name + '(' + name + '):', pad + '    ' + invalid);
+      const check = context.fieldChecks[id].emit(name, invalid);
+      for (const line of check.trimEnd().split('\n')) if (line) steps.push((p.hasDefault ? '' : pad) + line);
       return { name, type: annotation(p), p };
     }
 
@@ -87,9 +102,18 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
         const decoder = bodyMedia(true, b.media).decoder;
         steps.push((i ? '    elif ' : '    if ') + 'media == ' + JSON.stringify(b.media) + ':');
         if (decoder === 'bytes') steps.push('        body = raw');
-        else steps.push('        try:', '            body = ' + (decoder === 'json' ? 'await request.json()' : 'raw.decode()'),
-          '        except ValueError:', '            ' + invalid);
-        steps.push('        if not validators.' + b.name + '(body):', '            ' + invalid);
+        else {
+          const json = decoder === 'json';
+          if (json) {
+            hasJson = true;
+            steps.push('        _number = _JsonNumber()');
+          }
+          steps.push('        try:', '            body = ' + (json
+            ? 'json.loads(raw, parse_float=_number, parse_constant=_number)' : 'raw.decode()'),
+            '        except ValueError:', '            ' + invalid);
+          if (json) steps.push('        if _number.nonfinite and not _finite(body):', '            ' + invalid);
+        }
+        for (const line of b.emit('body', invalid).trimEnd().split('\n')) if (line) steps.push('        ' + line);
       }
       if (request.bodies.length) steps.push('    else:', '        ' + invalid);
       else steps.push('    ' + invalid);
@@ -102,5 +126,5 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     methods.set(endpoint.method, endpoint);
     services.set(endpoint.service, methods);
   }
-  return { endpoints, hooks: [...hooks.values()], services: Array.from(services, ([name, methods]) => ({ name, methods: [...methods.values()] })) };
+  return { endpoints, hasJson, services: Array.from(services, ([name, methods]) => ({ name, methods: [...methods.values()] })) };
 }

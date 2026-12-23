@@ -6,10 +6,8 @@ from starlette.responses import Response
 
 
 class Handlers(Protocol):
-{{#with (pythonPlan @root)}}
 {{#each hooks}}
     async def {{name}}(self, request: Request{{#each fields}}, {{name}}: {{type}}{{/each}}) -> Response | None: ...
 {{else}}
     pass
 {{/each}}
-{{/with}}

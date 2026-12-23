@@ -183,6 +183,7 @@ const s5 = (function s5(v0, p0, e, h) {
   const n$1 = e.length;
   if ((typeof v0 === "object" && v0 !== null && !Array.isArray(v0))) {
     if (Object.hasOwn(v0, "preset")) s3(v0["preset"], "/preset", e, null);
+    if (Object.hasOwn(v0, "server")) s6(v0["server"], "/server", e, null);
     if (Object.hasOwn(v0, "output")) s3(v0["output"], "/output", e, null);
     if (Object.hasOwn(v0, "template")) s3(v0["template"], "/template", e, null);
     if (Object.hasOwn(v0, "overwrite")) s3(v0["overwrite"], "/overwrite", e, null);
@@ -192,11 +193,16 @@ const s5 = (function s5(v0, p0, e, h) {
     for (const k$2 in v0) {
       if (K3.has(k$2)) continue;
       const n$3 = e.length;
-      const v15 = v0[k$2];
+      const v17 = v0[k$2];
       e.push({ p: "", k: "false", r: null, d: null });
       if (e.length !== n$3) under(e, n$3, "", k$2);
     }
   }
+  if (e.length !== n$1) under(e, n$1, p0);
+});
+const s6 = (function s6(v0, p0, e, h) {
+  const n$1 = e.length;
+  if (!(v0 === "static")) e.push({ p: "", k: "enum", r: "Instance does not match any of [\"static\"].", d: null });
   if (e.length !== n$1) under(e, n$1, p0);
 });
 function judge(value, original, removed) {
@@ -213,7 +219,7 @@ function validate(value) {
 const K0 = new Set(["contract","contractPublic","server","frontend","overlays","outputs"]);
 const K1 = new Set(["output","template","client","service","enabled"]);
 const K2 = new Set(["openapi","screen","contract","contractPublic","server","frontend","overlays","outputs","dependsOn"]);
-const K3 = new Set(["preset","output","template","overwrite","condition","enabled","config"]);
+const K3 = new Set(["preset","server","output","template","overwrite","condition","enabled","config"]);
 return { validate, checkValue };
 });
 export function validate(value) { return contractChecks().validate(value); }

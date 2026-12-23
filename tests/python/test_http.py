@@ -5,6 +5,7 @@ import json
 import sys
 from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import unquote
 
 from starlette.applications import Starlette
@@ -44,30 +45,40 @@ async def check_routes(routes):
     calls = []
     inputs = {}
 
-    async def session(request, params):
+    async def session(request, sid):
         calls.append("session")
-        if params["cookie"]["sid"] == "deny":
+        if sid == "deny":
             return Response(status_code=401)
 
-    async def tenant(request, params):
+    async def tenant(request, x_tenant):
         calls.append("tenant")
-        assert params["header"]["x-tenant"] == 2
+        assert x_tenant == 2
 
-    def service(name):
-        async def run(request, params, body):
-            calls.append(name)
-            inputs.update({k: v for group in params.values() for k, v in group.items()})
-            if name == "activate":
-                assert body == {"title": "ok"} and inputs == {"id": "1", "sid": "ok"}
-            if name == "posts":
-                return []
-        return run
+    async def activate(id, sid, body):
+        calls.append("activate")
+        assert body == {"title": "ok"} and (id, sid) == ("1", "ok")
 
-    services = {
-        "User": {n: service(n) for n in ("posts", "myTab", "orgSettings", "adminPage")},
-        "Item": {"activate": service("activate")},
-    }
-    app = Starlette(routes=routes(services, {"session": session, "tenant": tenant}))
+    async def posts(id, limit):
+        calls.append("posts")
+        inputs.update(id=id, limit=limit)
+        return []
+
+    async def my_tab(tab, sid):
+        calls.append("myTab")
+        assert (tab, sid) == ("posts", "ok")
+
+    async def org_settings(org):
+        calls.append("orgSettings")
+        assert org == "acme"
+
+    async def admin_page(page, sid):
+        calls.append("adminPage")
+
+    services = SimpleNamespace(
+        User=SimpleNamespace(posts=posts, myTab=my_tab, orgSettings=org_settings, adminPage=admin_page),
+        Item=SimpleNamespace(activate=activate),
+    )
+    app = Starlette(routes=routes(services, SimpleNamespace(session=session, tenant=tenant)))
     cases = json.loads((FIXTURES / "http.json").read_text())
     for case in cases:
         calls.clear()
@@ -109,40 +120,52 @@ async def check_preset(routes):
     example = next(case for case in cases if case["name"] == "追加キーの非有限数")
     for token in ("NaN", "Infinity", "-Infinity"):
         cases.append({**example, "name": token, "body": example["body"].replace("1e999", token)})
-    registrations = json.loads((fixture / "registration.json").read_text())
+    for token in ("1e999", "NaN", "Infinity", "-Infinity"):
+        for first, last, status in ((token, "1", 204), ("1", token, 400)):
+            cases.append({
+                **example, "name": f"重複キー {first} → {last}",
+                "body": '{"title":"ok","n":' + first + ',"n":' + last + '}',
+                "status": status, "calls": ["first", "second"] + (["postSecure"] if status == 204 else []),
+            })
     calls = []
     overlays = {}
-    inputs = {}
+    inputs = []
+    # 共通 fixture の期待値を、サービスが受け取る宣言順に並べる。
+    forwarded = "injected sid values forwarded"
+    fields = {
+        "q": "ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s X-Num",
+        "extra": "ids csv repeated numbers integers limit code one refs",
+        "getSecure": "id", "postSecure": "id body", "openOp": "id X-Limit",
+        "getExtra": "id " + forwarded, "sharedValues": forwarded,
+    }
 
-    def handler(name):
-        async def run(request, params):
-            calls.append(name)
-            overlays[name] = {k: v for k, v in params.items() if v}
-            if name == "first" and params["header"]["X-Key"] == "deny":
-                return Response(status_code=401)
-            if name == "second" and params["header"]["X-Ten"] == 9:
-                return Response(status_code=403)
-        return run
+    async def first(request, key):
+        calls.append("first")
+        if key == "deny":
+            return Response(status_code=401)
+
+    async def second(request, ten):
+        calls.append("second")
+        if ten == 9:
+            return Response(status_code=403)
+
+    async def injected(request, ten, value, sid, values, forwarded):
+        calls.append("injected")
+        overlays["injected"] = [ten, value, sid, values, forwarded]
 
     def service(name):
-        async def run(request, params, body):
+        async def run(*args):
             calls.append(name)
-            inputs.update({k: v for k, v in params.items() if v})
+            inputs.extend(args)
         return run
 
-    services = {"A": {name: service(name) for name in (
-        "q", "getSecure", "postSecure", "openOp", "extra", "getExtra", "sharedValues",
-    )}}
-    handlers = {name: handler(name) for name in ("first", "second", "injected")}
-    for case in registrations:
-        missing = case["missing"]
-        try:
-            routes(services, {k: v for k, v in handlers.items() if k != missing})
-        except KeyError as error:
-            assert error.args == (missing,), error
-        else:
-            raise AssertionError(case)
+    def expected(params, names):
+        values = {k: v for group in params.values() for k, v in group.items()}
+        assert values.keys() <= set(names.split()), values
+        return [values.get(name) for name in names.split()]
 
+    services = SimpleNamespace(A=SimpleNamespace(**{name: service(name) for name in fields}))
+    handlers = SimpleNamespace(first=first, second=second, injected=injected)
     app = Starlette(routes=routes(services, handlers))
     for case in cases:
         calls.clear()
@@ -150,15 +173,37 @@ async def check_preset(routes):
         overlays.clear()
         operation, status, _ = await send_request(app, case)
         if case.get("notCalled"):
-            assert not services["A"].keys() & set(calls), (case, calls)
+            assert not fields.keys() & set(calls), (case, calls)
             continue
         actual = (operation, status, calls)
         assert actual == (case["operationId"], case["status"], case["calls"]), (case, actual)
         if "params" in case:
-            assert inputs == case["params"], (case, inputs)
+            values = expected(case["params"], fields[operation])
+            if operation == "postSecure" and case.get("body"):
+                values[-1] = json.loads(case["body"])
+            assert inputs == values, (case, inputs, values)
         if "overlayParams" in case:
-            assert overlays == case["overlayParams"], (case, overlays)
-    print(f"追加 HTTP {len(cases)} 件・登録不備 {len(registrations)} 件合格")
+            assert overlays == {"injected": expected(case["overlayParams"]["injected"], "X-Ten " + forwarded)}, (case, overlays)
+    # 入力が正常なら、フックとサービスが送出した ValueError は呼び出し元まで届く。
+    valid = next(c for c in cases if c.get("operationId") == "postSecure" and c.get("status") == 204)
+    error = ValueError("アプリケーションの例外")
+
+    async def fail(*args):
+        raise error
+
+    services.A.postSecure = fail
+    for target in ("postSecure", "second"):
+        if target == "second":
+            handlers.second = fail
+        calls.clear()
+        try:
+            await send_request(app, valid)
+        except ValueError as caught:
+            assert caught is error
+            assert calls == (["first", "second"] if target == "postSecure" else ["first"])
+        else:
+            raise AssertionError(target)
+    print(f"追加 HTTP {len(cases)} 件・例外伝播 2 件合格")
 
 
 if __name__ == "__main__":
