@@ -5,7 +5,7 @@ import { load } from 'js-yaml';
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
-import { goParameters, inputDeclarations, phpParameters, pythonParameters, rustParameters, tsParameters } from './inputDeclarations.js';
+import { goParameters, inputDeclarations, phpParameters, rustParameters, tsParameters } from './inputDeclarations.js';
 import { presetHelpers } from './presetHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
@@ -119,9 +119,6 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     let content = fs.readFileSync(file, 'utf8');
     if (lang === 'ts' && name === 'input.js') content += tsParameters(declarations);
     if (lang === 'rust' && name === 'mod.rs') content += rustParameters(declarations);
-    if (lang === 'python' && name === 'input.py') {
-      content += pythonParameters(declarations);
-    }
     if (lang === 'php' && name === 'Input.php') {
       const methods = phpParameters(declarations, helpers.phpValue);
       content = content.replace(/}\s*$/, () => methods + '}\n');
