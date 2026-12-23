@@ -49,7 +49,7 @@ The core architecture is organized along two axes:
 
 > Node.js 22.5.0 以上が必要です。この例では TypeScript 5.0 以上と ESM（`"type": "module"`）を使います。
 
-micro-contracts は開発時のコード生成に使います。生成したアプリの実行に micro-contracts や ssot-contracts は不要です。Go・Python・PHP・Rust の検査を生成する場合は TypeScript を開発依存に追加してください（`npm install --save-dev typescript`）。Go の生成には gofmt も必要です。
+micro-contracts は開発時のコード生成に使います。生成したアプリの実行に micro-contracts や ssot-contracts は不要です。5言語の preset で入力検査を生成する際に TypeScript のインストールは不要です。生成した TypeScript コードのコンパイルには TypeScript が必要です。Go の生成には gofmt が必要です。
 
 | 生成先 | 実行環境（試験版） | フレームワークと依存 |
 | --- | --- | --- |
@@ -337,8 +337,11 @@ modules:
 経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
 `backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。
 
-- Go・Python・PHP・Rust の preset で型を指定する枝を含む `allOf` を使えるのは、引数・本文・応答の最上位の schema にあり、要素が1つのスキーマオブジェクト（参照を含む）だけの場合です。外側に `$ref`、`type`、`enum`、`const`、`oneOf`、`anyOf` がある場合や、内外で同じキーワードを使う場合は展開しません。
-- プロパティや `components` 内にある型付きの `allOf`、複数要素のもの、上記の条件で展開できないものは、この4言語では未対応です。入力検査の生成時に `unmappable-schema` で停止します。TypeScript の preset では型付きの複数要素の `allOf` も検査できます。
+5言語の preset は、入力の検査に必要なコードと実行用ライブラリを生成します。検査用の契約から型や Behavior は生成しません。既定値の適用と入力の型変換は従来どおりです。0.21.0 の出力に上書きした場合、以前の `checks` 内の `gen.*` は残りますが、入力検査はこれらのファイルを参照しません。
+
+- 参照や複数のオブジェクトを含む `allOf` の各枝を個別に検査します。外側の `additionalProperties: false` は内側だけに定義した項目も拒否します。
+- OpenAPI 3.0 の `nullable: true` は、`$ref` や `allOf` などの外側に指定した場合も `null` を許可します。
+- 引数の型に文字列を含む場合は文字列を優先し、`integer` と `boolean` など文字列以外の型が複数ある場合は、`null` を除いて先頭の型に変換します。
 - query の配列は `style: form` のカンマ区切り（`explode: false`）と同名パラメーターの繰り返し（`explode: true`）に対応します。`spaceDelimited`、`pipeDelimited`、`deepObject` は未対応です。
 
 ### defaults

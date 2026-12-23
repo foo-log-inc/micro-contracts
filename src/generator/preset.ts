@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import { resolveOperation, lowestSuccess, type OpenAPISpec, type ResolvedOutputConfig } from '../types.js';
+import { mapSchema } from '../composition/schema.js';
 import { presetHelpers } from './presetHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
@@ -30,20 +31,19 @@ function validationPlan(context: ContextV1, helpers: ReturnType<typeof presetHel
   const ids = new Map<string, string>();
   function add(schema: object) {
     const defs: Record<string, unknown> = Object.create(null);
-    function serialize(value: object): string {
-      return JSON.stringify(value, (key, item) => {
-        if (key !== '$ref' || typeof item !== 'string' || !item.startsWith('#/components/schemas/')) return item;
-        const ref = item.slice('#/components/schemas/'.length);
-        const name = ref.split('/')[0].replaceAll('~1', '/').replaceAll('~0', '~');
-        if (!Object.hasOwn(defs, name)) {
-          defs[name] = null;
-          defs[name] = JSON.parse(serialize(context.schemas[name]));
-        }
-        return '#/$defs/' + ref;
-      });
+    function resolveRef(node: Record<string, unknown>) {
+      const item = node.$ref;
+      if (typeof item !== 'string' || !item.startsWith('#/components/schemas/')) return node;
+      const ref = item.slice('#/components/schemas/'.length);
+      const name = ref.split('/')[0].replaceAll('~1', '/').replaceAll('~0', '~');
+      if (!Object.hasOwn(defs, name)) {
+        defs[name] = null;
+        defs[name] = mapSchema(context.schemas[name], resolveRef);
+      }
+      return { ...node, $ref: '#/$defs/' + ref };
     }
-    const resolved = JSON.parse(serialize(schema));
-    if (Object.keys(defs).length) resolved.$defs = { ...resolved.$defs, ...defs };
+    const resolved = mapSchema(schema, resolveRef);
+    if (Object.keys(defs).length) resolved.$defs = { ...(resolved.$defs as object), ...defs };
     const key = JSON.stringify(resolved);
     const known = ids.get(key);
     if (known) return known;
@@ -95,8 +95,9 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const { compileBehaviors, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
   const packages = { go: 'checks', rust: 'crate::validators::checks', php: 'Checks', ts: undefined, python: undefined };
-  const result = await compileBehaviors(source, { out: 'checks', lang: lang === 'ts' ? 'javascript' : lang,
-    validators: true, package: packages[lang] });
+  const options = { out: 'checks', lang: lang === 'ts' ? 'javascript' : lang,
+    validatorsOnly: true, package: packages[lang] } as const;
+  const result = await compileBehaviors(source, options);
   function emit(name: string, text: string) {
     if (lang === 'go') text = text.replace(/"(input|checks)\//g, '"' + modulePath + '/$1/');
     write(path.join(dir, name), text);

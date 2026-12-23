@@ -1,5 +1,12 @@
 # 変更履歴
 
+## 0.21.1
+
+- 5言語の preset で入力検査専用のコードを生成します。Go、Python、PHP、Rust の `checks` 内の `gen.*` は新たに生成しません。
+- Go、Python、PHP、Rust の preset で、プロパティやコンポーネント内の型付き `allOf` に対応しました。
+- 5言語の preset で、参照や合成に付けた `nullable: true` と `anyOf`・`oneOf` の引数を、入力検査と同じ schema に基づいて変換します。
+- 単一要素の `allOf` も元の構造を保持し、外側と内側の制約を個別に検査します。
+
 ## 0.21.0
 
 - `outputs` の `preset` で TypeScript、Go、Python、PHP、Rust の経路、overlay、入力検査を生成できます。

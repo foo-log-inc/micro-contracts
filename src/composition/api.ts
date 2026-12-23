@@ -5,8 +5,9 @@ import { operationKey, type ExtensionInfo } from '../generator/overlayProcessor.
 import { ApiParameter } from '../generated/composition/micro.parameter@1.0.0.js';
 import { ApiOperation } from '../generated/composition/micro.operation@1.0.0.js';
 import { ModuleDependenciesInput } from '../generated/composition/micro.dependencies@1.0.0.js';
-import type { ContextV1, ContentV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
-import { commonContext, methods, schemaValue } from './common.js';
+import type { SchemaV1, ContextV1, ContentV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
+import { normalizeSchema } from './schema.js';
+import { commonContext, methods } from './common.js';
 
 export function validateDependsOn(declared: string[], configured: string[], moduleName: string) {
   const errors = ModuleDependenciesInput.errors({ declared, configured, moduleName });
@@ -15,52 +16,67 @@ export function validateDependsOn(declared: string[], configured: string[], modu
 
 type Schema = SchemaObject | ReferenceObject;
 
-// 変換に必要な型だけを取り出す。検査用 schema の参照と制約はそのまま残す。
-function inputTypes(roots: Schema[], spec: OpenAPISpec, items?: Schema[]): OpenAPIType[] {
-  let types: OpenAPIType[] | undefined;
-  const seen = new Set<Schema>();
-  function visit(node: Schema) {
-    if (seen.has(node)) return;
-    seen.add(node);
+// 同時に適用される制約は共通部分を取り、選択肢は宣言順を保つ。
+function inputTypes(root: Schema, schemas: Record<string, SchemaV1>) {
+  type Types = { types?: OpenAPIType[]; itemTypes?: OpenAPIType[] };
+  function intersect(a?: OpenAPIType[], b?: OpenAPIType[]) {
+    if (!a || !b) return a ?? b;
+    return a.flatMap(t => {
+      if (b.includes(t) || (t === 'integer' && b.includes('number'))) return [t];
+      return t === 'number' && b.includes('integer') ? ['integer' as const] : [];
+    });
+  }
+  const seen = new Map<Schema, Types>();
+  function visit(node: Schema): Types {
+    const known = seen.get(node);
+    if (known) return known;
+    const result: Types = {};
+    seen.set(node, result);
+    function combine(other: Types) {
+      result.types = intersect(result.types, other.types);
+      result.itemTypes = intersect(result.itemTypes, other.itemTypes);
+    }
     if (isReference(node)) {
       const ref = parseComponentRef(node.$ref);
-      if (ref?.section === 'schemas' && ref.name && Object.hasOwn(spec.components?.schemas ?? {}, ref.name)) {
-        visit(spec.components!.schemas![ref.name]);
+      if (ref?.section === 'schemas' && ref.name && Object.hasOwn(schemas, ref.name)) {
+        combine(visit(schemas[ref.name] as Schema));
       }
     }
     const schema = node as SchemaObject;
-    if (schema.type) {
-      const local = Array.isArray(schema.type) ? [...schema.type] : [schema.type];
-      if (schema.nullable && !local.includes('null')) local.push('null');
-      if (!types) types = local;
-      else types = types.flatMap(t => {
-        if (local.includes(t) || (t === 'integer' && local.includes('number'))) return [t];
-        return t === 'number' && local.includes('integer') ? ['integer' as const] : [];
-      });
+    if (schema.type) combine({ types: Array.isArray(schema.type) ? schema.type : [schema.type] });
+    if (schema.items) combine({ itemTypes: visit(schema.items).types });
+    schema.allOf?.forEach(branch => combine(visit(branch)));
+    for (const branches of [schema.anyOf, schema.oneOf]) {
+      if (!branches) continue;
+      const choices = branches.map(visit);
+      const union = (key: keyof Types) => {
+        const values = choices.flatMap(choice => choice[key] ?? []);
+        return values.length ? [...new Set(values)] : undefined;
+      };
+      combine({ types: union('types'), itemTypes: union('itemTypes') });
     }
-    if (schema.items) items?.push(schema.items);
-    schema.allOf?.forEach(visit);
+    return result;
   }
-  roots.forEach(visit);
-  return types ?? [];
+  const { types = [], itemTypes = [] } = visit(root);
+  return { types, itemTypes };
 }
 
 function content(media: Record<string, MediaTypeObject> = {}): ContentV1 {
   return Object.entries(media).map(([mediaType, entry]) => ({
     mediaType,
-    ...(entry.schema && { schema: schemaValue(entry.schema) }),
-    ...(entry['x-stream-event'] && { streamEvent: schemaValue(entry['x-stream-event']) }),
+    ...(entry.schema && { schema: normalizeSchema(entry.schema) }),
+    ...(entry['x-stream-event'] && { streamEvent: normalizeSchema(entry['x-stream-event']) }),
   }));
 }
 
 /** lint と overlay 適用後の文書を受け取る。適用対象は合成結果だけから引く。 */
 export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: ReadonlyMap<string, ExtensionInfo>): ContextV1 {
+  const common = commonContext(spec, moduleName);
+  const schemas = Object.fromEntries(Object.entries(common.schemas).map(([name, schema]) => [name, normalizeSchema(schema)]));
   function parameter(p: ParameterObject): ParameterV1 {
-    const schema = schemaValue(p.schema ?? {}) as Schema;
-    const items: Schema[] = [];
-    const types = inputTypes([schema], spec, items);
+    const schema = normalizeSchema(p.schema ?? {}) as Schema;
     return ApiParameter.project({ name: p.name, in: p.in, required: p.required, style: p.style,
-      explode: p.explode, types, itemTypes: items.length ? inputTypes(items, spec) : [],
+      explode: p.explode, ...inputTypes(schema, schemas),
       hasDefault: Object.hasOwn(p.schema ?? {}, 'default'), defaultValue: ((p.schema as SchemaObject | undefined)?.default ?? null) as ApiParameter['defaultValue'],
       schema }) as ParameterV1;
   }
@@ -84,7 +100,7 @@ export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: R
       overlays: byOperation.get(operationKey(path, method)) ?? [],
     }) as RouteV1;
   });
-  return { ...commonContext(spec, moduleName), routes, services, overlays };
+  return { ...common, schemas, routes, services, overlays };
 }
 
 /** 既存テンプレートと preset で対象操作・引数の解決・service の順序を共有する。 */

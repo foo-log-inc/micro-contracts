@@ -33,3 +33,26 @@ export function rewriteSubschemas(
   }
   return value;
 }
+
+/** 子 schema を処理した後のコピーに OpenAPI 3.0 の境界値と null 許可を反映する。 */
+export function normalizeOpenApiConstraints(result: Record<string, unknown>): Record<string, unknown> {
+  for (const [flag, bound] of [['exclusiveMinimum', 'minimum'], ['exclusiveMaximum', 'maximum']] as const) {
+    const value = result[flag];
+    if (typeof value !== 'boolean') continue;
+    delete result[flag];
+    if (value && result[bound] !== undefined) {
+      result[flag] = result[bound];
+      delete result[bound];
+    }
+  }
+  if (result.nullable !== true) {
+    delete result.nullable;
+    return result;
+  }
+  // Ajv の型変換より先に null を判定し、参照先や各枝の制約を非 null の値だけに適用する。
+  if (result.type === undefined || result.$ref || result.allOf || result.oneOf || result.anyOf) {
+    delete result.nullable;
+    return { anyOf: [{ type: 'null' }, result] };
+  }
+  return result;
+}
