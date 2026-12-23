@@ -73,13 +73,88 @@ relationNotes: []
 id: FR-104
 level: L1
 name: "例外は 500 とし詳細を応答に含めない"
-description: "前処理・Handler・後処理の例外には 500 を返し、応答に例外と検査の詳細を含めない。"
+description: "静的出力の server は、前処理・Handler・後処理の例外に 500 を返し、応答に例外と検査の詳細を含めない。"
 type: functional
 priority: must
 category: failure
 acceptanceCriteria:
   - id: FR-104-01
     description: "例外を起こした要求の応答に、例外の文が含まれない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-105
+level: L1
+name: "整数は 64 bit に入れば正確に受ける"
+description: "整数の引数と本文の値は、64 bit に入る場合は正確に受け、入らない場合は 400 を返す。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-105-01
+    description: "64 bit の上限と下限の値が、変化せずに Handler に渡る"
+    verificationMethod: test
+  - id: FR-105-02
+    description: "64 bit に入らない整数の要求には 400 を返し、Handler を呼ばない"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-106
+level: L1
+name: "成功の status は契約の成功の code にする"
+description: "戻り値の status は、契約に書いた成功の code（複数の場合は最小）にする。Go と Rust は service が status を指定する。"
+type: functional
+priority: must
+category: response
+acceptanceCriteria:
+  - id: FR-106-01
+    description: "TypeScript・Python・PHP で、201 だけを成功の code にした操作が 201 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-107
+level: L1
+name: "null の戻り値は status で本文の有無が決まる"
+description: "null を返した時、選んだ status が 204 なら本文なし、それ以外はその status で JSON の null を返す。Response を直接返した時はそのまま返す。"
+type: functional
+priority: must
+category: response
+acceptanceCriteria:
+  - id: FR-107-01
+    description: "204 の操作で null を返すと本文が無い"
+    verificationMethod: test
+  - id: FR-107-02
+    description: "200 の操作で null を返すと 200 で null が返る"
     verificationMethod: test
 implementsTargets: []
 satisfiesTargets: []

@@ -20,3 +20,26 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes: []
+---
+id: CR-002
+level: L1
+name: "言語ごとに違う応答は今の動きを保つ"
+description: "次の応答は言語ごとの今の動きで、0.22.0 では変えない。文字列の戻り値: TypeScript は text/plain、Python・PHP は JSON、Go・Rust は service の指定。NaN を含む戻り値: TypeScript は null に変換、Python・PHP は 500、Go・Rust は service の直列化による。入力の検査の失敗: TypeScript は JSON の本文を持つ 400、ほかは 400。"
+type: constraint
+priority: must
+category: compatibility
+acceptanceCriteria:
+  - id: CR-002-01
+    description: "各言語の preset の応答が、要件に書いた今の動きと一致する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
