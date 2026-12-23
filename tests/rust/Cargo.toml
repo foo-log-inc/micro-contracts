@@ -18,10 +18,15 @@ regex = "1"
 tokio = { version = "1", features = ["macros", "rt"] }
 tower = { version = "0.5", features = ["util"] }
 
+hyper = { version = "1", features = ["server", "http1"] }
+http-body-util = "0.1"
+hyper-util = { version = "0.1", features = ["tokio"] }
+
 [features]
 generated = []
 suffix = ["generated"]
 preset = []
+static-server = ["tokio/net"]
 
 [[test]]
 name = "generated"
@@ -32,3 +37,8 @@ required-features = ["generated"]
 name = "preset"
 path = "preset.rs"
 required-features = ["preset"]
+
+[[test]]
+name = "static_server"
+path = "static.rs"
+required-features = ["static-server"]

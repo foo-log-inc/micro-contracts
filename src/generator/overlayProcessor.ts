@@ -6,6 +6,8 @@
  */
 
 import path from 'path';
+import { isDeepStrictEqual } from 'node:util';
+import type { SchemaV1 } from '../generated/composition/types.js';
 import { MICRO_CONTRACTS_OPERATION_EXTENSIONS, isReference, resolveParameter } from '../types.js';
 import type { OpenAPISpec, ParameterObject, ReferenceObject, ResponseObject, SchemaObject } from '../types.js';
 import { rewriteSubschemas } from './subschemas.js';
@@ -33,12 +35,43 @@ interface OverlayAction {
   update?: Record<string, unknown>;
   /** Explicit name for this overlay action (used for type generation) */
   'x-micro-contracts-overlay-name'?: string;
+  'x-micro-contracts-overlay-after'?: boolean;
+  'x-micro-contracts-overlay-provides'?: SchemaV1;
+  'x-micro-contracts-overlay-uses'?: string[];
 }
 
 /** Every key an overlay action may carry. Anything else is a typo or an invented setting. */
-const ACTION_KEYS = ['target', 'description', 'update', 'x-micro-contracts-overlay-name'];
+const fields = ['after', 'provides', 'uses'] as const;
+const ACTION_KEYS = ['target', 'description', 'update', 'x-micro-contracts-overlay-name',
+  ...fields.map(field => 'x-micro-contracts-overlay-' + field)];
 
-export interface ExtensionInfo {
+interface HookOptions {
+  after?: boolean;
+  provides?: SchemaV1;
+  uses?: string[];
+}
+
+function mergeHookOptions(options: Map<string, HookOptions>, action: OverlayAction, parsed: ParsedTarget) {
+  const name = action['x-micro-contracts-overlay-name'] || parsed.extensionValue;
+  for (const field of fields) {
+    const value = action[`x-micro-contracts-overlay-${field}`];
+    if (value === undefined) continue;
+    if (!name) throw new Error(`Overlay ${field} requires a handler name`);
+    const key = parsed.extensionMarker ? `${parsed.extensionMarker}:${name}` : name;
+    const known: HookOptions = options.get(key) ?? {};
+    if ((field === 'after' && typeof value !== 'boolean') ||
+        (field === 'provides' && (!value || typeof value !== 'object' || Array.isArray(value))) ||
+        (field === 'uses' && (!Array.isArray(value) || value.some(v => typeof v !== 'string')))) {
+      throw new Error(`Invalid overlay ${field} for ${key}`);
+    }
+    if (known[field] !== undefined && !isDeepStrictEqual(known[field], value)) {
+      throw new Error(`Conflicting overlay ${field} for ${key}`);
+    }
+    options.set(key, { ...known, [field]: value });
+  }
+}
+
+export interface ExtensionInfo extends HookOptions {
   /** Extension name (e.g., 'requireAuth', 'tenantIsolation') */
   name: string;
   /** Extension marker the target selects on (e.g., 'x-middleware'); absent for `$.paths[*][*]` */
@@ -117,6 +150,7 @@ export function processOverlays(
 export function applyOverlays(
   spec: OpenAPISpec, overlayConfig: OverlayConfig, basePath: string, source: ReturnType<typeof documentSource>
 ): OverlayResult {
+  const options = new Map<string, HookOptions>();
   const actions: Array<{
     file: string; index: number; overlay: string; action: OverlayAction; parsed: ParsedTarget;
   }> = [];
@@ -132,6 +166,7 @@ export function applyOverlays(
           `Supported form: $.paths[*][*][?(@.x-<marker> contains '<value>')]`
         );
       }
+      mergeHookOptions(options, action, parsed);
       // update のない action も handler の適用を記録する。
       action.update ??= {};
       actions.push({ file, index, overlay, action, parsed });
@@ -164,6 +199,10 @@ export function applyOverlays(
     }
     result.log.push({ overlay, target: action.target, path: match.path, method: match.method, changes: [...changes] });
     extractExtensionInfo(result.extensionInfo, parsed, action, parameters, match.path, match.method);
+  }
+  for (const [key, meta] of options) {
+    const info = result.extensionInfo.get(key);
+    if (info) Object.assign(info, meta);
   }
   return result;
 }

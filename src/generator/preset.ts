@@ -6,6 +6,7 @@ import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
 import { presetHelpers } from './presetHelpers.js';
+import { planStaticServer, type StaticPlan } from './staticServer.js';
 import { renderTemplate } from './templateProcessor.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -65,20 +66,32 @@ function validationPlan(context: ContextV1, helpers: ReturnType<typeof presetHel
 }
 
 export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
-  write: (file: string, content: string) => void) {
+  write: (file: string, content: string) => void, plans = new Map<ContextV1, StaticPlan>()) {
   const lang = output.preset!;
   const dir = path.dirname(output.output);
   const reserved = load(fs.readFileSync(path.join(root, 'tables', lang, 'reserved.yaml'), 'utf8')) as string[];
   const helpers = presetHelpers(reserved);
+  const variant = output.server ?? '';
+  let staticPlan: StaticPlan | undefined;
+  if (variant) {
+    const bodyLimit = (output.config.bodyLimit ?? 1048576) as number;
+    const cached = plans.get(context);
+    staticPlan = cached ? (cached.bodyLimit === bodyLimit ? cached : { ...cached, bodyLimit })
+      : planStaticServer(context, bodyLimit);
+    if (!cached) plans.set(context, staticPlan);
+  } else if (context.overlays.some(o => o.after !== undefined || o.provides || o.uses)) {
+    throw new Error(`${output.id}: overlay after, provides and uses require server: static`);
+  }
+  const data = staticPlan ? { ...context, staticPlan } : context;
   const template = output.template ? path.resolve(inputDir, output.template)
-    : path.join(root, 'templates', lang, output.part + '.hbs');
+    : path.join(root, 'templates', lang, output.part === 'validators' ? '' : variant, output.part + '.hbs');
   const modulePath = String(output.config.modulePath ?? context.moduleName);
   if (output.part !== 'validators') {
-    write(output.output, renderTemplate(template, { ...context, modulePath }, output.id, output.output, reserved));
+    write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved));
     if (output.part === 'routes') {
       const names = [leaf[lang]];
-      if (lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
-      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, name), 'utf8'));
+      if (!variant && lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
+      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, variant, name), 'utf8'));
     }
     return;
   }
@@ -108,5 +121,5 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     const name = path.relative(base, file);
     emit(lang === 'go' || lang === 'rust' ? path.join('input', name) : name, fs.readFileSync(file, 'utf8'));
   }
-  write(output.output, renderTemplate(template, { ...context, ...plan, modulePath }, output.id, output.output, reserved));
+  write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved));
 }

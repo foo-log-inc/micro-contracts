@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
 import { projectApi, validateDependsOn } from '../composition/api.js';
+import type { StaticPlan } from './staticServer.js';
 import { renderPreset } from './preset.js';
 import type {
   OpenAPISpec,
@@ -560,7 +561,8 @@ async function generateFromOutputs(
   const hasPublic = hasPublicEndpoints(spec);
   const formsSpec = splitDirections(spec);
   let selected = 0;
-  const projections = new Map<boolean, ReturnType<typeof projectApi>>();
+  const plans = new Map<ReturnType<typeof projectApi>, StaticPlan>();
+  const projections = new Map<string, ReturnType<typeof projectApi>>();
 
   for (const output of config.outputs) {
     // Skip disabled outputs
@@ -603,9 +605,10 @@ async function generateFromOutputs(
     const renderedSpec = output.condition === 'hasPublicEndpoints' ? splitDirections(filterPublicSpec(spec)) : formsSpec;
     if (output.preset) {
       const published = output.condition === "hasPublicEndpoints";
-      const context = projections.get(published) ?? projectApi(renderedSpec, config.name, overlayResult?.extensionInfo);
-      projections.set(published, context);
-      await renderPreset(output, context, options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text));
+      const key = published + ':' + (output.server ?? '');
+      const context = projections.get(key) ?? projectApi(renderedSpec, config.name, overlayResult?.extensionInfo, output.server === 'static');
+      projections.set(key, context);
+      await renderPreset(output, context, options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text), plans);
       continue;
     }
     const templateContext = buildTemplateContext(renderedSpec, config.name, {

@@ -664,12 +664,26 @@ function resolveOutputs(
 
     const output = expand(moduleOverride?.output ?? defaultConfig?.output ?? '');
     const preset = moduleOverride?.preset ?? defaultConfig?.preset;
+    const server = moduleOverride?.server ?? defaultConfig?.server;
+    const config = { ...defaultConfig?.config, ...moduleOverride?.config };
+    function checkServer(key: string, variant: unknown, settings: Record<string, unknown>) {
+      if (variant !== undefined && (variant !== 'static' || !preset || !['go', 'ts', 'rust'].includes(preset))) {
+        throw new Error(`outputs.${key}.server requires static and a go, ts or rust preset`);
+      }
+      if (Object.hasOwn(settings, 'bodyLimit') && (!variant || !Number.isInteger(settings.bodyLimit) || Number(settings.bodyLimit) < 1)) {
+        throw new Error(`outputs.${key}.config.bodyLimit requires server: static and a positive integer`);
+      }
+    }
+    checkServer(id, server, config);
     if (preset) {
       if (!Object.hasOwn(extensions, preset) || !output) throw new Error("Invalid preset or output for " + id);
       for (const part of ["routes", "overlay", "validators"] as const) {
         const key = id + "." + part;
         const base = { ...defaultConfig, ...moduleOverride };
         const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
+        const variant = child.server ?? server;
+        const settings = { ...(variant ? { bodyLimit: 1048576, ...config } : base.config), ...child.config };
+        if (child.server !== undefined || child.config) checkServer(key, variant, settings);
         const name = preset === "php" && part === "validators" ? "Validators" : part;
         resolvedOutputs.push({
           id: key, preset, part, template: child.template ?? "",
@@ -677,7 +691,8 @@ function resolveOutputs(
           overwrite: child.overwrite ?? base.overwrite ?? true,
           condition: child.condition ?? base.condition ?? "always",
           enabled: child.enabled ?? base.enabled ?? true,
-          config: { ...base.config, ...child.config },
+          ...(variant && { server: variant }),
+          config: settings,
         });
       }
       continue;
@@ -1423,7 +1438,8 @@ function selectSuccessResponse(
 export function resolveOperation(
   spec: OpenAPISpec,
   apiPath: string,
-  method: HttpMethod
+  method: HttpMethod,
+  byLocation = false
 ): ResolvedOperation {
   const pathItem = spec.paths[apiPath];
   const operation = pathItem?.[method];
@@ -1453,16 +1469,19 @@ export function resolveOperation(
   }
 
   // The service's input holds the path, query and cookie parameters by name (headers are left out)
-  const inputs = new Map<string, ParameterObject['in']>();
-  for (const { name, in: at } of parameters.filter(p => p.in !== 'header')) {
-    const other = inputs.get(name);
-    if (other !== undefined) {
-      throw new Error(
-        `Parameter '${name}' is declared both in ${other} and in ${at} at ${location}, and the service's input ` +
-        `holds one value under the name. Rename one of them.`
-      );
+  if (!byLocation) {
+    const inputs = new Map<string, ParameterObject['in']>();
+    for (const { name, in: at } of parameters) {
+      if (at === 'header') continue;
+      const other = inputs.get(name);
+      if (other !== undefined) {
+        throw new Error(
+          `Parameter '${name}' is declared both in ${other} and in ${at} at ${location}, and the service's input ` +
+          `holds one value under the name. Rename one of them.`
+        );
+      }
+      inputs.set(name, at);
     }
-    inputs.set(name, at);
   }
 
   const requestBody = operation.requestBody
