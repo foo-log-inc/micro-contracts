@@ -1,0 +1,118 @@
+{
+  "moduleName": "core",
+  "spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "T",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/stats": {
+        "get": {
+          "operationId": "getStats",
+          "x-micro-contracts-service": "Stats",
+          "x-micro-contracts-method": "getStats",
+          "responses": {
+            "200": {
+              "description": "ok",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "count"
+                    ],
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {}
+    }
+  },
+  "title": "T",
+  "version": "1.0.0",
+  "baseUrl": "",
+  "extensionInfo": [],
+  "appliedOverlays": [],
+  "servicesPath": "fastify.services.core",
+  "contractPackage": "@project/contract/core",
+  "routes": [
+    {
+      "path": "/stats",
+      "fastifyPath": "/stats",
+      "clientUrlPattern": "/stats",
+      "clientUrlPatternInput": "/stats",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "getStats",
+      "service": "Stats",
+      "serviceKey": "stats",
+      "serviceMethod": "getStats",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Stats_getStatsResponse"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Stats_getStatsResponse"
+        }
+      ],
+      "typeNameBase": "Stats_getStats",
+      "successStatus": 200,
+      "responseType": "Stats_getStatsResponse",
+      "inputType": "Stats_getStatsInput",
+      "clientInputType": "Stats_getStatsInput"
+    }
+  ],
+  "services": [
+    {
+      "name": "Stats",
+      "key": "stats",
+      "methods": [
+        "getStats"
+      ]
+    }
+  ],
+  "serviceTypes": [
+    "StatsServiceApi"
+  ],
+  "schemaTypes": [
+    "ProblemDetails",
+    "Stats_getStatsInput",
+    "Stats_getStatsResponse"
+  ],
+  "schemaNames": [],
+  "uniqueOverlays": [],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": false,
+  "fastifyReadsCookies": false,
+  "fastifyValidatesInRoute": false,
+  "readsCookies": false,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": false,
+  "validatesInRoute": false,
+  "screens": [],
+  "outputConfig": {}
+}

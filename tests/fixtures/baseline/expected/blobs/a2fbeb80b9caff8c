@@ -1,0 +1,21 @@
+// Auto-generated service stubs - Edit to implement business logic
+import type { FileServiceApi } from '../contract/m/services/index.js';
+import type * as types from '../contract/m/schemas/types.js';
+
+/**
+ * File Service Implementation
+ *
+ * Implement the methods below with your business logic.
+ * Methods receive HTTP-agnostic input objects.
+ */
+export class FileService implements FileServiceApi {
+  /**
+   * GET /files: List files matching src/**\/*.ts
+   */
+  async listFiles(input: types.File_listFilesInput): Promise<types.FileFilter> {
+    // TODO: Implement listFiles
+    throw new Error('Not implemented: File.listFiles');
+  }
+
+}
+

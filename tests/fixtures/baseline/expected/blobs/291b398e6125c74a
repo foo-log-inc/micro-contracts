@@ -1,0 +1,171 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: api.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: 静的サーバー
+  version: '1'
+paths:
+  /users/me:
+    get:
+      operationId: me
+      x-micro-contracts-service: Example
+      x-micro-contracts-method: me
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+  /users/{id}:
+    post:
+      operationId: user
+      x-micro-contracts-service: Example
+      x-micro-contracts-method: user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+  /items/{id}:
+    post:
+      operationId: item
+      x-micro-contracts-service: Example
+      x-micro-contracts-method: item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+  /items/{id}:activate:
+    post:
+      operationId: activate
+      x-micro-contracts-service: Example
+      x-micro-contracts-method: activate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+  /abc:
+    get:
+      operationId: abc
+      x-micro-contracts-service: Example
+      x-micro-contracts-method: abc
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+  /input:
+    get:
+      operationId: inputValues
+      x-micro-contracts-service: Example
+      x-micro-contracts-method: inputValues
+      parameters:
+        - name: tag
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+        - name: label
+          in: cookie
+          schema:
+            type: string
+        - name: __proto__
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+  /submit:
+    post:
+      operationId: submit
+      x-micro-contracts-service: Example
+      x-micro-contracts-method: submit
+      x-middleware:
+        - session
+        - tenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - 'n'
+              properties:
+                'n':
+                  type: integer
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+      parameters:
+        - name: sid
+          in: cookie
+          required: true
+          schema:
+            type: string
+  /output/{id}:
+    get:
+      operationId: outputValue
+      x-micro-contracts-service: Example
+      x-micro-contracts-method: outputValue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object

@@ -1,0 +1,62 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: Test
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    PayloadRef:
+      type: object
+      required:
+        - bucket
+        - key
+      additionalProperties: false
+      properties:
+        bucket:
+          type: string
+        key:
+          type: string
+    EventRecord:
+      type: object
+      required:
+        - v
+        - kind
+        - org
+        - deliveryId
+        - event
+        - receivedAt
+      additionalProperties: false
+      oneOf:
+        - required:
+            - payload
+        - required:
+            - payloadRef
+      properties:
+        v:
+          type: integer
+          enum:
+            - 1
+        kind:
+          type: string
+          enum:
+            - event
+        org:
+          type: string
+        deliveryId:
+          type: string
+        event:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+        payload:
+          type: object
+          additionalProperties: true
+        payloadRef:
+          $ref: '#/components/schemas/PayloadRef'

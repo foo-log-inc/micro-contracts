@@ -1,0 +1,32 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const PublicThing = {
+    "$id": "PublicThing",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const InternalDetail = {
+    "$id": "InternalDetail",
+    "type": "object",
+    "properties": {
+      "stack": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  PublicThing,
+  InternalDetail,
+] as const;

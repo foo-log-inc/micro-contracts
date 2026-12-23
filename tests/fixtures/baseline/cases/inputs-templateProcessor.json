@@ -1,0 +1,30 @@
+{
+ "buildTemplateContext-44f87fb3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"summary\": \"Get users list\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-micro-contracts-published\": true,\n    \"parameters\": [\n     {\n      \"name\": \"limit\",\n      \"in\": \"query\",\n      \"schema\": {\n       \"type\": \"integer\"\n      }\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/UserList\"\n        }\n       }\n      }\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"summary\": \"Create user\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/json\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/CreateUser\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/User\"\n        }\n       }\n      }\n     }\n    }\n   }\n  },\n  \"/api/users/{id}\": {\n   \"get\": {\n    \"operationId\": \"getUserById\",\n    \"summary\": \"Get user by ID\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUserById\",\n    \"parameters\": [\n     {\n      \"name\": \"id\",\n      \"in\": \"path\",\n      \"required\": true,\n      \"schema\": {\n       \"type\": \"string\"\n      }\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/User\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"User\": {\n    \"type\": \"object\"\n   },\n   \"UserList\": {\n    \"type\": \"object\"\n   },\n   \"CreateUser\": {\n    \"type\": \"object\"\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"users\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {\n      \"servicesPath\": \"fastify.services.users\",\n      \"contractPackage\": \"@myapp/contract/users\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "buildTemplateContext-91623627": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"summary\": \"Get users list\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-micro-contracts-published\": true,\n    \"parameters\": [\n     {\n      \"name\": \"limit\",\n      \"in\": \"query\",\n      \"schema\": {\n       \"type\": \"integer\"\n      }\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/UserList\"\n        }\n       }\n      }\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"summary\": \"Create user\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/json\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/CreateUser\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/User\"\n        }\n       }\n      }\n     }\n    }\n   }\n  },\n  \"/api/users/{id}\": {\n   \"get\": {\n    \"operationId\": \"getUserById\",\n    \"summary\": \"Get user by ID\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUserById\",\n    \"parameters\": [\n     {\n      \"name\": \"id\",\n      \"in\": \"path\",\n      \"required\": true,\n      \"schema\": {\n       \"type\": \"string\"\n      }\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/User\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"User\": {\n    \"type\": \"object\"\n   },\n   \"UserList\": {\n    \"type\": \"object\"\n   },\n   \"CreateUser\": {\n    \"type\": \"object\"\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ }
+}

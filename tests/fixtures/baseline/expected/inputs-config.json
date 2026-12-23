@@ -1,0 +1,993 @@
+{
+ "lintSpec-13e45a1f": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-28064166": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_NON_EXPORTABLE] Operation is x-micro-contracts-published and x-micro-contracts-non-exportable",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-2eb873fa": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"PrivateThing\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-2feb65bc": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [INVALID_X_SERVICE] x-micro-contracts-service 'Item-Service' is not a valid TypeScript identifier (used verbatim in generated type and interface names)",
+    "  ❌ [INVALID_X_METHOD] x-micro-contracts-method 'get items' is not a valid TypeScript identifier (used verbatim in generated method and type names)",
+    "",
+    "❌ Lint failed with 2 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-3063fda5": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_PARAMETER] Public endpoint references parameter schema \"Secret\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-58b9f73a": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"PrivateThing\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-747df52d": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_NON_EXPORTABLE] Public endpoint references response schema \"Thing\" marked x-micro-contracts-non-exportable",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-7951562f": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"Secret\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-922e0b2e": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_REQUEST] Public endpoint references request schema \"Secret\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-a77d879d": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"PrivateThing\" with x-private properties",
+    "",
+    "Warnings:",
+    "  ⚠️  [PUBLIC_ENDPOINT_COMPOSITION] Public endpoint uses schema \"Wrapper\" with allOf/oneOf/anyOf (may complicate compatibility)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-c199da86": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-d04e7a8c": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"PrivateThing\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-df6faf8e": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-e15ee52f": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"PrivateThing\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-f3cf7e70": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"PrivateThing\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "resolveModuleConfig-0d2da372": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: bff",
+    "",
+    "============================================================",
+    "Module: bff",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/a.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/bff/schemas/validators.ts",
+    "    Written: packages/contract/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/bff/errors/index.ts",
+    "    Written: packages/contract/bff/http/index.ts",
+    "    Written: packages/contract/bff/index.ts",
+    "    Written: packages/contract/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/bff/schemas/validators.ts",
+    "    Written: packages/contract-published/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/bff/errors/index.ts",
+    "    Written: packages/contract-published/bff/http/index.ts",
+    "    Written: packages/contract-published/bff/index.ts",
+    "    Written: packages/contract-published/bff/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/bff/": null,
+    "packages/contract-published/bff/docs/": null,
+    "packages/contract-published/bff/docs/openapi.generated.yaml": "4598d5aeaa52e540",
+    "packages/contract-published/bff/errors/": null,
+    "packages/contract-published/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/bff/http/": null,
+    "packages/contract-published/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/bff/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/bff/schemas/": null,
+    "packages/contract-published/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/bff/services/": null,
+    "packages/contract-published/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/bff/": null,
+    "packages/contract/bff/docs/": null,
+    "packages/contract/bff/docs/openapi.generated.yaml": "b924ab45a7b548a2",
+    "packages/contract/bff/errors/": null,
+    "packages/contract/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract/bff/http/": null,
+    "packages/contract/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/bff/index.ts": "50f49555781e77ee",
+    "packages/contract/bff/schemas/": null,
+    "packages/contract/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/bff/services/": null,
+    "packages/contract/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/bff/services/index.ts": "a72d1dc9b7d0324f"
+   }
+  }
+ ],
+ "resolveModuleConfig-6fbf957e": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: bff",
+    "",
+    "============================================================",
+    "Module: bff",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/a.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/bff/schemas/validators.ts",
+    "    Written: packages/contract/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/bff/errors/index.ts",
+    "    Written: packages/contract/bff/http/index.ts",
+    "    Written: packages/contract/bff/index.ts",
+    "    Written: packages/contract/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/bff/schemas/validators.ts",
+    "    Written: packages/contract-published/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/bff/errors/index.ts",
+    "    Written: packages/contract-published/bff/http/index.ts",
+    "    Written: packages/contract-published/bff/index.ts",
+    "    Written: packages/contract-published/bff/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/bff/": null,
+    "packages/contract-published/bff/docs/": null,
+    "packages/contract-published/bff/docs/openapi.generated.yaml": "4598d5aeaa52e540",
+    "packages/contract-published/bff/errors/": null,
+    "packages/contract-published/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/bff/http/": null,
+    "packages/contract-published/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/bff/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/bff/schemas/": null,
+    "packages/contract-published/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/bff/services/": null,
+    "packages/contract-published/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/bff/": null,
+    "packages/contract/bff/docs/": null,
+    "packages/contract/bff/docs/openapi.generated.yaml": "b924ab45a7b548a2",
+    "packages/contract/bff/errors/": null,
+    "packages/contract/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract/bff/http/": null,
+    "packages/contract/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/bff/index.ts": "50f49555781e77ee",
+    "packages/contract/bff/schemas/": null,
+    "packages/contract/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/bff/services/": null,
+    "packages/contract/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/bff/services/index.ts": "a72d1dc9b7d0324f"
+   }
+  }
+ ],
+ "resolveModuleConfig-95c25190": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: bff",
+    "",
+    "============================================================",
+    "Module: bff",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/a.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/bff/schemas/validators.ts",
+    "    Written: packages/contract/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/bff/errors/index.ts",
+    "    Written: packages/contract/bff/http/index.ts",
+    "    Written: packages/contract/bff/index.ts",
+    "    Written: packages/contract/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/bff/schemas/validators.ts",
+    "    Written: packages/contract-published/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/bff/errors/index.ts",
+    "    Written: packages/contract-published/bff/http/index.ts",
+    "    Written: packages/contract-published/bff/index.ts",
+    "    Written: packages/contract-published/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating server routes...",
+    "  Written: server/src/bff/routes.generated.ts",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/bff/": null,
+    "packages/contract-published/bff/docs/": null,
+    "packages/contract-published/bff/docs/openapi.generated.yaml": "4598d5aeaa52e540",
+    "packages/contract-published/bff/errors/": null,
+    "packages/contract-published/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/bff/http/": null,
+    "packages/contract-published/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/bff/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/bff/schemas/": null,
+    "packages/contract-published/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/bff/services/": null,
+    "packages/contract-published/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/bff/": null,
+    "packages/contract/bff/docs/": null,
+    "packages/contract/bff/docs/openapi.generated.yaml": "b924ab45a7b548a2",
+    "packages/contract/bff/errors/": null,
+    "packages/contract/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract/bff/http/": null,
+    "packages/contract/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/bff/index.ts": "50f49555781e77ee",
+    "packages/contract/bff/schemas/": null,
+    "packages/contract/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/bff/services/": null,
+    "packages/contract/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "server/": null,
+    "server/src/": null,
+    "server/src/bff/": null,
+    "server/src/bff/routes.generated.ts": "a3f25bab9670acac"
+   }
+  }
+ ],
+ "resolveModuleConfig-b3ccc415": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: bff",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: outputs.routes for module 'bff' is missing template. Set it under defaults.outputs.routes or modules.bff.outputs.routes, or disable it with enabled: false.",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "resolveModuleConfig-bf9b27a9": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: bff",
+    "",
+    "============================================================",
+    "Module: bff",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/a.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/bff/schemas/validators.ts",
+    "    Written: packages/contract/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/bff/errors/index.ts",
+    "    Written: packages/contract/bff/http/index.ts",
+    "    Written: packages/contract/bff/index.ts",
+    "    Written: packages/contract/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/bff/schemas/validators.ts",
+    "    Written: packages/contract-published/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/bff/errors/index.ts",
+    "    Written: packages/contract-published/bff/http/index.ts",
+    "    Written: packages/contract-published/bff/index.ts",
+    "    Written: packages/contract-published/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating server routes...",
+    "  Written: server/src/bff/routes.generated.ts",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/bff/": null,
+    "packages/contract-published/bff/docs/": null,
+    "packages/contract-published/bff/docs/openapi.generated.yaml": "4598d5aeaa52e540",
+    "packages/contract-published/bff/errors/": null,
+    "packages/contract-published/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/bff/http/": null,
+    "packages/contract-published/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/bff/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/bff/schemas/": null,
+    "packages/contract-published/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/bff/services/": null,
+    "packages/contract-published/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/bff/": null,
+    "packages/contract/bff/docs/": null,
+    "packages/contract/bff/docs/openapi.generated.yaml": "b924ab45a7b548a2",
+    "packages/contract/bff/errors/": null,
+    "packages/contract/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract/bff/http/": null,
+    "packages/contract/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/bff/index.ts": "50f49555781e77ee",
+    "packages/contract/bff/schemas/": null,
+    "packages/contract/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/bff/services/": null,
+    "packages/contract/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "server/": null,
+    "server/src/": null,
+    "server/src/bff/": null,
+    "server/src/bff/routes.generated.ts": "a3f25bab9670acac"
+   }
+  }
+ ],
+ "resolveModuleConfig-c1b3a010": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: bff",
+    "",
+    "============================================================",
+    "Module: bff",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/a.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/bff/schemas/validators.ts",
+    "    Written: packages/contract/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/bff/errors/index.ts",
+    "    Written: packages/contract/bff/http/index.ts",
+    "    Written: packages/contract/bff/index.ts",
+    "    Written: packages/contract/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/bff/schemas/validators.ts",
+    "    Written: packages/contract-published/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/bff/errors/index.ts",
+    "    Written: packages/contract-published/bff/http/index.ts",
+    "    Written: packages/contract-published/bff/index.ts",
+    "    Written: packages/contract-published/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating server routes...",
+    "  Written: server/src/bff/routes.generated.ts",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/bff/": null,
+    "packages/contract-published/bff/docs/": null,
+    "packages/contract-published/bff/docs/openapi.generated.yaml": "4598d5aeaa52e540",
+    "packages/contract-published/bff/errors/": null,
+    "packages/contract-published/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/bff/http/": null,
+    "packages/contract-published/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/bff/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/bff/schemas/": null,
+    "packages/contract-published/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/bff/services/": null,
+    "packages/contract-published/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/bff/": null,
+    "packages/contract/bff/docs/": null,
+    "packages/contract/bff/docs/openapi.generated.yaml": "b924ab45a7b548a2",
+    "packages/contract/bff/errors/": null,
+    "packages/contract/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract/bff/http/": null,
+    "packages/contract/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/bff/index.ts": "50f49555781e77ee",
+    "packages/contract/bff/schemas/": null,
+    "packages/contract/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/bff/services/": null,
+    "packages/contract/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "server/": null,
+    "server/src/": null,
+    "server/src/bff/": null,
+    "server/src/bff/routes.generated.ts": "a3f25bab9670acac"
+   }
+  }
+ ],
+ "validateConfigKeys-13d5bca0": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - modules.bff.server.routes (the file name is part of server.output (e.g. server/src/{module}/routes.generated.ts))",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-226a703b": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration keys:",
+    "  - defaults.contract.outputt",
+    "  - modules.bff.frontendd",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-242221e3": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - modules.bff.spectral (declare a lint command (e.g. npx @redocly/cli lint {files}) under checks in guardrails.yaml)",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-65411a2d": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - modules.bff.serverr",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-7237aa8d": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - defaults.templates (use defaults.server.template / defaults.frontend.template / defaults.contract.serviceTemplate)",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-9d952c47": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - defaults.docs (documentation generation was removed; run @redocly/cli against the generated spec)",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-b909a21f": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - modules.bff.server.tempalte",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-bf37e2af": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - spec (never had an effect; module spec paths come from modules.<name>.openapi)",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-c666f6f8": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: bff",
+    "",
+    "============================================================",
+    "Module: bff",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/openapi/bff.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Applying overlays...",
+    "[overlay] Applying o.yaml",
+    "[overlay] Applying x.yaml",
+    ""
+   ],
+   "stderr": [
+    "ERROR: bff.dependsOn includes 'core.User.getUsers' but it's not declared in OpenAPI x-micro-contracts-depend-on",
+    "Generation failed: Dependency validation failed",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-d263fd90": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - defaults.sharedModuleName (never had an effect)",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "validateConfigKeys-d3377d58": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: bff",
+    "",
+    "============================================================",
+    "Module: bff",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/a.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/bff/schemas/validators.ts",
+    "    Written: packages/contract/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/bff/errors/index.ts",
+    "    Written: packages/contract/bff/http/index.ts",
+    "    Written: packages/contract/bff/index.ts",
+    "    Written: packages/contract/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/bff/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/bff/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/bff/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/bff/schemas/validators.ts",
+    "    Written: packages/contract-published/bff/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/bff/errors/index.ts",
+    "    Written: packages/contract-published/bff/http/index.ts",
+    "    Written: packages/contract-published/bff/index.ts",
+    "    Written: packages/contract-published/bff/docs/openapi.generated.yaml",
+    "",
+    "Generating from outputs configuration...",
+    "  Generating routes...",
+    "    Written: a.ts",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "a.ts": "ee17fd8b6132d876",
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/bff/": null,
+    "packages/contract-published/bff/docs/": null,
+    "packages/contract-published/bff/docs/openapi.generated.yaml": "4598d5aeaa52e540",
+    "packages/contract-published/bff/errors/": null,
+    "packages/contract-published/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/bff/http/": null,
+    "packages/contract-published/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/bff/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/bff/schemas/": null,
+    "packages/contract-published/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/bff/services/": null,
+    "packages/contract-published/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/bff/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/bff/": null,
+    "packages/contract/bff/docs/": null,
+    "packages/contract/bff/docs/openapi.generated.yaml": "b924ab45a7b548a2",
+    "packages/contract/bff/errors/": null,
+    "packages/contract/bff/errors/index.ts": "580385488c70f807",
+    "packages/contract/bff/http/": null,
+    "packages/contract/bff/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/bff/index.ts": "50f49555781e77ee",
+    "packages/contract/bff/schemas/": null,
+    "packages/contract/bff/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/bff/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/bff/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/bff/services/": null,
+    "packages/contract/bff/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/bff/services/index.ts": "a72d1dc9b7d0324f"
+   }
+  }
+ ]
+}

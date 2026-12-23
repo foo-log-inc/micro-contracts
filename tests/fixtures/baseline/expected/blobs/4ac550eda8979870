@@ -1,0 +1,19 @@
+/**
+ * User Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  User,
+  User_getUserInput,
+} from '../schemas/types.js';
+
+export interface UserServiceApi {
+  /**
+   * GET /users/{id}
+   * @internal Not included in public contract
+   */
+  getUser(input: User_getUserInput): Promise<User>;
+
+}

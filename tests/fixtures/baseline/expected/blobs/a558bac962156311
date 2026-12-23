@@ -1,0 +1,132 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: Orders
+  version: 1.0.0
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrder'
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getOrder
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+    delete:
+      operationId: deleteOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: deleteOrder
+      responses:
+        '204':
+          description: deleted
+  /stats:
+    get:
+      operationId: getStats
+      x-micro-contracts-service: Stats
+      x-micro-contracts-method: getStats
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - count
+                properties:
+                  count:
+                    type: integer
+  /jobs:
+    post:
+      operationId: startJob
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: startJob
+      responses:
+        '202':
+          description: accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+  /things:
+    get:
+      operationId: listThings
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: listThings
+      responses:
+        '400':
+          description: bad
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        2XX:
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Things'
+components:
+  schemas:
+    CreateOrder:
+      type: object
+      required:
+        - qty
+      properties:
+        qty:
+          type: integer
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+    Things:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: string
+    Problem:
+      type: object
+      properties:
+        title:
+          type: string

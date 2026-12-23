@@ -1,0 +1,200 @@
+{
+  "moduleName": "core",
+  "spec": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "T",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/photos": {
+        "post": {
+          "operationId": "upload",
+          "x-micro-contracts-service": "Photo",
+          "x-micro-contracts-method": "upload",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "multipart/form-data": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoUpload"
+                },
+                "encoding": {
+                  "photo": {
+                    "contentType": "image/jpeg"
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "stored",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Stored"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "PhotoUpload": {
+          "type": "object",
+          "required": [
+            "jan",
+            "photo"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "jan": {
+              "type": "string",
+              "pattern": "^[0-9]{13}$"
+            },
+            "rating": {
+              "type": "integer"
+            },
+            "photo": {
+              "type": "string",
+              "contentEncoding": "binary",
+              "contentMediaType": "image/jpeg",
+              "maxLength": 2097152
+            },
+            "scans": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Tag"
+              }
+            }
+          }
+        },
+        "Tag": {
+          "type": "string",
+          "enum": [
+            "front",
+            "back"
+          ]
+        },
+        "Stored": {
+          "type": "object",
+          "required": [
+            "storedAt"
+          ],
+          "properties": {
+            "storedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "T",
+  "version": "1.0.0",
+  "baseUrl": "",
+  "extensionInfo": [],
+  "appliedOverlays": [],
+  "servicesPath": "fastify.services.core",
+  "contractPackage": "@project/contract/core",
+  "routes": [
+    {
+      "path": "/photos",
+      "fastifyPath": "/photos",
+      "clientUrlPattern": "/photos",
+      "clientUrlPatternInput": "/photos",
+      "method": "post",
+      "httpMethod": "POST",
+      "operationId": "upload",
+      "service": "Photo",
+      "serviceKey": "photo",
+      "serviceMethod": "upload",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "form": {
+        "schemaName": "PhotoUpload",
+        "type": "Photo_uploadForm",
+        "required": true,
+        "files": [
+          {
+            "name": "photo",
+            "many": false
+          },
+          {
+            "name": "scans",
+            "many": true
+          }
+        ]
+      },
+      "responses": [
+        {
+          "statusCode": "201",
+          "schemaName": "Stored"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "201",
+          "schemaName": "Stored"
+        }
+      ],
+      "typeNameBase": "Photo_upload",
+      "successStatus": 201,
+      "responseType": "Stored",
+      "inputType": "Photo_uploadInput",
+      "clientInputType": "Photo_uploadInput"
+    }
+  ],
+  "services": [
+    {
+      "name": "Photo",
+      "key": "photo",
+      "methods": [
+        "upload"
+      ]
+    }
+  ],
+  "serviceTypes": [
+    "PhotoServiceApi"
+  ],
+  "schemaTypes": [
+    "Photo_uploadInput",
+    "ProblemDetails",
+    "Stored"
+  ],
+  "schemaNames": [
+    "PhotoUpload",
+    "Tag",
+    "Stored"
+  ],
+  "uniqueOverlays": [],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": false,
+  "fastifyReadsCookies": false,
+  "fastifyValidatesInRoute": true,
+  "readsCookies": false,
+  "streams": false,
+  "forms": true,
+  "hasQueryParams": false,
+  "validatesInRoute": true,
+  "screens": [],
+  "outputConfig": {}
+}

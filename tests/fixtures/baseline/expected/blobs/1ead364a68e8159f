@@ -1,0 +1,17 @@
+/**
+ * Item Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Item_changeInput,
+} from '../schemas/types.js';
+
+export interface ItemServiceApi {
+  /**
+   * PATCH /test
+   */
+  change(input: Item_changeInput): Promise<void>;
+
+}

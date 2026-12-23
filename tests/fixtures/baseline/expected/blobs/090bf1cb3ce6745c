@@ -1,0 +1,11 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.json
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: Test API
+  version: 1.0.0
+paths: {}

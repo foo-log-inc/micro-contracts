@@ -1,0 +1,51 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Files v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const FileFilter = {
+    "$id": "FileFilter",
+    "type": "object",
+    "description": "Glob filter such as src/**/*.ts",
+    "required": [
+      "include"
+    ],
+    "properties": {
+      "include": {
+        "type": "string",
+        "description": "Include glob such as src/**/*.ts"
+      }
+    }
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const File_listFilesQueryParams = {
+    "$id": "File_listFilesQueryParams",
+    "type": "object",
+    "properties": {
+      "glob": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const File_listFilesHeaderParams = {
+    "$id": "File_listFilesHeaderParams",
+    "type": "object",
+    "properties": {
+      "authorization": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "authorization"
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  FileFilter,
+  File_listFilesQueryParams,
+] as const;

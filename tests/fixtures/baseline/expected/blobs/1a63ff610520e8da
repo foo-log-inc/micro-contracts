@@ -1,0 +1,18 @@
+/**
+ * Core Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Core_getDataInput,
+} from '../schemas/types.js';
+
+export interface CoreServiceApi {
+  /**
+   * GET /api/core
+   * @internal Not included in public contract
+   */
+  getData(input: Core_getDataInput): Promise<void>;
+
+}

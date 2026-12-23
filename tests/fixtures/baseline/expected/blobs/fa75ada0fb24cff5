@@ -1,0 +1,21 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: hook.json
+# Regenerate: micro-contracts generate
+# Filtered for public endpoints only
+
+openapi: 3.1.0
+info:
+  title: hook
+  version: '1'
+webhooks:
+  notify:
+    post:
+      x-micro-contracts-published: true
+      x-middleware:
+        - auth
+      responses:
+        '204':
+          description: No content
+paths: {}

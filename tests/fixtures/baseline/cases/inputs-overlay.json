@@ -1,0 +1,82 @@
+{
+ "processOverlays-180e7b45": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "a.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"type\":\"string\"}},{\"name\":\"key\",\"in\":\"header\",\"schema\":{\"type\":\"string\"}}]}}]}",
+   "b.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"type\":\"string\"},\"required\":true}]}}]}",
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"collision\",\n  \"version\": \"1\"\n },\n \"paths\": {\n  \"/test\": {\n   \"patch\": {\n    \"x-micro-contracts-service\": \"Item\",\n    \"x-micro-contracts-method\": \"change\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"No content\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"last-wins\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"a.yaml\",\n    \"b.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-278bc32f": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "a.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"type\":\"string\"}},{\"name\":\"key\",\"in\":\"header\",\"schema\":{\"type\":\"string\"}}]}}]}",
+   "b.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"type\":\"string\"},\"required\":true}]}}]}",
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"collision\",\n  \"version\": \"1\"\n },\n \"paths\": {\n  \"/test\": {\n   \"patch\": {\n    \"x-micro-contracts-service\": \"Item\",\n    \"x-micro-contracts-method\": \"change\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"No content\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"a.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-2a34aa21": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "overlay.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"list\",\"in\":\"header\",\"schema\":{\"type\":\"array\",\"items\":{\"$ref\":\"shared.json#/components/schemas/Kind\"}}},{\"$ref\":\"shared.json#/components/parameters/Key\"}]}}]}",
+   "shared.json": "{\"components\":{\"schemas\":{\"Kind\":{\"type\":\"string\"}},\"parameters\":{\"Key\":{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"$ref\":\"#/components/schemas/Kind\"}}}}}",
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"handler\",\n  \"version\": \"1\"\n },\n \"paths\": {\n  \"/test\": {\n   \"post\": {\n    \"responses\": {}\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-c26d3252": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "a.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"type\":\"string\"}},{\"name\":\"key\",\"in\":\"header\",\"schema\":{\"type\":\"string\"}}]}}]}",
+   "b.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"type\":\"string\"},\"required\":true}]}}]}",
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"collision\",\n  \"version\": \"1\"\n },\n \"paths\": {\n  \"/test\": {\n   \"patch\": {\n    \"x-micro-contracts-service\": \"Item\",\n    \"x-micro-contracts-method\": \"change\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"No content\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"a.yaml\",\n    \"b.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-d67800b4": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "a.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"type\":\"string\"}},{\"name\":\"key\",\"in\":\"header\",\"schema\":{\"type\":\"string\"}}]}}]}",
+   "b.yaml": "{\"actions\":[{\"target\":\"$.paths[*][*]\",\"x-micro-contracts-overlay-name\":\"check\",\"update\":{\"parameters\":[{\"name\":\"key\",\"in\":\"query\",\"schema\":{\"type\":\"string\"},\"required\":true}]}}]}",
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"collision\",\n  \"version\": \"1\"\n },\n \"paths\": {\n  \"/test\": {\n   \"patch\": {\n    \"x-micro-contracts-service\": \"Item\",\n    \"x-micro-contracts-method\": \"change\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"No content\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"warn\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"a.yaml\",\n    \"b.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ }
+}

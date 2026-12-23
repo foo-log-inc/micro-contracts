@@ -1,0 +1,18 @@
+/**
+ * Order Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Order_createOrderInput,
+} from '../schemas/types.js';
+
+export interface OrderServiceApi {
+  /**
+   * POST /orders
+   * @internal Not included in public contract
+   */
+  createOrder(input: Order_createOrderInput): Promise<void>;
+
+}

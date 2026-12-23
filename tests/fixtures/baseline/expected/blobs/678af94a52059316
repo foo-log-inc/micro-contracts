@@ -1,0 +1,29 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: Test
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Example:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        phase_v31:
+          type:
+            - string
+            - 'null'
+          description: Nullable string (3.1 syntax)
+        phase_v30:
+          type: string
+          nullable: true
+          description: Nullable string (3.0 syntax)

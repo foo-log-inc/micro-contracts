@@ -1,0 +1,18 @@
+/**
+ * Patient Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Patient_getPatientInput,
+} from '../schemas/types.js';
+
+export interface PatientServiceApi {
+  /**
+   * GET /patients/{patientId}
+   * @internal Not included in public contract
+   */
+  getPatient(input: Patient_getPatientInput): Promise<void>;
+
+}

@@ -1,0 +1,20 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: hook
+  version: '1'
+webhooks:
+  notify:
+    post:
+      x-micro-contracts-published: true
+      x-middleware:
+        - auth
+      responses:
+        '204':
+          description: No content
+paths: {}

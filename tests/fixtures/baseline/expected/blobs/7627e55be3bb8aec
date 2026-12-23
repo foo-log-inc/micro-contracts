@@ -1,0 +1,18 @@
+/**
+ * Internal Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Internal_getInput,
+} from '../schemas/types.js';
+
+export interface InternalServiceApi {
+  /**
+   * GET /internal
+   * @internal Not included in public contract
+   */
+  get(input: Internal_getInput): Promise<void>;
+
+}

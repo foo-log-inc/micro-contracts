@@ -1,0 +1,55 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: api/screens/screens.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: Screens
+  version: 1.0.0
+paths:
+  /orders/{orderId}:
+    get:
+      operationId: renderOrderPage
+      x-screen-const: ORDER
+      x-screen-id: SCR-001
+      x-screen-name: OrderPage
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order page ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPageViewModel'
+components:
+  schemas:
+    OrderPageViewModel:
+      type: object
+      required:
+        - order
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+    OrderStatus:
+      type: string
+      enum:
+        - new
+        - paid
+        - shipped
+    Order:
+      type: object
+      required:
+        - orderId
+        - status
+      properties:
+        orderId:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderStatus'

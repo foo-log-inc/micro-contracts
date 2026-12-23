@@ -1,0 +1,70 @@
+// Auto-generated service stubs - Edit to implement business logic
+import type { OrderServiceApi, StatsServiceApi } from '../contract/m/services/index.js';
+import type * as types from '../contract/m/schemas/types.js';
+
+/**
+ * Order Service Implementation
+ *
+ * Implement the methods below with your business logic.
+ * Methods receive HTTP-agnostic input objects.
+ */
+export class OrderService implements OrderServiceApi {
+  /**
+   * POST /orders
+   */
+  async createOrder(input: types.Order_createOrderInput): Promise<types.Order> {
+    // TODO: Implement createOrder
+    throw new Error('Not implemented: Order.createOrder');
+  }
+
+  /**
+   * GET /orders/{id}
+   */
+  async getOrder(input: types.Order_getOrderInput): Promise<types.Order> {
+    // TODO: Implement getOrder
+    throw new Error('Not implemented: Order.getOrder');
+  }
+
+  /**
+   * DELETE /orders/{id}
+   */
+  async deleteOrder(input: types.Order_deleteOrderInput): Promise<void> {
+    // TODO: Implement deleteOrder
+    throw new Error('Not implemented: Order.deleteOrder');
+  }
+
+  /**
+   * POST /jobs
+   */
+  async startJob(input: types.Order_startJobInput): Promise<types.Job> {
+    // TODO: Implement startJob
+    throw new Error('Not implemented: Order.startJob');
+  }
+
+  /**
+   * GET /things
+   */
+  async listThings(input: types.Order_listThingsInput): Promise<types.Things> {
+    // TODO: Implement listThings
+    throw new Error('Not implemented: Order.listThings');
+  }
+
+}
+
+/**
+ * Stats Service Implementation
+ *
+ * Implement the methods below with your business logic.
+ * Methods receive HTTP-agnostic input objects.
+ */
+export class StatsService implements StatsServiceApi {
+  /**
+   * GET /stats
+   */
+  async getStats(input: types.Stats_getStatsInput): Promise<types.Stats_getStatsResponse> {
+    // TODO: Implement getStats
+    throw new Error('Not implemented: Stats.getStats');
+  }
+
+}
+

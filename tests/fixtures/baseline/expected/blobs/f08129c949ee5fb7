@@ -1,0 +1,14 @@
+/**
+ * User Service API Interface
+ * Auto-generated from custom template
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  UserList,
+  User_getUsersInput,
+} from '../schemas/types.js';
+
+export interface UserServiceApi {
+  getUsers(input: User_getUsersInput): Promise<UserList>;
+}

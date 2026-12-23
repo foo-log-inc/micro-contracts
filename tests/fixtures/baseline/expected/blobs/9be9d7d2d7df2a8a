@@ -1,0 +1,21 @@
+// Auto-generated service stubs - Edit to implement business logic
+import type { ItemServiceApi } from '../contract/m/services/index.js';
+import type * as types from '../contract/m/schemas/types.js';
+
+/**
+ * Item Service Implementation
+ *
+ * Implement the methods below with your business logic.
+ * Methods receive HTTP-agnostic input objects.
+ */
+export class ItemService implements ItemServiceApi {
+  /**
+   * GET /items
+   */
+  async listItems(input: types.Item_listItemsInput): Promise<void> {
+    // TODO: Implement listItems
+    throw new Error('Not implemented: Item.listItems');
+  }
+
+}
+

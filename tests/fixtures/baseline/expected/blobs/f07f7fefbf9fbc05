@@ -1,0 +1,49 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Org = {
+    "$id": "Org",
+    "type": "object",
+    "nullable": true,
+    "description": "Owning organization",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Org id"
+      }
+    }
+  } as const;
+
+export const Team = {
+    "$id": "Team",
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Me = {
+    "$id": "Me",
+    "type": "object",
+    "properties": {
+      "org": {
+        "$ref": "Org#"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Org,
+  Team,
+  Me,
+] as const;

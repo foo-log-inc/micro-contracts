@@ -1,0 +1,110 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Ping = {
+    "$id": "Ping",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "kind"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "ping"
+        ]
+      }
+    }
+  } as const;
+
+export const Text = {
+    "$id": "Text",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "kind",
+      "text"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "text"
+        ]
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const TextOptional = {
+    "$id": "TextOptional",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "kind"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "text"
+        ]
+      },
+      "text": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Message = {
+    "$id": "Message",
+    "oneOf": [
+      {
+        "$ref": "Ping#"
+      },
+      {
+        "$ref": "Text#"
+      }
+    ]
+  } as const;
+
+export const Note = {
+    "$id": "Note",
+    "oneOf": [
+      {
+        "$ref": "Ping#"
+      },
+      {
+        "$ref": "TextOptional#"
+      }
+    ]
+  } as const;
+
+export const Plain = {
+    "$id": "Plain",
+    "oneOf": [
+      {
+        "$ref": "Ping#"
+      },
+      {
+        "$ref": "TextOptional#"
+      }
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Ping,
+  Text,
+  TextOptional,
+  Message,
+  Note,
+  Plain,
+] as const;

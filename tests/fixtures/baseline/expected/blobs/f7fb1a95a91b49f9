@@ -1,0 +1,70 @@
+/**
+ * Auto-generated HTTP Client from OpenAPI specification
+ * Generated from: Query v1
+ * 
+ * DO NOT EDIT MANUALLY
+ * 
+ * Client API matches Service API signature (single input object).
+ * Internally maps input to HTTP request (path params, query params, body).
+ * Cookie parameters are optional: the browser sends cookies, the client does not.
+ */
+
+import type {
+  ItemServiceApi,
+} from '../contract/m/services';
+import type {
+  Item_listItemsInput,
+  Item_listItemsParams,
+  ProblemDetails,
+} from '../contract/m/schemas';
+import { ApiError } from '../contract/m/errors';
+
+// BASE_URL derived from OpenAPI servers[0].url: 
+// Can be overridden via environment variable (Vite: VITE_API_BASE_URL)
+const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '';
+
+/**
+ * Handle HTTP response with typed error handling
+ */
+async function handleResponse<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    const problem = await res.json() as ProblemDetails;
+    throw new ApiError(
+      res.status,
+      problem,
+      res.headers.get('x-request-id') ?? undefined
+    );
+  }
+  // Handle 204 No Content and empty responses
+  if (res.status === 204 || res.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
+  return res.json();
+}
+
+/** Add a query parameter: a list as one entry per item, and nothing for one that is not given */
+function addQuery(searchParams: URLSearchParams, name: string, value: unknown): void {
+  for (const item of Array.isArray(value) ? value : [value]) {
+    if (item !== undefined) searchParams.append(name, String(item));
+  }
+}
+
+// ==========================================================================
+// Item API Client
+// ==========================================================================
+export const itemApi = {
+  /**
+   * GET /items
+   
+   
+   */
+  async listItems(input: Item_listItemsInput): Promise<void> {
+    const searchParams = new URLSearchParams();
+    addQuery(searchParams, '__proto__', input.__proto__);
+    const url = `${BASE_URL}/items` + (searchParams.toString() ? '?' + searchParams : '');
+    const res = await fetch(url);
+    await handleResponse<void>(res);
+  },
+
+} satisfies ItemServiceApi;
+

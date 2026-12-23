@@ -1,0 +1,60 @@
+/**
+ * Auto-generated Fastify routes
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { allSchemas } from '../contract/m/schemas/index.js';
+import * as types from '../contract/m/schemas/types.js';
+import { } from '../contract/m/schemas/validators.js';
+import { parseCookies } from '../contract/m/http/index.js';
+
+/** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */
+function validatePart(req: FastifyRequest, schema: object, data: unknown, part: 'body' | 'cookies' | 'overlay'): void {
+  const check = req.compileValidationSchema(schema);
+  if (check(data)) return;
+  throw Object.assign(
+    new Error((check.errors ?? []).map(e => `${part}${e.instancePath} ${e.message}`).join(', ')),
+    { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: check.errors, validationContext: part },
+  );
+}
+
+export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
+  // A component referenced from a shared file is a schema of every module that
+  // references it: the first module registers it, and a module defining a
+  // different schema under the same id is an error.
+  for (const schema of allSchemas) {
+    const registered = fastify.getSchema(schema.$id);
+    if (registered === undefined) {
+      fastify.addSchema(schema);
+    } else if (JSON.stringify(registered) !== JSON.stringify(schema)) {
+      throw new Error(`Schema '${schema.$id}' is already registered with a different definition`);
+    }
+  }
+
+  const { cart } = fastify.services.m;
+
+  // GET /cart
+  const Cart_getCartCookieParams = { $ref: 'Cart_getCartCookieParams#' };
+  fastify.get('/cart', {
+    schema: {
+      response: { '200': { $ref: 'Cart_getCartResponse#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    const cookies = parseCookies(req.headers.cookie);
+    const cookieParams: Record<string, unknown> = {};
+    for (const name of ['cart_id', 'page', ]) {
+      const value = cookies.get(name);
+      if (value !== undefined) cookieParams[name] = value;
+    }
+    validatePart(req, Cart_getCartCookieParams, cookieParams, 'cookies');
+    // Build input object (always required, even if empty)
+    const input: types.Cart_getCartInput = {
+      ...(cookieParams as unknown as types.Cart_getCartParams),
+    };
+    const output = await cart.getCart(input);
+    return reply.code(200).send(output);
+  });
+
+}

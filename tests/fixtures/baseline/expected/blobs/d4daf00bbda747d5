@@ -1,0 +1,54 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: Test
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Order:
+      type: object
+      required:
+        - orderId
+        - quantity
+        - tags
+      properties:
+        orderId:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+          multipleOf: 5
+        price:
+          type: number
+          exclusiveMinimum: 0
+        discount:
+          type: number
+          maximum: 1
+          exclusiveMaximum: true
+        tags:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        kind:
+          const: order
+        note:
+          type: string
+          example: shown in docs
+          x-internal: true
+    CreateOrderRequest:
+      type: object
+      minProperties: 1
+      maxProperties: 3
+      properties:
+        quantity:
+          type: integer
+          multipleOf: 5
+        note:
+          type: string

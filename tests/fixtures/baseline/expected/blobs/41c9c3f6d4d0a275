@@ -1,0 +1,60 @@
+/**
+ * A Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  A_extraInput,
+  A_getExtraInput,
+  A_getSecureInput,
+  A_openOpInput,
+  A_postSecureInput,
+  A_qInput,
+  A_sharedValuesInput,
+} from '../schemas/types.js';
+
+export interface AServiceApi {
+  /**
+   * GET /q
+   * @internal Not included in public contract
+   */
+  q(input: A_qInput): Promise<void>;
+
+  /**
+   * GET /secure/{id}
+   * @internal Not included in public contract
+   */
+  getSecure(input: A_getSecureInput): Promise<void>;
+
+  /**
+   * POST /secure/{id}
+   * @internal Not included in public contract
+   */
+  postSecure(input: A_postSecureInput): Promise<void>;
+
+  /**
+   * GET /open/{id}
+   * @internal Not included in public contract
+   */
+  openOp(input: A_openOpInput): Promise<void>;
+
+  /**
+   * GET /extra
+   * @internal Not included in public contract
+   */
+  extra(input: A_extraInput): Promise<void>;
+
+  /**
+   * GET /extra/{id}
+   * @internal Not included in public contract
+   */
+  getExtra(input: A_getExtraInput): Promise<void>;
+
+  /**
+   * GET /shared
+   * @internal Not included in public contract
+   */
+  sharedValues(input: A_sharedValuesInput): Promise<void>;
+
+}

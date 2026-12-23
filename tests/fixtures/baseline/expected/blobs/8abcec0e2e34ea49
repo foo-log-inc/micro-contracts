@@ -1,0 +1,32 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: core.yaml
+# Regenerate: micro-contracts generate
+# Filtered for public endpoints only
+
+openapi: 3.0.3
+info:
+  title: core
+  version: 1.0.0
+paths:
+  /secrets:
+    get:
+      operationId: getSecrets
+      x-micro-contracts-service: Secret
+      x-micro-contracts-method: getSecrets
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Secret'
+components:
+  schemas:
+    Secret:
+      type: object
+      properties:
+        token:
+          type: string

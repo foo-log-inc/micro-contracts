@@ -1,0 +1,52 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: Test API
+  version: 1.0.0
+paths:
+  /api/users:
+    get:
+      operationId: getUsers
+      x-micro-contracts-service: User
+      x-micro-contracts-method: getUsers
+      x-middleware:
+        - requireAuth
+      responses:
+        '200':
+          description: Success
+    post:
+      operationId: createUser
+      x-micro-contracts-service: User
+      x-micro-contracts-method: createUser
+      x-middleware:
+        - requireAuth
+        - tenantIsolation
+      responses:
+        '201':
+          description: Created
+      parameters:
+        - $ref: '#/components/parameters/TenantHeader'
+  /api/admin/stats:
+    get:
+      operationId: getStats
+      x-micro-contracts-service: Admin
+      x-micro-contracts-method: getStats
+      x-middleware:
+        - requireAuth
+        - requireAdmin
+      responses:
+        '200':
+          description: Success
+components:
+  parameters:
+    TenantHeader:
+      name: X-Tenant-Id
+      in: header
+      required: true
+      schema:
+        type: string

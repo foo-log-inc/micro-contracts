@@ -1,0 +1,164 @@
+{
+  "moduleName": "core",
+  "spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "T",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/users/{userId}/orders/{orderId}": {
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserId"
+          }
+        ],
+        "get": {
+          "operationId": "getOrder",
+          "x-micro-contracts-service": "Order",
+          "x-micro-contracts-method": "getOrder",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/OrderId"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "ok",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Order"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "parameters": {
+        "UserId": {
+          "name": "userId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "OrderId": {
+          "name": "orderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "schemas": {
+        "Order": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "T",
+  "version": "1.0.0",
+  "baseUrl": "",
+  "extensionInfo": [],
+  "appliedOverlays": [],
+  "servicesPath": "fastify.services.core",
+  "contractPackage": "@project/contract/core",
+  "routes": [
+    {
+      "path": "/users/{userId}/orders/{orderId}",
+      "fastifyPath": "/users/:userId/orders/:orderId",
+      "clientUrlPattern": "/users/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter userId: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(params.userId))}`)}/orders/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter orderId: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(params.orderId))}`)}",
+      "clientUrlPatternInput": "/users/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter userId: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.userId))}`)}/orders/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter orderId: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.orderId))}`)}",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "getOrder",
+      "service": "Order",
+      "serviceKey": "order",
+      "serviceMethod": "getOrder",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [
+        {
+          "name": "userId",
+          "required": true
+        },
+        {
+          "name": "orderId",
+          "required": true
+        }
+      ],
+      "cookieParams": [],
+      "parameterSchemas": {
+        "path": "Order_getOrderPathParams"
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Order"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Order"
+        }
+      ],
+      "typeNameBase": "Order_getOrder",
+      "successStatus": 200,
+      "responseType": "Order",
+      "paramsType": "Order_getOrderParams",
+      "inputType": "Order_getOrderInput",
+      "clientInputType": "Order_getOrderInput"
+    }
+  ],
+  "services": [
+    {
+      "name": "Order",
+      "key": "order",
+      "methods": [
+        "getOrder"
+      ]
+    }
+  ],
+  "serviceTypes": [
+    "OrderServiceApi"
+  ],
+  "schemaTypes": [
+    "Order",
+    "Order_getOrderInput",
+    "Order_getOrderParams",
+    "ProblemDetails"
+  ],
+  "schemaNames": [
+    "Order"
+  ],
+  "uniqueOverlays": [],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": false,
+  "fastifyReadsCookies": false,
+  "fastifyValidatesInRoute": false,
+  "readsCookies": false,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": false,
+  "validatesInRoute": false,
+  "screens": [],
+  "outputConfig": {}
+}

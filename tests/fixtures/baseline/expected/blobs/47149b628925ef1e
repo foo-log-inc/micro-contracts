@@ -1,0 +1,19 @@
+/**
+ * UserService Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  UserService_listUsersInput,
+  UserService_listUsersResponse,
+} from '../schemas/types.js';
+
+export interface UserServiceServiceApi {
+  /**
+   * GET /users
+   * @internal Not included in public contract
+   */
+  listUsers(input: UserService_listUsersInput): Promise<UserService_listUsersResponse>;
+
+}

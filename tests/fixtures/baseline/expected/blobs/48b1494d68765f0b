@@ -1,0 +1,378 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: preset/api.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: T
+  version: '1'
+components:
+  schemas:
+    Ten:
+      type: integer
+    Limit:
+      type: integer
+      minimum: 1
+    Owner:
+      allOf:
+        - type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+        - type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+    Base:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+    Pet:
+      oneOf:
+        - type: object
+          required:
+            - kind
+          properties:
+            kind:
+              const: cat
+          allOf:
+            - $ref: '#/components/schemas/Base'
+        - type: object
+          required:
+            - kind
+          properties:
+            kind:
+              const: dog
+          allOf:
+            - $ref: '#/components/schemas/Base'
+    Post:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+        'n':
+          type: integer
+        alternative:
+          anyOf:
+            - type: object
+              required:
+                - ok
+            - type: object
+              required:
+                - other
+              properties:
+                other:
+                  type: number
+        unique:
+          type: array
+          uniqueItems: true
+        exact:
+          const:
+            a:
+              - null
+              - {}
+              - - 1
+            b: 0
+        choices:
+          enum:
+            - a:
+                - null
+                - {}
+                - - 1
+              b: 0
+            - []
+            - {}
+            - null
+        pet:
+          $ref: '#/components/schemas/Pet'
+        nested:
+          allOf:
+            - allOf:
+                - $ref: '#/components/schemas/Limit'
+        parent:
+          allOf:
+            - $ref: '#/components/schemas/Post'
+        owner:
+          allOf:
+            - $ref: '#/components/schemas/Owner'
+          description: owner
+        nullable:
+          allOf:
+            - $ref: '#/components/schemas/Limit'
+          nullable: true
+        closed:
+          type: object
+          allOf:
+            - type: object
+              properties:
+                inner:
+                  type: integer
+          additionalProperties: false
+paths:
+  /q:
+    get:
+      operationId: q
+      x-micro-contracts-service: A
+      x-micro-contracts-method: q
+      parameters:
+        - name: ids
+          in: query
+          schema:
+            type: array
+            items:
+              type: integer
+        - name: lim
+          in: query
+          schema:
+            $ref: '#/components/schemas/Limit'
+        - name: opt
+          in: query
+          schema:
+            type:
+              - integer
+              - 'null'
+        - name: composed
+          in: query
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Limit'
+            nullable: true
+        - name: maybe
+          in: query
+          schema:
+            $ref: '#/components/schemas/Limit'
+            nullable: true
+        - name: choice
+          in: query
+          schema:
+            anyOf:
+              - type: integer
+              - type: 'null'
+        - name: single
+          in: query
+          schema:
+            oneOf:
+              - type: 'null'
+              - type: integer
+        - name: mixed
+          in: query
+          schema:
+            anyOf:
+              - type: integer
+              - type: boolean
+        - name: mode
+          in: query
+          schema:
+            anyOf:
+              - type: integer
+                minimum: 10
+              - enum:
+                  - '0'
+                  - all
+        - name: serial
+          in: query
+          schema:
+            anyOf:
+              - type: integer
+              - pattern: ^0[0-9]+$
+        - name: modes
+          in: query
+          schema:
+            type: array
+            items:
+              oneOf:
+                - type: integer
+                - enum:
+                    - '0'
+                    - all
+        - name: choices
+          in: query
+          schema:
+            type: array
+            items:
+              anyOf:
+                - type: integer
+                - type: 'null'
+        - name: flag
+          in: query
+          schema:
+            type: boolean
+        - name: user.name
+          in: query
+          schema:
+            type: integer
+        - name: s
+          in: query
+          schema:
+            type: string
+        - name: X-Num
+          in: header
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: none
+  /secure/{id}:
+    get:
+      operationId: getSecure
+      x-micro-contracts-service: A
+      x-micro-contracts-method: getSecure
+      x-middleware:
+        - first
+        - second
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: none
+    post:
+      operationId: postSecure
+      x-micro-contracts-service: A
+      x-micro-contracts-method: postSecure
+      x-middleware:
+        - second
+        - first
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+      responses:
+        '204':
+          description: none
+  /open/{id}:
+    get:
+      operationId: openOp
+      x-micro-contracts-service: A
+      x-micro-contracts-method: openOp
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Limit
+          in: header
+          schema:
+            type: integer
+            nullable: true
+            default: 10
+      responses:
+        '204':
+          description: none
+  /extra:
+    get:
+      operationId: extra
+      x-micro-contracts-service: A
+      x-micro-contracts-method: extra
+      parameters:
+        - name: ids
+          in: query
+          explode: false
+          schema:
+            type: array
+            items:
+              type: integer
+        - name: csv
+          in: query
+          explode: false
+          schema:
+            type: array
+            nullable: true
+            items:
+              type: string
+        - name: repeated
+          in: query
+          explode: true
+          schema:
+            type: array
+            nullable: true
+            items:
+              type: string
+        - name: numbers
+          in: query
+          explode: false
+          schema:
+            type: array
+            nullable: true
+            items:
+              type: integer
+        - name: integers
+          in: query
+          explode: true
+          schema:
+            type: array
+            nullable: true
+            items:
+              type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: code
+          in: query
+          schema:
+            type: string
+            pattern: ^[A-Z]{2}$
+        - name: one
+          in: query
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Ten'
+        - name: refs
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Ten'
+      responses:
+        '204':
+          description: none
+  /extra/{id}:
+    get:
+      operationId: getExtra
+      x-micro-contracts-service: A
+      x-micro-contracts-method: getExtra
+      x-middleware:
+        - injected
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: none
+  /shared:
+    get:
+      operationId: sharedValues
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sharedValues
+      x-middleware:
+        - injected
+      responses:
+        '204':
+          description: none

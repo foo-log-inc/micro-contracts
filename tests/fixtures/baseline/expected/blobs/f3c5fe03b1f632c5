@@ -1,0 +1,38 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Org = {
+    "$id": "Org",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const MaybeOrg = {
+    "$id": "MaybeOrg",
+    "anyOf": [
+      {
+        "type": "null"
+      },
+      {
+        "allOf": [
+          {
+            "$ref": "Org#"
+          }
+        ]
+      }
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Org,
+  MaybeOrg,
+] as const;

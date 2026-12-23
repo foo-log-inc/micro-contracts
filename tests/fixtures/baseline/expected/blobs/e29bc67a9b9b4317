@@ -1,0 +1,69 @@
+/**
+ * Overlay Interfaces
+ * Auto-generated from overlay specifications
+ * DO NOT EDIT MANUALLY
+ * 
+ * These interfaces are HTTP-agnostic. Overlay handlers receive
+ * extracted parameters and return success/failure with optional context.
+ */
+
+// =============================================================================
+// Common Types
+// =============================================================================
+
+/**
+ * Result returned by overlay handlers
+ * - success: true → continue to next handler/service
+ * - success: false → return error response
+ */
+export interface OverlayResult<TContext = unknown> {
+  success: boolean;
+  error?: {
+    status: number;
+    message: string;
+    code?: string;
+  };
+  /** Context passed to subsequent handlers and service */
+  context?: TContext;
+}
+
+// =============================================================================
+// Overlays applied to every operation
+// =============================================================================
+
+/**
+ * Input for check overlay
+ * Parameters extracted from HTTP request by the routes layer
+ */
+export interface CheckOverlayInput {
+  'key'?: string;
+}
+
+/**
+ * Handler for check overlay
+ */
+export type CheckOverlay = (input: CheckOverlayInput) => Promise<OverlayResult>;
+
+// =============================================================================
+// Unified Overlay Registry
+// =============================================================================
+
+/**
+ * Combined registry interface for all overlay handlers
+ * Use this when a single handler registry is needed
+ */
+export interface OverlayRegistry {
+  check: CheckOverlay;
+}
+
+// =============================================================================
+// Overlay Info (for templates)
+// =============================================================================
+
+export interface OverlayInfoMap {
+  'check': {
+    name: 'check';
+    injectedParameters: ["key"];
+    injectedResponses: [];
+  };
+}

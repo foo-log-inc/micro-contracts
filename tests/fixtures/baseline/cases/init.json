@@ -1,0 +1,129 @@
+{
+ "init 既定": {
+  "steps": [
+   [
+    "init",
+    "users"
+   ]
+  ]
+ },
+ "init --lambda": {
+  "steps": [
+   [
+    "init",
+    "users",
+    "--lambda"
+   ]
+  ]
+ },
+ "init --screens": {
+  "steps": [
+   [
+    "init",
+    "users",
+    "--screens"
+   ]
+  ]
+ },
+ "init --screens --lambda": {
+  "steps": [
+   [
+    "init",
+    "users",
+    "--screens",
+    "--lambda"
+   ]
+  ]
+ },
+ "init --skip-templates": {
+  "steps": [
+   [
+    "init",
+    "users",
+    "--skip-templates"
+   ]
+  ]
+ },
+ "init --openapi": {
+  "steps": [
+   [
+    "init",
+    "users",
+    "--openapi",
+    "in.yaml"
+   ]
+  ],
+  "files": {
+   "in.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: T, version: 1.0.0 }",
+    "paths:",
+    "  /api/user-groups:",
+    "    get: { operationId: listGroups, responses: { '204': { description: done } } }",
+    "    post: { responses: { '204': { description: done } } }",
+    "  /v1/user-groups/{id}:",
+    "    get: { responses: { '204': { description: done } } }",
+    "    delete: { x-micro-contracts-service: Admin, x-micro-contracts-method: remove, responses: { '204': { description: done } } }",
+    ""
+   ]
+  }
+ },
+ "init --openapi --output": {
+  "steps": [
+   [
+    "init",
+    "users",
+    "-i",
+    "in.yaml",
+    "-o",
+    "out/spec.yaml"
+   ]
+  ],
+  "files": {
+   "in.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: T, version: 1.0.0 }",
+    "paths:",
+    "  /api/user-groups:",
+    "    get: { operationId: listGroups, responses: { '204': { description: done } } }",
+    "    post: { responses: { '204': { description: done } } }",
+    "  /v1/user-groups/{id}:",
+    "    get: { responses: { '204': { description: done } } }",
+    "    delete: { x-micro-contracts-service: Admin, x-micro-contracts-method: remove, responses: { '204': { description: done } } }",
+    ""
+   ]
+  }
+ },
+ "init --dir": {
+  "steps": [
+   [
+    "init",
+    "users",
+    "-d",
+    "lib"
+   ]
+  ]
+ },
+ "init の再実行は既存のファイルを保持する": {
+  "steps": [
+   [
+    "init",
+    "users"
+   ],
+   [
+    "init",
+    "users"
+   ]
+  ]
+ },
+ "init --openapi ファイルなし": {
+  "steps": [
+   [
+    "init",
+    "users",
+    "--openapi",
+    "nosuch.yaml"
+   ]
+  ]
+ }
+}

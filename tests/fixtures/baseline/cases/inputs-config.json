@@ -1,0 +1,397 @@
+{
+ "lintSpec-13e45a1f": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/items\": {\n   \"get\": {\n    \"operationId\": \"getItems\",\n    \"x-micro-contracts-service\": \"Item\",\n    \"x-micro-contracts-method\": \"getItems\",\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-28064166": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Thing\"\n        }\n       }\n      }\n     }\n    },\n    \"x-micro-contracts-non-exportable\": true\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Thing\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-2eb873fa": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Wrapper\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Wrapper\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"thing\": {\n      \"oneOf\": [\n       {\n        \"$ref\": \"#/components/schemas/PrivateThing\"\n       }\n      ]\n     }\n    }\n   },\n   \"PrivateThing\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"internalToken\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-2feb65bc": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/items\": {\n   \"get\": {\n    \"operationId\": \"getItems\",\n    \"x-micro-contracts-service\": \"Item-Service\",\n    \"x-micro-contracts-method\": \"get items\",\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-3063fda5": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"post\": {\n    \"operationId\": \"postPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"post\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    },\n    \"parameters\": [\n     {\n      \"$ref\": \"#/components/parameters/SecretParam\"\n     }\n    ]\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Secret\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"token\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  },\n  \"requestBodies\": {\n   \"SecretBody\": {\n    \"content\": {\n     \"application/json\": {\n      \"schema\": {\n       \"$ref\": \"#/components/schemas/Secret\"\n      }\n     }\n    }\n   }\n  },\n  \"parameters\": {\n   \"SecretParam\": {\n    \"name\": \"q\",\n    \"in\": \"query\",\n    \"schema\": {\n     \"$ref\": \"#/components/schemas/Secret\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-58b9f73a": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Wrapper\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Wrapper\": {\n    \"type\": \"object\",\n    \"additionalProperties\": {\n     \"$ref\": \"#/components/schemas/PrivateThing\"\n    }\n   },\n   \"PrivateThing\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"internalToken\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-747df52d": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Thing\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Thing\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    },\n    \"x-micro-contracts-non-exportable\": true\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-7951562f": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"post\": {\n    \"operationId\": \"postPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"post\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     },\n     \"500\": {\n      \"description\": \"err\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Secret\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Secret\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"token\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  },\n  \"requestBodies\": {\n   \"SecretBody\": {\n    \"content\": {\n     \"application/json\": {\n      \"schema\": {\n       \"$ref\": \"#/components/schemas/Secret\"\n      }\n     }\n    }\n   }\n  },\n  \"parameters\": {\n   \"SecretParam\": {\n    \"name\": \"q\",\n    \"in\": \"query\",\n    \"schema\": {\n     \"$ref\": \"#/components/schemas/Secret\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-922e0b2e": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"post\": {\n    \"operationId\": \"postPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"post\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    },\n    \"requestBody\": {\n     \"$ref\": \"#/components/requestBodies/SecretBody\"\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Secret\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"token\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  },\n  \"requestBodies\": {\n   \"SecretBody\": {\n    \"content\": {\n     \"application/json\": {\n      \"schema\": {\n       \"$ref\": \"#/components/schemas/Secret\"\n      }\n     }\n    }\n   }\n  },\n  \"parameters\": {\n   \"SecretParam\": {\n    \"name\": \"q\",\n    \"in\": \"query\",\n    \"schema\": {\n     \"$ref\": \"#/components/schemas/Secret\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-a77d879d": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Wrapper\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Wrapper\": {\n    \"type\": \"object\",\n    \"allOf\": [\n     {\n      \"$ref\": \"#/components/schemas/PrivateThing\"\n     }\n    ]\n   },\n   \"PrivateThing\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"internalToken\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-c199da86": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"post\": {\n    \"operationId\": \"postPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"post\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Fine\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-d04e7a8c": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Wrapper\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Wrapper\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"things\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/components/schemas/PrivateThing\"\n      }\n     }\n    }\n   },\n   \"PrivateThing\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"internalToken\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-df6faf8e": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Thing\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Thing\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"InternalOnly\": {\n    \"type\": \"object\",\n    \"x-micro-contracts-non-exportable\": true,\n    \"properties\": {\n     \"internalId\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-e15ee52f": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Wrapper\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Wrapper\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"thing\": {\n      \"$ref\": \"#/components/schemas/PrivateThing\"\n     }\n    }\n   },\n   \"PrivateThing\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"internalToken\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-f3cf7e70": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/public\": {\n   \"get\": {\n    \"operationId\": \"getPublic\",\n    \"x-micro-contracts-service\": \"Public\",\n    \"x-micro-contracts-method\": \"get\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Wrapper\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Wrapper\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"thing\": {\n      \"anyOf\": [\n       {\n        \"$ref\": \"#/components/schemas/PrivateThing\"\n       }\n      ]\n     }\n    }\n   },\n   \"PrivateThing\": {\n    \"type\": \"object\",\n    \"x-private\": true,\n    \"properties\": {\n     \"internalToken\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "resolveModuleConfig-0d2da372": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {},\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\"\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "resolveModuleConfig-6fbf957e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"server\": {\n   \"template\": \"s.hbs\",\n   \"output\": \"o.ts\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"server\": {\n    \"enabled\": false\n   }\n  }\n }\n}\n",
+   "s.hbs": "{{moduleName}} {{{json outputConfig}}}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "resolveModuleConfig-95c25190": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {},\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"server\": {\n    \"template\": \"s.hbs\"\n   }\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "s.hbs": "{{moduleName}} {{{json outputConfig}}}\n"
+  }
+ },
+ "resolveModuleConfig-b3ccc415": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"outputs\": {\n   \"routes\": {\n    \"output\": \"routes.ts\"\n   }\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\"\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "resolveModuleConfig-bf9b27a9": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"server\": {\n   \"template\": \"defaults.hbs\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\"\n  }\n }\n}\n",
+   "defaults.hbs": "{{moduleName}} {{{json outputConfig}}}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "resolveModuleConfig-c1b3a010": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"server\": {\n   \"template\": \"defaults.hbs\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"server\": {\n    \"template\": \"module.hbs\"\n   }\n  }\n }\n}\n",
+   "defaults.hbs": "{{moduleName}} {{{json outputConfig}}}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "module.hbs": "{{moduleName}} {{{json outputConfig}}}\n"
+  }
+ },
+ "validateConfigKeys-13d5bca0": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"server\": {\n    \"routes\": \"routes.generated.ts\"\n   }\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "validateConfigKeys-226a703b": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"outputt\": \"x\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"frontendd\": {}\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "validateConfigKeys-242221e3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"spectral\": \"spectral.yaml\"\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "validateConfigKeys-65411a2d": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"serverr\": {\n    \"template\": \"t.hbs\"\n   }\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "t.hbs": "{{moduleName}} {{{json outputConfig}}}\n"
+  }
+ },
+ "validateConfigKeys-7237aa8d": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"templates\": {\n   \"server\": \"t.hbs\"\n  }\n },\n \"modules\": {}\n}\n"
+  }
+ },
+ "validateConfigKeys-9d952c47": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"docs\": {\n   \"enabled\": false\n  }\n },\n \"modules\": {}\n}\n"
+  }
+ },
+ "validateConfigKeys-b909a21f": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"server\": {\n    \"tempalte\": \"t.hbs\"\n   }\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "validateConfigKeys-bf37e2af": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"spec\": {\n  \"root\": \"spec\"\n },\n \"modules\": {}\n}\n"
+  }
+ },
+ "validateConfigKeys-c666f6f8": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\",\n   \"serviceTemplate\": \"t.hbs\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"server\": {\n   \"output\": \"server/routes.ts\",\n   \"template\": \"s.hbs\",\n   \"servicesPath\": \"fastify.services.{module}\"\n  },\n  \"frontend\": {\n   \"output\": \"frontend/{module}\",\n   \"template\": \"f.hbs\",\n   \"client\": \"api.ts\",\n   \"service\": \"svc.ts\"\n  },\n  \"outputs\": {\n   \"routes\": {\n    \"output\": \"a.ts\",\n    \"template\": \"b.hbs\",\n    \"config\": {\n     \"servicesPath\": \"x\"\n    }\n   }\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"o.yaml\"\n   ],\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"openapi/bff.yaml\",\n   \"screen\": false,\n   \"server\": {\n    \"template\": \"s.hbs\",\n    \"output\": \"o.ts\",\n    \"enabled\": true\n   },\n   \"outputs\": {\n    \"routes\": {\n     \"enabled\": false\n    }\n   },\n   \"overlays\": [\n    \"x.yaml\"\n   ],\n   \"dependsOn\": [\n    \"core.User.getUsers\"\n   ]\n  }\n }\n}\n",
+   "t.hbs": "{{moduleName}} {{{json outputConfig}}}\n",
+   "s.hbs": "{{moduleName}} {{{json outputConfig}}}\n",
+   "f.hbs": "{{moduleName}} {{{json outputConfig}}}\n",
+   "b.hbs": "{{moduleName}} {{{json outputConfig}}}\n",
+   "o.yaml": "{\n \"overlay\": \"1.0.0\",\n \"info\": {\n  \"title\": \"o\",\n  \"version\": \"1.0.0\"\n },\n \"actions\": []\n}\n",
+   "openapi/bff.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "x.yaml": "{\n \"overlay\": \"1.0.0\",\n \"info\": {\n  \"title\": \"o\",\n  \"version\": \"1.0.0\"\n },\n \"actions\": []\n}\n"
+  }
+ },
+ "validateConfigKeys-d263fd90": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"sharedModuleName\": \"shared\"\n },\n \"modules\": {}\n}\n"
+  }
+ },
+ "validateConfigKeys-d3377d58": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"a.yaml\",\n   \"outputs\": {\n    \"routes\": {\n     \"output\": \"a.ts\",\n     \"template\": \"b.hbs\",\n     \"config\": {\n      \"anything\": {\n       \"nested\": true\n      }\n     }\n    }\n   }\n  }\n }\n}\n",
+   "a.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"operationId\": \"read\",\n    \"x-micro-contracts-service\": \"Page\",\n    \"x-micro-contracts-method\": \"read\",\n    \"x-micro-contracts-published\": true,\n    \"responses\": {\n     \"204\": {\n      \"description\": \"done\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "b.hbs": "{{moduleName}} {{{json outputConfig}}}\n"
+  }
+ }
+}

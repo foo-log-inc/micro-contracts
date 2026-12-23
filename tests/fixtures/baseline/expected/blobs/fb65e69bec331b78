@@ -1,0 +1,69 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Order = {
+    "$id": "Order",
+    "type": "object",
+    "required": [
+      "orderId",
+      "quantity",
+      "tags"
+    ],
+    "properties": {
+      "orderId": {
+        "type": "string"
+      },
+      "quantity": {
+        "type": "integer",
+        "minimum": 1,
+        "multipleOf": 5
+      },
+      "price": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "discount": {
+        "type": "number",
+        "exclusiveMaximum": 1
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "kind": {
+        "const": "order"
+      },
+      "note": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const CreateOrderRequest = {
+    "$id": "CreateOrderRequest",
+    "type": "object",
+    "minProperties": 1,
+    "maxProperties": 3,
+    "properties": {
+      "quantity": {
+        "type": "integer",
+        "multipleOf": 5
+      },
+      "note": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Order,
+  CreateOrderRequest,
+] as const;

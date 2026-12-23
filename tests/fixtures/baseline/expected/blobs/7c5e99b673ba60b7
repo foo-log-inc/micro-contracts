@@ -1,0 +1,13 @@
+/**
+ * Stream Service API Interface
+ * Auto-generated from custom template
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Stream_postAiChatStreamInput,
+} from '../schemas/types.js';
+
+export interface StreamServiceApi {
+  postAiChatStream(input: Stream_postAiChatStreamInput, req: FastifyRequest, reply: FastifyReply): Promise<void>;
+}

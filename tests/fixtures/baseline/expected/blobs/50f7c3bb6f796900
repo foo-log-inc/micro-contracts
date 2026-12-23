@@ -1,0 +1,186 @@
+{
+  "moduleName": "m",
+  "spec": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "collision",
+      "version": "1"
+    },
+    "paths": {
+      "/test": {
+        "patch": {
+          "x-micro-contracts-service": "Item",
+          "x-micro-contracts-method": "change",
+          "x-micro-contracts-published": true,
+          "responses": {
+            "204": {
+              "description": "No content"
+            }
+          },
+          "parameters": [
+            {
+              "name": "key",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "key",
+              "in": "header",
+              "schema": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "title": "collision",
+  "version": "1",
+  "baseUrl": "",
+  "extensionInfo": [
+    {
+      "name": "check",
+      "appliesTo": {},
+      "injectedParameters": [
+        {
+          "name": "key",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "injectedResponses": {},
+      "parametersByLocation": [
+        {
+          "name": "key",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "key",
+          "in": "header",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    }
+  ],
+  "appliedOverlays": [
+    "a.yaml"
+  ],
+  "servicesPath": "fastify.services.m",
+  "contractPackage": "@project/contract/m",
+  "routes": [
+    {
+      "path": "/test",
+      "fastifyPath": "/test",
+      "clientUrlPattern": "/test",
+      "clientUrlPatternInput": "/test",
+      "method": "patch",
+      "httpMethod": "PATCH",
+      "operationId": "patchtest",
+      "service": "Item",
+      "serviceKey": "item",
+      "serviceMethod": "change",
+      "tags": [],
+      "isPublished": true,
+      "extensions": [
+        {
+          "value": "check"
+        }
+      ],
+      "extensionParams": [
+        {
+          "extensionName": "check",
+          "name": "key",
+          "location": "query",
+          "tsType": "string",
+          "required": false
+        }
+      ],
+      "queryParams": [
+        {
+          "name": "key",
+          "required": false,
+          "explode": true
+        }
+      ],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {
+        "query": "Item_changeQueryParams",
+        "header": "Item_changeHeaderParams"
+      },
+      "responses": [
+        {
+          "statusCode": "204"
+        }
+      ],
+      "responseSchemas": [],
+      "typeNameBase": "Item_change",
+      "successStatus": 204,
+      "responseType": "void",
+      "paramsType": "Item_changeParams",
+      "inputType": "Item_changeInput",
+      "clientInputType": "Item_changeInput"
+    }
+  ],
+  "services": [
+    {
+      "name": "Item",
+      "key": "item",
+      "methods": [
+        "change"
+      ]
+    }
+  ],
+  "serviceTypes": [
+    "ItemServiceApi"
+  ],
+  "schemaTypes": [
+    "Item_changeInput",
+    "Item_changeParams",
+    "ProblemDetails"
+  ],
+  "schemaNames": [],
+  "uniqueOverlays": [
+    {
+      "name": "check",
+      "params": [
+        {
+          "extensionName": "check",
+          "name": "key",
+          "location": "query",
+          "tsType": "string",
+          "required": false
+        }
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": true,
+  "fastifyReadsCookies": true,
+  "fastifyValidatesInRoute": true,
+  "readsCookies": true,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": true,
+  "validatesInRoute": true,
+  "screens": [],
+  "outputConfig": {}
+}

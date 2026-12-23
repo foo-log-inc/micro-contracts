@@ -1,0 +1,59 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Pub = {
+    "$id": "Pub",
+    "type": "object",
+    "properties": {
+      "a": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Priv = {
+    "$id": "Priv",
+    "type": "object",
+    "properties": {
+      "b": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Ev = {
+    "$id": "Ev",
+    "oneOf": [
+      {
+        "$ref": "EvA#"
+      }
+    ]
+  } as const;
+
+export const EvA = {
+    "$id": "EvA",
+    "type": "object",
+    "required": [
+      "type"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "a"
+        ]
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Pub,
+  Priv,
+  Ev,
+  EvA,
+] as const;

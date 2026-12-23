@@ -1,0 +1,42 @@
+// Auto-generated overlay handler stubs - Edit to implement overlay logic
+import type {
+  OverlayResult,
+  RequireAuthOverlayInput,
+  AuditOverlayInput,
+  OverlayRegistry,
+} from '../contract/m/overlays/index.js';
+
+/**
+ * Registry of all overlay handlers
+ * Register this with your server framework
+ */
+export const overlayHandlers: OverlayRegistry = {
+  /**
+   * requireAuth overlay handler
+   *
+   * Runs before every operation the overlay applies to. Return
+   * { success: false, error: { status, message, code } } to refuse the request.
+   *
+   * Input parameters:
+   * - Authorization (in: header) required
+   */
+  'requireAuth': async (input: RequireAuthOverlayInput): Promise<OverlayResult> => {
+    // TODO: Implement requireAuth
+    throw new Error('Not implemented: ' + 'requireAuth');
+  },
+
+  /**
+   * audit overlay handler
+   *
+   * Runs before every operation the overlay applies to. Return
+   * { success: false, error: { status, message, code } } to refuse the request.
+   *
+   * Input parameters:
+   * - session (in: cookie)
+   */
+  'audit': async (input: AuditOverlayInput): Promise<OverlayResult> => {
+    // TODO: Implement audit
+    throw new Error('Not implemented: ' + 'audit');
+  },
+
+};

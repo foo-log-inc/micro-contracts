@@ -1,0 +1,385 @@
+{
+  "moduleName": "test",
+  "spec": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "Inline Event Test",
+      "version": "1.0.0"
+    },
+    "servers": [
+      {
+        "url": "/"
+      }
+    ],
+    "paths": {
+      "/calendar/{yearMonth}": {
+        "get": {
+          "operationId": "renderCalendarPage",
+          "summary": "Calendar page",
+          "security": [
+            {
+              "session": []
+            }
+          ],
+          "x-screen-const": "CALENDAR",
+          "x-screen-id": "SCR-010",
+          "x-screen-name": "CalendarPage",
+          "x-back-navigation": true,
+          "x-event": "calendar_view",
+          "x-interactions": [
+            {
+              "name": "daySwipe",
+              "description": "Horizontal day-by-day swipe navigation",
+              "x-event": {
+                "name": "day_swipe",
+                "params": {
+                  "direction": "string"
+                }
+              }
+            },
+            {
+              "name": "itemSelect",
+              "description": "Select an item from choices",
+              "x-event": {
+                "name": "item_select",
+                "params": {
+                  "itemId": "string"
+                }
+              },
+              "module": "@ui/selector"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Calendar ViewModel",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/CalendarViewModel"
+                  }
+                }
+              },
+              "links": {
+                "goToDetail": {
+                  "operationId": "renderDetailPage",
+                  "x-event": {
+                    "$ref": "#/components/x-event-defs/itemTap"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "post": {
+          "operationId": "actionCalendarPage",
+          "summary": "Calendar action",
+          "x-event": "mode_switch",
+          "responses": {
+            "200": {
+              "description": "OK"
+            }
+          }
+        },
+        "delete": {
+          "operationId": "deleteCalendarItem",
+          "summary": "Delete calendar item",
+          "x-event": {
+            "name": "item_delete",
+            "params": {
+              "itemId": "string"
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "OK"
+            }
+          }
+        }
+      },
+      "/detail/{itemId}": {
+        "get": {
+          "operationId": "renderDetailPage",
+          "summary": "Detail page",
+          "x-screen-const": "DETAIL",
+          "x-screen-id": "SCR-011",
+          "x-screen-name": "DetailPage",
+          "x-back-navigation": true,
+          "x-event": {
+            "name": "detail_view",
+            "type": "screen_view"
+          },
+          "responses": {
+            "200": {
+              "description": "Detail ViewModel",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/DetailViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/oauth/callback": {
+        "get": {
+          "operationId": "renderOAuthCallback",
+          "summary": "OAuth callback",
+          "x-screen-const": "OAUTH_CALLBACK",
+          "x-screen-id": "SCR-012",
+          "x-screen-name": "OAuthCallbackPage",
+          "x-event": {
+            "name": "oauth_callback_result",
+            "type": "system",
+            "params": {
+              "success": "boolean"
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Callback result",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/OAuthResultViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/simple": {
+        "get": {
+          "operationId": "renderSimplePage",
+          "summary": "Simple page with no events",
+          "x-screen-const": "SIMPLE",
+          "x-screen-id": "SCR-013",
+          "x-screen-name": "SimplePage",
+          "responses": {
+            "200": {
+              "description": "Simple ViewModel",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/SimpleViewModel"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "CalendarViewModel": {
+          "type": "object",
+          "properties": {}
+        },
+        "DetailViewModel": {
+          "type": "object",
+          "properties": {}
+        },
+        "OAuthResultViewModel": {
+          "type": "object",
+          "properties": {}
+        },
+        "SimpleViewModel": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "x-event-defs": {
+        "itemTap": {
+          "name": "item_tap",
+          "params": {
+            "itemId": "string"
+          }
+        }
+      }
+    }
+  },
+  "title": "Inline Event Test",
+  "version": "1.0.0",
+  "baseUrl": "",
+  "extensionInfo": [],
+  "appliedOverlays": [],
+  "servicesPath": "fastify.services.test",
+  "contractPackage": "@project/contract/test",
+  "routes": [],
+  "services": [],
+  "serviceTypes": [],
+  "schemaTypes": [
+    "ProblemDetails"
+  ],
+  "schemaNames": [
+    "CalendarViewModel",
+    "DetailViewModel",
+    "OAuthResultViewModel",
+    "SimpleViewModel"
+  ],
+  "uniqueOverlays": [],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": false,
+  "fastifyReadsCookies": false,
+  "fastifyValidatesInRoute": false,
+  "readsCookies": false,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": false,
+  "validatesInRoute": false,
+  "screens": [
+    {
+      "route": "/calendar/{yearMonth}",
+      "screenId": "SCR-010",
+      "screenName": "CalendarPage",
+      "screenConst": "CALENDAR",
+      "operationId": "renderCalendarPage",
+      "supportsBack": true,
+      "pathParams": [
+        "yearMonth"
+      ],
+      "viewModelSchema": "CalendarViewModel",
+      "requiresAuth": true,
+      "events": [],
+      "screenEvent": {
+        "name": "calendar_view",
+        "type": "screen_view",
+        "params": {
+          "yearMonth": "string"
+        }
+      },
+      "links": [
+        {
+          "name": "goToDetail",
+          "targetRoute": "/detail/{itemId}",
+          "targetOperationId": "renderDetailPage",
+          "event": {
+            "name": "item_tap",
+            "type": "user_action",
+            "params": {
+              "itemId": "string"
+            }
+          }
+        }
+      ],
+      "actions": [
+        {
+          "method": "post",
+          "operationId": "actionCalendarPage",
+          "summary": "Calendar action",
+          "schemaRef": "",
+          "event": {
+            "name": "mode_switch",
+            "type": "user_action"
+          }
+        },
+        {
+          "method": "delete",
+          "operationId": "deleteCalendarItem",
+          "summary": "Delete calendar item",
+          "schemaRef": "",
+          "event": {
+            "name": "item_delete",
+            "type": "user_action",
+            "params": {
+              "itemId": "string"
+            }
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "name": "daySwipe",
+          "description": "Horizontal day-by-day swipe navigation",
+          "extras": {},
+          "event": {
+            "name": "day_swipe",
+            "type": "user_action",
+            "params": {
+              "direction": "string"
+            }
+          }
+        },
+        {
+          "name": "itemSelect",
+          "description": "Select an item from choices",
+          "extras": {
+            "module": "@ui/selector"
+          },
+          "event": {
+            "name": "item_select",
+            "type": "user_action",
+            "params": {
+              "itemId": "string"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "route": "/detail/{itemId}",
+      "screenId": "SCR-011",
+      "screenName": "DetailPage",
+      "screenConst": "DETAIL",
+      "operationId": "renderDetailPage",
+      "supportsBack": true,
+      "pathParams": [
+        "itemId"
+      ],
+      "viewModelSchema": "DetailViewModel",
+      "requiresAuth": false,
+      "events": [],
+      "screenEvent": {
+        "name": "detail_view",
+        "type": "screen_view",
+        "params": {
+          "itemId": "string"
+        }
+      },
+      "links": [],
+      "actions": [],
+      "interactions": []
+    },
+    {
+      "route": "/oauth/callback",
+      "screenId": "SCR-012",
+      "screenName": "OAuthCallbackPage",
+      "screenConst": "OAUTH_CALLBACK",
+      "operationId": "renderOAuthCallback",
+      "supportsBack": false,
+      "pathParams": [],
+      "viewModelSchema": "OAuthResultViewModel",
+      "requiresAuth": false,
+      "events": [],
+      "screenEvent": {
+        "name": "oauth_callback_result",
+        "type": "system",
+        "params": {
+          "success": "boolean"
+        }
+      },
+      "links": [],
+      "actions": [],
+      "interactions": []
+    },
+    {
+      "route": "/simple",
+      "screenId": "SCR-013",
+      "screenName": "SimplePage",
+      "screenConst": "SIMPLE",
+      "operationId": "renderSimplePage",
+      "supportsBack": false,
+      "pathParams": [],
+      "viewModelSchema": "SimpleViewModel",
+      "requiresAuth": false,
+      "events": [],
+      "links": [],
+      "actions": [],
+      "interactions": []
+    }
+  ],
+  "outputConfig": {}
+}

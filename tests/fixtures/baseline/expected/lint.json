@@ -1,0 +1,947 @@
+{
+ "DUPLICATE_OPERATION_TYPE 2 操作": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [DUPLICATE_OPERATION_TYPE] GET /a and GET /b would both generate the type 'S_mInput'. Give each operation its own x-micro-contracts-service and x-micro-contracts-method (or operationId, when it has neither).",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "INVALID_X_METHOD 識別子でない": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [INVALID_X_METHOD] x-micro-contracts-method 'a-b' is not a valid TypeScript identifier (used verbatim in generated method and type names)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "INVALID_X_SERVICE 識別子でない": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [INVALID_X_SERVICE] x-micro-contracts-service 'a-b' is not a valid TypeScript identifier (used verbatim in generated type and interface names)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "MISSING_X_METHOD 拡張なし": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [MISSING_X_METHOD] Missing x-micro-contracts-method extension (operation would be dropped from routes and services)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "MISSING_X_METHOD 文字列でない": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [MISSING_X_METHOD] Missing x-micro-contracts-method extension (operation would be dropped from routes and services)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "MISSING_X_METHOD 空文字": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [MISSING_X_METHOD] Missing x-micro-contracts-method extension (operation would be dropped from routes and services)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "MISSING_X_SERVICE method との報告順": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [MISSING_X_SERVICE] Missing x-micro-contracts-service extension (operation would be dropped from routes and services)",
+    "  ❌ [MISSING_X_METHOD] Missing x-micro-contracts-method extension (operation would be dropped from routes and services)",
+    "",
+    "❌ Lint failed with 2 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "MISSING_X_SERVICE 拡張なし": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [MISSING_X_SERVICE] Missing x-micro-contracts-service extension (operation would be dropped from routes and services)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "MISSING_X_SERVICE 文字列でない": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [MISSING_X_SERVICE] Missing x-micro-contracts-service extension (operation would be dropped from routes and services)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "MISSING_X_SERVICE 空文字": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [MISSING_X_SERVICE] Missing x-micro-contracts-service extension (operation would be dropped from routes and services)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PRIVATE_IN_REQUIRED --strict": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Warnings:",
+    "  ⚠️  [PRIVATE_IN_REQUIRED] Schema \"A\" has x-private property \"b\" in required array (cannot be used in public endpoints)",
+    "",
+    "❌ Lint failed with 1 warning(s) (strict)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PRIVATE_IN_REQUIRED component の schema": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Warnings:",
+    "  ⚠️  [PRIVATE_IN_REQUIRED] Schema \"A\" has x-private property \"b\" in required array (cannot be used in public endpoints)",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_COMPOSITION request の本文": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Warnings:",
+    "  ⚠️  [PUBLIC_ENDPOINT_COMPOSITION] Public endpoint uses schema \"A\" with allOf/oneOf/anyOf (may complicate compatibility)",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_COMPOSITION stream の event": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Warnings:",
+    "  ⚠️  [PUBLIC_ENDPOINT_COMPOSITION] Public endpoint uses schema \"A\" with allOf/oneOf/anyOf (may complicate compatibility)",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_COMPOSITION 他の応答": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Warnings:",
+    "  ⚠️  [PUBLIC_ENDPOINT_COMPOSITION] Public endpoint uses schema \"A\" with allOf/oneOf/anyOf (may complicate compatibility)",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_COMPOSITION 成功の応答": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Warnings:",
+    "  ⚠️  [PUBLIC_ENDPOINT_COMPOSITION] Public endpoint uses schema \"A\" with allOf/oneOf/anyOf (may complicate compatibility)",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE callback の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_NON_EXPORTABLE] Public endpoint references callback schema \"A\" marked x-micro-contracts-non-exportable",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE parameter の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_NON_EXPORTABLE] Public endpoint references parameter schema \"A\" marked x-micro-contracts-non-exportable",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE request の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_NON_EXPORTABLE] Public endpoint references request schema \"A\" marked x-micro-contracts-non-exportable",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE response の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_NON_EXPORTABLE] Public endpoint references response schema \"A\" marked x-micro-contracts-non-exportable",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE webhook の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_NON_EXPORTABLE] Public endpoint references webhook schema \"A\" marked x-micro-contracts-non-exportable",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE 公開かつ非公開対象の操作": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_NON_EXPORTABLE] Operation is x-micro-contracts-published and x-micro-contracts-non-exportable",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_PRIVATE_CALLBACK component の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_CALLBACK] Public endpoint references callback schema \"A\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_PRIVATE_PARAMETER component の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_PARAMETER] Public endpoint references parameter schema \"A\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_PRIVATE_PARAMETER path item の parameter": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_PARAMETER] Public endpoint references parameter schema \"A\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_PRIVATE_REQUEST component の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_REQUEST] Public endpoint references request schema \"A\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_PRIVATE_RESPONSE component の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"A\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_PRIVATE_RESPONSE inline の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_RESPONSE] Public endpoint references response schema \"inline schema\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "PUBLIC_ENDPOINT_PRIVATE_WEBHOOK component の schema": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [PUBLIC_ENDPOINT_PRIVATE_WEBHOOK] Public endpoint references webhook schema \"A\" with x-private properties",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_CONFLICTING_EVENT_DEFS 併用": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_CONFLICTING_EVENT_DEFS] x-events and x-event cannot coexist on the same operation",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_DEPRECATED_X_EVENTS x-events の使用": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_INVALID_EVENT name か type の欠落": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_EVENT] x-events[0] must have name and type",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_INVALID_EVENTS 配列でない": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_EVENTS] x-events must be an array",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_INVALID_INTERACTION name の欠落": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_INTERACTION] x-interactions[0] must have a name",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_INVALID_INTERACTIONS 配列でない": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_INTERACTIONS] x-interactions must be an array",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_INVALID_X_EVENT interaction の x-event": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_X_EVENT] x-event object must have either $ref or name",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_INVALID_X_EVENT link の x-event": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_X_EVENT] x-event object must have either $ref or name",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_INVALID_X_EVENT name も $ref も無い object": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_X_EVENT] x-event object must have either $ref or name",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_INVALID_X_EVENT 文字列でも object でもない": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_X_EVENT] x-event must be a string, object with {name}, or {$ref}",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_MISSING_CONST 指定なし": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_CONST] Operation has x-screen-id but missing x-screen-const",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_MISSING_CONST 空文字": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_CONST] Operation has x-screen-id but missing x-screen-const",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_MISSING_NAME 指定なし": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_NAME] Operation has x-screen-id but missing x-screen-name",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_MISSING_NAME 空文字": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_NAME] Operation has x-screen-id but missing x-screen-name",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_MISSING_OPERATION_ID 指定なし": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_OPERATION_ID] Screen operation requires operationId",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_MISSING_OPERATION_ID 空文字": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_OPERATION_ID] Screen operation requires operationId",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_UNKNOWN_EVENT_REF interaction の x-event": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_UNKNOWN_EVENT_REF] x-event references '#/components/x-event-defs/nosuch' but components.x-event-defs has no 'nosuch' (defined: open)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_UNKNOWN_EVENT_REF link の x-event": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_UNKNOWN_EVENT_REF] x-event references '#/components/x-event-defs/nosuch' but components.x-event-defs has no 'nosuch' (defined: open)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_UNKNOWN_EVENT_REF operation の x-event": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_UNKNOWN_EVENT_REF] x-event references '#/components/x-event-defs/nosuch' but components.x-event-defs has no 'nosuch' (defined: open)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_UNKNOWN_EVENT_REF 名前の無い参照": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_UNKNOWN_EVENT_REF] x-event references '#/components/x-event-defs' but components.x-event-defs has no entry by that reference (defined: open)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "SCREEN_UNKNOWN_EVENT_REF 定義が 1 件も無い": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_UNKNOWN_EVENT_REF] x-event references '#/components/x-event-defs/nosuch' but components.x-event-defs has no 'nosuch' (defined: none)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "UNSUPPORTED_METHOD head・options・trace": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "Errors:",
+    "  ❌ [UNSUPPORTED_METHOD] No route, service method or type is generated for a HEAD operation. Remove it from the contract, and answer it in the server itself if it has to be answered.",
+    "  ❌ [UNSUPPORTED_METHOD] No route, service method or type is generated for a OPTIONS operation. Remove it from the contract, and answer it in the server itself if it has to be answered.",
+    "  ❌ [UNSUPPORTED_METHOD] No route, service method or type is generated for a TRACE operation. Remove it from the contract, and answer it in the server itself if it has to be answered.",
+    "",
+    "❌ Lint failed with 3 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "screen の module は service と method を求めない": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/s.yaml",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ]
+}

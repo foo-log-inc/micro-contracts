@@ -1,0 +1,21 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec/billing.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: billing
+  version: 1.0.0
+  x-micro-contracts-depend-on:
+    - core.User.getUsers
+paths:
+  /invoices:
+    get:
+      operationId: list
+      x-micro-contracts-service: Invoice
+      x-micro-contracts-method: list
+      responses:
+        '204':
+          description: done

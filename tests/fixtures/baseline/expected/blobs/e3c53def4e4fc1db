@@ -1,0 +1,18 @@
+/**
+ * Secret Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Secret,
+  Secret_getSecretsInput,
+} from '../schemas/types.js';
+
+export interface SecretServiceApi {
+  /**
+   * GET /secrets
+   */
+  getSecrets(input: Secret_getSecretsInput): Promise<Secret>;
+
+}

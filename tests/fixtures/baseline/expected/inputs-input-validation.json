@@ -1,0 +1,56 @@
+{
+ "loadOpenAPISpec-3104967b": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    "",
+    "============================================================",
+    "Module: m",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/preset/api.yaml",
+    "  Title: T",
+    "  Version: 1",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: out/services/AServiceApi.ts",
+    "    Written: out/services/index.ts",
+    "  Generating schema types...",
+    "    Written: out/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: out/schemas/validators.ts",
+    "    Written: out/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: out/errors/index.ts",
+    "    Written: out/http/index.ts",
+    "    Written: out/index.ts",
+    "    Written: out/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "out/": null,
+    "out/docs/": null,
+    "out/docs/openapi.generated.yaml": "48b1494d68765f0b",
+    "out/errors/": null,
+    "out/errors/index.ts": "580385488c70f807",
+    "out/http/": null,
+    "out/http/index.ts": "cf5a9f44586cb682",
+    "out/index.ts": "50f49555781e77ee",
+    "out/schemas/": null,
+    "out/schemas/index.ts": "7bc8d5ef473d819f",
+    "out/schemas/types.ts": "f4ef3745e6e30bb4",
+    "out/schemas/validators.ts": "9774b05b818e9dbf",
+    "out/services/": null,
+    "out/services/AServiceApi.ts": "41c9c3f6d4d0a275",
+    "out/services/index.ts": "bf5109bd36bb04aa"
+   }
+  }
+ ]
+}

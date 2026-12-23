@@ -1,0 +1,44 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: Test
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Org:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+    Organization:
+      $ref: '#/components/schemas/Org'
+    Me:
+      type: object
+      properties:
+        composed:
+          allOf:
+            - $ref: '#/components/schemas/Org'
+          nullable: true
+        referenced:
+          $ref: '#/components/schemas/Org'
+          nullable: true
+          description: Owning org
+        unionWithNull:
+          oneOf:
+            - $ref: '#/components/schemas/Org'
+            - type: 'null'
+        scalarUnion:
+          anyOf:
+            - type: string
+            - type: integer
+          nullable: true
+        alias:
+          $ref: '#/components/schemas/Organization'

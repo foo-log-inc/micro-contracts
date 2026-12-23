@@ -1,0 +1,21 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: a.yaml
+# Regenerate: micro-contracts generate
+# Filtered for public endpoints only
+
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /p:
+    get:
+      operationId: read
+      x-micro-contracts-service: Page
+      x-micro-contracts-method: read
+      x-micro-contracts-published: true
+      responses:
+        '204':
+          description: done

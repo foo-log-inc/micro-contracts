@@ -1,0 +1,39 @@
+/**
+ * User Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  User_adminPageInput,
+  User_myTabInput,
+  User_orgSettingsInput,
+  User_postsInput,
+  User_postsResponse,
+} from '../schemas/types.js';
+
+export interface UserServiceApi {
+  /**
+   * GET /users/{id}/posts
+   * @internal Not included in public contract
+   */
+  posts(input: User_postsInput): Promise<User_postsResponse>;
+
+  /**
+   * GET /users/me/{tab}
+   */
+  myTab(input: User_myTabInput): Promise<void>;
+
+  /**
+   * GET /{org}/settings
+   * @internal Not included in public contract
+   */
+  orgSettings(input: User_orgSettingsInput): Promise<void>;
+
+  /**
+   * GET /admin/{page}
+   * @internal Not included in public contract
+   */
+  adminPage(input: User_adminPageInput): Promise<void>;
+
+}

@@ -1,0 +1,877 @@
+{
+ "buildTemplateContext-660a97f0": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: test",
+    "",
+    "============================================================",
+    "Module: test",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Inline Event Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/test/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/test/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/test/schemas/validators.ts",
+    "    Written: packages/contract/test/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/test/errors/index.ts",
+    "    Written: packages/contract/test/http/index.ts",
+    "    Written: packages/contract/test/index.ts",
+    "    Written: packages/contract/test/docs/openapi.generated.yaml",
+    "",
+    "Generating from outputs configuration...",
+    "  Generating context...",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: x-event references '#/components/x-event-defs/itemTap' but components.x-event-defs has no 'itemTap'. Defined: (none).",
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract/": null,
+    "packages/contract/test/": null,
+    "packages/contract/test/docs/": null,
+    "packages/contract/test/docs/openapi.generated.yaml": "eed11b7649881e77",
+    "packages/contract/test/errors/": null,
+    "packages/contract/test/errors/index.ts": "580385488c70f807",
+    "packages/contract/test/http/": null,
+    "packages/contract/test/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/test/index.ts": "50f49555781e77ee",
+    "packages/contract/test/schemas/": null,
+    "packages/contract/test/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/test/schemas/types.ts": "4f1a7d548b4691ff",
+    "packages/contract/test/schemas/validators.ts": "00ade7ff520ccc79",
+    "packages/contract/test/services/": null,
+    "packages/contract/test/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "buildTemplateContext-6c6eb12e": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: test",
+    "",
+    "============================================================",
+    "Module: test",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Inline Event Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/test/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/test/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/test/schemas/validators.ts",
+    "    Written: packages/contract/test/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/test/errors/index.ts",
+    "    Written: packages/contract/test/http/index.ts",
+    "    Written: packages/contract/test/index.ts",
+    "    Written: packages/contract/test/docs/openapi.generated.yaml",
+    "",
+    "Generating from outputs configuration...",
+    "  Generating context...",
+    "    Written: context.txt",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "context.txt": "5b750a43e135a7c4",
+    "packages/": null,
+    "packages/contract/": null,
+    "packages/contract/test/": null,
+    "packages/contract/test/docs/": null,
+    "packages/contract/test/docs/openapi.generated.yaml": "66513087f541d7b8",
+    "packages/contract/test/errors/": null,
+    "packages/contract/test/errors/index.ts": "580385488c70f807",
+    "packages/contract/test/http/": null,
+    "packages/contract/test/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/test/index.ts": "50f49555781e77ee",
+    "packages/contract/test/schemas/": null,
+    "packages/contract/test/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/test/schemas/types.ts": "4f1a7d548b4691ff",
+    "packages/contract/test/schemas/validators.ts": "00ade7ff520ccc79",
+    "packages/contract/test/services/": null,
+    "packages/contract/test/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "buildTemplateContext-6ee14212": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: testScreens",
+    "",
+    "============================================================",
+    "Module: testScreens",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Test Screen Specification",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/testScreens/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/testScreens/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/testScreens/schemas/validators.ts",
+    "    Written: packages/contract/testScreens/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/testScreens/errors/index.ts",
+    "    Written: packages/contract/testScreens/http/index.ts",
+    "    Written: packages/contract/testScreens/index.ts",
+    "    Written: packages/contract/testScreens/docs/openapi.generated.yaml",
+    "",
+    "Generating from outputs configuration...",
+    "  Generating context...",
+    "    Written: context.txt",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "context.txt": "70b876f3826d1ef8",
+    "packages/": null,
+    "packages/contract/": null,
+    "packages/contract/testScreens/": null,
+    "packages/contract/testScreens/docs/": null,
+    "packages/contract/testScreens/docs/openapi.generated.yaml": "cd0d801e5c6a136f",
+    "packages/contract/testScreens/errors/": null,
+    "packages/contract/testScreens/errors/index.ts": "580385488c70f807",
+    "packages/contract/testScreens/http/": null,
+    "packages/contract/testScreens/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/testScreens/index.ts": "50f49555781e77ee",
+    "packages/contract/testScreens/schemas/": null,
+    "packages/contract/testScreens/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/testScreens/schemas/types.ts": "dd239107084de605",
+    "packages/contract/testScreens/schemas/validators.ts": "b43b7f874521e717",
+    "packages/contract/testScreens/services/": null,
+    "packages/contract/testScreens/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "buildTemplateContext-7618595f": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: testScreens",
+    "",
+    "============================================================",
+    "Module: testScreens",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Test Screen Specification",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/testScreens/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/testScreens/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/testScreens/schemas/validators.ts",
+    "    Written: packages/contract/testScreens/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/testScreens/errors/index.ts",
+    "    Written: packages/contract/testScreens/http/index.ts",
+    "    Written: packages/contract/testScreens/index.ts",
+    "    Written: packages/contract/testScreens/docs/openapi.generated.yaml",
+    "",
+    "Generating from outputs configuration...",
+    "  Generating context...",
+    "    Written: context.txt",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "context.txt": "78898c60c5495e81",
+    "packages/": null,
+    "packages/contract/": null,
+    "packages/contract/testScreens/": null,
+    "packages/contract/testScreens/docs/": null,
+    "packages/contract/testScreens/docs/openapi.generated.yaml": "cd0d801e5c6a136f",
+    "packages/contract/testScreens/errors/": null,
+    "packages/contract/testScreens/errors/index.ts": "580385488c70f807",
+    "packages/contract/testScreens/http/": null,
+    "packages/contract/testScreens/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/testScreens/index.ts": "50f49555781e77ee",
+    "packages/contract/testScreens/schemas/": null,
+    "packages/contract/testScreens/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/testScreens/schemas/types.ts": "dd239107084de605",
+    "packages/contract/testScreens/schemas/validators.ts": "b43b7f874521e717",
+    "packages/contract/testScreens/services/": null,
+    "packages/contract/testScreens/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "buildTemplateContext-a85b3233": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: test",
+    "",
+    "============================================================",
+    "Module: test",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Inline Event Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/test/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/test/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/test/schemas/validators.ts",
+    "    Written: packages/contract/test/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/test/errors/index.ts",
+    "    Written: packages/contract/test/http/index.ts",
+    "    Written: packages/contract/test/index.ts",
+    "    Written: packages/contract/test/docs/openapi.generated.yaml",
+    "",
+    "Generating from outputs configuration...",
+    "  Generating context...",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: x-event references '#/components/x-event-defs/itemTap/extra' but components.x-event-defs has no entry by that reference. Defined: itemTap.",
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract/": null,
+    "packages/contract/test/": null,
+    "packages/contract/test/docs/": null,
+    "packages/contract/test/docs/openapi.generated.yaml": "200056fc0773a8a8",
+    "packages/contract/test/errors/": null,
+    "packages/contract/test/errors/index.ts": "580385488c70f807",
+    "packages/contract/test/http/": null,
+    "packages/contract/test/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/test/index.ts": "50f49555781e77ee",
+    "packages/contract/test/schemas/": null,
+    "packages/contract/test/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/test/schemas/types.ts": "4f1a7d548b4691ff",
+    "packages/contract/test/schemas/validators.ts": "00ade7ff520ccc79",
+    "packages/contract/test/services/": null,
+    "packages/contract/test/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "buildTemplateContext-e4fc3816": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: test",
+    "",
+    "============================================================",
+    "Module: test",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Inline Event Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/test/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/test/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/test/schemas/validators.ts",
+    "    Written: packages/contract/test/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/test/errors/index.ts",
+    "    Written: packages/contract/test/http/index.ts",
+    "    Written: packages/contract/test/index.ts",
+    "    Written: packages/contract/test/docs/openapi.generated.yaml",
+    "",
+    "Generating from outputs configuration...",
+    "  Generating context...",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: x-event references '#/components/x-event-defs/itemTap/' but components.x-event-defs has no entry by that reference. Defined: itemTap.",
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract/": null,
+    "packages/contract/test/": null,
+    "packages/contract/test/docs/": null,
+    "packages/contract/test/docs/openapi.generated.yaml": "41a697015b266535",
+    "packages/contract/test/errors/": null,
+    "packages/contract/test/errors/index.ts": "580385488c70f807",
+    "packages/contract/test/http/": null,
+    "packages/contract/test/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/test/index.ts": "50f49555781e77ee",
+    "packages/contract/test/schemas/": null,
+    "packages/contract/test/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/test/schemas/types.ts": "4f1a7d548b4691ff",
+    "packages/contract/test/schemas/validators.ts": "00ade7ff520ccc79",
+    "packages/contract/test/services/": null,
+    "packages/contract/test/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "lintSpec-09bea678": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_X_EVENT] x-event must be a string, object with {name}, or {$ref}",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-164191b3": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [MISSING_X_SERVICE] Missing x-micro-contracts-service extension (operation would be dropped from routes and services)",
+    "  ❌ [MISSING_X_METHOD] Missing x-micro-contracts-method extension (operation would be dropped from routes and services)",
+    "  ❌ [MISSING_X_SERVICE] Missing x-micro-contracts-service extension (operation would be dropped from routes and services)",
+    "  ❌ [MISSING_X_METHOD] Missing x-micro-contracts-method extension (operation would be dropped from routes and services)",
+    "  ❌ [MISSING_X_SERVICE] Missing x-micro-contracts-service extension (operation would be dropped from routes and services)",
+    "  ❌ [MISSING_X_METHOD] Missing x-micro-contracts-method extension (operation would be dropped from routes and services)",
+    "  ❌ [MISSING_X_SERVICE] Missing x-micro-contracts-service extension (operation would be dropped from routes and services)",
+    "  ❌ [MISSING_X_METHOD] Missing x-micro-contracts-method extension (operation would be dropped from routes and services)",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 8 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-16ea5986": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_CONST] Operation has x-screen-id but missing x-screen-const",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-17a98679": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_X_EVENT] x-event object must have either $ref or name",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-1a07d707": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-48dceb17": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_INTERACTION] x-interactions[0] must have a name",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-6d812534": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_UNKNOWN_EVENT_REF] x-event references '#/components/x-event-defs/itemTap/' but components.x-event-defs has no entry by that reference (defined: itemTap)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-7b545fe4": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_UNKNOWN_EVENT_REF] x-event references '#/components/x-event-defs/itemTap/extra' but components.x-event-defs has no entry by that reference (defined: itemTap)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-8e5ab485": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_X_EVENT] x-event must be a string, object with {name}, or {$ref}",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-8f80cc32": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_X_EVENT] x-event must be a string, object with {name}, or {$ref}",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-939b8872": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_UNKNOWN_EVENT_REF] x-event references '#/components/x-event-defs/itemTap' but components.x-event-defs has no 'itemTap' (defined: none)",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-befeebfb": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_EVENTS] x-events must be an array",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-de91a349": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_NAME] Operation has x-screen-id but missing x-screen-name",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-e30fa50e": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_EVENT] x-events[0] must have name and type",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-e45d7b2d": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_MISSING_OPERATION_ID] Screen operation requires operationId",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-e6c036f9": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_INVALID_INTERACTIONS] x-interactions must be an array",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-ec5b9dcc": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "Errors:",
+    "  ❌ [SCREEN_CONFLICTING_EVENT_DEFS] x-events and x-event cannot coexist on the same operation",
+    "",
+    "Warnings:",
+    "  ⚠️  [SCREEN_DEPRECATED_X_EVENTS] x-events (flat list) is deprecated. Use inline x-event instead.",
+    "",
+    "❌ Lint failed with 1 error(s)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "lintSpec-fa1e036b": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/spec.yaml",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "resolveModuleConfig-a809f125": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: api",
+    "",
+    "============================================================",
+    "Module: api",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec/api/openapi.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/api/services/PageServiceApi.ts",
+    "    Written: packages/contract/api/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/api/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/api/schemas/validators.ts",
+    "    Written: packages/contract/api/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/api/errors/index.ts",
+    "    Written: packages/contract/api/http/index.ts",
+    "    Written: packages/contract/api/index.ts",
+    "    Written: packages/contract/api/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/api/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/api/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/api/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/api/schemas/validators.ts",
+    "    Written: packages/contract-published/api/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/api/errors/index.ts",
+    "    Written: packages/contract-published/api/http/index.ts",
+    "    Written: packages/contract-published/api/index.ts",
+    "    Written: packages/contract-published/api/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/api/": null,
+    "packages/contract-published/api/docs/": null,
+    "packages/contract-published/api/docs/openapi.generated.yaml": "287a6ce7a729232b",
+    "packages/contract-published/api/errors/": null,
+    "packages/contract-published/api/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/api/http/": null,
+    "packages/contract-published/api/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/api/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/api/schemas/": null,
+    "packages/contract-published/api/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/api/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/api/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/api/services/": null,
+    "packages/contract-published/api/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/api/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/api/": null,
+    "packages/contract/api/docs/": null,
+    "packages/contract/api/docs/openapi.generated.yaml": "1c2ad5014f728428",
+    "packages/contract/api/errors/": null,
+    "packages/contract/api/errors/index.ts": "580385488c70f807",
+    "packages/contract/api/http/": null,
+    "packages/contract/api/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/api/index.ts": "50f49555781e77ee",
+    "packages/contract/api/schemas/": null,
+    "packages/contract/api/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/api/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/api/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/api/services/": null,
+    "packages/contract/api/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/api/services/index.ts": "a72d1dc9b7d0324f"
+   }
+  }
+ ],
+ "resolveModuleConfig-acdec8fe": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: myScreens",
+    "",
+    "============================================================",
+    "Module: myScreens",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec/screens/screens.yaml",
+    "  Title: T",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract/myScreens/services/PageServiceApi.ts",
+    "    Written: packages/contract/myScreens/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract/myScreens/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract/myScreens/schemas/validators.ts",
+    "    Written: packages/contract/myScreens/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract/myScreens/errors/index.ts",
+    "    Written: packages/contract/myScreens/http/index.ts",
+    "    Written: packages/contract/myScreens/index.ts",
+    "    Written: packages/contract/myScreens/docs/openapi.generated.yaml",
+    "",
+    "Generating public contract package...",
+    "  Generating service interfaces...",
+    "    Written: packages/contract-published/myScreens/services/PageServiceApi.ts",
+    "    Written: packages/contract-published/myScreens/services/index.ts",
+    "  Generating schema types...",
+    "    Written: packages/contract-published/myScreens/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: packages/contract-published/myScreens/schemas/validators.ts",
+    "    Written: packages/contract-published/myScreens/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: packages/contract-published/myScreens/errors/index.ts",
+    "    Written: packages/contract-published/myScreens/http/index.ts",
+    "    Written: packages/contract-published/myScreens/index.ts",
+    "    Written: packages/contract-published/myScreens/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "packages/": null,
+    "packages/contract-published/": null,
+    "packages/contract-published/myScreens/": null,
+    "packages/contract-published/myScreens/docs/": null,
+    "packages/contract-published/myScreens/docs/openapi.generated.yaml": "373bfa4e4f19946a",
+    "packages/contract-published/myScreens/errors/": null,
+    "packages/contract-published/myScreens/errors/index.ts": "580385488c70f807",
+    "packages/contract-published/myScreens/http/": null,
+    "packages/contract-published/myScreens/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract-published/myScreens/index.ts": "84ef77ec5cd85239",
+    "packages/contract-published/myScreens/schemas/": null,
+    "packages/contract-published/myScreens/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract-published/myScreens/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract-published/myScreens/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract-published/myScreens/services/": null,
+    "packages/contract-published/myScreens/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract-published/myScreens/services/index.ts": "a72d1dc9b7d0324f",
+    "packages/contract/": null,
+    "packages/contract/myScreens/": null,
+    "packages/contract/myScreens/docs/": null,
+    "packages/contract/myScreens/docs/openapi.generated.yaml": "4925ec008792ecac",
+    "packages/contract/myScreens/errors/": null,
+    "packages/contract/myScreens/errors/index.ts": "580385488c70f807",
+    "packages/contract/myScreens/http/": null,
+    "packages/contract/myScreens/http/index.ts": "cf5a9f44586cb682",
+    "packages/contract/myScreens/index.ts": "50f49555781e77ee",
+    "packages/contract/myScreens/schemas/": null,
+    "packages/contract/myScreens/schemas/index.ts": "7bc8d5ef473d819f",
+    "packages/contract/myScreens/schemas/types.ts": "ef7f2c691c1f0c73",
+    "packages/contract/myScreens/schemas/validators.ts": "e9ebbdd2f291541f",
+    "packages/contract/myScreens/services/": null,
+    "packages/contract/myScreens/services/PageServiceApi.ts": "02739599f97d6013",
+    "packages/contract/myScreens/services/index.ts": "a72d1dc9b7d0324f"
+   }
+  }
+ ]
+}

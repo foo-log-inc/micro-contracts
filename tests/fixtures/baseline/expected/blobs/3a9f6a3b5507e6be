@@ -1,0 +1,48 @@
+/**
+ * Item Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Item,
+  Item_createItemInput,
+  Item_deleteItemInput,
+  Item_getItemInput,
+  Item_latestItemInput,
+  Item_watchItemEvent,
+  Item_watchItemInput,
+} from '../schemas/types.js';
+
+export interface ItemServiceApi {
+  /**
+   * GET /items/{id}
+   * @internal Not included in public contract
+   */
+  getItem(input: Item_getItemInput): Promise<Item>;
+
+  /**
+   * DELETE /items/{id}
+   * @internal Not included in public contract
+   */
+  deleteItem(input: Item_deleteItemInput): Promise<void>;
+
+  /**
+   * GET /items/latest
+   * @internal Not included in public contract
+   */
+  latestItem(input: Item_latestItemInput): Promise<Item>;
+
+  /**
+   * POST /items
+   * @internal Not included in public contract
+   */
+  createItem(input: Item_createItemInput): Promise<Item>;
+
+  /**
+   * GET /items/{id}/events
+   * @internal Not included in public contract
+   */
+  watchItem(input: Item_watchItemInput): AsyncIterable<Item_watchItemEvent>;
+
+}

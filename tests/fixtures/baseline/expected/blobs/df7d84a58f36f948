@@ -1,0 +1,18 @@
+/**
+ * Order Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Order_listOrdersInput,
+  Order_listOrdersResponse,
+} from '../schemas/types.js';
+
+export interface OrderServiceApi {
+  /**
+   * GET /orders
+   */
+  listOrders(input: Order_listOrdersInput): Promise<Order_listOrdersResponse>;
+
+}

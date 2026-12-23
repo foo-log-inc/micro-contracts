@@ -1,0 +1,17 @@
+/**
+ * User Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  User_myTabInput,
+} from '../schemas/types.js';
+
+export interface UserServiceApi {
+  /**
+   * GET /users/me/{tab}
+   */
+  myTab(input: User_myTabInput): Promise<void>;
+
+}

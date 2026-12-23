@@ -1,0 +1,21 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: core v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Secret = {
+    "$id": "Secret",
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Secret,
+] as const;

@@ -1,0 +1,43 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: core.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: core
+  version: 1.0.0
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: listOrders
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: ok
+          headers:
+            X-RateLimit-Limit:
+              $ref: '#/components/headers/RateLimit'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId:
+                    type: string
+              examples:
+                one:
+                  $ref: '#/components/examples/OrderEx'
+components:
+  headers:
+    RateLimit:
+      description: limit
+      schema:
+        type: integer
+  examples:
+    OrderEx:
+      value:
+        orderId: '1'

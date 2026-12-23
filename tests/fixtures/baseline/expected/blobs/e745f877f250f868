@@ -1,0 +1,68 @@
+openapi: '3.1.0'
+info:
+  title: Users Screen Specification
+  version: '0.1.0'
+  description: |
+    Screen contract for users domain.
+servers:
+  - url: /
+    description: Screen routes (client-side)
+paths:
+  /home:
+    get:
+      operationId: renderHomePage
+      security: [{session: []}]
+      x-screen-const: HOME
+      x-screen-id: SCR-001
+      x-screen-name: HomePage
+      x-back-navigation: false
+      summary: Render home page
+      responses:
+        '200':
+          description: Home page ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomePageViewModel'
+          links:
+            goToSettings:
+              operationId: renderSettingsPage
+  /settings:
+    get:
+      operationId: renderSettingsPage
+      security: [{session: []}]
+      x-screen-const: SETTINGS
+      x-screen-id: SCR-002
+      x-screen-name: SettingsPage
+      x-back-navigation: true
+      summary: Render settings page
+      responses:
+        '200':
+          description: Settings page ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsPageViewModel'
+          links:
+            goToHome:
+              operationId: renderHomePage
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+  schemas:
+    HomePageViewModel:
+      type: object
+      required: [greeting]
+      properties:
+        greeting:
+          type: string
+    SettingsPageViewModel:
+      type: object
+      required: [theme]
+      properties:
+        theme:
+          type: string
+          enum: [light, dark]

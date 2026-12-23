@@ -1,0 +1,18 @@
+/**
+ * Admin Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Admin_getStatsInput,
+} from '../schemas/types.js';
+
+export interface AdminServiceApi {
+  /**
+   * GET /api/admin/stats
+   * @internal Not included in public contract
+   */
+  getStats(input: Admin_getStatsInput): Promise<void>;
+
+}

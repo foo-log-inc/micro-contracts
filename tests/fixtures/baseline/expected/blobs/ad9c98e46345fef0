@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /api/user-groups:
+    get:
+      operationId: listGroups
+      responses:
+        '204':
+          description: done
+      x-micro-contracts-service: UserGroup
+      x-micro-contracts-method: listGroups
+    post:
+      responses:
+        '204':
+          description: done
+      x-micro-contracts-service: UserGroup
+      x-micro-contracts-method: createUserGroup
+  /v1/user-groups/{id}:
+    get:
+      responses:
+        '204':
+          description: done
+      x-micro-contracts-service: UserGroup
+      x-micro-contracts-method: getUserGroupById
+    delete:
+      x-micro-contracts-service: Admin
+      x-micro-contracts-method: remove
+      responses:
+        '204':
+          description: done

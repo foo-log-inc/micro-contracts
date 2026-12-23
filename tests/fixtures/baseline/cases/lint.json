@@ -1,0 +1,1047 @@
+{
+ "MISSING_X_SERVICE 拡張なし": {
+  "code": "MISSING_X_SERVICE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-method: m, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "MISSING_X_SERVICE 文字列でない": {
+  "code": "MISSING_X_SERVICE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: 1, x-micro-contracts-method: m, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "MISSING_X_SERVICE 空文字": {
+  "code": "MISSING_X_SERVICE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: '', x-micro-contracts-method: m, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "INVALID_X_SERVICE 識別子でない": {
+  "code": "INVALID_X_SERVICE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: a-b, x-micro-contracts-method: m, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "MISSING_X_METHOD 拡張なし": {
+  "code": "MISSING_X_METHOD",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "MISSING_X_METHOD 文字列でない": {
+  "code": "MISSING_X_METHOD",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: 1, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "MISSING_X_METHOD 空文字": {
+  "code": "MISSING_X_METHOD",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: '', responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "INVALID_X_METHOD 識別子でない": {
+  "code": "INVALID_X_METHOD",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: a-b, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "MISSING_X_SERVICE method との報告順": {
+  "code": "MISSING_X_SERVICE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "DUPLICATE_OPERATION_TYPE 2 操作": {
+  "code": "DUPLICATE_OPERATION_TYPE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /a:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, responses: { '204': { description: d } } }",
+    "  /b:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "UNSUPPORTED_METHOD head・options・trace": {
+  "code": "UNSUPPORTED_METHOD",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    head: { responses: { '204': { description: d } } }",
+    "    options: { responses: { '204': { description: d } } }",
+    "    trace: { responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_PRIVATE_REQUEST component の schema": {
+  "code": "PUBLIC_ENDPOINT_PRIVATE_REQUEST",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } }, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, properties: { b: { type: string, x-private: true } } }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE request の schema": {
+  "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } }, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, x-micro-contracts-non-exportable: true }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_PRIVATE_RESPONSE component の schema": {
+  "code": "PUBLIC_ENDPOINT_PRIVATE_RESPONSE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '200': { description: d, content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, properties: { b: { type: string, x-private: true } } }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE response の schema": {
+  "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '200': { description: d, content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, x-micro-contracts-non-exportable: true }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_PRIVATE_PARAMETER component の schema": {
+  "code": "PUBLIC_ENDPOINT_PRIVATE_PARAMETER",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, parameters: [{ name: q, in: query, schema: { $ref: '#/components/schemas/A' } }], responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, properties: { b: { type: string, x-private: true } } }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE parameter の schema": {
+  "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, parameters: [{ name: q, in: query, schema: { $ref: '#/components/schemas/A' } }], responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, x-micro-contracts-non-exportable: true }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_PRIVATE_CALLBACK component の schema": {
+  "code": "PUBLIC_ENDPOINT_PRIVATE_CALLBACK",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, callbacks: { done: { '{$request.query.url}': { post: { requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } }, responses: { '204': { description: d } } } } } }, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, properties: { b: { type: string, x-private: true } } }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE callback の schema": {
+  "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, callbacks: { done: { '{$request.query.url}': { post: { requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } }, responses: { '204': { description: d } } } } } }, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, x-micro-contracts-non-exportable: true }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_PRIVATE_RESPONSE inline の schema": {
+  "code": "PUBLIC_ENDPOINT_PRIVATE_RESPONSE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '200': { description: d, content: { application/json: { schema: { type: object, properties: { b: { type: string, x-private: true } } } } } } } }",
+    ""
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_PRIVATE_PARAMETER path item の parameter": {
+  "code": "PUBLIC_ENDPOINT_PRIVATE_PARAMETER",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    parameters: [{ name: q, in: query, schema: { $ref: '#/components/schemas/A' } }]",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, properties: { b: { type: string, x-private: true } } }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_PRIVATE_WEBHOOK component の schema": {
+  "code": "PUBLIC_ENDPOINT_PRIVATE_WEBHOOK",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '204': { description: d } } }",
+    "webhooks:",
+    "  event:",
+    "    post: { x-micro-contracts-published: true, requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } }, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, properties: { b: { type: string, x-private: true } } }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE webhook の schema": {
+  "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '204': { description: d } } }",
+    "webhooks:",
+    "  event:",
+    "    post: { x-micro-contracts-published: true, requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } }, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, x-micro-contracts-non-exportable: true }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_NON_EXPORTABLE 公開かつ非公開対象の操作": {
+  "code": "PUBLIC_ENDPOINT_NON_EXPORTABLE",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, x-micro-contracts-non-exportable: true, responses: { '204': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_COMPOSITION request の本文": {
+  "code": "PUBLIC_ENDPOINT_COMPOSITION",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } }, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { allOf: [{ type: object }] }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_COMPOSITION 成功の応答": {
+  "code": "PUBLIC_ENDPOINT_COMPOSITION",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '200': { description: d, content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } } } }",
+    "components:",
+    "  schemas:",
+    "    A: { allOf: [{ type: object }] }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_COMPOSITION 他の応答": {
+  "code": "PUBLIC_ENDPOINT_COMPOSITION",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '204': { description: d }, '400': { description: e, content: { application/json: { schema: { $ref: '#/components/schemas/A' } } } } } }",
+    "components:",
+    "  schemas:",
+    "    A: { allOf: [{ type: object }] }"
+   ]
+  }
+ },
+ "PUBLIC_ENDPOINT_COMPOSITION stream の event": {
+  "code": "PUBLIC_ENDPOINT_COMPOSITION",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-micro-contracts-published: true, responses: { '200': { description: d, content: { text/event-stream: { x-stream-event: { $ref: '#/components/schemas/A' } } } } } }",
+    "components:",
+    "  schemas:",
+    "    A: { discriminator: { propertyName: type }, oneOf: [{ type: object, required: [type], properties: { type: { type: string, enum: [a] } } }] }"
+   ]
+  }
+ },
+ "PRIVATE_IN_REQUIRED component の schema": {
+  "code": "PRIVATE_IN_REQUIRED",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, required: [b], properties: { b: { type: string, x-private: true } } }"
+   ]
+  }
+ },
+ "PRIVATE_IN_REQUIRED --strict": {
+  "code": "PRIVATE_IN_REQUIRED",
+  "steps": [
+   [
+    "lint",
+    "s.yaml",
+    "--strict"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, responses: { '204': { description: d } } }",
+    "components:",
+    "  schemas:",
+    "    A: { type: object, required: [b], properties: { b: { type: string, x-private: true } } }"
+   ]
+  }
+ },
+ "SCREEN_UNKNOWN_EVENT_REF operation の x-event": {
+  "code": "SCREEN_UNKNOWN_EVENT_REF",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-event: { $ref: '#/components/x-event-defs/nosuch' }, responses: { '200': { description: d } } }",
+    "components:",
+    "  x-event-defs:",
+    "    open: { name: opened }"
+   ]
+  }
+ },
+ "SCREEN_UNKNOWN_EVENT_REF 定義が 1 件も無い": {
+  "code": "SCREEN_UNKNOWN_EVENT_REF",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-event: { $ref: '#/components/x-event-defs/nosuch' }, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_UNKNOWN_EVENT_REF 名前の無い参照": {
+  "code": "SCREEN_UNKNOWN_EVENT_REF",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-event: { $ref: '#/components/x-event-defs' }, responses: { '200': { description: d } } }",
+    "components:",
+    "  x-event-defs:",
+    "    open: { name: opened }"
+   ]
+  }
+ },
+ "SCREEN_UNKNOWN_EVENT_REF link の x-event": {
+  "code": "SCREEN_UNKNOWN_EVENT_REF",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, operationId: a, responses: { '200': { description: d, links: { next: { operationId: a, x-event: { $ref: '#/components/x-event-defs/nosuch' } } } } } }",
+    "components:",
+    "  x-event-defs:",
+    "    open: { name: opened }"
+   ]
+  }
+ },
+ "SCREEN_UNKNOWN_EVENT_REF interaction の x-event": {
+  "code": "SCREEN_UNKNOWN_EVENT_REF",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-interactions: [{ name: i, x-event: { $ref: '#/components/x-event-defs/nosuch' } }], responses: { '200': { description: d } } }",
+    "components:",
+    "  x-event-defs:",
+    "    open: { name: opened }"
+   ]
+  }
+ },
+ "SCREEN_CONFLICTING_EVENT_DEFS 併用": {
+  "code": "SCREEN_CONFLICTING_EVENT_DEFS",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-events: [{ name: n, type: t }], x-event: e, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_MISSING_CONST 指定なし": {
+  "code": "SCREEN_MISSING_CONST",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, operationId: a, x-screen-id: s, x-screen-name: N, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_MISSING_CONST 空文字": {
+  "code": "SCREEN_MISSING_CONST",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, operationId: a, x-screen-id: s, x-screen-name: N, x-screen-const: '', responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_MISSING_NAME 指定なし": {
+  "code": "SCREEN_MISSING_NAME",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, operationId: a, x-screen-id: s, x-screen-const: C, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_MISSING_NAME 空文字": {
+  "code": "SCREEN_MISSING_NAME",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, operationId: a, x-screen-id: s, x-screen-const: C, x-screen-name: '', responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_MISSING_OPERATION_ID 指定なし": {
+  "code": "SCREEN_MISSING_OPERATION_ID",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-screen-id: s, x-screen-const: C, x-screen-name: N, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_MISSING_OPERATION_ID 空文字": {
+  "code": "SCREEN_MISSING_OPERATION_ID",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, operationId: '', x-screen-id: s, x-screen-const: C, x-screen-name: N, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_INVALID_EVENTS 配列でない": {
+  "code": "SCREEN_INVALID_EVENTS",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-events: {}, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_DEPRECATED_X_EVENTS x-events の使用": {
+  "code": "SCREEN_DEPRECATED_X_EVENTS",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-events: [], responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_INVALID_EVENT name か type の欠落": {
+  "code": "SCREEN_INVALID_EVENT",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-events: [{ name: n }], responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_INVALID_INTERACTIONS 配列でない": {
+  "code": "SCREEN_INVALID_INTERACTIONS",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-interactions: {}, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_INVALID_INTERACTION name の欠落": {
+  "code": "SCREEN_INVALID_INTERACTION",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-interactions: [{}], responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_INVALID_X_EVENT name も $ref も無い object": {
+  "code": "SCREEN_INVALID_X_EVENT",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-event: {}, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_INVALID_X_EVENT 文字列でも object でもない": {
+  "code": "SCREEN_INVALID_X_EVENT",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-event: 1, responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_INVALID_X_EVENT link の x-event": {
+  "code": "SCREEN_INVALID_X_EVENT",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, operationId: a, responses: { '200': { description: d, links: { next: { operationId: a, x-event: {} } } } } }",
+    ""
+   ]
+  }
+ },
+ "SCREEN_INVALID_X_EVENT interaction の x-event": {
+  "code": "SCREEN_INVALID_X_EVENT",
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { x-micro-contracts-service: S, x-micro-contracts-method: m, x-interactions: [{ name: i, x-event: {} }], responses: { '200': { description: d } } }",
+    ""
+   ]
+  }
+ },
+ "screen の module は service と method を求めない": {
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.1.0",
+    "info: { title: T, version: '1' }",
+    "paths:",
+    "  /p:",
+    "    get: { operationId: a, x-screen-id: s, x-screen-const: C, x-screen-name: N, responses: { '200': { description: d } } }",
+    ""
+   ],
+   "micro-contracts.config.yaml": [
+    "modules: { m: { openapi: s.yaml, screen: true } }",
+    ""
+   ]
+  }
+ }
+}

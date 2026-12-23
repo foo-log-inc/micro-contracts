@@ -1,0 +1,17 @@
+/**
+ * Invoice Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Invoice_getUsersInput,
+} from '../schemas/types.js';
+
+export interface InvoiceServiceApi {
+  /**
+   * GET /billing
+   */
+  getUsers(input: Invoice_getUsersInput): Promise<void>;
+
+}

@@ -1,0 +1,27 @@
+// Auto-generated overlay handler stubs - Edit to implement overlay logic
+import type {
+  OverlayResult,
+  TenantIsolationOverlayInput,
+  OverlayRegistry,
+} from '../contract/m/overlays/index.js';
+
+/**
+ * Registry of all overlay handlers
+ * Register this with your server framework
+ */
+export const overlayHandlers: OverlayRegistry = {
+  /**
+   * tenant-isolation overlay handler
+   *
+   * Runs before every operation the overlay applies to. Return
+   * { success: false, error: { status, message, code } } to refuse the request.
+   *
+   * Input parameters:
+   * - X-Tenant-Id (in: header) required
+   */
+  'tenant-isolation': async (input: TenantIsolationOverlayInput): Promise<OverlayResult> => {
+    // TODO: Implement tenant-isolation
+    throw new Error('Not implemented: ' + 'tenant-isolation');
+  },
+
+};

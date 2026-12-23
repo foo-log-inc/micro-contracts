@@ -1,0 +1,62 @@
+/**
+ * Auto-generated HTTP Client from OpenAPI specification
+ * Generated from: Users v1.0.0
+ * 
+ * DO NOT EDIT MANUALLY
+ * 
+ * Client API matches Service API signature (single input object).
+ * Internally maps input to HTTP request (path params, query params, body).
+ * Cookie parameters are optional: the browser sends cookies, the client does not.
+ */
+
+import type {
+  UserServiceApi,
+} from '../contract/m/services';
+import type {
+  ProblemDetails,
+  User,
+  User_getUserInput,
+  User_getUserParams,
+} from '../contract/m/schemas';
+import { ApiError } from '../contract/m/errors';
+
+// BASE_URL derived from OpenAPI servers[0].url: 
+// Can be overridden via environment variable (Vite: VITE_API_BASE_URL)
+const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '';
+
+/**
+ * Handle HTTP response with typed error handling
+ */
+async function handleResponse<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    const problem = await res.json() as ProblemDetails;
+    throw new ApiError(
+      res.status,
+      problem,
+      res.headers.get('x-request-id') ?? undefined
+    );
+  }
+  // Handle 204 No Content and empty responses
+  if (res.status === 204 || res.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
+  return res.json();
+}
+
+// ==========================================================================
+// User API Client
+// ==========================================================================
+export const userApi = {
+  /**
+   * GET /users/{id}
+   
+   
+   */
+  async getUser(input: User_getUserInput): Promise<User> {
+    const url = `${BASE_URL}/users/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter id: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.id))}`)}`;
+    const res = await fetch(url);
+    return handleResponse<User>(res);
+  },
+
+} satisfies UserServiceApi;
+

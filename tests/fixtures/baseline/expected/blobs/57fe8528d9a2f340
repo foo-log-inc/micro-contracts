@@ -1,0 +1,24 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: Query
+  version: '1'
+paths:
+  /items:
+    get:
+      operationId: listItems
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: listItems
+      parameters:
+        - in: query
+          name: __proto__
+          schema:
+            type: string
+      responses:
+        '204':
+          description: ok

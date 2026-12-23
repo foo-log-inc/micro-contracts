@@ -1,0 +1,128 @@
+/**
+ * Auto-generated TypeScript types from OpenAPI specification
+ * Generated from: view-contracts admin sample v0.1.0
+ * DO NOT EDIT MANUALLY
+ */
+
+/**
+ * RFC 9457 Problem Details for HTTP APIs
+ * @see https://www.rfc-editor.org/rfc/rfc9457.html
+ */
+export interface ProblemDetails {
+  /** A URI reference that identifies the problem type */
+  type: string;
+  /** A short, human-readable summary */
+  title: string;
+  /** The HTTP status code */
+  status: number;
+  /** A human-readable explanation specific to this occurrence */
+  detail?: string;
+  /** A URI reference to the specific occurrence */
+  instance?: string;
+  /** Application-specific error code (SCREAMING_SNAKE_CASE) */
+  code?: string;
+  /** Request trace ID for debugging */
+  traceId?: string;
+  /** Detailed validation errors */
+  errors?: ValidationError[];
+  /** Additional properties */
+  [key: string]: unknown;
+}
+
+/**
+ * Validation error detail
+ */
+export interface ValidationError {
+  /** JSON Pointer to the invalid field */
+  pointer: string;
+  /** Error message for this field */
+  detail: string;
+}
+
+export interface AdminDashboardViewModel {
+  screenId: string;
+  title: string;
+  navigation: NavItemViewModel[];
+  status: StatusMessageViewModel;
+  kpis: KpiCardViewModel[];
+  projects: ProjectTableViewModel;
+  form: CreateProjectFormViewModel;
+}
+
+export interface NavItemViewModel {
+  id: string;
+  label: string;
+  active: boolean;
+  navVariant: ('nav' | 'nav-active');
+}
+
+export interface StatusMessageViewModel {
+  id: string;
+  visible: boolean;
+  tone: Tone;
+  boxVariant: ('alert-success' | 'alert-warning' | 'alert-danger' | 'alert');
+  title: string;
+  message: string;
+}
+
+export interface KpiCardViewModel {
+  id: string;
+  label: string;
+  value: string;
+  tone: Tone;
+  note: string;
+}
+
+export interface ProjectTableViewModel {
+  id: string;
+  title: string;
+  description: string;
+  rows: ProjectRowViewModel[];
+}
+
+export interface ProjectRowViewModel {
+  id: string;
+  name: string;
+  owner: string;
+  status: string;
+  statusTone: Tone;
+  amount: string;
+  updatedAt: string;
+}
+
+export interface CreateProjectFormViewModel {
+  id: string;
+  title: string;
+  statusOptions: OptionViewModel[];
+}
+
+export interface CreateProjectInput {
+  projectName: string;
+  owner: string;
+  status: string;
+  memo?: string;
+}
+
+export interface OptionViewModel {
+  label: string;
+  value: string;
+}
+
+export interface ExportResult {
+  url: string;
+}
+
+export type Tone = ('default' | 'muted' | 'primary' | 'success' | 'warning' | 'danger');
+
+// Operation-specific types
+export type getAdminDashboardInput = Record<string, never>;
+
+export interface approveProjectParams {
+  projectId: string;
+}
+
+export type approveProjectInput = approveProjectParams;
+
+export type createProjectInput = { data: CreateProjectInput };
+
+export type exportProjectsCsvInput = Record<string, never>;

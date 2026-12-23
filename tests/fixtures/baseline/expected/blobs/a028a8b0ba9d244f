@@ -1,0 +1,260 @@
+{
+  "moduleName": "core",
+  "spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "T",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/orders": {
+        "post": {
+          "operationId": "createOrder",
+          "x-micro-contracts-service": "Order",
+          "x-micro-contracts-method": "createOrder",
+          "requestBody": {
+            "$ref": "#/components/requestBodies/CreateOrderBody"
+          },
+          "responses": {
+            "201": {
+              "$ref": "#/components/responses/OrderResponse"
+            }
+          }
+        }
+      },
+      "/orders/{orderId}": {
+        "get": {
+          "operationId": "getOrder",
+          "x-micro-contracts-service": "Order",
+          "x-micro-contracts-method": "getOrder",
+          "parameters": [
+            {
+              "name": "orderId",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "$ref": "#/components/responses/OrderResponse"
+            },
+            "404": {
+              "$ref": "#/components/responses/NotFound"
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "requestBodies": {
+        "CreateOrderBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "OrderResponse": {
+          "description": "the order",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Order"
+              }
+            }
+          }
+        },
+        "NotFound": {
+          "description": "not found",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "schemas": {
+        "Order": {
+          "type": "object",
+          "properties": {
+            "orderId": {
+              "type": "string"
+            }
+          }
+        },
+        "CreateOrderRequest": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "integer"
+            }
+          }
+        },
+        "Error": {
+          "type": "object",
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "T",
+  "version": "1.0.0",
+  "baseUrl": "",
+  "extensionInfo": [],
+  "appliedOverlays": [],
+  "servicesPath": "fastify.services.core",
+  "contractPackage": "@project/contract/core",
+  "routes": [
+    {
+      "path": "/orders",
+      "fastifyPath": "/orders",
+      "clientUrlPattern": "/orders",
+      "clientUrlPatternInput": "/orders",
+      "method": "post",
+      "httpMethod": "POST",
+      "operationId": "createOrder",
+      "service": "Order",
+      "serviceKey": "order",
+      "serviceMethod": "createOrder",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "requestBody": {
+        "schemaName": "CreateOrderRequest",
+        "required": true
+      },
+      "responses": [
+        {
+          "statusCode": "201",
+          "schemaName": "Order"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "201",
+          "schemaName": "Order"
+        }
+      ],
+      "typeNameBase": "Order_createOrder",
+      "successStatus": 201,
+      "responseType": "Order",
+      "requestType": "CreateOrderRequest",
+      "inputType": "Order_createOrderInput",
+      "clientInputType": "Order_createOrderInput"
+    },
+    {
+      "path": "/orders/{orderId}",
+      "fastifyPath": "/orders/:orderId",
+      "clientUrlPattern": "/orders/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter orderId: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(params.orderId))}`)}",
+      "clientUrlPatternInput": "/orders/${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter orderId: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.orderId))}`)}",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "getOrder",
+      "service": "Order",
+      "serviceKey": "order",
+      "serviceMethod": "getOrder",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [
+        {
+          "name": "orderId",
+          "required": true
+        }
+      ],
+      "cookieParams": [],
+      "parameterSchemas": {
+        "path": "Order_getOrderPathParams"
+      },
+      "responses": [
+        {
+          "statusCode": "200",
+          "schemaName": "Order"
+        },
+        {
+          "statusCode": "404",
+          "schemaName": "Error"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "200",
+          "schemaName": "Order"
+        },
+        {
+          "status": "404",
+          "schemaName": "Error"
+        }
+      ],
+      "typeNameBase": "Order_getOrder",
+      "successStatus": 200,
+      "responseType": "Order",
+      "paramsType": "Order_getOrderParams",
+      "inputType": "Order_getOrderInput",
+      "clientInputType": "Order_getOrderInput"
+    }
+  ],
+  "services": [
+    {
+      "name": "Order",
+      "key": "order",
+      "methods": [
+        "createOrder",
+        "getOrder"
+      ]
+    }
+  ],
+  "serviceTypes": [
+    "OrderServiceApi"
+  ],
+  "schemaTypes": [
+    "CreateOrderRequest",
+    "Error",
+    "Order",
+    "Order_createOrderInput",
+    "Order_getOrderInput",
+    "Order_getOrderParams",
+    "ProblemDetails"
+  ],
+  "schemaNames": [
+    "Order",
+    "CreateOrderRequest",
+    "Error"
+  ],
+  "uniqueOverlays": [],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": false,
+  "fastifyReadsCookies": false,
+  "fastifyValidatesInRoute": false,
+  "readsCookies": false,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": false,
+  "validatesInRoute": false,
+  "screens": [],
+  "outputConfig": {}
+}

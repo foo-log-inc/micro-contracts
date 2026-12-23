@@ -1,0 +1,220 @@
+{
+  "moduleName": "core",
+  "spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "T",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/jobs": {
+        "post": {
+          "operationId": "startJob",
+          "x-micro-contracts-service": "Job",
+          "x-micro-contracts-method": "startJob",
+          "responses": {
+            "202": {
+              "description": "accepted",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Job"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/things": {
+        "get": {
+          "operationId": "listThings",
+          "x-micro-contracts-service": "Job",
+          "x-micro-contracts-method": "listThings",
+          "responses": {
+            "400": {
+              "description": "bad",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Problem"
+                  }
+                }
+              }
+            },
+            "2XX": {
+              "description": "ok",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Things"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "Job": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        },
+        "Things": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "Problem": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "T",
+  "version": "1.0.0",
+  "baseUrl": "",
+  "extensionInfo": [],
+  "appliedOverlays": [],
+  "servicesPath": "fastify.services.core",
+  "contractPackage": "@project/contract/core",
+  "routes": [
+    {
+      "path": "/jobs",
+      "fastifyPath": "/jobs",
+      "clientUrlPattern": "/jobs",
+      "clientUrlPatternInput": "/jobs",
+      "method": "post",
+      "httpMethod": "POST",
+      "operationId": "startJob",
+      "service": "Job",
+      "serviceKey": "job",
+      "serviceMethod": "startJob",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "responses": [
+        {
+          "statusCode": "202",
+          "schemaName": "Job"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "202",
+          "schemaName": "Job"
+        }
+      ],
+      "typeNameBase": "Job_startJob",
+      "successStatus": 202,
+      "responseType": "Job",
+      "inputType": "Job_startJobInput",
+      "clientInputType": "Job_startJobInput"
+    },
+    {
+      "path": "/things",
+      "fastifyPath": "/things",
+      "clientUrlPattern": "/things",
+      "clientUrlPatternInput": "/things",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "listThings",
+      "service": "Job",
+      "serviceKey": "job",
+      "serviceMethod": "listThings",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "responses": [
+        {
+          "statusCode": "400",
+          "schemaName": "Problem"
+        },
+        {
+          "statusCode": "2XX",
+          "schemaName": "Things"
+        }
+      ],
+      "responseSchemas": [
+        {
+          "status": "400",
+          "schemaName": "Problem"
+        },
+        {
+          "status": "200",
+          "schemaName": "Things"
+        }
+      ],
+      "typeNameBase": "Job_listThings",
+      "successStatus": 200,
+      "responseType": "Things",
+      "inputType": "Job_listThingsInput",
+      "clientInputType": "Job_listThingsInput"
+    }
+  ],
+  "services": [
+    {
+      "name": "Job",
+      "key": "job",
+      "methods": [
+        "startJob",
+        "listThings"
+      ]
+    }
+  ],
+  "serviceTypes": [
+    "JobServiceApi"
+  ],
+  "schemaTypes": [
+    "Job",
+    "Job_listThingsInput",
+    "Job_startJobInput",
+    "Problem",
+    "ProblemDetails",
+    "Things"
+  ],
+  "schemaNames": [
+    "Job",
+    "Things",
+    "Problem"
+  ],
+  "uniqueOverlays": [],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": false,
+  "fastifyReadsCookies": false,
+  "fastifyValidatesInRoute": false,
+  "readsCookies": false,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": false,
+  "validatesInRoute": false,
+  "screens": [],
+  "outputConfig": {}
+}

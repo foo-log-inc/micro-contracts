@@ -1,0 +1,28 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: collision
+  version: '1'
+paths:
+  /test:
+    patch:
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: change
+      x-micro-contracts-published: true
+      responses:
+        '204':
+          description: No content
+      parameters:
+        - name: key
+          in: query
+          schema:
+            type: string
+        - name: key
+          in: header
+          schema:
+            type: string

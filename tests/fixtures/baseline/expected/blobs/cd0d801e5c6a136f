@@ -1,0 +1,142 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: Test Screen Specification
+  version: 1.0.0
+  description: Screen contracts for testing
+servers:
+  - url: /
+    description: Client-side routes
+paths:
+  /home:
+    get:
+      operationId: renderHomePage
+      summary: Render home page
+      security:
+        - session: []
+      x-screen-const: HOME
+      x-screen-id: SCR-001
+      x-screen-name: HomePage
+      x-back-navigation: false
+      x-events:
+        - name: home_view
+          type: screen_view
+          method: trackView
+        - name: sign_out
+          type: user_action
+          method: trackSignOut
+        - name: item_tap
+          type: user_action
+          method: trackItemTap
+          params:
+            item_id: string
+      responses:
+        '200':
+          description: Home page ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomePageViewModel'
+          links:
+            goToSettings:
+              operationId: renderSettingsPage
+              description: Navigate to settings
+            goToChat:
+              operationId: renderChatPage
+              description: Navigate to chat
+  /settings:
+    get:
+      operationId: renderSettingsPage
+      summary: Render settings page
+      security:
+        - session: []
+      x-screen-const: SETTINGS
+      x-screen-id: SCR-002
+      x-screen-name: SettingsPage
+      x-back-navigation: true
+      x-events:
+        - name: settings_view
+          type: screen_view
+          method: trackView
+      responses:
+        '200':
+          description: Settings page ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsPageViewModel'
+          links:
+            goToHome:
+              operationId: renderHomePage
+  /chat:
+    get:
+      operationId: renderChatPage
+      summary: Render chat page
+      security:
+        - session: []
+      x-screen-const: CHAT
+      x-screen-id: SCR-003
+      x-screen-name: ChatPage
+      x-back-navigation: true
+      responses:
+        '200':
+          description: Chat page ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatPageViewModel'
+  /start:
+    get:
+      operationId: renderStartPage
+      summary: Render start page
+      security: []
+      x-screen-const: START
+      x-screen-id: SCR-004
+      x-screen-name: StartPage
+      x-back-navigation: false
+      responses:
+        '200':
+          description: Start page ViewModel
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartPageViewModel'
+components:
+  schemas:
+    HomePageViewModel:
+      type: object
+      required:
+        - greeting
+      properties:
+        greeting:
+          type: string
+    SettingsPageViewModel:
+      type: object
+      required:
+        - theme
+      properties:
+        theme:
+          type: string
+    ChatPageViewModel:
+      type: object
+      required:
+        - messages
+      properties:
+        messages:
+          type: array
+          items:
+            type: string
+    StartPageViewModel:
+      type: object
+      required:
+        - features
+      properties:
+        features:
+          type: array
+          items:
+            type: string

@@ -1,0 +1,18 @@
+/**
+ * Public Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  PublicThing,
+  Public_getInput,
+} from '../schemas/types.js';
+
+export interface PublicServiceApi {
+  /**
+   * GET /public
+   */
+  get(input: Public_getInput): Promise<PublicThing>;
+
+}

@@ -1,0 +1,101 @@
+/**
+ * Overlay Interfaces
+ * Auto-generated from overlay specifications
+ * DO NOT EDIT MANUALLY
+ * 
+ * These interfaces are HTTP-agnostic. Overlay handlers receive
+ * extracted parameters and return success/failure with optional context.
+ */
+
+// =============================================================================
+// Common Types
+// =============================================================================
+
+/**
+ * Result returned by overlay handlers
+ * - success: true → continue to next handler/service
+ * - success: false → return error response
+ */
+export interface OverlayResult<TContext = unknown> {
+  success: boolean;
+  error?: {
+    status: number;
+    message: string;
+    code?: string;
+  };
+  /** Context passed to subsequent handlers and service */
+  context?: TContext;
+}
+
+// =============================================================================
+// Middleware Overlays
+// =============================================================================
+
+export type MiddlewareValue = 'session' | 'tenant';
+
+/**
+ * Input for session overlay
+ * Parameters extracted from HTTP request by the routes layer
+ */
+export interface SessionOverlayInput {
+  'sid': string;
+}
+
+/**
+ * Handler for session overlay
+ * May return errors: 401
+ */
+export type SessionOverlay = (input: SessionOverlayInput) => Promise<OverlayResult>;
+
+/**
+ * Input for tenant overlay
+ * Parameters extracted from HTTP request by the routes layer
+ */
+export interface TenantOverlayInput {
+  'x-tenant': number;
+}
+
+/**
+ * Handler for tenant overlay
+ */
+export type TenantOverlay = (input: TenantOverlayInput) => Promise<OverlayResult>;
+
+/**
+ * Registry interface for x-middleware overlay handlers
+ */
+export interface MiddlewareRegistry {
+  session: SessionOverlay;
+  tenant: TenantOverlay;
+}
+
+// =============================================================================
+// Unified Overlay Registry
+// =============================================================================
+
+/**
+ * Combined registry interface for all overlay handlers
+ * Use this when a single handler registry is needed
+ */
+export interface OverlayRegistry {
+  session: SessionOverlay;
+  tenant: TenantOverlay;
+}
+
+// =============================================================================
+// Overlay Info (for templates)
+// =============================================================================
+
+export interface OverlayInfoMap {
+  'x-middleware:session': {
+    name: 'session';
+    marker: 'x-middleware';
+    injectedParameters: ["sid"];
+    injectedResponses: ["401"];
+  };
+  'x-middleware:tenant': {
+    name: 'tenant';
+    marker: 'x-middleware';
+    injectedParameters: ["x-tenant"];
+    injectedResponses: [];
+  };
+}

@@ -1,0 +1,32 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Foo = {
+    "$id": "Foo",
+    "type": "object",
+    "properties": {
+      "a": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Bar = {
+    "$id": "Bar",
+    "type": "object",
+    "properties": {
+      "foo": {
+        "$ref": "Foo#"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Foo,
+  Bar,
+] as const;

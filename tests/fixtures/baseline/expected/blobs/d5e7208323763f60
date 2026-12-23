@@ -1,0 +1,9 @@
+
+// Auto-generated routes
+import type { FastifyInstance } from 'fastify';
+
+export async function registerRoutes(fastify: FastifyInstance, services: any) {
+  fastify.get('/api/users', async (request, reply) => {
+    return services.user.(request.body);
+  });
+}

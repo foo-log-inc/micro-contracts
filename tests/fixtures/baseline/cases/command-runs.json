@@ -1,0 +1,5921 @@
+{
+ "generate": {
+  "steps": [
+   [
+    "generate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate 2 回目は変更なし": {
+  "steps": [
+   [
+    "generate"
+   ],
+   [
+    "generate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate -c": {
+  "steps": [
+   [
+    "generate",
+    "-c",
+    "sub/c.yaml"
+   ]
+  ],
+  "files": {
+   "sub/c.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "sub/spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "sub/spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "sub/spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "sub/spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate -m": {
+  "steps": [
+   [
+    "generate",
+    "-m",
+    "billing"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate -m 未定義": {
+  "steps": [
+   [
+    "generate",
+    "-m",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate --output": {
+  "steps": [
+   [
+    "generate",
+    "--output",
+    "rout*",
+    "-m",
+    "core"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate --output 一致なし": {
+  "steps": [
+   [
+    "generate",
+    "--output",
+    "nosuch",
+    "-m",
+    "core"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate --contracts-only": {
+  "steps": [
+   [
+    "generate",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate --server-only": {
+  "steps": [
+   [
+    "generate",
+    "--server-only"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate --frontend-only": {
+  "steps": [
+   [
+    "generate",
+    "--frontend-only"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate --skip-lint": {
+  "steps": [
+   [
+    "generate",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "generate manifest あり": {
+  "steps": [
+   [
+    "generate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "generate --no-manifest": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "generate --manifest-dir": {
+  "steps": [
+   [
+    "generate",
+    "--manifest-dir",
+    "packages/contract"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "generate 設定なし": {
+  "steps": [
+   [
+    "generate"
+   ]
+  ]
+ },
+ "generate -c が存在しない": {
+  "steps": [
+   [
+    "generate",
+    "-c",
+    "nosuch.yaml"
+   ]
+  ]
+ },
+ "generate 設定の YAML が不正": {
+  "steps": [
+   [
+    "generate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "modules: [",
+    ""
+   ]
+  }
+ },
+ "generate 単一 module の旧形式": {
+  "steps": [
+   [
+    "generate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "openapi: spec.yaml",
+    ""
+   ]
+  }
+ },
+ "generate module なし": {
+  "steps": [
+   [
+    "generate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "modules: {}",
+    ""
+   ]
+  }
+ },
+ "generate spec なし": {
+  "steps": [
+   [
+    "generate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ]
+  }
+ },
+ "generate lint の誤り": {
+  "steps": [
+   [
+    "generate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "modules: { m: { openapi: s.yaml } }",
+    ""
+   ],
+   "s.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: t, version: \"1\" }",
+    "paths: { /p: { get: { responses: { \"204\": { description: d } } } } }",
+    ""
+   ]
+  }
+ },
+ "lint 成功": {
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ]
+  }
+ },
+ "lint --strict 成功": {
+  "steps": [
+   [
+    "lint",
+    "s.yaml",
+    "--strict"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ]
+  }
+ },
+ "lint ファイルなし": {
+  "steps": [
+   [
+    "lint",
+    "nosuch.yaml"
+   ]
+  ]
+ },
+ "lint YAML が不正": {
+  "steps": [
+   [
+    "lint",
+    "s.yaml"
+   ]
+  ],
+  "files": {
+   "s.yaml": [
+    "paths: [",
+    ""
+   ]
+  }
+ },
+ "lint JSON": {
+  "steps": [
+   [
+    "lint",
+    "s.json"
+   ]
+  ],
+  "files": {
+   "s.json": [
+    "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"t\",\"version\":\"1\"},\"paths\":{}}",
+    ""
+   ]
+  }
+ },
+ "lint 未対応の拡張子": {
+  "steps": [
+   [
+    "lint",
+    "s.txt"
+   ]
+  ],
+  "files": {
+   "s.txt": [
+    "x",
+    ""
+   ]
+  }
+ },
+ "check --list": {
+  "steps": [
+   [
+    "check",
+    "--list"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check --list-gates": {
+  "steps": [
+   [
+    "check",
+    "--list-gates"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check 生成前": {
+  "steps": [
+   [
+    "check"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check 生成後で未 commit": {
+  "steps": [
+   [
+    "generate"
+   ],
+   [
+    "check"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check commit 後": {
+  "steps": [
+   [
+    "generate"
+   ],
+   {
+    "commit": true
+   },
+   [
+    "check"
+   ],
+   [
+    "check",
+    "-v"
+   ],
+   [
+    "check",
+    "--gate",
+    "3"
+   ],
+   [
+    "check",
+    "--skip",
+    "drift"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check 生成物の手修正": {
+  "steps": [
+   [
+    "generate"
+   ],
+   {
+    "commit": true
+   },
+   {
+    "write": {
+     "packages/contract/core/index.ts": "x\n"
+    }
+   },
+   [
+    "check"
+   ],
+   [
+    "check",
+    "--only",
+    "drift,manifest"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check 保護対象の変更": {
+  "steps": [
+   {
+    "write": {
+     ".github/ci.yml": "x\n",
+     "src/a.ts": "x\n"
+    }
+   },
+   [
+    "check",
+    "--only",
+    "allowlist"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check --changed-files": {
+  "steps": [
+   [
+    "check",
+    "--only",
+    "allowlist",
+    "--changed-files",
+    "changed.txt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ],
+   "changed.txt": [
+    "src/a.ts",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check -g": {
+  "steps": [
+   [
+    "check",
+    "-g",
+    "g.yaml",
+    "--list"
+   ]
+  ],
+  "files": {
+   "g.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    "checks:",
+    "  hello: { command: 'echo hello', gate: 4 }",
+    ""
+   ]
+  }
+ },
+ "check 独自の check": {
+  "steps": [
+   [
+    "check",
+    "-g",
+    "g.yaml",
+    "--only",
+    "hello"
+   ],
+   [
+    "check",
+    "-g",
+    "g.yaml",
+    "--only",
+    "broken",
+    "-v"
+   ],
+   [
+    "check",
+    "-g",
+    "g.yaml",
+    "--only",
+    "broken",
+    "--fix"
+   ]
+  ],
+  "files": {
+   "g.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    "checks:",
+    "  hello: { command: 'echo hello', gate: 4 }",
+    "  broken: { command: 'echo bad; exit 3', gate: 4, fix: 'echo fixed' }",
+    ""
+   ]
+  }
+ },
+ "check --gate 範囲外": {
+  "steps": [
+   [
+    "check",
+    "--gate",
+    "6"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check --gate 数でない": {
+  "steps": [
+   [
+    "check",
+    "--gate",
+    "x"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check --only 未定義": {
+  "steps": [
+   [
+    "check",
+    "--only",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "check --generated-dir": {
+  "steps": [
+   [
+    "generate"
+   ],
+   {
+    "commit": true
+   },
+   [
+    "check",
+    "--only",
+    "drift,manifest",
+    "--generated-dir",
+    "packages"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline": {
+  "steps": [
+   [
+    "pipeline"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline -v": {
+  "steps": [
+   [
+    "pipeline",
+    "-v"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline --no-manifest --skip": {
+  "steps": [
+   [
+    "pipeline",
+    "--no-manifest",
+    "--skip",
+    "allowlist,drift,manifest"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline commit 後": {
+  "steps": [
+   [
+    "generate"
+   ],
+   {
+    "commit": true
+   },
+   [
+    "pipeline"
+   ],
+   [
+    "pipeline",
+    "-v"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline --contracts-only --skip-lint": {
+  "steps": [
+   [
+    "pipeline",
+    "--contracts-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline --server-only": {
+  "steps": [
+   [
+    "pipeline",
+    "--server-only"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline --frontend-only": {
+  "steps": [
+   [
+    "pipeline",
+    "--frontend-only"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline 生成の失敗": {
+  "steps": [
+   [
+    "pipeline",
+    "-c",
+    "nosuch.yaml"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline 生成の失敗 --continue-on-error": {
+  "steps": [
+   [
+    "pipeline",
+    "-c",
+    "nosuch.yaml",
+    "--continue-on-error",
+    "-v"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline 設定なし": {
+  "steps": [
+   [
+    "pipeline"
+   ]
+  ],
+  "files": {
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline 事前の check の失敗": {
+  "steps": [
+   {
+    "write": {
+     "src/a.ts": "x\n"
+    }
+   },
+   [
+    "pipeline"
+   ],
+   [
+    "pipeline",
+    "--continue-on-error"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "pipeline -g と --generated-dir": {
+  "steps": [
+   [
+    "pipeline",
+    "-g",
+    "micro-contracts.guardrails.yaml",
+    "-d",
+    "packages"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  },
+  "git": true
+ },
+ "deps": {
+  "steps": [
+   [
+    "deps"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps -m": {
+  "steps": [
+   [
+    "deps",
+    "-m",
+    "billing"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps -m 未定義": {
+  "steps": [
+   [
+    "deps",
+    "-m",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --graph": {
+  "steps": [
+   [
+    "deps",
+    "--graph"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --impact": {
+  "steps": [
+   [
+    "deps",
+    "--impact",
+    "core.User.getUsers"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --impact module": {
+  "steps": [
+   [
+    "deps",
+    "--impact",
+    "core"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --impact 依存元なし": {
+  "steps": [
+   [
+    "deps",
+    "--impact",
+    "billing"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --impact 未定義": {
+  "steps": [
+   [
+    "deps",
+    "--impact",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --who-depends-on": {
+  "steps": [
+   [
+    "deps",
+    "--who-depends-on",
+    "core.User"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --who-depends-on 依存元なし": {
+  "steps": [
+   [
+    "deps",
+    "--who-depends-on",
+    "billing"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --validate": {
+  "steps": [
+   [
+    "deps",
+    "--validate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps --validate 不一致": {
+  "steps": [
+   [
+    "deps",
+    "--validate"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.nosuch]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "deps 設定なし": {
+  "steps": [
+   [
+    "deps"
+   ]
+  ]
+ },
+ "deps module の無い設定": {
+  "steps": [
+   [
+    "deps"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "openapi: s.yaml",
+    ""
+   ]
+  }
+ },
+ "deps spec なし": {
+  "steps": [
+   [
+    "deps"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ]
+  }
+ },
+ "insights": {
+  "steps": [
+   [
+    "insights"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "insights --project-root と -c": {
+  "steps": [
+   [
+    "insights",
+    "--project-root",
+    "sub",
+    "-c",
+    "sub/micro-contracts.config.yaml"
+   ]
+  ],
+  "files": {
+   "sub/micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "sub/spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "sub/spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "sub/spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "sub/spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "insights 設定なし": {
+  "steps": [
+   [
+    "insights"
+   ]
+  ]
+ },
+ "insights --format の一覧に無い値": {
+  "steps": [
+   [
+    "insights",
+    "--format",
+    "yaml"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ]
+  }
+ },
+ "guardrails-init": {
+  "steps": [
+   [
+    "guardrails-init"
+   ],
+   [
+    "guardrails-init"
+   ]
+  ]
+ },
+ "guardrails-init -o": {
+  "steps": [
+   [
+    "guardrails-init",
+    "-o",
+    "g.yaml"
+   ]
+  ]
+ },
+ "manifest": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ],
+   [
+    "manifest"
+   ],
+   [
+    "manifest"
+   ],
+   [
+    "manifest",
+    "--verify"
+   ],
+   {
+    "write": {
+     "packages/contract/core/index.ts": "x\n"
+    }
+   },
+   [
+    "manifest",
+    "--verify"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "manifest -d": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ],
+   [
+    "manifest",
+    "-d",
+    "packages"
+   ],
+   [
+    "manifest",
+    "-d",
+    "packages",
+    "--verify"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "manifest -o": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ],
+   [
+    "manifest",
+    "-o",
+    "m.json"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "manifest ディレクトリなし": {
+  "steps": [
+   [
+    "manifest",
+    "-d",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "manifest --verify manifest なし": {
+  "steps": [
+   [
+    "manifest",
+    "--verify",
+    "-d",
+    "spec"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi --show-prompt": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi -c と --show-prompt": {
+  "steps": [
+   [
+    "audit-openapi",
+    "-c",
+    "micro-contracts.config.yaml",
+    "--show-prompt",
+    "--model",
+    "x",
+    "-o",
+    "out.txt",
+    "--log-file",
+    "log.txt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi adapter なし": {
+  "steps": [
+   [
+    "audit-openapi"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi 設定なし": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--show-prompt"
+   ]
+  ]
+ },
+ "audit-openapi --adapter の一覧に無い値": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--adapter",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi --adapter の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--adapter",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi --fail-on の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--fail-on",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi --report-format の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--report-format",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi --fail-on の一覧に無い値と adapter なし": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--fail-on",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi -m": {
+  "steps": [
+   [
+    "audit-openapi",
+    "-m",
+    "billing",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-openapi -m 未定義": {
+  "steps": [
+   [
+    "audit-openapi",
+    "-m",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published --show-prompt": {
+  "steps": [
+   [
+    "review-published",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published -c と --show-prompt": {
+  "steps": [
+   [
+    "review-published",
+    "-c",
+    "micro-contracts.config.yaml",
+    "--show-prompt",
+    "--model",
+    "x",
+    "-o",
+    "out.txt",
+    "--log-file",
+    "log.txt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published adapter なし": {
+  "steps": [
+   [
+    "review-published"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published 設定なし": {
+  "steps": [
+   [
+    "review-published",
+    "--show-prompt"
+   ]
+  ]
+ },
+ "review-published --adapter の一覧に無い値": {
+  "steps": [
+   [
+    "review-published",
+    "--adapter",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published --adapter の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "review-published",
+    "--adapter",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published --fail-on の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "review-published",
+    "--fail-on",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published --report-format の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "review-published",
+    "--report-format",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published --fail-on の一覧に無い値と adapter なし": {
+  "steps": [
+   [
+    "review-published",
+    "--fail-on",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published -m": {
+  "steps": [
+   [
+    "review-published",
+    "-m",
+    "billing",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "review-published -m 未定義": {
+  "steps": [
+   [
+    "review-published",
+    "-m",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays --show-prompt": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays -c と --show-prompt": {
+  "steps": [
+   [
+    "propose-overlays",
+    "-c",
+    "micro-contracts.config.yaml",
+    "--show-prompt",
+    "--model",
+    "x",
+    "-o",
+    "out.txt",
+    "--log-file",
+    "log.txt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays adapter なし": {
+  "steps": [
+   [
+    "propose-overlays"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays 設定なし": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--show-prompt"
+   ]
+  ]
+ },
+ "propose-overlays --adapter の一覧に無い値": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--adapter",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays --adapter の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--adapter",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays --fail-on の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--fail-on",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays --report-format の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--report-format",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays --fail-on の一覧に無い値と adapter なし": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--fail-on",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays -m": {
+  "steps": [
+   [
+    "propose-overlays",
+    "-m",
+    "billing",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "propose-overlays -m 未定義": {
+  "steps": [
+   [
+    "propose-overlays",
+    "-m",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails --show-prompt": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails -c と --show-prompt": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "-c",
+    "micro-contracts.config.yaml",
+    "--show-prompt",
+    "--model",
+    "x",
+    "-o",
+    "out.txt",
+    "--log-file",
+    "log.txt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails adapter なし": {
+  "steps": [
+   [
+    "audit-guardrails"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails 設定なし": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--show-prompt"
+   ]
+  ]
+ },
+ "audit-guardrails --adapter の一覧に無い値": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--adapter",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails --adapter の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--adapter",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails --fail-on の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--fail-on",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails --report-format の一覧に無い値と --show-prompt": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--report-format",
+    "nosuch",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails --fail-on の一覧に無い値と adapter なし": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--fail-on",
+    "nosuch"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ },
+ "audit-guardrails -g": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "-g",
+    "micro-contracts.guardrails.yaml",
+    "--show-prompt"
+   ]
+  ],
+  "files": {
+   "micro-contracts.config.yaml": [
+    "defaults:",
+    "  contract: { output: 'packages/contract/{module}' }",
+    "  contractPublic: { output: 'packages/contract-published/{module}' }",
+    "modules:",
+    "  core:",
+    "    openapi: spec/core.yaml",
+    "    outputs:",
+    "      routes: { output: 'packages/server/{module}/routes.ts', template: spec/routes.hbs }",
+    "      names: { output: 'packages/server/{module}/names.txt', template: spec/names.hbs }",
+    "  billing:",
+    "    openapi: spec/billing.yaml",
+    "    dependsOn: [core.User.getUsers]",
+    ""
+   ],
+   "spec/core.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: core, version: 1.0.0 }",
+    "paths:",
+    "  /users:",
+    "    get: { operationId: getUsers, x-micro-contracts-service: User, x-micro-contracts-method: getUsers, x-micro-contracts-published: true, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/billing.yaml": [
+    "openapi: 3.0.3",
+    "info: { title: billing, version: 1.0.0, x-micro-contracts-depend-on: [core.User.getUsers] }",
+    "paths:",
+    "  /invoices:",
+    "    get: { operationId: list, x-micro-contracts-service: Invoice, x-micro-contracts-method: list, responses: { '204': { description: done } } }",
+    ""
+   ],
+   "spec/routes.hbs": [
+    "{{#each routes}}",
+    "{{method}} {{path}}",
+    "{{/each}}",
+    ""
+   ],
+   "spec/names.hbs": [
+    "{{moduleName}}",
+    ""
+   ],
+   "micro-contracts.guardrails.yaml": [
+    "allowed: ['spec/**', '*.yaml', 'docs/**']",
+    "protected: ['.github/**']",
+    "generated: ['packages/**']",
+    ""
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "generatorVersion": "<VERSION>",
+  "files": {
+    "packages/contract/ui/docs/openapi.generated.yaml": {
+      "sha256": "1e7f476f155c562ea1003c703d35af2aa5be60505fdc9569bdcfec17a3863d72"
+    },
+    "packages/contract/ui/errors/index.ts": {
+      "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
+    },
+    "packages/contract/ui/http/index.ts": {
+      "sha256": "cf5a9f44586cb682b660bb21e8086549c907e374a18b6e9cc45b52a3ab6b3abb"
+    },
+    "packages/contract/ui/index.ts": {
+      "sha256": "50f49555781e77ee7830b69b719cad256939278ad14c87a522e2fd0dcfe86479"
+    },
+    "packages/contract/ui/schemas/index.ts": {
+      "sha256": "7bc8d5ef473d819f1466ed70422b325da29da0313fd7f54a9a1d657d97794f2a"
+    },
+    "packages/contract/ui/schemas/types.ts": {
+      "sha256": "bd89bba4f2705fb418d1cb907d0474cdace041ec7d7978d838098aa5c2a22f7e"
+    },
+    "packages/contract/ui/schemas/validators.ts": {
+      "sha256": "e89ac60a12c4b3b3de243cbfba236152fd67c4f8782d169a4a018db646f96ca4"
+    },
+    "packages/contract/ui/services/index.ts": {
+      "sha256": "f03dc74e93f60e5c0de243b27e4cef79d91a701270d9181f484cbe2e43dfa28d"
+    }
+  },
+  "updatedAt": "<TIME>"
+}

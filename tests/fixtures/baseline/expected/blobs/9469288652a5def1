@@ -1,0 +1,9 @@
+import type {
+  ItemList,
+  Item_getItemsInput,
+} from '../schemas/types.js';
+
+export interface ItemServiceApi {
+  // cache=true timeout=5000 params=1
+  getItems(input: Item_getItemsInput): Promise<ItemList>;
+}

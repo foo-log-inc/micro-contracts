@@ -1,0 +1,19 @@
+/**
+ * File Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  FileFilter,
+  File_listFilesInput,
+} from '../schemas/types.js';
+
+export interface FileServiceApi {
+  /**
+   * GET /files
+   * @internal Not included in public contract
+   */
+  listFiles(input: File_listFilesInput): Promise<FileFilter>;
+
+}

@@ -1,0 +1,18 @@
+/**
+ * Invoice Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Invoice_getInvoicesInput,
+} from '../schemas/types.js';
+
+export interface InvoiceServiceApi {
+  /**
+   * GET /invoices
+   * @internal Not included in public contract
+   */
+  getInvoices(input: Invoice_getInvoicesInput): Promise<void>;
+
+}

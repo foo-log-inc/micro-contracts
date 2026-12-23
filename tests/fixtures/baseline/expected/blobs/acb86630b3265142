@@ -1,0 +1,100 @@
+/**
+ * Auto-generated HTTP Client from OpenAPI specification
+ * Generated from: Chat v1.0.0
+ * 
+ * DO NOT EDIT MANUALLY
+ * 
+ * Client API matches Service API signature (single input object).
+ * Internally maps input to HTTP request (path params, query params, body).
+ * Cookie parameters are optional: the browser sends cookies, the client does not.
+ */
+
+import type {
+  ChatServiceApi,
+} from '../contract/m/services';
+import type {
+  ChatEvent,
+  ChatRequest,
+  Chat_chatEvent,
+  Chat_chatInput,
+  Chat_linesInput,
+  ProblemDetails,
+} from '../contract/m/schemas';
+import { ApiError } from '../contract/m/errors';
+import { decodeStream } from '../contract/m/streams';
+
+// BASE_URL derived from OpenAPI servers[0].url: 
+// Can be overridden via environment variable (Vite: VITE_API_BASE_URL)
+const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '';
+
+/**
+ * Handle HTTP response with typed error handling
+ */
+async function handleResponse<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    const problem = await res.json() as ProblemDetails;
+    throw new ApiError(
+      res.status,
+      problem,
+      res.headers.get('x-request-id') ?? undefined
+    );
+  }
+  // Handle 204 No Content and empty responses
+  if (res.status === 204 || res.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
+  return res.json();
+}
+
+/** The text of a response body in order; reading stopped early cancels the body */
+async function* bodyText(res: Response): AsyncGenerator<string> {
+  if (!res.body) return;
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let done = false;
+  try {
+    while (!done) {
+      const chunk = await reader.read();
+      done = chunk.done;
+      const text = decoder.decode(chunk.value, { stream: !done });
+      if (text) yield text;
+    }
+  } finally {
+    if (!done) await reader.cancel();
+  }
+}
+
+// ==========================================================================
+// Chat API Client
+// ==========================================================================
+export const chatApi = {
+  /**
+   * POST /chat
+   
+   
+   */
+  async *chat(input: Chat_chatInput): AsyncGenerator<Chat_chatEvent> {
+    const url = `${BASE_URL}/chat`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input.data),
+    });
+    if (!res.ok) await handleResponse<void>(res);
+    yield* decodeStream<Chat_chatEvent>('sse', bodyText(res));
+  },
+
+  /**
+   * GET /lines
+   
+   
+   */
+  async *lines(input: Chat_linesInput): AsyncGenerator<ChatEvent> {
+    const url = `${BASE_URL}/lines`;
+    const res = await fetch(url);
+    if (!res.ok) await handleResponse<void>(res);
+    yield* decodeStream<ChatEvent>('ndjson', bodyText(res));
+  },
+
+} satisfies ChatServiceApi;
+

@@ -1,0 +1,68 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Screens v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const OrderPageViewModel = {
+    "$id": "OrderPageViewModel",
+    "type": "object",
+    "required": [
+      "order"
+    ],
+    "properties": {
+      "order": {
+        "$ref": "Order#"
+      }
+    }
+  } as const;
+
+export const OrderStatus = {
+    "$id": "OrderStatus",
+    "type": "string",
+    "enum": [
+      "new",
+      "paid",
+      "shipped"
+    ]
+  } as const;
+
+export const Order = {
+    "$id": "Order",
+    "type": "object",
+    "required": [
+      "orderId",
+      "status"
+    ],
+    "properties": {
+      "orderId": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "OrderStatus#"
+      }
+    }
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const renderOrderPagePathParams = {
+    "$id": "renderOrderPagePathParams",
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "orderId"
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  OrderPageViewModel,
+  OrderStatus,
+  Order,
+  renderOrderPagePathParams,
+] as const;

@@ -1,0 +1,21 @@
+import { testConnection, closeDb } from './db.js';
+
+export interface UsersServices {
+  // example: ExampleServiceApi;
+}
+
+export interface UsersModuleContainer {
+  services: UsersServices;
+  testConnection: () => Promise<boolean>;
+  close: () => Promise<void>;
+}
+
+export async function initializeUsersModule(): Promise<UsersModuleContainer> {
+  const services: UsersServices = {};
+
+  return {
+    services,
+    testConnection,
+    close: closeDb,
+  };
+}

@@ -1,0 +1,27 @@
+/**
+ * Chat Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  ChatEvent,
+  Chat_chatEvent,
+  Chat_chatInput,
+  Chat_linesInput,
+} from '../schemas/types.js';
+
+export interface ChatServiceApi {
+  /**
+   * POST /chat
+   * @internal Not included in public contract
+   */
+  chat(input: Chat_chatInput): AsyncIterable<Chat_chatEvent>;
+
+  /**
+   * GET /lines
+   * @internal Not included in public contract
+   */
+  lines(input: Chat_linesInput): AsyncIterable<ChatEvent>;
+
+}

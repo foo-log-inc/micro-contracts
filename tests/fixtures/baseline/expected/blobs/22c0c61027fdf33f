@@ -1,0 +1,28 @@
+# micro-contracts Configuration
+
+defaults:
+  contract:
+    output: packages/contract/{module}
+
+  contractPublic:
+    output: packages/contract-published/{module}
+
+  outputs:
+    lambda-routes:
+      output: server/src/{module}/lambda.generated.ts
+      template: spec/default/templates/lambda-routes.hbs
+
+    frontend-api:
+      output: frontend/src/{module}/api.generated.ts
+      template: spec/default/templates/fetch-client.hbs
+
+    shared-client:
+      output: frontend/src/shared/{module}.api.generated.ts
+      template: spec/default/templates/fetch-client.hbs
+      condition: hasPublicEndpoints
+      config:
+        contractPackage: "@project/contract-published/{module}"
+
+modules:
+  users:
+    openapi: spec/users/openapi/users.yaml

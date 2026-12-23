@@ -1,0 +1,35 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: collision v1
+ * DO NOT EDIT MANUALLY
+ */
+
+// Operation parameter, request body and response schemas
+export const Item_changeQueryParams = {
+    "$id": "Item_changeQueryParams",
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "key"
+    ]
+  } as const;
+
+export const Item_changeHeaderParams = {
+    "$id": "Item_changeHeaderParams",
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Item_changeQueryParams,
+] as const;

@@ -1,0 +1,19 @@
+/**
+ * Item Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Item,
+  Item_getItemInput,
+} from '../schemas/types.js';
+
+export interface ItemServiceApi {
+  /**
+   * GET /items/{id}
+   * @internal Not included in public contract
+   */
+  getItem(input: Item_getItemInput): Promise<Item>;
+
+}

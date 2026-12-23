@@ -1,0 +1,83 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const A = {
+    "$id": "A",
+    "type": "object",
+    "properties": {
+      "a": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const B = {
+    "$id": "B",
+    "type": "object",
+    "properties": {
+      "b": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const C = {
+    "$id": "C",
+    "type": "object",
+    "properties": {
+      "c": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const AB = {
+    "$id": "AB",
+    "allOf": [
+      {
+        "$ref": "A#"
+      }
+    ],
+    "oneOf": [
+      {
+        "$ref": "B#"
+      },
+      {
+        "$ref": "C#"
+      }
+    ]
+  } as const;
+
+export const MaybeAB = {
+    "$id": "MaybeAB",
+    "anyOf": [
+      {
+        "type": "null"
+      },
+      {
+        "allOf": [
+          {
+            "$ref": "A#"
+          }
+        ],
+        "anyOf": [
+          {
+            "$ref": "B#"
+          }
+        ]
+      }
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  A,
+  B,
+  C,
+  AB,
+  MaybeAB,
+] as const;

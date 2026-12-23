@@ -1,0 +1,94 @@
+{
+  "version": "1.0",
+  "generatorVersion": "<VERSION>",
+  "files": {
+    "contract-published/core/docs/openapi.generated.yaml": {
+      "sha256": "1622d964ce3222c668334c1c81c367c3d6b989c6030f47d65c3da484ef7b2431"
+    },
+    "contract-published/core/errors/index.ts": {
+      "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
+    },
+    "contract-published/core/http/index.ts": {
+      "sha256": "cf5a9f44586cb682b660bb21e8086549c907e374a18b6e9cc45b52a3ab6b3abb"
+    },
+    "contract-published/core/index.ts": {
+      "sha256": "84ef77ec5cd85239038c2d68b1034173465b6906301ea5d844423552c0959e3d"
+    },
+    "contract-published/core/schemas/index.ts": {
+      "sha256": "7bc8d5ef473d819f1466ed70422b325da29da0313fd7f54a9a1d657d97794f2a"
+    },
+    "contract-published/core/schemas/types.ts": {
+      "sha256": "c799fd6adf2315281fbdd11541c1b47131d35c6df2656aa3a0fe4520ea149928"
+    },
+    "contract-published/core/schemas/validators.ts": {
+      "sha256": "15e4989c1dcbb4093d33378fd0d0232f1b32fb0e9fe46fab0e62576096b4faee"
+    },
+    "contract-published/core/services/UserServiceApi.ts": {
+      "sha256": "2fed6fdbd8f150e8a87aaa730340fbaa6e642d11c26856367a603562fc541d45"
+    },
+    "contract-published/core/services/index.ts": {
+      "sha256": "324d937182dc4c1f5a9570d7cb33c7ca3e9c4f36138085758e02b1f756a4b81d"
+    },
+    "contract/billing/deps/core.ts": {
+      "sha256": "69f7d9db1f2f8f00cf669810b241290a0eedd880d0cb104645fc4cc41f5d61a5"
+    },
+    "contract/billing/deps/index.ts": {
+      "sha256": "1c5cf52aba4b6ab7e4f26b4c4c34bd10ce037d3948cd08620143e0118add49a7"
+    },
+    "contract/billing/docs/openapi.generated.yaml": {
+      "sha256": "318e6c9649986d62f50ec0df22f556c4ab59b5bc6a184a476db44f9158ecd1af"
+    },
+    "contract/billing/errors/index.ts": {
+      "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
+    },
+    "contract/billing/http/index.ts": {
+      "sha256": "cf5a9f44586cb682b660bb21e8086549c907e374a18b6e9cc45b52a3ab6b3abb"
+    },
+    "contract/billing/index.ts": {
+      "sha256": "50f49555781e77ee7830b69b719cad256939278ad14c87a522e2fd0dcfe86479"
+    },
+    "contract/billing/schemas/index.ts": {
+      "sha256": "7bc8d5ef473d819f1466ed70422b325da29da0313fd7f54a9a1d657d97794f2a"
+    },
+    "contract/billing/schemas/types.ts": {
+      "sha256": "548d0f5a26a6859b4cedf29b5fd7085a7ed220f5b83230424cc0e215680ff7f9"
+    },
+    "contract/billing/schemas/validators.ts": {
+      "sha256": "a019f50ae8bf064683d9b0c231144ebf1326325df24f3bac4cdcffbbd241fe8f"
+    },
+    "contract/billing/services/InvoiceServiceApi.ts": {
+      "sha256": "378415945df2c3545970fa5fe9b6cb173e71f2e2f97202d3787db9392392ce6b"
+    },
+    "contract/billing/services/index.ts": {
+      "sha256": "9e4be23bcb466e1880ffa0d8c7a07be867923c3d3bda66d16ae3097a678797ec"
+    },
+    "contract/core/docs/openapi.generated.yaml": {
+      "sha256": "a4dd0ef4fec9fcc888ca053ee061c0b07212e01b26e35fdf9b2e0e9bb589aeab"
+    },
+    "contract/core/errors/index.ts": {
+      "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
+    },
+    "contract/core/http/index.ts": {
+      "sha256": "cf5a9f44586cb682b660bb21e8086549c907e374a18b6e9cc45b52a3ab6b3abb"
+    },
+    "contract/core/index.ts": {
+      "sha256": "50f49555781e77ee7830b69b719cad256939278ad14c87a522e2fd0dcfe86479"
+    },
+    "contract/core/schemas/index.ts": {
+      "sha256": "7bc8d5ef473d819f1466ed70422b325da29da0313fd7f54a9a1d657d97794f2a"
+    },
+    "contract/core/schemas/types.ts": {
+      "sha256": "c799fd6adf2315281fbdd11541c1b47131d35c6df2656aa3a0fe4520ea149928"
+    },
+    "contract/core/schemas/validators.ts": {
+      "sha256": "15e4989c1dcbb4093d33378fd0d0232f1b32fb0e9fe46fab0e62576096b4faee"
+    },
+    "contract/core/services/UserServiceApi.ts": {
+      "sha256": "2fed6fdbd8f150e8a87aaa730340fbaa6e642d11c26856367a603562fc541d45"
+    },
+    "contract/core/services/index.ts": {
+      "sha256": "324d937182dc4c1f5a9570d7cb33c7ca3e9c4f36138085758e02b1f756a4b81d"
+    }
+  },
+  "updatedAt": "<TIME>"
+}

@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "generatorVersion": "<VERSION>",
+  "files": {
+    "generated/contract/docs/openapi.generated.yaml": {
+      "sha256": "ba0964d8a1542db681a188c8f136f06b5ad7d845fcce515b6a3443d814a25a89"
+    }
+  },
+  "updatedAt": "<TIME>"
+}

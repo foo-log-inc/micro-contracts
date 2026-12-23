@@ -1,0 +1,12 @@
+/**
+ * Auto-generated from x-micro-contracts-depend-on - DO NOT EDIT
+ * Source module: billing
+ * Target module: core
+ * Dependencies: core.User.getUsers
+ */
+
+// Types reached by the declared dependencies of core (contract-published)
+export type {
+  User,
+  User_getUsersInput,
+} from '../../../contracts-published/core/schemas/types.js';

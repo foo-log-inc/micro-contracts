@@ -1,0 +1,86 @@
+{
+ "generateSchemas-0c29cf89": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/items\": {\n   \"get\": {\n    \"operationId\": \"listItems\",\n    \"parameters\": [\n     {\n      \"name\": \"__proto__\",\n      \"in\": \"query\",\n      \"required\": true,\n      \"schema\": {\n       \"type\": \"integer\"\n      }\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Org\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"id\"\n    ],\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Organization\": {\n    \"$ref\": \"#/components/schemas/Org\"\n   },\n   \"Me\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"composed\": {\n      \"allOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       }\n      ],\n      \"nullable\": true\n     },\n     \"referenced\": {\n      \"$ref\": \"#/components/schemas/Org\",\n      \"nullable\": true,\n      \"description\": \"Owning org\"\n     },\n     \"unionWithNull\": {\n      \"oneOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       },\n       {\n        \"type\": \"null\"\n       }\n      ]\n     },\n     \"scalarUnion\": {\n      \"anyOf\": [\n       {\n        \"type\": \"string\"\n       },\n       {\n        \"type\": \"integer\"\n       }\n      ],\n      \"nullable\": true\n     },\n     \"alias\": {\n      \"$ref\": \"#/components/schemas/Organization\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateSchemas-37a03c4c": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/items\": {\n   \"get\": {\n    \"operationId\": \"listItems\",\n    \"parameters\": [\n     {\n      \"name\": \"__proto__\",\n      \"in\": \"query\",\n      \"required\": false,\n      \"schema\": {\n       \"type\": \"integer\",\n       \"default\": 0\n      }\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Org\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"id\"\n    ],\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Organization\": {\n    \"$ref\": \"#/components/schemas/Org\"\n   },\n   \"Me\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"composed\": {\n      \"allOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       }\n      ],\n      \"nullable\": true\n     },\n     \"referenced\": {\n      \"$ref\": \"#/components/schemas/Org\",\n      \"nullable\": true,\n      \"description\": \"Owning org\"\n     },\n     \"unionWithNull\": {\n      \"oneOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       },\n       {\n        \"type\": \"null\"\n       }\n      ]\n     },\n     \"scalarUnion\": {\n      \"anyOf\": [\n       {\n        \"type\": \"string\"\n       },\n       {\n        \"type\": \"integer\"\n       }\n      ],\n      \"nullable\": true\n     },\n     \"alias\": {\n      \"$ref\": \"#/components/schemas/Organization\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateSchemas-81e90dbc": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Order\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"orderId\",\n     \"quantity\",\n     \"tags\"\n    ],\n    \"properties\": {\n     \"orderId\": {\n      \"type\": \"string\"\n     },\n     \"quantity\": {\n      \"type\": \"integer\",\n      \"minimum\": 1,\n      \"multipleOf\": 5\n     },\n     \"price\": {\n      \"type\": \"number\",\n      \"exclusiveMinimum\": 0\n     },\n     \"discount\": {\n      \"type\": \"number\",\n      \"maximum\": 1,\n      \"exclusiveMaximum\": true\n     },\n     \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\"\n      },\n      \"uniqueItems\": true\n     },\n     \"kind\": {\n      \"const\": \"order\"\n     },\n     \"note\": {\n      \"type\": \"string\",\n      \"example\": \"shown in docs\",\n      \"x-internal\": true\n     }\n    }\n   },\n   \"CreateOrderRequest\": {\n    \"type\": \"object\",\n    \"minProperties\": 1,\n    \"maxProperties\": 3,\n    \"properties\": {\n     \"quantity\": {\n      \"type\": \"integer\",\n      \"multipleOf\": 5\n     },\n     \"note\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateSchemas-86d54bb3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Org\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"id\"\n    ],\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Organization\": {\n    \"$ref\": \"#/components/schemas/Org\"\n   },\n   \"Me\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"composed\": {\n      \"allOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       }\n      ],\n      \"nullable\": true\n     },\n     \"referenced\": {\n      \"$ref\": \"#/components/schemas/Org\",\n      \"nullable\": true,\n      \"description\": \"Owning org\"\n     },\n     \"unionWithNull\": {\n      \"oneOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       },\n       {\n        \"type\": \"null\"\n       }\n      ]\n     },\n     \"scalarUnion\": {\n      \"anyOf\": [\n       {\n        \"type\": \"string\"\n       },\n       {\n        \"type\": \"integer\"\n       }\n      ],\n      \"nullable\": true\n     },\n     \"alias\": {\n      \"$ref\": \"#/components/schemas/Organization\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateSchemas-912496a2": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Foo\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"a\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Bar\": {\n    \"$id\": \"https://example.com/bar\",\n    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n    \"type\": \"object\",\n    \"properties\": {\n     \"foo\": {\n      \"$ref\": \"#/components/schemas/Foo\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateSchemas-cd54418c": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/items\": {\n   \"get\": {\n    \"operationId\": \"listItems\",\n    \"parameters\": [\n     {\n      \"name\": \"__proto__\",\n      \"in\": \"query\",\n      \"required\": false,\n      \"schema\": {\n       \"type\": \"integer\"\n      }\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Org\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"id\"\n    ],\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Organization\": {\n    \"$ref\": \"#/components/schemas/Org\"\n   },\n   \"Me\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"composed\": {\n      \"allOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       }\n      ],\n      \"nullable\": true\n     },\n     \"referenced\": {\n      \"$ref\": \"#/components/schemas/Org\",\n      \"nullable\": true,\n      \"description\": \"Owning org\"\n     },\n     \"unionWithNull\": {\n      \"oneOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       },\n       {\n        \"type\": \"null\"\n       }\n      ]\n     },\n     \"scalarUnion\": {\n      \"anyOf\": [\n       {\n        \"type\": \"string\"\n       },\n       {\n        \"type\": \"integer\"\n       }\n      ],\n      \"nullable\": true\n     },\n     \"alias\": {\n      \"$ref\": \"#/components/schemas/Organization\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ }
+}

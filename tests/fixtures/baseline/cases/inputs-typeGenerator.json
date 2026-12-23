@@ -1,0 +1,282 @@
+{
+ "generateTypes-0d4023db": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Labels\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"name\"\n    ],\n    \"properties\": {\n     \"name\": {\n      \"type\": \"string\"\n     },\n     \"count\": {\n      \"type\": \"integer\"\n     }\n    },\n    \"additionalProperties\": {\n     \"type\": \"string\"\n    }\n   },\n   \"Tags\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"name\"\n    ],\n    \"properties\": {\n     \"name\": {\n      \"type\": \"string\"\n     }\n    },\n    \"additionalProperties\": {\n     \"type\": \"string\"\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-19df510e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Example\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"count\": {\n      \"type\": [\n       \"number\",\n       \"null\"\n      ]\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-21923621": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Org\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Me\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"org\": {\n      \"oneOf\": [\n       {\n        \"$ref\": \"#/components/schemas/Org\"\n       },\n       {\n        \"type\": \"null\"\n       }\n      ]\n     },\n     \"nothing\": {\n      \"type\": \"null\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-3f8eb02b": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"PayloadRef\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"bucket\",\n     \"key\"\n    ],\n    \"additionalProperties\": false,\n    \"properties\": {\n     \"bucket\": {\n      \"type\": \"string\"\n     },\n     \"key\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"EventRecord\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"v\",\n     \"kind\",\n     \"org\",\n     \"deliveryId\",\n     \"event\",\n     \"receivedAt\"\n    ],\n    \"additionalProperties\": false,\n    \"oneOf\": [\n     {\n      \"required\": [\n       \"payload\"\n      ]\n     },\n     {\n      \"required\": [\n       \"payloadRef\"\n      ]\n     }\n    ],\n    \"properties\": {\n     \"v\": {\n      \"type\": \"integer\",\n      \"enum\": [\n       1\n      ]\n     },\n     \"kind\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"event\"\n      ]\n     },\n     \"org\": {\n      \"type\": \"string\"\n     },\n     \"deliveryId\": {\n      \"type\": \"string\"\n     },\n     \"event\": {\n      \"type\": \"string\"\n     },\n     \"receivedAt\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\"\n     },\n     \"payload\": {\n      \"type\": \"object\",\n      \"additionalProperties\": true\n     },\n     \"payloadRef\": {\n      \"$ref\": \"#/components/schemas/PayloadRef\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-3fe77207": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Names\": {\n    \"type\": \"array\",\n    \"items\": {\n     \"type\": [\n      \"string\",\n      \"null\"\n     ]\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-54a36401": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Order\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"kind\": {\n      \"const\": \"order\"\n     },\n     \"version\": {\n      \"type\": \"integer\",\n      \"const\": 2\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-58f3c13f": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"NullableString\": {\n    \"type\": [\n     \"string\",\n     \"null\"\n    ]\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-5fdccbaa": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Contact\": {\n    \"type\": \"object\",\n    \"additionalProperties\": true,\n    \"anyOf\": [\n     {\n      \"required\": [\n       \"email\"\n      ]\n     },\n     {\n      \"required\": [\n       \"phone\"\n      ]\n     }\n    ],\n    \"properties\": {\n     \"email\": {\n      \"type\": \"string\"\n     },\n     \"phone\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-92f8801d": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Example\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"phase\": {\n      \"type\": \"string\",\n      \"nullable\": true\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-937fbc95": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Org\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"MaybeOrg\": {\n    \"allOf\": [\n     {\n      \"$ref\": \"#/components/schemas/Org\"\n     }\n    ],\n    \"nullable\": true\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-be863a9e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Example\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"value\": {\n      \"type\": [\n       \"string\",\n       \"integer\",\n       \"null\"\n      ]\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-c6b25ee9": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Org\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Me\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"org\": {\n      \"$ref\": \"#/components/schemas/Org\",\n      \"nullable\": true\n     }\n    }\n   },\n   \"MaybeOrg\": {\n    \"$ref\": \"#/components/schemas/Org\",\n    \"nullable\": true\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-c6ff5982": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"A\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"a\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"B\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"b\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"C\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"c\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"AB\": {\n    \"allOf\": [\n     {\n      \"$ref\": \"#/components/schemas/A\"\n     }\n    ],\n    \"oneOf\": [\n     {\n      \"$ref\": \"#/components/schemas/B\"\n     },\n     {\n      \"$ref\": \"#/components/schemas/C\"\n     }\n    ]\n   },\n   \"MaybeAB\": {\n    \"allOf\": [\n     {\n      \"$ref\": \"#/components/schemas/A\"\n     }\n    ],\n    \"anyOf\": [\n     {\n      \"$ref\": \"#/components/schemas/B\"\n     }\n    ],\n    \"nullable\": true\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-c88d06ec": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Wrapper\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"nested\": {\n      \"type\": \"object\",\n      \"properties\": {\n       \"x-header\": {\n        \"type\": \"string\"\n       }\n      }\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-d7de7035": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Org\": {\n    \"type\": \"object\",\n    \"nullable\": true,\n    \"description\": \"Owning organization\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\",\n      \"description\": \"Org id\"\n     }\n    }\n   },\n   \"Team\": {\n    \"type\": [\n     \"object\",\n     \"null\"\n    ],\n    \"properties\": {\n     \"name\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Me\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"org\": {\n      \"$ref\": \"#/components/schemas/Org\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-e0f4139e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Setting\": {\n    \"type\": \"object\",\n    \"description\": \"app settings\",\n    \"properties\": {\n     \"{any}\": {\n      \"type\": \"string\",\n      \"description\": \"free-form key\"\n     },\n     \"kebab-case\": {\n      \"type\": \"number\"\n     },\n     \"it's\": {\n      \"type\": \"string\"\n     },\n     \"plain\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-e1fffd29": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Example\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"count\": {\n      \"type\": [\n       \"integer\",\n       \"null\"\n      ]\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-eb5836cb": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Example\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"value\": {\n      \"type\": [\n       \"string\",\n       \"integer\"\n      ]\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-f433d2fb": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Example\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"name\"\n    ],\n    \"properties\": {\n     \"name\": {\n      \"type\": \"string\"\n     },\n     \"phase_v31\": {\n      \"type\": [\n       \"string\",\n       \"null\"\n      ],\n      \"description\": \"Nullable string (3.1 syntax)\"\n     },\n     \"phase_v30\": {\n      \"type\": \"string\",\n      \"nullable\": true,\n      \"description\": \"Nullable string (3.0 syntax)\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generateTypes-f984958d": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"Test\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {},\n \"components\": {\n  \"schemas\": {\n   \"Example\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"name\"\n    ],\n    \"properties\": {\n     \"name\": {\n      \"type\": \"string\"\n     },\n     \"phase\": {\n      \"type\": [\n       \"string\",\n       \"null\"\n      ],\n      \"description\": \"nullable string\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ }
+}

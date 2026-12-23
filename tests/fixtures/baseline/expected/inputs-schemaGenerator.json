@@ -1,0 +1,271 @@
+{
+ "generateSchemas-0c29cf89": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    "",
+    "============================================================",
+    "Module: m",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: out/services/index.ts",
+    "  Generating schema types...",
+    "    Written: out/schemas/types.ts",
+    "  Generating validators...",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: listItemsQueryParams: query の __proto__ は Ajv で必須判定と既定値の適用ができません",
+    ""
+   ],
+   "files": {
+    "out/": null,
+    "out/schemas/": null,
+    "out/schemas/types.ts": "9cca0098a3ec538f",
+    "out/services/": null,
+    "out/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "generateSchemas-37a03c4c": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    "",
+    "============================================================",
+    "Module: m",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: out/services/index.ts",
+    "  Generating schema types...",
+    "    Written: out/schemas/types.ts",
+    "  Generating validators...",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: listItemsQueryParams: query の __proto__ は Ajv で必須判定と既定値の適用ができません",
+    ""
+   ],
+   "files": {
+    "out/": null,
+    "out/schemas/": null,
+    "out/schemas/types.ts": "4c39f1209a5f3765",
+    "out/services/": null,
+    "out/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "generateSchemas-81e90dbc": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    "",
+    "============================================================",
+    "Module: m",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: out/services/index.ts",
+    "  Generating schema types...",
+    "    Written: out/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: out/schemas/validators.ts",
+    "    Written: out/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: out/errors/index.ts",
+    "    Written: out/index.ts",
+    "    Written: out/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "out/": null,
+    "out/docs/": null,
+    "out/docs/openapi.generated.yaml": "d4daf00bbda747d5",
+    "out/errors/": null,
+    "out/errors/index.ts": "7cd0f112c2e9dbea",
+    "out/index.ts": "eda35eb2b6100869",
+    "out/schemas/": null,
+    "out/schemas/index.ts": "7bc8d5ef473d819f",
+    "out/schemas/types.ts": "d63f4f4d01f5e450",
+    "out/schemas/validators.ts": "fb65e69bec331b78",
+    "out/services/": null,
+    "out/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "generateSchemas-86d54bb3": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    "",
+    "============================================================",
+    "Module: m",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: out/services/index.ts",
+    "  Generating schema types...",
+    "    Written: out/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: out/schemas/validators.ts",
+    "    Written: out/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: out/errors/index.ts",
+    "    Written: out/index.ts",
+    "    Written: out/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "out/": null,
+    "out/docs/": null,
+    "out/docs/openapi.generated.yaml": "b206412cb8a121d4",
+    "out/errors/": null,
+    "out/errors/index.ts": "7cd0f112c2e9dbea",
+    "out/index.ts": "eda35eb2b6100869",
+    "out/schemas/": null,
+    "out/schemas/index.ts": "7bc8d5ef473d819f",
+    "out/schemas/types.ts": "5e2ab87ec8606115",
+    "out/schemas/validators.ts": "3375f9eb57a6f371",
+    "out/services/": null,
+    "out/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "generateSchemas-912496a2": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    "",
+    "============================================================",
+    "Module: m",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: out/services/index.ts",
+    "  Generating schema types...",
+    "    Written: out/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: out/schemas/validators.ts",
+    "    Written: out/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: out/errors/index.ts",
+    "    Written: out/index.ts",
+    "    Written: out/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "out/": null,
+    "out/docs/": null,
+    "out/docs/openapi.generated.yaml": "c7720813598df7d3",
+    "out/errors/": null,
+    "out/errors/index.ts": "7cd0f112c2e9dbea",
+    "out/index.ts": "eda35eb2b6100869",
+    "out/schemas/": null,
+    "out/schemas/index.ts": "7bc8d5ef473d819f",
+    "out/schemas/types.ts": "21d9a6c78381adae",
+    "out/schemas/validators.ts": "7b05d39efc984209",
+    "out/services/": null,
+    "out/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "generateSchemas-cd54418c": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: m",
+    "",
+    "============================================================",
+    "Module: m",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/spec.yaml",
+    "  Title: Test",
+    "  Version: 1.0.0",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: out/services/index.ts",
+    "  Generating schema types...",
+    "    Written: out/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: out/schemas/validators.ts",
+    "    Written: out/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: out/errors/index.ts",
+    "    Written: out/http/index.ts",
+    "    Written: out/index.ts",
+    "    Written: out/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    "out/": null,
+    "out/docs/": null,
+    "out/docs/openapi.generated.yaml": "0eef428fc77422e4",
+    "out/errors/": null,
+    "out/errors/index.ts": "580385488c70f807",
+    "out/http/": null,
+    "out/http/index.ts": "cf5a9f44586cb682",
+    "out/index.ts": "50f49555781e77ee",
+    "out/schemas/": null,
+    "out/schemas/index.ts": "7bc8d5ef473d819f",
+    "out/schemas/types.ts": "4c39f1209a5f3765",
+    "out/schemas/validators.ts": "38eab4f8149bcc79",
+    "out/services/": null,
+    "out/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ]
+}

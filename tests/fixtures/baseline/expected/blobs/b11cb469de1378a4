@@ -1,0 +1,32 @@
+/**
+ * Msg Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Msg_postMessageInput,
+  Msg_postNoteInput,
+  Msg_postPlainInput,
+} from '../schemas/types.js';
+
+export interface MsgServiceApi {
+  /**
+   * POST /messages
+   * @internal Not included in public contract
+   */
+  postMessage(input: Msg_postMessageInput): Promise<void>;
+
+  /**
+   * POST /notes
+   * @internal Not included in public contract
+   */
+  postNote(input: Msg_postNoteInput): Promise<void>;
+
+  /**
+   * POST /plain
+   * @internal Not included in public contract
+   */
+  postPlain(input: Msg_postPlainInput): Promise<void>;
+
+}

@@ -1,0 +1,24 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test API v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const UserList = {
+    "$id": "UserList",
+    "type": "object",
+    "properties": {
+      "users": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  UserList,
+] as const;

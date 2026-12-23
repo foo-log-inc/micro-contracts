@@ -1,0 +1,198 @@
+{
+ "processOverlays-23cfac42": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "renamed.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Renamed Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAdmin')]\"\n    x-micro-contracts-overlay-name: auth\n    update:\n      responses:\n        '403':\n          description: Forbidden\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"renamed.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-2cea5183": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "bad-target.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Bad Target\n  version: 1.0.0\nactions:\n  - target: \"$.definitely[not]supported\"\n    update:\n      responses:\n        '401':\n          description: Unauthorized\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"bad-target.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-358f83f4": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "test.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Access Logging Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'accessLogging')]\"\n    update:\n      x-access-logging:\n        enabled: true\n        level: detailed\n      parameters:\n        - name: X-Request-Id\n          in: header\n          schema:\n            type: string\n      responses:\n        '500':\n          description: Internal Server Error\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"accessLogging\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"test.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-485f3b06": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "correlation-id.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Correlation ID Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*]\"\n    update:\n      parameters:\n        - name: X-Correlation-Id\n          in: header\n          required: false\n          schema:\n            type: string\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"correlation-id.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-4bc7901a": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "test.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Test Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      responses:\n        '401':\n          description: Unauthorized\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"test.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-64c957ec": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "tenant.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Tenant Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'tenantIsolation')]\"\n    update:\n      parameters:\n        - $ref: '#/components/parameters/TenantHeader'\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"parameters\": {\n   \"TenantHeader\": {\n    \"name\": \"X-Tenant-Id\",\n    \"in\": \"header\",\n    \"required\": true,\n    \"schema\": {\n     \"type\": \"string\"\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"tenant.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-6baf91d1": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "overlay1.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Overlay 1\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      responses:\n        '401':\n          description: Unauthorized\n",
+   "overlay2.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Overlay 2\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      responses:\n        '401':\n          description: Unauthorized\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"overlay1.yaml\",\n    \"overlay2.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-6fe8752f": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "overlay1.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Overlay 1\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      responses:\n        '401':\n          description: Unauthorized - Version 1\n",
+   "overlay2.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Overlay 2\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      responses:\n        '401':\n          description: Unauthorized - Version 2\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"overlay1.yaml\",\n    \"overlay2.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-a59c5d12": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"spec/overlays/typo-missing.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-abab1acb": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "access-control.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Access Control Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*]\"\n    x-micro-contracts-overlay-name: auth\n    update:\n      parameters:\n        - name: Authorization\n          in: header\n          required: true\n          schema:\n            type: string\n      responses:\n        '401':\n          description: Unauthorized\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"access-control.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-ac76d363": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "excluding.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Excluding Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*]\"\n    x-micro-contracts-overlay-name: auth\n    exclude:\n      - /api/health\n    update:\n      responses:\n        '401':\n          description: Unauthorized\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"excluding.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-e4868487": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "test.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Test Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'tenantIsolation')]\"\n    update:\n      parameters:\n        - name: X-Tenant-Id\n          in: header\n          required: true\n          schema:\n            type: string\n      responses:\n        '400':\n          description: Bad Request\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"test.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "processOverlays-ea6edfad": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "invented.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Invented Extension Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*]\"\n    update:\n      x-micro-contracts-overlays:\n        auth:\n          handler: auth\n          exclude:\n            - /api/health\n",
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"Test API\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/api/users\": {\n   \"get\": {\n    \"operationId\": \"getUsers\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"getUsers\",\n    \"x-middleware\": [\n     \"requireAuth\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   },\n   \"post\": {\n    \"operationId\": \"createUser\",\n    \"x-micro-contracts-service\": \"User\",\n    \"x-micro-contracts-method\": \"createUser\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"tenantIsolation\"\n    ],\n    \"responses\": {\n     \"201\": {\n      \"description\": \"Created\"\n     }\n    }\n   }\n  },\n  \"/api/admin/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Admin\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"x-middleware\": [\n     \"requireAuth\",\n     \"requireAdmin\"\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"Success\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  },\n  \"overlays\": {\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\",\n   \"overlays\": [\n    \"invented.overlay.yaml\"\n   ],\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ }
+}

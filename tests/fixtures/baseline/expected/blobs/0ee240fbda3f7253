@@ -1,0 +1,75 @@
+/**
+ * Example Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Example_abcInput,
+  Example_abcResponse,
+  Example_activateInput,
+  Example_activateResponse,
+  Example_inputValuesInput,
+  Example_inputValuesResponse,
+  Example_itemInput,
+  Example_itemResponse,
+  Example_meInput,
+  Example_meResponse,
+  Example_outputValueInput,
+  Example_outputValueResponse,
+  Example_submitInput,
+  Example_submitResponse,
+  Example_userInput,
+  Example_userResponse,
+} from '../schemas/types.js';
+
+export interface ExampleServiceApi {
+  /**
+   * GET /users/me
+   * @internal Not included in public contract
+   */
+  me(input: Example_meInput): Promise<Example_meResponse>;
+
+  /**
+   * POST /users/{id}
+   * @internal Not included in public contract
+   */
+  user(input: Example_userInput): Promise<Example_userResponse>;
+
+  /**
+   * POST /items/{id}
+   * @internal Not included in public contract
+   */
+  item(input: Example_itemInput): Promise<Example_itemResponse>;
+
+  /**
+   * POST /items/{id}:activate
+   * @internal Not included in public contract
+   */
+  activate(input: Example_activateInput): Promise<Example_activateResponse>;
+
+  /**
+   * GET /abc
+   * @internal Not included in public contract
+   */
+  abc(input: Example_abcInput): Promise<Example_abcResponse>;
+
+  /**
+   * GET /input
+   * @internal Not included in public contract
+   */
+  inputValues(input: Example_inputValuesInput): Promise<Example_inputValuesResponse>;
+
+  /**
+   * POST /submit
+   * @internal Not included in public contract
+   */
+  submit(input: Example_submitInput): Promise<Example_submitResponse>;
+
+  /**
+   * GET /output/{id}
+   * @internal Not included in public contract
+   */
+  outputValue(input: Example_outputValueInput): Promise<Example_outputValueResponse>;
+
+}

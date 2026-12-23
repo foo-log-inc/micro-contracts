@@ -1,0 +1,38 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Inline Event Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const CalendarViewModel = {
+    "$id": "CalendarViewModel",
+    "type": "object",
+    "properties": {}
+  } as const;
+
+export const DetailViewModel = {
+    "$id": "DetailViewModel",
+    "type": "object",
+    "properties": {}
+  } as const;
+
+export const OAuthResultViewModel = {
+    "$id": "OAuthResultViewModel",
+    "type": "object",
+    "properties": {}
+  } as const;
+
+export const SimpleViewModel = {
+    "$id": "SimpleViewModel",
+    "type": "object",
+    "properties": {}
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  CalendarViewModel,
+  DetailViewModel,
+  OAuthResultViewModel,
+  SimpleViewModel,
+] as const;

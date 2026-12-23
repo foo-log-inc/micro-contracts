@@ -1,0 +1,17 @@
+/**
+ * Service API Interfaces
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type { ReportServiceApi } from './ReportServiceApi.js';
+
+export type { ReportServiceApi };
+
+/**
+ * Service Registry for Dependency Injection
+ * Use this interface for DI container type definitions
+ */
+export interface ServiceRegistry {
+  report: ReportServiceApi;
+}

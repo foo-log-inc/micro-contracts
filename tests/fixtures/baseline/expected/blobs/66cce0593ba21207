@@ -1,0 +1,22 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: core.yaml
+# Regenerate: micro-contracts generate
+# Filtered for public endpoints only
+
+openapi: 3.0.3
+info:
+  title: core
+  version: 1.0.0
+  x-micro-contracts-depend-on: []
+paths:
+  /core:
+    get:
+      operationId: getUser
+      x-micro-contracts-service: User
+      x-micro-contracts-method: getUsers
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: Success

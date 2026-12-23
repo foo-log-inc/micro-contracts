@@ -1,0 +1,63 @@
+/**
+ * Auto-generated Fastify routes
+ * Generated from: Chat v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { allSchemas } from '../contract/m/schemas/index.js';
+import * as types from '../contract/m/schemas/types.js';
+import { } from '../contract/m/schemas/validators.js';
+import { Readable } from 'node:stream';
+import { encodeStream } from '../contract/m/streams/index.js';
+
+export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
+  // A component referenced from a shared file is a schema of every module that
+  // references it: the first module registers it, and a module defining a
+  // different schema under the same id is an error.
+  for (const schema of allSchemas) {
+    const registered = fastify.getSchema(schema.$id);
+    if (registered === undefined) {
+      fastify.addSchema(schema);
+    } else if (JSON.stringify(registered) !== JSON.stringify(schema)) {
+      throw new Error(`Schema '${schema.$id}' is already registered with a different definition`);
+    }
+  }
+
+  const { chat } = fastify.services.m;
+
+  // POST /chat
+  const Chat_chatEventSchema = { $ref: 'Chat_chatEvent#' };
+  fastify.post('/chat', {
+    schema: {
+      body: { $ref: 'ChatRequest#' },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Chat_chatInput = {
+      data: req.body as types.ChatRequest,
+    };
+    const events = chat.chat(input)[Symbol.asyncIterator]();
+    const first = await events.next();
+    const serialize = reply.compileSerializationSchema(Chat_chatEventSchema);
+    reply.code(200).header('content-type', 'text/event-stream').header('cache-control', 'no-cache');
+    return reply.send(Readable.from(encodeStream('sse', first, events, serialize, 'type')));
+  });
+
+  // GET /lines
+  const Chat_linesEventSchema = { $ref: 'ChatEvent#' };
+  fastify.get('/lines', {
+    schema: {
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Chat_linesInput = {
+    };
+    const events = chat.lines(input)[Symbol.asyncIterator]();
+    const first = await events.next();
+    const serialize = reply.compileSerializationSchema(Chat_linesEventSchema);
+    reply.code(200).header('content-type', 'application/x-ndjson').header('cache-control', 'no-cache');
+    return reply.send(Readable.from(encodeStream('ndjson', first, events, serialize, 'type')));
+  });
+
+}

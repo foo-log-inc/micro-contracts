@@ -1,0 +1,21 @@
+// Auto-generated service stubs - Edit to implement business logic
+import type { CartServiceApi } from '../contract/m/services/index.js';
+import type * as types from '../contract/m/schemas/types.js';
+
+/**
+ * Cart Service Implementation
+ *
+ * Implement the methods below with your business logic.
+ * Methods receive HTTP-agnostic input objects.
+ */
+export class CartService implements CartServiceApi {
+  /**
+   * GET /cart
+   */
+  async getCart(input: types.Cart_getCartInput): Promise<types.Cart_getCartResponse> {
+    // TODO: Implement getCart
+    throw new Error('Not implemented: Cart.getCart');
+  }
+
+}
+

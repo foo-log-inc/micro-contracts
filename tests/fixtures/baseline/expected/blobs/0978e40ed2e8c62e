@@ -1,0 +1,28 @@
+/**
+ * Auto-generated screen navigation map from OpenAPI screen specification
+ * Generated from: {{comment title}} v{{comment version}}
+ * DO NOT EDIT MANUALLY
+ */
+
+const _OP_ROUTES = {
+{{#each screens}}
+  {{operationId}}: {{literal route}},
+{{/each}}
+} as const;
+
+export const SCREENS = {
+{{#each screens}}
+  {{screenConst}}: { id: {{literal screenId}} as const, route: _OP_ROUTES.{{operationId}}, supportsBack: {{supportsBack}} } as const,
+{{/each}}
+} as const;
+
+{{#each screens}}
+{{#if links.length}}
+export const {{screenConst}}_PAGE_LINKS = {
+{{#each links}}
+  {{name}}: _OP_ROUTES.{{targetOperationId}},
+{{/each}}
+} as const;
+
+{{/if}}
+{{/each}}

@@ -1,0 +1,8 @@
+/**
+ * Auto-generated analytics event hooks from OpenAPI screen specification
+ * Generated from: 画面 v1
+ * DO NOT EDIT MANUALLY
+ */
+
+import { trackEvent } from '@/lib/analytics';
+

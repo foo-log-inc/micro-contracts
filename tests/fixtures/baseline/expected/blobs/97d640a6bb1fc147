@@ -1,0 +1,18 @@
+/**
+ * P Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  P_pubInput,
+  Pub,
+} from '../schemas/types.js';
+
+export interface PServiceApi {
+  /**
+   * GET /pub
+   */
+  pub(input: P_pubInput): Promise<Pub>;
+
+}

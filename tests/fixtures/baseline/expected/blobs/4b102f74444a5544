@@ -1,0 +1,22 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: core v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+// Operation parameter, request body and response schemas
+export const Order_listOrdersResponse = {
+    "$id": "Order_listOrdersResponse",
+    "type": "object",
+    "properties": {
+      "orderId": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Order_listOrdersResponse,
+] as const;

@@ -1,0 +1,72 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test Screen Specification v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const HomePageViewModel = {
+    "$id": "HomePageViewModel",
+    "type": "object",
+    "required": [
+      "greeting"
+    ],
+    "properties": {
+      "greeting": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const SettingsPageViewModel = {
+    "$id": "SettingsPageViewModel",
+    "type": "object",
+    "required": [
+      "theme"
+    ],
+    "properties": {
+      "theme": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const ChatPageViewModel = {
+    "$id": "ChatPageViewModel",
+    "type": "object",
+    "required": [
+      "messages"
+    ],
+    "properties": {
+      "messages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  } as const;
+
+export const StartPageViewModel = {
+    "$id": "StartPageViewModel",
+    "type": "object",
+    "required": [
+      "features"
+    ],
+    "properties": {
+      "features": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  HomePageViewModel,
+  SettingsPageViewModel,
+  ChatPageViewModel,
+  StartPageViewModel,
+] as const;

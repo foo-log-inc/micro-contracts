@@ -1,0 +1,35 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test API v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const ChatStreamRequest = {
+    "$id": "ChatStreamRequest",
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const UserList = {
+    "$id": "UserList",
+    "type": "object",
+    "properties": {
+      "users": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  ChatStreamRequest,
+  UserList,
+] as const;

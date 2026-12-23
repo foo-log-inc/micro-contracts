@@ -1,0 +1,37 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Contact = {
+    "$id": "Contact",
+    "type": "object",
+    "additionalProperties": true,
+    "anyOf": [
+      {
+        "required": [
+          "email"
+        ]
+      },
+      {
+        "required": [
+          "phone"
+        ]
+      }
+    ],
+    "properties": {
+      "email": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Contact,
+] as const;

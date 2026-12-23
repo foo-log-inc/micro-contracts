@@ -1,0 +1,107 @@
+{
+ "defaults.docs を除く generate -c": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    "Generating for modules: admin",
+    "",
+    "============================================================",
+    "Module: admin",
+    "============================================================",
+    "Loading OpenAPI spec from: <DIR>/contracts/openapi.yaml",
+    "  Title: view-contracts admin sample",
+    "  Version: 0.1.0",
+    "",
+    "Linting OpenAPI spec...",
+    "✅ Lint passed",
+    "",
+    "Generating contract package...",
+    "  Generating service interfaces...",
+    "    Written: generated/contract/services/index.ts",
+    "  Generating schema types...",
+    "    Written: generated/contract/schemas/types.ts",
+    "  Generating validators...",
+    "    Written: generated/contract/schemas/validators.ts",
+    "    Written: generated/contract/schemas/index.ts",
+    "  Generating error types...",
+    "    Written: generated/contract/errors/index.ts",
+    "    Written: generated/contract/http/index.ts",
+    "    Written: generated/contract/index.ts",
+    "    Written: generated/contract/docs/openapi.generated.yaml",
+    "",
+    "Generation complete!",
+    "",
+    "Manifest updated: .generated-manifest.json (1 files)",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {
+    ".generated-manifest.json": "9e2e14c2c39ace73",
+    "generated/": null,
+    "generated/contract/": null,
+    "generated/contract/docs/": null,
+    "generated/contract/docs/openapi.generated.yaml": "ba0964d8a1542db6",
+    "generated/contract/errors/": null,
+    "generated/contract/errors/index.ts": "580385488c70f807",
+    "generated/contract/http/": null,
+    "generated/contract/http/index.ts": "cf5a9f44586cb682",
+    "generated/contract/index.ts": "50f49555781e77ee",
+    "generated/contract/schemas/": null,
+    "generated/contract/schemas/index.ts": "7bc8d5ef473d819f",
+    "generated/contract/schemas/types.ts": "130a3d54d7e404c9",
+    "generated/contract/schemas/validators.ts": "e5f53c675bfa6ff7",
+    "generated/contract/services/": null,
+    "generated/contract/services/index.ts": "f03dc74e93f60e5c"
+   }
+  }
+ ],
+ "defaults.docs を除く lint": [
+  {
+   "exit": 0,
+   "stdout": [
+    "Linting: <DIR>/contracts/openapi.yaml",
+    "",
+    "✅ Lint passed",
+    ""
+   ],
+   "stderr": [
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "example のまま generate -c": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Using config: <DIR>/micro-contracts.config.yaml",
+    ""
+   ],
+   "stderr": [
+    "Generation failed: Unknown configuration key:",
+    "  - defaults.docs (documentation generation was removed; run @redocly/cli against the generated spec)",
+    ""
+   ],
+   "files": {}
+  }
+ ],
+ "example のまま lint": [
+  {
+   "exit": 1,
+   "stdout": [
+    "Linting: <DIR>/contracts/openapi.yaml",
+    "",
+    ""
+   ],
+   "stderr": [
+    "Lint failed: Unknown configuration key:",
+    "  - defaults.docs (documentation generation was removed; run @redocly/cli against the generated spec)",
+    ""
+   ],
+   "files": {}
+  }
+ ]
+}

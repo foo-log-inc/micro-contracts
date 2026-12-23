@@ -1,0 +1,63 @@
+/**
+ * Auto-generated HTTP Client from OpenAPI specification
+ * Generated from: T v1.0.0
+ * 
+ * DO NOT EDIT MANUALLY
+ * 
+ * Client API matches Service API signature (single input object).
+ * Internally maps input to HTTP request (path params, query params, body).
+ * Cookie parameters are optional: the browser sends cookies, the client does not.
+ */
+
+import type {
+  CartServiceApi,
+} from '../contract/m/services';
+import type {
+  Cart_getCartClientInput,
+  Cart_getCartInput,
+  Cart_getCartParams,
+  Cart_getCartResponse,
+  ProblemDetails,
+} from '../contract/m/schemas';
+import { ApiError } from '../contract/m/errors';
+
+// BASE_URL derived from OpenAPI servers[0].url: 
+// Can be overridden via environment variable (Vite: VITE_API_BASE_URL)
+const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '';
+
+/**
+ * Handle HTTP response with typed error handling
+ */
+async function handleResponse<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    const problem = await res.json() as ProblemDetails;
+    throw new ApiError(
+      res.status,
+      problem,
+      res.headers.get('x-request-id') ?? undefined
+    );
+  }
+  // Handle 204 No Content and empty responses
+  if (res.status === 204 || res.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
+  return res.json();
+}
+
+// ==========================================================================
+// Cart API Client
+// ==========================================================================
+export const cartApi = {
+  /**
+   * GET /cart
+   
+   
+   */
+  async getCart(input: Cart_getCartClientInput): Promise<Cart_getCartResponse> {
+    const url = `${BASE_URL}/cart`;
+    const res = await fetch(url);
+    return handleResponse<Cart_getCartResponse>(res);
+  },
+
+} satisfies CartServiceApi;
+

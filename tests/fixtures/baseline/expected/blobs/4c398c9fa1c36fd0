@@ -1,0 +1,69 @@
+/**
+ * Auto-generated Fastify routes
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { allSchemas } from '../contract/m/schemas/index.js';
+import * as types from '../contract/m/schemas/types.js';
+import { } from '../contract/m/schemas/validators.js';
+
+export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
+  // A component referenced from a shared file is a schema of every module that
+  // references it: the first module registers it, and a module defining a
+  // different schema under the same id is an error.
+  for (const schema of allSchemas) {
+    const registered = fastify.getSchema(schema.$id);
+    if (registered === undefined) {
+      fastify.addSchema(schema);
+    } else if (JSON.stringify(registered) !== JSON.stringify(schema)) {
+      throw new Error(`Schema '${schema.$id}' is already registered with a different definition`);
+    }
+  }
+
+  const { msg } = fastify.services.m;
+
+  // POST /messages
+  fastify.post('/messages', {
+    schema: {
+      body: { $ref: 'Message#' },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Msg_postMessageInput = {
+      data: req.body as types.Message,
+    };
+    await msg.postMessage(input);
+    return reply.code(200).send();
+  });
+
+  // POST /notes
+  fastify.post('/notes', {
+    schema: {
+      body: { $ref: 'Note#' },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Msg_postNoteInput = {
+      data: req.body as types.Note,
+    };
+    await msg.postNote(input);
+    return reply.code(200).send();
+  });
+
+  // POST /plain
+  fastify.post('/plain', {
+    schema: {
+      body: { $ref: 'Plain#' },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Msg_postPlainInput = {
+      data: req.body as types.Plain,
+    };
+    await msg.postPlain(input);
+    return reply.code(200).send();
+  });
+
+}

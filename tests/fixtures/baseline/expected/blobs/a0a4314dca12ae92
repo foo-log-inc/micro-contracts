@@ -1,0 +1,73 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: 画面
+  version: '1'
+security:
+  - session: []
+components:
+  schemas:
+    Detail:
+      type: object
+  x-event-defs:
+    open:
+      name: open_detail
+paths:
+  /detail/{id}:
+    get:
+      operationId: detail
+      x-screen-id: detail
+      x-screen-name: 詳細
+      x-screen-const: DETAIL
+      x-event:
+        $ref: '#/components/x-event-defs/open'
+      x-interactions:
+        - name: focus
+          field: title
+          x-event: focus_title
+      responses:
+        '200':
+          description: 詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+          links:
+            next:
+              operationId: edit
+              x-event: edit_detail
+            missing:
+              operationId: absent
+    patch:
+      operationId: save
+      x-event:
+        name: save
+        params:
+          id: string
+      responses:
+        '204':
+          description: 更新成功
+  /edit/{item}:
+    get:
+      security:
+        - {}
+      operationId: edit
+      x-screen-id: edit
+      x-screen-const: EDIT
+      x-screen-name: 編集
+      x-view-model: Editor
+      x-event:
+        name: edit
+        params: {}
+      responses:
+        '200':
+          description: 編集
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'

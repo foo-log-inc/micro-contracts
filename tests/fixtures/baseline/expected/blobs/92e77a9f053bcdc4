@@ -1,0 +1,19 @@
+/**
+ * Cart Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Cart_getCartInput,
+  Cart_getCartResponse,
+} from '../schemas/types.js';
+
+export interface CartServiceApi {
+  /**
+   * GET /cart
+   * @internal Not included in public contract
+   */
+  getCart(input: Cart_getCartInput): Promise<Cart_getCartResponse>;
+
+}

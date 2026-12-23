@@ -1,0 +1,229 @@
+{
+  "moduleName": "user",
+  "spec": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "画面",
+      "version": "1"
+    },
+    "security": [
+      {
+        "session": []
+      }
+    ],
+    "components": {
+      "schemas": {
+        "Detail": {
+          "type": "object"
+        }
+      },
+      "x-event-defs": {
+        "open": {
+          "name": "open_detail"
+        }
+      }
+    },
+    "paths": {
+      "/detail/{id}": {
+        "get": {
+          "operationId": "detail",
+          "x-screen-id": "detail",
+          "x-screen-name": "詳細",
+          "x-screen-const": "DETAIL",
+          "x-event": {
+            "$ref": "#/components/x-event-defs/open"
+          },
+          "x-interactions": [
+            {
+              "name": "focus",
+              "field": "title",
+              "x-event": "focus_title"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "詳細",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Detail"
+                  }
+                }
+              },
+              "links": {
+                "next": {
+                  "operationId": "edit",
+                  "x-event": "edit_detail"
+                },
+                "missing": {
+                  "operationId": "absent"
+                }
+              }
+            }
+          }
+        },
+        "patch": {
+          "operationId": "save",
+          "x-event": {
+            "name": "save",
+            "params": {
+              "id": "string"
+            }
+          },
+          "responses": {
+            "204": {
+              "description": "更新成功"
+            }
+          }
+        }
+      },
+      "/edit/{item}": {
+        "get": {
+          "security": [
+            {}
+          ],
+          "operationId": "edit",
+          "x-screen-id": "edit",
+          "x-screen-const": "EDIT",
+          "x-screen-name": "編集",
+          "x-view-model": "Editor",
+          "x-event": {
+            "name": "edit",
+            "params": {}
+          },
+          "responses": {
+            "200": {
+              "description": "編集",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Detail"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "画面",
+  "version": "1",
+  "baseUrl": "",
+  "extensionInfo": [],
+  "appliedOverlays": [],
+  "servicesPath": "fastify.services.user",
+  "contractPackage": "@project/contract/user",
+  "routes": [],
+  "services": [],
+  "serviceTypes": [],
+  "schemaTypes": [
+    "ProblemDetails"
+  ],
+  "schemaNames": [
+    "Detail"
+  ],
+  "uniqueOverlays": [],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": false,
+  "fastifyReadsCookies": false,
+  "fastifyValidatesInRoute": false,
+  "readsCookies": false,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": false,
+  "validatesInRoute": false,
+  "screens": [
+    {
+      "route": "/detail/{id}",
+      "screenId": "detail",
+      "screenName": "詳細",
+      "screenConst": "DETAIL",
+      "operationId": "detail",
+      "supportsBack": false,
+      "pathParams": [
+        "id"
+      ],
+      "viewModelSchema": "Detail",
+      "requiresAuth": true,
+      "events": [],
+      "screenEvent": {
+        "name": "open_detail",
+        "type": "screen_view",
+        "params": {
+          "id": "string"
+        }
+      },
+      "links": [
+        {
+          "name": "next",
+          "targetRoute": "/edit/{item}",
+          "targetOperationId": "edit",
+          "event": {
+            "name": "edit_detail",
+            "type": "user_action",
+            "params": {
+              "item": "string"
+            }
+          }
+        },
+        {
+          "name": "missing",
+          "targetRoute": "",
+          "targetOperationId": "absent"
+        }
+      ],
+      "actions": [
+        {
+          "method": "patch",
+          "operationId": "save",
+          "summary": "",
+          "schemaRef": "",
+          "event": {
+            "name": "save",
+            "type": "user_action",
+            "params": {
+              "id": "string"
+            }
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "name": "focus",
+          "description": "",
+          "extras": {
+            "field": "title"
+          },
+          "event": {
+            "name": "focus_title",
+            "type": "user_action"
+          }
+        }
+      ]
+    },
+    {
+      "route": "/edit/{item}",
+      "screenId": "edit",
+      "screenName": "編集",
+      "screenConst": "EDIT",
+      "operationId": "edit",
+      "supportsBack": false,
+      "pathParams": [
+        "item"
+      ],
+      "viewModelSchema": "Editor",
+      "requiresAuth": false,
+      "events": [],
+      "screenEvent": {
+        "name": "edit",
+        "type": "screen_view",
+        "params": {}
+      },
+      "links": [],
+      "actions": [],
+      "interactions": []
+    }
+  ],
+  "outputConfig": {}
+}

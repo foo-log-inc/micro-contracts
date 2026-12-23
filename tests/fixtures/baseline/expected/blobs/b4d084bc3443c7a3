@@ -1,0 +1,29 @@
+// Auto-generated service stubs - Edit to implement business logic
+import type { ChatServiceApi } from '../contract/m/services/index.js';
+import type * as types from '../contract/m/schemas/types.js';
+
+/**
+ * Chat Service Implementation
+ *
+ * Implement the methods below with your business logic.
+ * Methods receive HTTP-agnostic input objects.
+ */
+export class ChatService implements ChatServiceApi {
+  /**
+   * POST /chat
+   */
+  async *chat(input: types.Chat_chatInput): AsyncGenerator<types.Chat_chatEvent> {
+    // TODO: Implement chat
+    throw new Error('Not implemented: Chat.chat');
+  }
+
+  /**
+   * GET /lines
+   */
+  async *lines(input: types.Chat_linesInput): AsyncGenerator<types.ChatEvent> {
+    // TODO: Implement lines
+    throw new Error('Not implemented: Chat.lines');
+  }
+
+}
+

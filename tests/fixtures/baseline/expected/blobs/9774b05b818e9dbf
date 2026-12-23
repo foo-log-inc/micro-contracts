@@ -1,0 +1,514 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: T v1
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Ten = {
+    "$id": "Ten",
+    "type": "integer"
+  } as const;
+
+export const Limit = {
+    "$id": "Limit",
+    "type": "integer",
+    "minimum": 1
+  } as const;
+
+export const Owner = {
+    "$id": "Owner",
+    "allOf": [
+      {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    ]
+  } as const;
+
+export const Base = {
+    "$id": "Base",
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Pet = {
+    "$id": "Pet",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "cat"
+          }
+        },
+        "allOf": [
+          {
+            "$ref": "Base#"
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "dog"
+          }
+        },
+        "allOf": [
+          {
+            "$ref": "Base#"
+          }
+        ]
+      }
+    ]
+  } as const;
+
+export const Post = {
+    "$id": "Post",
+    "type": "object",
+    "required": [
+      "title"
+    ],
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "n": {
+        "type": "integer"
+      },
+      "alternative": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "ok"
+            ]
+          },
+          {
+            "type": "object",
+            "required": [
+              "other"
+            ],
+            "properties": {
+              "other": {
+                "type": "number"
+              }
+            }
+          }
+        ]
+      },
+      "unique": {
+        "type": "array",
+        "uniqueItems": true
+      },
+      "exact": {
+        "const": {
+          "a": [
+            null,
+            {},
+            [
+              1
+            ]
+          ],
+          "b": 0
+        }
+      },
+      "choices": {
+        "enum": [
+          {
+            "a": [
+              null,
+              {},
+              [
+                1
+              ]
+            ],
+            "b": 0
+          },
+          [],
+          {},
+          null
+        ]
+      },
+      "pet": {
+        "$ref": "Pet#"
+      },
+      "nested": {
+        "allOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "Limit#"
+              }
+            ]
+          }
+        ]
+      },
+      "parent": {
+        "allOf": [
+          {
+            "$ref": "Post#"
+          }
+        ]
+      },
+      "owner": {
+        "allOf": [
+          {
+            "$ref": "Owner#"
+          }
+        ],
+        "description": "owner"
+      },
+      "nullable": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "Limit#"
+              }
+            ]
+          }
+        ]
+      },
+      "closed": {
+        "type": "object",
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "inner": {
+                "type": "integer"
+              }
+            }
+          }
+        ],
+        "additionalProperties": false
+      }
+    }
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const A_qQueryParams = {
+    "$id": "A_qQueryParams",
+    "type": "object",
+    "properties": {
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "lim": {
+        "$ref": "Limit#"
+      },
+      "opt": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "composed": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "Limit#"
+              }
+            ]
+          }
+        ]
+      },
+      "maybe": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "Limit#"
+          }
+        ]
+      },
+      "choice": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "single": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "integer"
+          }
+        ]
+      },
+      "mixed": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "mode": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 10
+          },
+          {
+            "enum": [
+              "0",
+              "all"
+            ]
+          }
+        ]
+      },
+      "serial": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "pattern": "^0[0-9]+$"
+          }
+        ]
+      },
+      "modes": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "enum": [
+                "0",
+                "all"
+              ]
+            }
+          ]
+        }
+      },
+      "choices": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "flag": {
+        "type": "boolean"
+      },
+      "user.name": {
+        "type": "integer"
+      },
+      "s": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const A_qHeaderParams = {
+    "$id": "A_qHeaderParams",
+    "type": "object",
+    "properties": {
+      "x-num": {
+        "type": "integer"
+      }
+    }
+  } as const;
+
+export const A_getSecurePathParams = {
+    "$id": "A_getSecurePathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+export const A_postSecurePathParams = {
+    "$id": "A_postSecurePathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+export const A_openOpPathParams = {
+    "$id": "A_openOpPathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+export const A_openOpHeaderParams = {
+    "$id": "A_openOpHeaderParams",
+    "type": "object",
+    "properties": {
+      "x-limit": {
+        "type": "integer",
+        "nullable": true,
+        "default": 10
+      }
+    }
+  } as const;
+
+export const A_extraQueryParams = {
+    "$id": "A_extraQueryParams",
+    "type": "object",
+    "properties": {
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "csv": {
+        "type": "array",
+        "nullable": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "repeated": {
+        "type": "array",
+        "nullable": true,
+        "items": {
+          "type": "string"
+        }
+      },
+      "numbers": {
+        "type": "array",
+        "nullable": true,
+        "items": {
+          "type": "integer"
+        }
+      },
+      "integers": {
+        "type": "array",
+        "nullable": true,
+        "items": {
+          "type": "integer"
+        }
+      },
+      "limit": {
+        "type": "integer",
+        "default": 10
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "one": {
+        "allOf": [
+          {
+            "$ref": "Ten#"
+          }
+        ]
+      },
+      "refs": {
+        "type": "array",
+        "items": {
+          "$ref": "Ten#"
+        }
+      }
+    }
+  } as const;
+
+export const A_getExtraPathParams = {
+    "$id": "A_getExtraPathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Ten,
+  Limit,
+  Owner,
+  Base,
+  Pet,
+  Post,
+  A_qQueryParams,
+  A_getSecurePathParams,
+  A_postSecurePathParams,
+  A_openOpPathParams,
+  A_extraQueryParams,
+  A_getExtraPathParams,
+] as const;

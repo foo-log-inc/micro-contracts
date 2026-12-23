@@ -1,0 +1,22 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Example = {
+    "$id": "Example",
+    "type": "object",
+    "properties": {
+      "phase": {
+        "type": "string",
+        "nullable": true
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Example,
+] as const;

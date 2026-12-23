@@ -1,0 +1,47 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: api.json
+# Regenerate: micro-contracts generate
+# Filtered for public endpoints only
+
+openapi: 3.1.0
+info:
+  title: User
+  version: '1'
+paths:
+  /users/me/{tab}:
+    get:
+      operationId: myTab
+      x-micro-contracts-service: User
+      x-micro-contracts-method: myTab
+      x-micro-contracts-published: true
+      x-middleware:
+        - auth
+      parameters:
+        - name: tab
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: 本文なし
+webhooks:
+  notify:
+    get:
+      operationId: myTab
+      x-micro-contracts-service: User
+      x-micro-contracts-method: myTab
+      x-micro-contracts-published: true
+      x-middleware:
+        - auth
+      parameters:
+        - name: tab
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: 本文なし

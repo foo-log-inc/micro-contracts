@@ -1,0 +1,57 @@
+/**
+ * Order Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Job,
+  Order,
+  Order_createOrderInput,
+  Order_deleteOrderInput,
+  Order_getOrderInput,
+  Order_getStatsInput,
+  Order_getStatsResponse,
+  Order_listThingsInput,
+  Order_startJobInput,
+  Things,
+} from '../schemas/types.js';
+
+export interface OrderServiceApi {
+  /**
+   * POST /orders
+   * @internal Not included in public contract
+   */
+  createOrder(input: Order_createOrderInput): Promise<Order>;
+
+  /**
+   * GET /orders/{id}
+   * @internal Not included in public contract
+   */
+  getOrder(input: Order_getOrderInput): Promise<Order>;
+
+  /**
+   * DELETE /orders/{id}
+   * @internal Not included in public contract
+   */
+  deleteOrder(input: Order_deleteOrderInput): Promise<void>;
+
+  /**
+   * GET /stats
+   * @internal Not included in public contract
+   */
+  getStats(input: Order_getStatsInput): Promise<Order_getStatsResponse>;
+
+  /**
+   * POST /jobs
+   * @internal Not included in public contract
+   */
+  startJob(input: Order_startJobInput): Promise<Job>;
+
+  /**
+   * GET /things
+   * @internal Not included in public contract
+   */
+  listThings(input: Order_listThingsInput): Promise<Things>;
+
+}

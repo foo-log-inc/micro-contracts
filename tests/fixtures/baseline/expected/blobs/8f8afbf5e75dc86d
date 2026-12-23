@@ -1,0 +1,19 @@
+/**
+ * Report Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Report_getReportInput,
+  Report_getReportResponse,
+} from '../schemas/types.js';
+
+export interface ReportServiceApi {
+  /**
+   * GET /reports
+   * @internal Not included in public contract
+   */
+  getReport(input: Report_getReportInput): Promise<Report_getReportResponse>;
+
+}

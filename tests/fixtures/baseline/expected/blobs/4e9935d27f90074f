@@ -1,0 +1,18 @@
+/**
+ * Tag Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Tag_setTagsInput,
+} from '../schemas/types.js';
+
+export interface TagServiceApi {
+  /**
+   * PUT /tags
+   * @internal Not included in public contract
+   */
+  setTags(input: Tag_setTagsInput): Promise<void>;
+
+}

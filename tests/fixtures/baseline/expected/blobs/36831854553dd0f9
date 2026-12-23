@@ -1,0 +1,90 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const PayloadRef = {
+    "$id": "PayloadRef",
+    "type": "object",
+    "required": [
+      "bucket",
+      "key"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "bucket": {
+        "type": "string"
+      },
+      "key": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const EventRecord = {
+    "$id": "EventRecord",
+    "type": "object",
+    "required": [
+      "v",
+      "kind",
+      "org",
+      "deliveryId",
+      "event",
+      "receivedAt"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "required": [
+          "payload"
+        ]
+      },
+      {
+        "required": [
+          "payloadRef"
+        ]
+      }
+    ],
+    "properties": {
+      "v": {
+        "type": "integer",
+        "enum": [
+          1
+        ]
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "event"
+        ]
+      },
+      "org": {
+        "type": "string"
+      },
+      "deliveryId": {
+        "type": "string"
+      },
+      "event": {
+        "type": "string"
+      },
+      "receivedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "payload": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "payloadRef": {
+        "$ref": "PayloadRef#"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  PayloadRef,
+  EventRecord,
+] as const;

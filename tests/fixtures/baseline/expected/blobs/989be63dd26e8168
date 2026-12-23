@@ -1,0 +1,27 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /tags:
+    put:
+      operationId: setTags
+      x-micro-contracts-service: Tag
+      x-micro-contracts-method: setTags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+      responses:
+        '204':
+          description: ok

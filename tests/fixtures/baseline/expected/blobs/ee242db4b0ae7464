@@ -1,0 +1,153 @@
+/**
+ * Auto-generated Fastify routes
+ * Generated from: Shop v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { allSchemas } from '../contract/m/schemas/index.js';
+import * as types from '../contract/m/schemas/types.js';
+import { Item_getItemHeaderParams, } from '../contract/m/schemas/validators.js';
+import { runOverlays, type HttpRequest } from './overlayAdapter.generated.js';
+import { Readable } from 'node:stream';
+import { encodeStream } from '../contract/m/streams/index.js';
+import { parseCookies } from '../contract/m/http/index.js';
+
+/** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */
+function validatePart(req: FastifyRequest, schema: object, data: unknown, part: 'body' | 'cookies' | 'overlay'): void {
+  const check = req.compileValidationSchema(schema);
+  if (check(data)) return;
+  throw Object.assign(
+    new Error((check.errors ?? []).map(e => `${part}${e.instancePath} ${e.message}`).join(', ')),
+    { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: check.errors, validationContext: part },
+  );
+}
+
+/** The request as the overlays read it */
+function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>): HttpRequest {
+  return {
+    headers: req.headers as Record<string, string | string[] | undefined>,
+    params: req.params as Record<string, string>,
+    query: req.query as Record<string, unknown>,
+    cookies,
+    body: undefined,
+    validate: (schema, input) => validatePart(req, schema, input, 'overlay'),
+  };
+}
+
+/** Answer with an overlay's refusal */
+function sendError(reply: FastifyReply, error: types.ProblemDetails): FastifyReply {
+  return reply.status(error.status).send(error);
+}
+
+export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
+  // A component referenced from a shared file is a schema of every module that
+  // references it: the first module registers it, and a module defining a
+  // different schema under the same id is an error.
+  for (const schema of allSchemas) {
+    const registered = fastify.getSchema(schema.$id);
+    if (registered === undefined) {
+      fastify.addSchema(schema);
+    } else if (JSON.stringify(registered) !== JSON.stringify(schema)) {
+      throw new Error(`Schema '${schema.$id}' is already registered with a different definition`);
+    }
+  }
+
+  const { item } = fastify.services.m;
+  const handlers = fastify.overlayHandlers;
+
+  // GET /items/{id}
+  const Item_getItemCookieParams = { $ref: 'Item_getItemCookieParams#' };
+  fastify.get('/items/:id', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const result = await runOverlays('getItem', ['requireAuth'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
+      if (!result.success) return sendError(reply, result.error);
+    },
+    schema: {
+      params: { $ref: 'Item_getItemPathParams#' },
+      querystring: { $ref: 'Item_getItemQueryParams#' },
+      headers: Item_getItemHeaderParams,
+      response: { '200': { $ref: 'Item#' }, '404': { $ref: 'ProblemDetails#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    const cookies = parseCookies(req.headers.cookie);
+    const cookieParams: Record<string, unknown> = {};
+    for (const name of ['cart_id', ]) {
+      const value = cookies.get(name);
+      if (value !== undefined) cookieParams[name] = value;
+    }
+    validatePart(req, Item_getItemCookieParams, cookieParams, 'cookies');
+    // Build input object (always required, even if empty)
+    const input: types.Item_getItemInput = {
+      ...(req.params as types.Item_getItemParams),
+      ...(Object.fromEntries(['fields', ].flatMap(name => {
+        const query = req.query as Record<string, unknown>;
+        return Object.hasOwn(query, name) ? [[name, query[name]]] : [];
+      })) as unknown as types.Item_getItemParams),
+      ...(cookieParams as unknown as types.Item_getItemParams),
+    };
+    const output = await item.getItem(input);
+    return reply.code(200).send(output);
+  });
+
+  // DELETE /items/{id}
+  fastify.delete('/items/:id', {
+    schema: {
+      params: { $ref: 'Item_deleteItemPathParams#' },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Item_deleteItemInput = {
+      ...(req.params as types.Item_deleteItemParams),
+    };
+    await item.deleteItem(input);
+    return reply.code(204).send();
+  });
+
+  // GET /items/latest
+  fastify.get('/items/latest', {
+    schema: {
+      response: { '200': { $ref: 'Item#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Item_latestItemInput = {
+    };
+    const output = await item.latestItem(input);
+    return reply.code(200).send(output);
+  });
+
+  // POST /items
+  fastify.post('/items', {
+    schema: {
+      body: { $ref: 'NewItem#' },
+      response: { '201': { $ref: 'Item#' }, '4xx': { $ref: 'ProblemDetails#' } },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Item_createItemInput = {
+      data: req.body as types.NewItem,
+    };
+    const output = await item.createItem(input);
+    return reply.code(201).send(output);
+  });
+
+  // GET /items/{id}/events
+  const Item_watchItemEventSchema = { $ref: 'Item_watchItemEvent#' };
+  fastify.get('/items/:id/events', {
+    schema: {
+      params: { $ref: 'Item_watchItemPathParams#' },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Item_watchItemInput = {
+      ...(req.params as types.Item_watchItemParams),
+    };
+    const events = item.watchItem(input)[Symbol.asyncIterator]();
+    const first = await events.next();
+    const serialize = reply.compileSerializationSchema(Item_watchItemEventSchema);
+    reply.code(200).header('content-type', 'text/event-stream').header('cache-control', 'no-cache');
+    return reply.send(Readable.from(encodeStream('sse', first, events, serialize, 'type')));
+  });
+
+}

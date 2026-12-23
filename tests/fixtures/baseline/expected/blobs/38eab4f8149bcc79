@@ -1,0 +1,114 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Org = {
+    "$id": "Org",
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const Organization = {
+    "$id": "Organization",
+    "$ref": "Org#"
+  } as const;
+
+export const Me = {
+    "$id": "Me",
+    "type": "object",
+    "properties": {
+      "composed": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "Org#"
+              }
+            ]
+          }
+        ]
+      },
+      "referenced": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "Org#",
+            "description": "Owning org"
+          }
+        ]
+      },
+      "unionWithNull": {
+        "oneOf": [
+          {
+            "$ref": "Org#"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "scalarUnion": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          }
+        ]
+      },
+      "alias": {
+        "$ref": "Organization#"
+      }
+    }
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const listItemsQueryParams = {
+    "$id": "listItemsQueryParams",
+    "type": "object",
+    "properties": {
+      ["__proto__"]: {
+        "type": "integer"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Org,
+  Organization,
+  Me,
+  {
+    "$id": "listItemsQueryParams",
+    "type": "object",
+    "properties": {},
+    "patternProperties": {
+      "^__proto__$": {
+        "type": "integer"
+      }
+    }
+  },
+] as const;

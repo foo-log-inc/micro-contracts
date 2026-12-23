@@ -1,0 +1,88 @@
+/**
+ * Auto-generated HTTP Client from OpenAPI specification
+ * Generated from: Photos v1.0.0
+ * 
+ * DO NOT EDIT MANUALLY
+ * 
+ * Client API matches Service API signature (single input object).
+ * Internally maps input to HTTP request (path params, query params, body).
+ * Cookie parameters are optional: the browser sends cookies, the client does not.
+ */
+
+import type {
+  PhotoServiceApi,
+} from '../contract/m/services';
+import type {
+  Photo_noteInput,
+  Photo_uploadInput,
+  Photo_uploadParams,
+  ProblemDetails,
+  Stored,
+} from '../contract/m/schemas';
+import { ApiError } from '../contract/m/errors';
+
+// BASE_URL derived from OpenAPI servers[0].url: 
+// Can be overridden via environment variable (Vite: VITE_API_BASE_URL)
+const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '';
+
+/**
+ * Handle HTTP response with typed error handling
+ */
+async function handleResponse<T>(res: Response): Promise<T> {
+  if (!res.ok) {
+    const problem = await res.json() as ProblemDetails;
+    throw new ApiError(
+      res.status,
+      problem,
+      res.headers.get('x-request-id') ?? undefined
+    );
+  }
+  // Handle 204 No Content and empty responses
+  if (res.status === 204 || res.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
+  return res.json();
+}
+
+/** A form as a multipart/form-data body: each property a part, a list one part per item, a file's bytes a file */
+function formBody(data: object): FormData {
+  const body = new FormData();
+  const entries: Array<[string, unknown]> = Object.entries(data);
+  for (const [name, value] of entries) {
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item === undefined) continue;
+      if (item instanceof Uint8Array) body.append(name, new Blob([new Uint8Array(item)]), name);
+      else body.append(name, String(item));
+    }
+  }
+  return body;
+}
+
+// ==========================================================================
+// Photo API Client
+// ==========================================================================
+export const photoApi = {
+  /**
+   * POST /albums/{albumId}/photos
+   
+   
+   */
+  async upload(input: Photo_uploadInput): Promise<Stored> {
+    const url = `${BASE_URL}/albums/${((value = '') => { if (/^(?:\.|%2e){1,2}$/i.test(value)) throw new Error('Path parameter albumId: ' + JSON.stringify(value) + ' would change the URL path'); return value; })(`${encodeURIComponent(String(input.albumId))}`)}/photos`;
+    const res = await fetch(url, { method: 'POST', body: formBody(input.data) });
+    return handleResponse<Stored>(res);
+  },
+
+  /**
+   * POST /notes
+   
+   
+   */
+  async note(input: Photo_noteInput): Promise<void> {
+    const url = `${BASE_URL}/notes`;
+    const res = await fetch(url, { method: 'POST', body: formBody(input.data) });
+    await handleResponse<void>(res);
+  },
+
+} satisfies PhotoServiceApi;
+

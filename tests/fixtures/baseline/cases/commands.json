@@ -1,0 +1,573 @@
+{
+ "引数なし": {
+  "steps": [
+   []
+  ]
+ },
+ "--help": {
+  "steps": [
+   [
+    "--help"
+   ]
+  ]
+ },
+ "-h": {
+  "steps": [
+   [
+    "-h"
+   ]
+  ]
+ },
+ "help": {
+  "steps": [
+   [
+    "help"
+   ]
+  ]
+ },
+ "help lint": {
+  "steps": [
+   [
+    "help",
+    "lint"
+   ]
+  ]
+ },
+ "--version": {
+  "steps": [
+   [
+    "--version"
+   ]
+  ]
+ },
+ "-V": {
+  "steps": [
+   [
+    "-V"
+   ]
+  ]
+ },
+ "不明な command": {
+  "steps": [
+   [
+    "nosuch"
+   ]
+  ]
+ },
+ "不明な option": {
+  "steps": [
+   [
+    "--nosuch"
+   ]
+  ]
+ },
+ "generate --help": {
+  "steps": [
+   [
+    "generate",
+    "--help"
+   ]
+  ]
+ },
+ "generate 不明な option": {
+  "steps": [
+   [
+    "generate",
+    "--nosuch"
+   ]
+  ]
+ },
+ "generate 値の無い --config": {
+  "steps": [
+   [
+    "generate",
+    "--config"
+   ]
+  ]
+ },
+ "generate --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "generate"
+   ]
+  ]
+ },
+ "lint --help": {
+  "steps": [
+   [
+    "lint",
+    "--help"
+   ]
+  ]
+ },
+ "lint 不明な option": {
+  "steps": [
+   [
+    "lint",
+    "--nosuch"
+   ]
+  ]
+ },
+ "lint --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "lint",
+    "a.yaml"
+   ]
+  ]
+ },
+ "init --help": {
+  "steps": [
+   [
+    "init",
+    "--help"
+   ]
+  ]
+ },
+ "init 不明な option": {
+  "steps": [
+   [
+    "init",
+    "--nosuch"
+   ]
+  ]
+ },
+ "init 値の無い --dir": {
+  "steps": [
+   [
+    "init",
+    "--dir"
+   ]
+  ]
+ },
+ "init --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "init",
+    "m"
+   ]
+  ]
+ },
+ "check --help": {
+  "steps": [
+   [
+    "check",
+    "--help"
+   ]
+  ]
+ },
+ "check 不明な option": {
+  "steps": [
+   [
+    "check",
+    "--nosuch"
+   ]
+  ]
+ },
+ "check 値の無い --only": {
+  "steps": [
+   [
+    "check",
+    "--only"
+   ]
+  ]
+ },
+ "check --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "check"
+   ]
+  ]
+ },
+ "pipeline --help": {
+  "steps": [
+   [
+    "pipeline",
+    "--help"
+   ]
+  ]
+ },
+ "pipeline 不明な option": {
+  "steps": [
+   [
+    "pipeline",
+    "--nosuch"
+   ]
+  ]
+ },
+ "pipeline 値の無い --config": {
+  "steps": [
+   [
+    "pipeline",
+    "--config"
+   ]
+  ]
+ },
+ "pipeline --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "pipeline"
+   ]
+  ]
+ },
+ "deps --help": {
+  "steps": [
+   [
+    "deps",
+    "--help"
+   ]
+  ]
+ },
+ "deps 不明な option": {
+  "steps": [
+   [
+    "deps",
+    "--nosuch"
+   ]
+  ]
+ },
+ "deps 値の無い --config": {
+  "steps": [
+   [
+    "deps",
+    "--config"
+   ]
+  ]
+ },
+ "deps --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "deps"
+   ]
+  ]
+ },
+ "insights --help": {
+  "steps": [
+   [
+    "insights",
+    "--help"
+   ]
+  ]
+ },
+ "insights 不明な option": {
+  "steps": [
+   [
+    "insights",
+    "--nosuch"
+   ]
+  ]
+ },
+ "insights 値の無い --format": {
+  "steps": [
+   [
+    "insights",
+    "--format"
+   ]
+  ]
+ },
+ "insights --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "insights"
+   ]
+  ]
+ },
+ "guardrails-init --help": {
+  "steps": [
+   [
+    "guardrails-init",
+    "--help"
+   ]
+  ]
+ },
+ "guardrails-init 不明な option": {
+  "steps": [
+   [
+    "guardrails-init",
+    "--nosuch"
+   ]
+  ]
+ },
+ "guardrails-init 値の無い --output": {
+  "steps": [
+   [
+    "guardrails-init",
+    "--output"
+   ]
+  ]
+ },
+ "guardrails-init --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "guardrails-init"
+   ]
+  ]
+ },
+ "manifest --help": {
+  "steps": [
+   [
+    "manifest",
+    "--help"
+   ]
+  ]
+ },
+ "manifest 不明な option": {
+  "steps": [
+   [
+    "manifest",
+    "--nosuch"
+   ]
+  ]
+ },
+ "manifest 値の無い --dir": {
+  "steps": [
+   [
+    "manifest",
+    "--dir"
+   ]
+  ]
+ },
+ "manifest --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "manifest"
+   ]
+  ]
+ },
+ "audit-openapi --help": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--help"
+   ]
+  ]
+ },
+ "audit-openapi 不明な option": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--nosuch"
+   ]
+  ]
+ },
+ "audit-openapi 値の無い --adapter": {
+  "steps": [
+   [
+    "audit-openapi",
+    "--adapter"
+   ]
+  ]
+ },
+ "audit-openapi --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "audit-openapi"
+   ]
+  ]
+ },
+ "review-published --help": {
+  "steps": [
+   [
+    "review-published",
+    "--help"
+   ]
+  ]
+ },
+ "review-published 不明な option": {
+  "steps": [
+   [
+    "review-published",
+    "--nosuch"
+   ]
+  ]
+ },
+ "review-published 値の無い --adapter": {
+  "steps": [
+   [
+    "review-published",
+    "--adapter"
+   ]
+  ]
+ },
+ "review-published --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "review-published"
+   ]
+  ]
+ },
+ "propose-overlays --help": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--help"
+   ]
+  ]
+ },
+ "propose-overlays 不明な option": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--nosuch"
+   ]
+  ]
+ },
+ "propose-overlays 値の無い --adapter": {
+  "steps": [
+   [
+    "propose-overlays",
+    "--adapter"
+   ]
+  ]
+ },
+ "propose-overlays --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "propose-overlays"
+   ]
+  ]
+ },
+ "audit-guardrails --help": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--help"
+   ]
+  ]
+ },
+ "audit-guardrails 不明な option": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--nosuch"
+   ]
+  ]
+ },
+ "audit-guardrails 値の無い --adapter": {
+  "steps": [
+   [
+    "audit-guardrails",
+    "--adapter"
+   ]
+  ]
+ },
+ "audit-guardrails --introspect": {
+  "steps": [
+   [
+    "--introspect",
+    "audit-guardrails"
+   ]
+  ]
+ },
+ "extract --help": {
+  "steps": [
+   [
+    "extract",
+    "--help"
+   ]
+  ]
+ },
+ "extract 不明な option": {
+  "steps": [
+   [
+    "extract",
+    "--nosuch"
+   ]
+  ]
+ },
+ "extract 値の無い --format": {
+  "steps": [
+   [
+    "extract",
+    "--format"
+   ]
+  ]
+ },
+ "lint の引数なし": {
+  "steps": [
+   [
+    "lint"
+   ]
+  ]
+ },
+ "init の引数なし": {
+  "steps": [
+   [
+    "init"
+   ]
+  ]
+ },
+ "lint の余分な引数": {
+  "steps": [
+   [
+    "lint",
+    "a.yaml",
+    "b.yaml"
+   ]
+  ]
+ },
+ "extract の指定なし": {
+  "steps": [
+   [
+    "extract"
+   ]
+  ]
+ },
+ "extract --all": {
+  "steps": [
+   [
+    "extract",
+    "--all"
+   ]
+  ]
+ },
+ "extract --all --no-include-meta": {
+  "steps": [
+   [
+    "extract",
+    "--all",
+    "--no-include-meta"
+   ]
+  ]
+ },
+ "extract --all --format json": {
+  "steps": [
+   [
+    "extract",
+    "--all",
+    "--format",
+    "json"
+   ]
+  ]
+ },
+ "extract --format の一覧に無い値": {
+  "steps": [
+   [
+    "extract",
+    "--all",
+    "--format",
+    "xml"
+   ]
+  ]
+ },
+ "extract lint": {
+  "steps": [
+   [
+    "extract",
+    "lint"
+   ]
+  ]
+ }
+}

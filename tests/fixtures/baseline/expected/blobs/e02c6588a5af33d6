@@ -1,0 +1,24 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test API v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+// Operation parameter, request body and response schemas
+export const User_getUsersHeaderParams = {
+    "$id": "User_getUsersHeaderParams",
+    "type": "object",
+    "properties": {
+      "authorization": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "authorization"
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+] as const;

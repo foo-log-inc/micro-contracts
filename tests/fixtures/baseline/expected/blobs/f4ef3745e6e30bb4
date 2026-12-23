@@ -1,0 +1,129 @@
+/**
+ * Auto-generated TypeScript types from OpenAPI specification
+ * Generated from: T v1
+ * DO NOT EDIT MANUALLY
+ */
+
+/**
+ * RFC 9457 Problem Details for HTTP APIs
+ * @see https://www.rfc-editor.org/rfc/rfc9457.html
+ */
+export interface ProblemDetails {
+  /** A URI reference that identifies the problem type */
+  type: string;
+  /** A short, human-readable summary */
+  title: string;
+  /** The HTTP status code */
+  status: number;
+  /** A human-readable explanation specific to this occurrence */
+  detail?: string;
+  /** A URI reference to the specific occurrence */
+  instance?: string;
+  /** Application-specific error code (SCREAMING_SNAKE_CASE) */
+  code?: string;
+  /** Request trace ID for debugging */
+  traceId?: string;
+  /** Detailed validation errors */
+  errors?: ValidationError[];
+  /** Additional properties */
+  [key: string]: unknown;
+}
+
+/**
+ * Validation error detail
+ */
+export interface ValidationError {
+  /** JSON Pointer to the invalid field */
+  pointer: string;
+  /** Error message for this field */
+  detail: string;
+}
+
+export type Ten = number;
+
+export type Limit = number;
+
+export type Owner = ({ id: number } & { name: string });
+
+export interface Base {
+  name: string;
+}
+
+export type Pet = ({ kind: 'cat' } & (Base) | { kind: 'dog' } & (Base));
+
+export interface Post {
+  title: string;
+  n?: number;
+  alternative?: ({ ok: unknown } | { other: number });
+  unique?: unknown[];
+  exact?: {"a":[null,{},[1]],"b":0};
+  choices?: ({"a":[null,{},[1]],"b":0} | [] | {} | null);
+  pet?: Pet;
+  nested?: ((Limit));
+  parent?: (Post);
+  /** owner */
+  owner?: (Owner);
+  nullable?: (Limit) | null;
+  closed?: Record<string, unknown> & ({ inner?: number });
+}
+
+// Operation-specific types
+export interface A_qParams {
+  ids?: number[];
+  lim?: Limit;
+  opt?: number | null;
+  composed?: (Limit) | null;
+  maybe?: Limit | null;
+  choice?: (number | null);
+  single?: (null | number);
+  mixed?: (number | boolean);
+  mode?: (number | ('0' | 'all'));
+  serial?: (number | unknown);
+  modes?: ((number | ('0' | 'all')))[];
+  choices?: ((number | null))[];
+  flag?: boolean;
+  'user.name'?: number;
+  s?: string;
+}
+
+export type A_qInput = A_qParams;
+
+export interface A_getSecureParams {
+  id: string;
+}
+
+export type A_getSecureInput = A_getSecureParams;
+
+export interface A_postSecureParams {
+  id: string;
+}
+
+export type A_postSecureInput = A_postSecureParams & { data?: Post };
+
+export interface A_openOpParams {
+  id: string;
+}
+
+export type A_openOpInput = A_openOpParams;
+
+export interface A_extraParams {
+  ids?: number[];
+  csv?: string[] | null;
+  repeated?: string[] | null;
+  numbers?: number[] | null;
+  integers?: number[] | null;
+  limit?: number;
+  code?: string;
+  one?: (Ten);
+  refs?: Ten[];
+}
+
+export type A_extraInput = A_extraParams;
+
+export interface A_getExtraParams {
+  id: string;
+}
+
+export type A_getExtraInput = A_getExtraParams;
+
+export type A_sharedValuesInput = Record<string, never>;

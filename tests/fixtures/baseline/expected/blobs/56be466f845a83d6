@@ -1,0 +1,33 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.1.0
+info:
+  title: Test
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Org:
+      type: object
+      nullable: true
+      description: Owning organization
+      properties:
+        id:
+          type: string
+          description: Org id
+    Team:
+      type:
+        - object
+        - 'null'
+      properties:
+        name:
+          type: string
+    Me:
+      type: object
+      properties:
+        org:
+          $ref: '#/components/schemas/Org'

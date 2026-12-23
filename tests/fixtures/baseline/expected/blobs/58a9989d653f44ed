@@ -1,0 +1,53 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /public:
+    get:
+      operationId: getPublic
+      x-micro-contracts-service: Public
+      x-micro-contracts-method: get
+      x-micro-contracts-published: true
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicThing'
+  /internal:
+    get:
+      operationId: getInternal
+      x-micro-contracts-service: Internal
+      x-micro-contracts-method: get
+      responses:
+        '200':
+          description: ok
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    PublicThing:
+      type: object
+      properties:
+        id:
+          type: string
+    InternalDetail:
+      type: object
+      properties:
+        stack:
+          type: string
+  responses:
+    InternalError:
+      description: internal
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InternalDetail'

@@ -1,0 +1,1341 @@
+{
+ "buildTemplateContext-2682f789": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/photos\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"Photo\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"multipart/form-data\": {\n       \"schema\": {\n        \"type\": \"object\",\n        \"required\": [\n         \"jan\"\n        ],\n        \"properties\": {\n         \"jan\": {\n          \"type\": \"string\"\n         }\n        }\n       },\n       \"encoding\": {\n        \"photo\": {\n         \"contentType\": \"image/jpeg\"\n        }\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"stored\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Stored\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"PhotoUpload\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"jan\",\n     \"photo\"\n    ],\n    \"additionalProperties\": false,\n    \"properties\": {\n     \"jan\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[0-9]{13}$\"\n     },\n     \"rating\": {\n      \"type\": \"integer\"\n     },\n     \"photo\": {\n      \"type\": \"string\",\n      \"contentEncoding\": \"binary\",\n      \"contentMediaType\": \"image/jpeg\",\n      \"maxLength\": 2097152\n     },\n     \"scans\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\",\n       \"format\": \"binary\"\n      }\n     },\n     \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/components/schemas/Tag\"\n      }\n     }\n    }\n   },\n   \"Tag\": {\n    \"type\": \"string\",\n    \"enum\": [\n     \"front\",\n     \"back\"\n    ]\n   },\n   \"Stored\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"storedAt\"\n    ],\n    \"properties\": {\n     \"storedAt\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "buildTemplateContext-33ad3f62": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/chat\": {\n   \"post\": {\n    \"operationId\": \"chat\",\n    \"x-micro-contracts-service\": \"Chat\",\n    \"x-micro-contracts-method\": \"chat\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/json\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/ChatRequest\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"200\": {\n      \"description\": \"events\",\n      \"content\": {\n       \"application/x-ndjson\": {\n        \"x-stream-event\": {\n         \"$ref\": \"#/components/schemas/ChatEvent\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"ChatRequest\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"prompt\"\n    ],\n    \"properties\": {\n     \"prompt\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"TextDelta\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\",\n     \"text\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"text\"\n      ]\n     },\n     \"text\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"StreamEnd\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"end\"\n      ]\n     }\n    }\n   },\n   \"ChatEvent\": {\n    \"oneOf\": [\n     {\n      \"$ref\": \"#/components/schemas/TextDelta\"\n     },\n     {\n      \"$ref\": \"#/components/schemas/StreamEnd\"\n     }\n    ],\n    \"discriminator\": {\n     \"propertyName\": \"type\"\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "buildTemplateContext-63484b8a": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/photos\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"Photo\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"multipart/form-data\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/PhotoUpload\"\n       },\n       \"encoding\": {\n        \"photo\": {\n         \"contentType\": \"image/jpeg\"\n        }\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"stored\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Stored\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"PhotoUpload\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"jan\",\n     \"photo\"\n    ],\n    \"additionalProperties\": false,\n    \"properties\": {\n     \"jan\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[0-9]{13}$\"\n     },\n     \"rating\": {\n      \"type\": \"integer\"\n     },\n     \"photo\": {\n      \"type\": \"string\",\n      \"contentEncoding\": \"binary\",\n      \"contentMediaType\": \"image/jpeg\",\n      \"maxLength\": 2097152\n     },\n     \"scans\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\",\n       \"format\": \"binary\"\n      }\n     },\n     \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/components/schemas/Tag\"\n      }\n     }\n    }\n   },\n   \"Tag\": {\n    \"type\": \"string\",\n    \"enum\": [\n     \"front\",\n     \"back\"\n    ]\n   },\n   \"Stored\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"storedAt\"\n    ],\n    \"properties\": {\n     \"storedAt\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "buildTemplateContext-86dff836": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/orders\": {\n   \"post\": {\n    \"operationId\": \"createOrder\",\n    \"x-micro-contracts-service\": \"Order\",\n    \"x-micro-contracts-method\": \"createOrder\",\n    \"requestBody\": {\n     \"$ref\": \"#/components/requestBodies/CreateOrderBody\"\n    },\n    \"responses\": {\n     \"201\": {\n      \"$ref\": \"#/components/responses/OrderResponse\"\n     }\n    }\n   }\n  },\n  \"/orders/{orderId}\": {\n   \"get\": {\n    \"operationId\": \"getOrder\",\n    \"x-micro-contracts-service\": \"Order\",\n    \"x-micro-contracts-method\": \"getOrder\",\n    \"parameters\": [\n     {\n      \"name\": \"orderId\",\n      \"in\": \"path\",\n      \"required\": true,\n      \"schema\": {\n       \"type\": \"string\"\n      }\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"$ref\": \"#/components/responses/OrderResponse\"\n     },\n     \"404\": {\n      \"$ref\": \"#/components/responses/NotFound\"\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"requestBodies\": {\n   \"CreateOrderBody\": {\n    \"required\": true,\n    \"content\": {\n     \"application/json\": {\n      \"schema\": {\n       \"$ref\": \"#/components/schemas/CreateOrderRequest\"\n      }\n     }\n    }\n   }\n  },\n  \"responses\": {\n   \"OrderResponse\": {\n    \"description\": \"the order\",\n    \"content\": {\n     \"application/json\": {\n      \"schema\": {\n       \"$ref\": \"#/components/schemas/Order\"\n      }\n     }\n    }\n   },\n   \"NotFound\": {\n    \"description\": \"not found\",\n    \"content\": {\n     \"application/json\": {\n      \"schema\": {\n       \"$ref\": \"#/components/schemas/Error\"\n      }\n     }\n    }\n   }\n  },\n  \"schemas\": {\n   \"Order\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"orderId\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"CreateOrderRequest\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"quantity\": {\n      \"type\": \"integer\"\n     }\n    }\n   },\n   \"Error\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"message\"\n    ],\n    \"properties\": {\n     \"message\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "buildTemplateContext-acfb3d5c": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/jobs\": {\n   \"post\": {\n    \"operationId\": \"startJob\",\n    \"x-micro-contracts-service\": \"Job\",\n    \"x-micro-contracts-method\": \"startJob\",\n    \"responses\": {\n     \"202\": {\n      \"description\": \"accepted\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Job\"\n        }\n       }\n      }\n     }\n    }\n   }\n  },\n  \"/things\": {\n   \"get\": {\n    \"operationId\": \"listThings\",\n    \"x-micro-contracts-service\": \"Job\",\n    \"x-micro-contracts-method\": \"listThings\",\n    \"responses\": {\n     \"400\": {\n      \"description\": \"bad\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Problem\"\n        }\n       }\n      }\n     },\n     \"2XX\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Things\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"Job\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"id\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"Things\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\"\n      }\n     }\n    }\n   },\n   \"Problem\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"title\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "buildTemplateContext-c986f3ef": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/users/{userId}/orders/{orderId}\": {\n   \"parameters\": [\n    {\n     \"$ref\": \"#/components/parameters/UserId\"\n    }\n   ],\n   \"get\": {\n    \"operationId\": \"getOrder\",\n    \"x-micro-contracts-service\": \"Order\",\n    \"x-micro-contracts-method\": \"getOrder\",\n    \"parameters\": [\n     {\n      \"$ref\": \"#/components/parameters/OrderId\"\n     }\n    ],\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Order\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"parameters\": {\n   \"UserId\": {\n    \"name\": \"userId\",\n    \"in\": \"path\",\n    \"required\": true,\n    \"schema\": {\n     \"type\": \"string\",\n     \"minLength\": 1\n    }\n   },\n   \"OrderId\": {\n    \"name\": \"orderId\",\n    \"in\": \"path\",\n    \"required\": true,\n    \"schema\": {\n     \"type\": \"string\",\n     \"minLength\": 1\n    }\n   }\n  },\n  \"schemas\": {\n   \"Order\": {\n    \"type\": \"object\",\n    \"properties\": {\n     \"orderId\": {\n      \"type\": \"string\"\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "buildTemplateContext-d5547c45": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/chat\": {\n   \"post\": {\n    \"operationId\": \"chat\",\n    \"x-micro-contracts-service\": \"Chat\",\n    \"x-micro-contracts-method\": \"chat\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/json\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/ChatRequest\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"200\": {\n      \"description\": \"events\",\n      \"content\": {\n       \"text/event-stream\": {\n        \"x-stream-event\": {\n         \"oneOf\": [\n          {\n           \"$ref\": \"#/components/schemas/TextDelta\"\n          },\n          {\n           \"$ref\": \"#/components/schemas/StreamEnd\"\n          }\n         ],\n         \"discriminator\": {\n          \"propertyName\": \"type\"\n         }\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"ChatRequest\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"prompt\"\n    ],\n    \"properties\": {\n     \"prompt\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"TextDelta\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\",\n     \"text\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"text\"\n      ]\n     },\n     \"text\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"StreamEnd\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"end\"\n      ]\n     }\n    }\n   },\n   \"ChatEvent\": {\n    \"oneOf\": [\n     {\n      \"$ref\": \"#/components/schemas/TextDelta\"\n     },\n     {\n      \"$ref\": \"#/components/schemas/StreamEnd\"\n     }\n    ],\n    \"discriminator\": {\n     \"propertyName\": \"type\"\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "buildTemplateContext-dc33ac81": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/stats\": {\n   \"get\": {\n    \"operationId\": \"getStats\",\n    \"x-micro-contracts-service\": \"Stats\",\n    \"x-micro-contracts-method\": \"getStats\",\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"type\": \"object\",\n         \"required\": [\n          \"count\"\n         ],\n         \"properties\": {\n          \"count\": {\n           \"type\": \"integer\"\n          }\n         }\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n }\n}\n",
+   "context.hbs": "{{{json this}}}\n",
+   "micro-contracts.config.yaml": "{\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"context\": {\n     \"output\": \"context.txt\",\n     \"template\": \"context.hbs\",\n     \"config\": {}\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "generate-064ca43f": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "bff.openapi.json": "{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"BFF\",\"version\":\"1.0.0\"},\"paths\":{\"/settings\":{\"get\":{\"operationId\":\"getSettings\",\"x-micro-contracts-service\":\"Setting\",\"x-micro-contracts-method\":\"list\",\"responses\":{\"200\":{\"description\":\"ok\"}}}}},\"components\":{\"schemas\":{}}}",
+   "route-manifest.hbs": "routes: {{routes.length}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"bff.openapi.json\",\n   \"server\": {\n    \"template\": \"route-manifest.hbs\",\n    \"output\": \"contracts/bff/server/routes.generated.ts\"\n   }\n  }\n }\n}\n"
+  }
+ },
+ "generate-0ee586c0": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "routes.hbs": "routes: {{routes.length}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"routes\": {\n    \"output\": \"out/routes.generated.ts\",\n    \"template\": \"routes.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-13d2580a": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "-m",
+    "screens"
+   ]
+  ],
+  "files": {
+   "api/orders/openapi.yaml": "\nopenapi: 3.0.3\ninfo: { title: Orders, version: 1.0.0 }\npaths: {}\ncomponents:\n  schemas:\n    Order:\n      type: object\n      required: [orderId, status]\n      properties:\n        orderId: { type: string }\n        status: { $ref: '#/components/schemas/OrderStatus' }\n    OrderStatus:\n      type: string\n      enum: [new, paid, shipped]\n",
+   "api/screens/screens.yaml": "\nopenapi: 3.0.3\ninfo: { title: Screens, version: 1.0.0 }\npaths:\n  /orders/{orderId}:\n    get:\n      operationId: renderOrderPage\n      x-screen-const: ORDER\n      x-screen-id: SCR-001\n      x-screen-name: OrderPage\n      parameters:\n        - { name: orderId, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: Order page ViewModel\n          content:\n            application/json:\n              schema: { $ref: '#/components/schemas/OrderPageViewModel' }\ncomponents:\n  schemas:\n    OrderPageViewModel:\n      type: object\n      required: [order]\n      properties:\n        order: { $ref: '../orders/openapi.yaml#/components/schemas/Order' }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"orders\": {\n   \"openapi\": \"api/orders/openapi.yaml\"\n  },\n  \"screens\": {\n   \"openapi\": \"api/screens/screens.yaml\",\n   \"screen\": true\n  }\n }\n}\n"
+  }
+ },
+ "generate-152d3230": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "access-control.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Access Control Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*]\"\n    x-micro-contracts-overlay-name: auth\n    update:\n      parameters:\n        - name: Authorization\n          in: header\n          required: true\n          schema:\n            type: string\n      responses:\n        '401':\n          description: Unauthorized\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "repo/examples/spec/default/templates/overlay-adapter.hbs": "/**\n * Auto-generated Overlay Adapter\n * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}\n * DO NOT EDIT MANUALLY\n */\n\nimport type { OverlayResult, OverlayRegistry } from '{{contractPackage}}/overlays/index.js';\nimport type { ProblemDetails } from '{{contractPackage}}/schemas/types.js';\nimport { toProblemDetails } from '{{contractPackage}}/errors/index.js';\n\n// ==========================================================================\n// Types\n// ==========================================================================\n\n/** HTTP request abstraction: what a route hands the overlays */\nexport interface HttpRequest {\n  headers: Record<string, string | string[] | undefined>;\n  params: Record<string, string>;\n  query: Record<string, unknown>;\n  /** The cookies the request carries, by name */\n  cookies: ReadonlyMap<string, string>;\n  /** overlay 実行時は本文を解析していない。 */\n  body: unknown;\n  validate?(schema: object, input: Record<string, unknown>): void;\n}\n\n/** Parameter extractor function */\ntype ParamExtractor = (req: HttpRequest) => Record<string, unknown>;\n\n// ==========================================================================\n// Parameter Extractors (one per overlay, shared across endpoints)\n// ==========================================================================\n\nconst getHeader = (req: HttpRequest, name: string): string | undefined =>\n  req.headers[name.toLowerCase()] as string | undefined;\n\nconst getQuery = (req: HttpRequest, name: string): unknown => req.query[name];\n\nconst getParam = (req: HttpRequest, name: string): string | undefined => req.params[name];\n\nconst getCookie = (req: HttpRequest, name: string): string | undefined => req.cookies.get(name);\n\n/** Overlay parameter extractors - each overlay defined once */\nconst extractors: Record<string, ParamExtractor> = {\n{{#each uniqueOverlays}}\n  {{literal name}}: (req) => ({\n{{#each params}}\n    {{literal name}}: {{#if (eq location \"headers\")}}getHeader(req, {{literal name}}){{else if (eq location \"query\")}}getQuery(req, {{literal name}}){{else if (eq location \"params\")}}getParam(req, {{literal name}}){{else if (eq location \"cookies\")}}getCookie(req, {{literal name}}){{/if}},\n{{/each}}\n  }),\n{{/each}}\n};\n\nconst inputSchemas: Record<string, object> = {\n{{#each uniqueOverlays}}\n{{#if schema}}\n  {{literal name}}: {{{json schema}}},\n{{/if}}\n{{/each}}\n};\n\n/** The parameters each overlay requires: a request without one is refused before the overlay runs */\nconst requiredParams: Record<string, string[]> = {\n{{#each uniqueOverlays}}\n  {{literal name}}: [{{#each params}}{{#if required}}{{literal name}}, {{/if}}{{/each~}} ],\n{{/each}}\n};\n\n// ==========================================================================\n// Overlay Execution\n// ==========================================================================\n\n/**\n * Execute the overlays of an operation, by name in the order they apply\n */\nexport async function runOverlays(\n  operationId: string,\n  overlayNames: string[],\n  handlers: OverlayRegistry,\n  req: HttpRequest\n): Promise<{ success: true; context: Record<string, unknown> } | { success: false; error: ProblemDetails }> {\n  const context: Record<string, unknown> = {};\n\n  for (const name of overlayNames) {\n    const extract = extractors[name];\n    const handler = handlers[name as keyof OverlayRegistry];\n    \n    // SECURITY: Never skip a required overlay - fail fast if not registered\n    if (!handler) {\n      throw new Error(\n        `[SECURITY] Overlay handler \"${name}\" is required for operation \"${operationId}\" but not registered. ` +\n        `Register it in the overlay registry the routes are given: { ${name}: ... }`\n      );\n    }\n    if (!extract) {\n      throw new Error(\n        `[SECURITY] Overlay extractor \"${name}\" is missing. This indicates a code generation issue.`\n      );\n    }\n\n    // The extractor builds the input the handler is declared with, from the\n    // same parameters; looked up by name, TypeScript cannot pair the two.\n    const input = extract(req);\n    const schema = inputSchemas[name];\n    if (schema && req.validate) req.validate(schema, input);\n    const missing = !req.validate && requiredParams[name]?.length\n      ? requiredParams[name].filter(param => input[param] === undefined)\n      : undefined;\n    if (missing?.length) {\n      return {\n        success: false,\n        error: toProblemDetails({\n          status: 400,\n          message: `Missing required parameter: ${missing.join(', ')}`,\n          code: 'MISSING_PARAMETER',\n        }),\n      };\n    }\n    const result = await (handler as unknown as (input: Record<string, unknown>) => Promise<OverlayResult<unknown>>)(input);\n\n    if (!result.success) {\n      return { success: false, error: toProblemDetails(result.error ?? { status: 500, message: 'Error' }) };\n    }\n\n    if (result.context) {\n      Object.assign(context, result.context);\n    }\n  }\n\n  return { success: true, context };\n}\n",
+   "repo/examples/spec/default/templates/fastify-routes.hbs": "/**\n * Auto-generated Fastify routes\n * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}\n * DO NOT EDIT MANUALLY\n */\n\nimport type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';\nimport { allSchemas } from '{{contractPackage}}/schemas/index.js';\nimport * as types from '{{contractPackage}}/schemas/types.js';\n{{!-- A header schema is given inline: Fastify matches header names case-insensitively only in an inline schema --}}\nimport { {{#each routes}}{{#if parameterSchemas.header}}{{parameterSchemas.header}}, {{/if}}{{/each~}} } from '{{contractPackage}}/schemas/validators.js';\n{{#if extensionInfo.length}}\nimport { runOverlays, type HttpRequest } from './overlayAdapter.generated.js';\n{{/if}}\n{{#if streams}}\nimport { Readable } from 'node:stream';\nimport { encodeStream } from '{{contractPackage}}/streams/index.js';\n{{/if}}\n{{#if forms}}\nimport type { Multipart } from '@fastify/multipart';\nimport { readForm, type FormPart } from '{{contractPackage}}/forms/index.js';\n{{/if}}\n{{#if fastifyReadsCookies}}\nimport { parseCookies } from '{{contractPackage}}/http/index.js';\n{{/if}}\n{{#if forms}}\n\n/** An error answered with 413 */\nfunction tooLarge(message: string): Error {\n  return Object.assign(new Error(message), { statusCode: 413 });\n}\n\n/** A form's parts as readForm reads them: a field's value, a file's bytes in full */\nasync function* formParts(parts: AsyncIterable<Multipart>): AsyncGenerator<FormPart> {\n  for await (const part of parts) {\n    if (part.type === 'file') {\n      const file = await part.toBuffer();\n      {{!-- With throwFileSizeLimit off, @fastify/multipart cuts a file at its limit instead of refusing it --}}\n      if (part.file.truncated) throw tooLarge(`body/${part.fieldname} exceeds the file size limit`);\n      yield { name: part.fieldname, file };\n    } else {\n      if (part.fieldnameTruncated || part.valueTruncated) throw tooLarge(`body/${part.fieldname} exceeds the field size limit`);\n      yield { name: part.fieldname, value: part.value };\n    }\n  }\n}\n{{/if}}\n{{#if fastifyValidatesInRoute}}\n\n/** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */\nfunction validatePart(req: FastifyRequest, schema: object, data: unknown, part: 'body' | 'cookies' | 'overlay'): void {\n  const check = req.compileValidationSchema(schema);\n  if (check(data)) return;\n  throw Object.assign(\n    new Error((check.errors ?? []).map(e => `${part}${e.instancePath} ${e.message}`).join(', ')),\n    { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: check.errors, validationContext: part },\n  );\n}\n{{/if}}\n{{#if extensionInfo.length}}\n\n{{#if hasEmptyOverlayInput}}\n/** 引数のないフックは要求の値を読まない。フックに渡す入力は呼び出しごとに作る。 */\nconst emptyOverlayRequest: HttpRequest = {\n  headers: {}, params: {}, query: {}, cookies: new Map(), body: undefined,\n};\n{{/if}}\n{{#if hasOverlayInput}}\n/** The request as the overlays read it */\nfunction toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>): HttpRequest {\n  return {\n    headers: req.headers as Record<string, string | string[] | undefined>,\n    params: req.params as Record<string, string>,\n    query: req.query as Record<string, unknown>,\n    cookies,\n    body: undefined,\n    validate: (schema, input) => validatePart(req, schema, input, 'overlay'),\n  };\n}\n\n{{/if}}\n/** Answer with an overlay's refusal */\nfunction sendError(reply: FastifyReply, error: types.ProblemDetails): FastifyReply {\n  return reply.status(error.status).send(error);\n}\n{{/if}}\n\nexport async function registerRoutes(fastify: FastifyInstance): Promise<void> {\n{{#if forms}}\n  if (!fastify.hasContentTypeParser('multipart/form-data')) {\n    throw new Error('These routes read multipart/form-data bodies with @fastify/multipart: register it before them');\n  }\n\n{{/if}}\n  // A component referenced from a shared file is a schema of every module that\n  // references it: the first module registers it, and a module defining a\n  // different schema under the same id is an error.\n  for (const schema of allSchemas) {\n    const registered = fastify.getSchema(schema.$id);\n    if (registered === undefined) {\n      fastify.addSchema(schema);\n    } else if (JSON.stringify(registered) !== JSON.stringify(schema)) {\n      throw new Error(`Schema '${schema.$id}' is already registered with a different definition`);\n    }\n  }\n\n  const { {{#each services}}{{key}}{{#unless @last}}, {{/unless}}{{/each}} } = {{servicesPath}};\n{{#if extensionInfo.length}}\n  const handlers = fastify.overlayHandlers;\n{{/if}}\n\n{{#each routes}}\n  // {{uppercase method}} {{path}}{{#if isPublished}} [PUBLISHED]{{/if}}\n{{#if parameterSchemas.cookie}}\n  {{!-- Fastify parses no cookies: the route validates them, with the validator Fastify validates the rest with --}}\n  const {{parameterSchemas.cookie}} = { $ref: '{{parameterSchemas.cookie}}#' };\n{{/if}}\n{{#if stream}}\n  {{!-- Events are serialized as a JSON response is: by the schema of one event --}}\n  const {{typeNameBase}}EventSchema = { $ref: '{{stream.eventType}}#' };\n{{/if}}\n{{#if requestBody}}\n{{#unless requestBody.required}}\n  {{!-- Fastify validates a missing body as null: the route validates a body the contract does not require, when there is one --}}\n  const {{typeNameBase}}BodySchema = { $ref: '{{requestBody.schemaName}}#' };\n{{/unless}}\n{{/if}}\n{{#if form}}\n  {{!-- Fastify parses no form: the route reads it, and validates it with the validator Fastify validates the rest with --}}\n  const {{typeNameBase}}FormSchema = { $ref: '{{form.schemaName}}#' };\n{{/if}}\n  fastify.{{method}}({{literal fastifyPath}}, {\n{{#if (or pathParamAliases extensions.length)}}\n    onRequest: async (req: FastifyRequest{{#if extensions.length}}, reply: FastifyReply{{/if}}) => {\n{{#if pathParamAliases}}\n    {{!-- The router cannot read these names in a path: they are given back before anything reads the parameters --}}\n      const params = req.params as Record<string, string>;\n      req.params = { {{#each pathParamAliases}}{{literal name}}: params.{{alias}}{{#unless @last}}, {{/unless}}{{/each}} };\n{{/if}}\n{{#if extensions.length}}\n      const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], handlers, {{#if extensionParams.length}}toHttpRequest(req, parseCookies(req.headers.cookie)){{else}}emptyOverlayRequest{{/if}});\n      if (!result.success) return sendError(reply, result.error);\n{{/if}}\n    },\n{{/if}}\n    schema: {\n{{#if parameterSchemas.path}}\n      params: { $ref: '{{parameterSchemas.path}}#' },\n{{/if}}\n{{#if parameterSchemas.query}}\n      querystring: { $ref: '{{parameterSchemas.query}}#' },\n{{/if}}\n{{#if parameterSchemas.header}}\n      headers: {{parameterSchemas.header}},\n{{/if}}\n{{#if requestBody.required}}\n      body: { $ref: '{{requestBody.schemaName}}#' },\n{{/if}}\n{{#if responseSchemas.length}}\n      response: { {{#each responseSchemas}}'{{status}}': { $ref: '{{schemaName}}#' }{{#unless @last}}, {{/unless}}{{/each}} },\n{{/if}}\n    },\n  }, async (req: FastifyRequest, reply: FastifyReply) => {\n{{#if requestBody}}\n{{#unless requestBody.required}}\n    if (req.body !== undefined) validatePart(req, {{typeNameBase}}BodySchema, req.body, 'body');\n{{/unless}}\n{{/if}}\n{{#if cookieParams.length}}\n    const cookies = parseCookies(req.headers.cookie);\n{{/if}}\n{{#if parameterSchemas.cookie}}\n    const cookieParams: Record<string, unknown> = {};\n    for (const name of [{{#each cookieParams}}{{literal name}}, {{/each~}} ]) {\n      const value = cookies.get(name);\n      if (value !== undefined) cookieParams[name] = value;\n    }\n    validatePart(req, {{parameterSchemas.cookie}}, cookieParams, 'cookies');\n{{/if}}\n{{#if form}}\n    const form = {{#unless form.required}}req.headers['content-type'] === undefined ? undefined : {{/unless}}await readForm(formParts(req.parts()), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => validatePart(req, {{typeNameBase}}FormSchema, body, 'body'));\n{{/if}}\n    // Build input object (always required, even if empty)\n    {{!-- Each parameter from where it is declared: a query key of another parameter's name would replace that parameter --}}\n    const input: types.{{inputType}} = {\n{{#if pathParams.length}}\n      ...(req.params as types.{{typeNameBase}}Params),\n{{/if}}\n{{#if queryParams.length}}\n      ...(Object.fromEntries([{{#each queryParams}}{{literal name}}, {{/each~}} ].flatMap(name => {\n        const query = req.query as Record<string, unknown>;\n        return Object.hasOwn(query, name) ? [[name, query[name]]] : [];\n      })) as unknown as types.{{typeNameBase}}Params),\n{{/if}}\n{{#if cookieParams.length}}\n      ...(cookieParams as unknown as types.{{typeNameBase}}Params),\n{{/if}}\n{{#if requestBody}}\n      data: req.body as types.{{requestBody.schemaName}}{{#unless requestBody.required}} | undefined{{/unless}},\n{{/if}}\n{{#if form}}\n      data: form as types.{{form.type}}{{#unless form.required}} | undefined{{/unless}},\n{{/if}}\n    };\n{{!-- The success status is set once the service has returned: an error it throws keeps its own status. --}}\n{{#if stream}}\n{{!-- A stream's first event is awaited before anything is sent: a service that fails at once fails through the error handler --}}\n    const events = {{serviceKey}}.{{serviceMethod}}(input)[Symbol.asyncIterator]();\n    const first = await events.next();\n    const serialize = reply.compileSerializationSchema({{typeNameBase}}EventSchema);\n    reply.code({{successStatus}}).header('content-type', '{{stream.mediaType}}').header('cache-control', 'no-cache');\n    return reply.send(Readable.from(encodeStream('{{stream.format}}', first, events, serialize, {{literal stream.discriminator}})));\n{{else if (eq responseType \"void\")}}\n    await {{serviceKey}}.{{serviceMethod}}(input);\n    return reply.code({{successStatus}}).send();\n{{else}}\n    const output = await {{serviceKey}}.{{serviceMethod}}(input);\n    return reply.code({{successStatus}}).send(output);\n{{/if}}\n  });\n\n{{/each}}\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  },\n  \"outputs\": {\n   \"overlay-adapter\": {\n    \"output\": \"server/src/{module}/overlayAdapter.generated.ts\",\n    \"template\": \"repo/examples/spec/default/templates/overlay-adapter.hbs\",\n    \"condition\": \"hasOverlays\",\n    \"config\": {\n     \"contractPackage\": \"@project/contract/{module}\"\n    }\n   },\n   \"server-routes\": {\n    \"output\": \"server/src/{module}/routes.generated.ts\",\n    \"template\": \"repo/examples/spec/default/templates/fastify-routes.hbs\",\n    \"config\": {\n     \"servicesPath\": \"fastify.services.{module}\",\n     \"contractPackage\": \"@project/contract/{module}\"\n    }\n   }\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"access-control.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-280a853e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /orders/{orderId}:\n    get:\n      operationId: getOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getOrder\n      parameters:\n        - $ref: '#/components/parameters/Missing'\n      responses:\n        '200': { description: ok }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-28c11d3c": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /orders:\n    post:\n      operationId: createOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: createOrder\n      requestBody: { $ref: '#/components/requestBodies/CreateOrderBody' }\n      responses:\n        '201': { $ref: '#/components/responses/OrderResponse' }\n  /orders/{orderId}:\n    get:\n      operationId: getOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getOrder\n      parameters:\n        - { name: orderId, in: path, required: true, schema: { type: string } }\n      responses:\n        '200': { $ref: '#/components/responses/OrderResponse' }\n        '404': { $ref: '#/components/responses/NotFound' }\ncomponents:\n  requestBodies:\n    CreateOrderBody:\n      required: true\n      content: { application/json: { schema: { $ref: '#/components/schemas/CreateOrderRequest' } } }\n  responses:\n    OrderResponse:\n      description: the order\n      content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }\n    NotFound:\n      description: not found\n      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }\n  schemas:\n    Order: { type: object, properties: { orderId: { type: string } } }\n    CreateOrderRequest: { type: object, properties: { quantity: { type: integer } } }\n    Error: { type: object, required: [message], properties: { message: { type: string } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-29bb99f2": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--server-only"
+   ]
+  ],
+  "files": {
+   "routes.hbs": "routes: {{routes.length}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"routes\": {\n    \"output\": \"out/routes.generated.ts\",\n    \"template\": \"routes.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-33407617": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--output",
+    "routes"
+   ]
+  ],
+  "files": {
+   "other.hbs": "other",
+   "routes.hbs": "routes: {{routes.length}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"routes\": {\n    \"output\": \"out/routes.generated.ts\",\n    \"template\": \"routes.hbs\"\n   },\n   \"other\": {\n    \"output\": \"out/other.generated.ts\",\n    \"template\": \"other.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-33574764": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "billing.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: billing\n  version: 1.0.0\n  x-micro-contracts-depend-on:\n    - core.User.getMissing\npaths:\n  /invoices:\n    get:\n      operationId: getInvoices\n      x-micro-contracts-service: Invoice\n      x-micro-contracts-method: getInvoices\n      responses:\n        '200':\n          description: ok\ncomponents:\n  schemas: {}\n",
+   "core.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: core\n  version: 1.0.0\npaths:\n  /users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      x-micro-contracts-published: true\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/User'\n  /secrets:\n    get:\n      operationId: getSecrets\n      x-micro-contracts-service: Secret\n      x-micro-contracts-method: getSecrets\n      x-micro-contracts-published: true\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Secret'\ncomponents:\n  schemas:\n    User:\n      type: object\n      properties:\n        id:\n          type: string\n    Secret:\n      type: object\n      properties:\n        token:\n          type: string\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"core.yaml\"\n  },\n  \"billing\": {\n   \"openapi\": \"billing.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-38150aae": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /files:\n    post:\n      operationId: upload\n      x-micro-contracts-service: File\n      x-micro-contracts-method: upload\n      responses:\n        '200':\n          description: ok\n          content:\n            application/pdf:\n              schema: { type: string, format: binary }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-3ad13539": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "billing.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: billing\n  version: 1.0.0\n  x-micro-contracts-depend-on:\n    - core.User.getUsers\npaths:\n  /billing:\n    get:\n      operationId: getInvoice\n      x-micro-contracts-service: Invoice\n      x-micro-contracts-method: getUsers\n      x-micro-contracts-published: true\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "core.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: core\n  version: 1.0.0\n  x-micro-contracts-depend-on:\n    []\npaths:\n  /core:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      x-micro-contracts-published: true\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"core.yaml\"\n  },\n  \"billing\": {\n   \"openapi\": \"billing.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-3ca04d13": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/UserList'\ncomponents:\n  schemas:\n    UserList:\n      type: object\n      properties:\n        users:\n          type: array\n          items:\n            type: object\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-3cb8f9a4": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--output",
+    "typo"
+   ]
+  ],
+  "files": {
+   "routes.hbs": "routes: {{routes.length}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"routes\": {\n    \"output\": \"out/routes.generated.ts\",\n    \"template\": \"routes.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-3e6fc317": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--frontend-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "fetch-client.hbs": "\n// Auto-generated API client\nconst BASE_URL = '';\n\n{{#each services}}\nexport const {{camelCase name}}ServiceApi = {\n{{#each operations}}\n  async {{name}}(): Promise<any> {\n    const response = await fetch(BASE_URL + '{{../path}}');\n    return response.json();\n  },\n{{/each}}\n};\n{{/each}}\n\nexport function getUsers() { return userServiceApi.getUsers(); }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/UserList'\ncomponents:\n  schemas:\n    UserList:\n      type: object\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  },\n  \"frontend\": {\n   \"output\": \"frontend/src/{module}\",\n   \"template\": \"fetch-client.hbs\",\n   \"client\": \"api.generated.ts\",\n   \"service\": \"service.generated.ts\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-407e3600": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /files:\n    post:\n      operationId: upload\n      x-micro-contracts-service: File\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          application/x-www-form-urlencoded:\n            schema: { type: object, properties: { name: { type: string } } }\n      responses:\n        '200': { description: ok }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-4421a1af": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /users/{userId}/orders/{orderId}:\n    parameters:\n      - $ref: '#/components/parameters/UserId'\n    get:\n      operationId: getOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getOrder\n      parameters:\n        - $ref: '#/components/parameters/OrderId'\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema: { $ref: '#/components/schemas/Order' }\ncomponents:\n  parameters:\n    UserId:  { name: userId,  in: path, required: true, schema: { type: string, minLength: 1 } }\n    OrderId: { name: orderId, in: path, required: true, schema: { type: string, minLength: 1 } }\n  schemas:\n    Order: { type: object, properties: { orderId: { type: string } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-46fc110c": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--server-only"
+   ]
+  ],
+  "files": {
+   "bff.openapi.json": "{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"BFF\",\"version\":\"1.0.0\"},\"paths\":{\"/settings\":{\"get\":{\"operationId\":\"getSettings\",\"x-micro-contracts-service\":\"Setting\",\"x-micro-contracts-method\":\"list\",\"responses\":{\"200\":{\"description\":\"ok\"}}}}},\"components\":{\"schemas\":{}}}",
+   "route-manifest.hbs": "routes: {{routes.length}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"bff.openapi.json\",\n   \"server\": {\n    \"output\": \"contracts/bff/server/routes.generated.ts\"\n   }\n  }\n }\n}\n"
+  }
+ },
+ "generate-487813e0": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /stats:\n    get:\n      operationId: getStats\n      x-micro-contracts-service: Stats\n      x-micro-contracts-method: getStats\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                type: object\n                required: [count]\n                properties:\n                  count: { type: integer }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-4c2b6260": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            text/event-stream:\n              x-stream-event:\n                oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n                discriminator: { propertyName: type }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-52d3e5d2": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--server-only"
+   ]
+  ],
+  "files": {
+   "bff.openapi.json": "{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"BFF\",\"version\":\"1.0.0\"},\"paths\":{\"/settings\":{\"get\":{\"operationId\":\"getSettings\",\"x-micro-contracts-service\":\"Setting\",\"x-micro-contracts-method\":\"list\",\"responses\":{\"200\":{\"description\":\"ok\"}}}}},\"components\":{\"schemas\":{}}}",
+   "route-manifest.hbs": "routes: {{routes.length}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"bff.openapi.json\",\n   \"server\": {\n    \"template\": \"route-manifest.hbs\",\n    \"output\": \"contracts/bff/server/routes.generated.ts\"\n   }\n  }\n }\n}\n"
+  }
+ },
+ "generate-558094f7": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { type: object, required: [jan], properties: { jan: { type: string } } }\n            encoding:\n              photo: { contentType: image/jpeg }\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-55ae084e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { $ref: '#/components/schemas/PhotoUpload' }\n            encoding:\n              photo: { contentType: image/jpeg }\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-610c2ba7": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "routes.hbs": "routes: {{routes.length}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"missing\": {\n    \"output\": \"out/missing.generated.ts\",\n    \"template\": \"does-not-exist.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n",
+   "does-not-exist.hbs": "{{moduleName}} {{{json outputConfig}}}\n"
+  }
+ },
+ "generate-61c330bb": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "-m",
+    "screens"
+   ]
+  ],
+  "files": {
+   "api/orders/openapi.yaml": "\nopenapi: 3.0.3\ninfo: { title: Orders, version: 1.0.0 }\npaths: {}\ncomponents:\n  schemas:\n    Order:\n      type: object\n      required: [orderId, status]\n      properties:\n        orderId: { type: string }\n        status: { $ref: '#/components/schemas/OrderStatus' }\n    OrderStatus:\n      type: string\n      enum: [new, paid, shipped]\n",
+   "api/screens/screens.yaml": "\nopenapi: 3.0.3\ninfo: { title: Screens, version: 1.0.0 }\npaths:\n  /orders/{orderId}:\n    get:\n      operationId: renderOrderPage\n      x-screen-const: ORDER\n      x-screen-id: SCR-001\n      x-screen-name: OrderPage\n      parameters:\n        - { name: orderId, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: Order page ViewModel\n          content:\n            application/json:\n              schema: { $ref: '#/components/schemas/OrderPageViewModel' }\ncomponents:\n  schemas:\n    OrderPageViewModel:\n      type: object\n      required: [order]\n      properties:\n        order: { $ref: '../orders/openapi.yaml#/components/schemas/Order' }\n    Order:\n      type: object\n      properties:\n        label: { type: string }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"orders\": {\n   \"openapi\": \"api/orders/openapi.yaml\"\n  },\n  \"screens\": {\n   \"openapi\": \"api/screens/screens.yaml\",\n   \"screen\": true\n  }\n }\n}\n"
+  }
+ },
+ "generate-6b3d96b3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "service-ext-test.hbs": "import type {\n{{#each imports}}\n  {{this}},\n{{/each}}\n} from '../schemas/types.js';\n\nexport interface {{interfaceName}} {\n{{#each methods}}\n  // cache={{extensions.x-custom-cache}} timeout={{extensions.x-custom-timeout}} params={{parameters.length}}\n  {{name}}(input: {{inputType}}): {{returnTypeStr}};\n{{/each}}\n}\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/items:\n    get:\n      operationId: getItems\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: getItems\n      x-custom-cache: true\n      x-custom-timeout: 5000\n      parameters:\n        - name: limit\n          in: query\n          required: false\n          schema:\n            type: integer\n      responses:\n        '200':\n          description: Success\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/ItemList'\ncomponents:\n  schemas:\n    ItemList:\n      type: object\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\",\n   \"serviceTemplate\": \"service-ext-test.hbs\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-6d4bd799": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      x-micro-contracts-sse: true\n      responses:\n        '200':\n          description: Success\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/UserList'\ncomponents:\n  schemas:\n    UserList:\n      type: object\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-6d61ba6b": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /jobs:\n    post:\n      operationId: startJob\n      x-micro-contracts-service: Job\n      x-micro-contracts-method: startJob\n      responses:\n        '202':\n          description: accepted\n          content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } }\n  /things:\n    get:\n      operationId: listThings\n      x-micro-contracts-service: Job\n      x-micro-contracts-method: listThings\n      responses:\n        '2XX':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/Things' } } }\n        '400':\n          description: bad\n          content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } }\ncomponents:\n  schemas:\n    Job: { type: object, properties: { id: { type: string } } }\n    Things: { type: object, properties: { items: { type: array, items: { type: string } } } }\n    Problem: { type: object, properties: { title: { type: string } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-7307dee4": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "core/templates/routes.hbs": "DECOY",
+   "routes.hbs": "routes: {{routes.length}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"routes\": {\n    \"output\": \"out/routes.generated.ts\",\n    \"template\": \"routes.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-7576a603": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--server-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "fastify-routes.hbs": "\n// Auto-generated routes\nimport type { FastifyInstance } from 'fastify';\n\nexport async function registerRoutes(fastify: FastifyInstance, services: any) {\n{{#each routes}}\n  fastify.{{lowercase method}}('{{path}}', async (request, reply) => {\n    return services.{{serviceKey}}.{{handler}}(request.body);\n  });\n{{/each}}\n}\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  },\n  \"server\": {\n   \"output\": \"server/src/{module}/routes.generated.ts\",\n   \"template\": \"fastify-routes.hbs\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-7c80f577": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "service-interface-custom.hbs": "/**\n * {{serviceName}} Service API Interface\n * Auto-generated from custom template\n * DO NOT EDIT MANUALLY\n */\n\nimport type {\n{{#each imports}}\n  {{this}},\n{{/each}}\n} from '../schemas/types.js';\n\nexport interface {{interfaceName}} {\n{{#each methods}}\n{{#if extensions.x-micro-contracts-sse}}\n  {{name}}(input: {{inputType}}, req: FastifyRequest, reply: FastifyReply): Promise<void>;\n{{else}}\n  {{name}}(input: {{inputType}}): {{returnTypeStr}};\n{{/if}}\n{{/each}}\n}\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/ai/chat/stream:\n    post:\n      operationId: postAiChatStream\n      x-micro-contracts-service: Stream\n      x-micro-contracts-method: postAiChatStream\n      x-micro-contracts-sse: true\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              $ref: '#/components/schemas/ChatStreamRequest'\n      responses:\n        '204':\n          description: SSE stream\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/UserList'\ncomponents:\n  schemas:\n    ChatStreamRequest:\n      type: object\n      properties:\n        message:\n          type: string\n    UserList:\n      type: object\n      properties:\n        users:\n          type: array\n          items:\n            type: object\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\",\n   \"serviceTemplate\": \"service-interface-custom.hbs\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  }\n },\n \"modules\": {\n  \"aiChat\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-8b8c836b": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "broken.hbs": "{{#each routes}}{{/wrongclose}}",
+   "routes.hbs": "routes: {{routes.length}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"broken\": {\n    \"output\": \"out/broken.generated.ts\",\n    \"template\": \"broken.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-8bff12f3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--output",
+    "*routes*"
+   ]
+  ],
+  "files": {
+   "other.hbs": "other",
+   "routes.hbs": "routes: {{routes.length}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"out/routes.generated.ts\",\n    \"template\": \"routes.hbs\"\n   },\n   \"other\": {\n    \"output\": \"out/other.generated.ts\",\n    \"template\": \"other.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-8d643733": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /patients/{patientId}:\n    get:\n      operationId: getPatient\n      x-micro-contracts-service: Patient\n      x-micro-contracts-method: getPatient\n      parameters:\n        - { name: patientId, in: path, required: true, schema: { type: string } }\n        - { name: phrPeriod, in: query, required: false, schema: { type: string, enum: [1W, 1M, 3M] } }\n      responses:\n        '200': { description: ok }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contracts/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-9e8966d1": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "adapter.hbs": "{{#each routes}}{{operationId}}\n{{/each}}",
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { $ref: '#/components/schemas/PhotoUpload' }\n            encoding:\n              photo: { contentType: image/jpeg }\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"routes\": {\n    \"enabled\": false,\n    \"output\": \"never.ts\",\n    \"template\": \"never.hbs\"\n   },\n   \"frontend-api\": {\n    \"enabled\": false,\n    \"output\": \"never.ts\",\n    \"template\": \"never.hbs\"\n   },\n   \"adapter\": {\n    \"output\": \"server/adapter.generated.txt\",\n    \"template\": \"adapter.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n",
+   "never.hbs": "{{moduleName}} {{{json outputConfig}}}\n"
+  }
+ },
+ "generate-a667cef8": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "billing.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: billing\n  version: 1.0.0\n  x-micro-contracts-depend-on:\n    - core.User.getUsers\npaths:\n  /invoices:\n    get:\n      operationId: getInvoices\n      x-micro-contracts-service: Invoice\n      x-micro-contracts-method: getInvoices\n      responses:\n        '200':\n          description: ok\ncomponents:\n  schemas: {}\n",
+   "core.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: core\n  version: 1.0.0\npaths:\n  /users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      x-micro-contracts-published: true\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/User'\n  /secrets:\n    get:\n      operationId: getSecrets\n      x-micro-contracts-service: Secret\n      x-micro-contracts-method: getSecrets\n      x-micro-contracts-published: true\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Secret'\ncomponents:\n  schemas:\n    User:\n      type: object\n      properties:\n        id:\n          type: string\n    Secret:\n      type: object\n      properties:\n        token:\n          type: string\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"core.yaml\"\n  },\n  \"billing\": {\n   \"openapi\": \"billing.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-b0d1579a": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /tags:\n    put:\n      operationId: setTags\n      x-micro-contracts-service: Tag\n      x-micro-contracts-method: setTags\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema: { type: array, items: { type: string } }\n      responses:\n        '204': { description: ok }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contracts/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-b926c792": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "frontend.hbs": "// Frontend client",
+   "server.hbs": "// Server routes",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  },\n  \"server\": {\n   \"output\": \"server/src/{module}/routes.generated.ts\",\n   \"template\": \"server.hbs\"\n  },\n  \"frontend\": {\n   \"output\": \"frontend/src/{module}\",\n   \"template\": \"frontend.hbs\",\n   \"client\": \"api.generated.ts\",\n   \"service\": \"service.generated.ts\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"frontend\": {\n    \"enabled\": false\n   }\n  }\n }\n}\n"
+  }
+ },
+ "generate-bc2525c3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            application/x-ndjson:\n              x-stream-event: { $ref: '#/components/schemas/ChatEvent' }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-bfbb5824": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo:\n  title: Auth Overlay\n  version: 1.0.0\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      responses:\n        '401':\n          description: Unauthorized\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      x-middleware:\n        - requireAuth\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-c1788568": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--server-only"
+   ]
+  ],
+  "files": {
+   "bff.openapi.json": "{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"BFF\",\"version\":\"1.0.0\"},\"paths\":{\"/settings\":{\"get\":{\"operationId\":\"getSettings\",\"x-micro-contracts-service\":\"Setting\",\"x-micro-contracts-method\":\"list\",\"responses\":{\"200\":{\"description\":\"ok\"}}}}},\"components\":{\"schemas\":{}}}",
+   "contracts/bff/server/routes.generated.ts": "routes: 1\n",
+   "route-manifest.hbs": "routes: {{routes.length}}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"bff\": {\n   \"openapi\": \"bff.openapi.json\",\n   \"server\": {\n    \"template\": \"route-manifest.hbs\",\n    \"output\": \"contracts/bff/server/routes.generated.ts\"\n   }\n  }\n }\n}\n"
+  }
+ },
+ "generate-d635c656": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /orders:\n    post:\n      operationId: createOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: createOrder\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              type: object\n              required: [qty]\n              properties:\n                qty: { type: integer }\n      responses:\n        '201': { description: created }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contracts/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-d8f81923": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"T\",\"version\":\"1.0.0\"},\"paths\":{\"/public\":{\"get\":{\"operationId\":\"getPublic\",\"x-micro-contracts-service\":\"Public\",\"x-micro-contracts-method\":\"get\",\"x-micro-contracts-published\":true,\"responses\":{\"200\":{\"description\":\"ok\",\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/PublicThing\"}}}}}}},\"/internal\":{\"get\":{\"operationId\":\"getInternal\",\"x-micro-contracts-service\":\"Internal\",\"x-micro-contracts-method\":\"get\",\"responses\":{\"200\":{\"description\":\"ok\"},\"500\":{\"$ref\":\"#/components/responses/InternalError\"}}}}},\"components\":{\"schemas\":{\"PublicThing\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}}},\"InternalDetail\":{\"type\":\"object\",\"properties\":{\"stack\":{\"type\":\"string\"}}}},\"responses\":{\"InternalError\":{\"description\":\"internal\",\"content\":{\"application/json\":{\"schema\":{\"$ref\":\"#/components/schemas/InternalDetail\"}}}}}}}",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-f2349104": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint"
+   ]
+  ],
+  "files": {
+   "frontend.hbs": "// Frontend client for {{moduleName}}",
+   "server.hbs": "// Server routes for {{moduleName}}",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/src/{module}/routes.generated.ts\",\n    \"template\": \"server.hbs\"\n   },\n   \"frontend-api\": {\n    \"output\": \"frontend/src/{module}/api.generated.ts\",\n    \"template\": \"frontend.hbs\"\n   }\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\",\n   \"outputs\": {\n    \"frontend-api\": {\n     \"enabled\": false\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "generate-f291f955": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only",
+    "--skip-lint",
+    "-m",
+    "core"
+   ]
+  ],
+  "files": {
+   "core.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Core API\n  version: 1.0.0\npaths:\n  /api/core:\n    get:\n      operationId: getCoreData\n      x-micro-contracts-service: Core\n      x-micro-contracts-method: getData\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "users.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Users API\n  version: 1.0.0\npaths:\n  /api/users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: Success\ncomponents:\n  schemas: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"packages/contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"packages/contract-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"core.yaml\"\n  },\n  \"users\": {\n   \"openapi\": \"users.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-f4115005": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "core.yaml": "\nopenapi: 3.0.3\ninfo: { title: core, version: 1.0.0 }\npaths:\n  /orders:\n    get:\n      operationId: listOrders\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: listOrders\n      x-micro-contracts-published: true\n      responses:\n        '200':\n          description: ok\n          headers:\n            X-RateLimit-Limit: { $ref: './shared/common.yaml#/components/headers/RateLimit' }\n          content:\n            application/json:\n              schema: { type: object, properties: { orderId: { type: string } } }\n              examples:\n                one: { $ref: './shared/common.yaml#/components/examples/OrderEx' }\n",
+   "shared/common.yaml": "\ncomponents:\n  headers:\n    RateLimit: { description: limit, schema: { type: integer } }\n  examples:\n    OrderEx: { value: { orderId: '1' } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"core.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-f4f53281": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /orders:\n    get:\n      operationId: getOrders\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getOrders\n      responses:\n        '200': { $ref: '#/components/responses/Missing' }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-f722ac81": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "billing.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: billing\n  version: 1.0.0\n  x-micro-contracts-depend-on:\n    - core.User.getUsers\npaths:\n  /invoices:\n    get:\n      operationId: getInvoices\n      x-micro-contracts-service: Invoice\n      x-micro-contracts-method: getInvoices\n      responses:\n        '200':\n          description: ok\ncomponents:\n  schemas: {}\n",
+   "core.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: core\n  version: 1.0.0\npaths:\n  /users:\n    get:\n      operationId: getUsers\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUsers\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/User'\n  /secrets:\n    get:\n      operationId: getSecrets\n      x-micro-contracts-service: Secret\n      x-micro-contracts-method: getSecrets\n      x-micro-contracts-published: true\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                $ref: '#/components/schemas/Secret'\ncomponents:\n  schemas:\n    User:\n      type: object\n      properties:\n        id:\n          type: string\n    Secret:\n      type: object\n      properties:\n        token:\n          type: string\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contracts/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contracts-published/{module}\"\n  }\n },\n \"modules\": {\n  \"core\": {\n   \"openapi\": \"core.yaml\"\n  },\n  \"billing\": {\n   \"openapi\": \"billing.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-30a9faed": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/chat\": {\n   \"post\": {\n    \"operationId\": \"chat\",\n    \"x-micro-contracts-service\": \"Chat\",\n    \"x-micro-contracts-method\": \"chat\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/json\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/ChatRequest\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"200\": {\n      \"description\": \"events\",\n      \"content\": {\n       \"application/x-ndjson\": {\n        \"x-stream-event\": {\n         \"$ref\": \"#/components/schemas/TextDelta\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"ChatRequest\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"prompt\"\n    ],\n    \"properties\": {\n     \"prompt\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"TextDelta\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\",\n     \"text\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"text\"\n      ]\n     },\n     \"text\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"StreamEnd\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"end\"\n      ]\n     }\n    }\n   },\n   \"ChatEvent\": {\n    \"oneOf\": [\n     {\n      \"$ref\": \"#/components/schemas/TextDelta\"\n     },\n     {\n      \"$ref\": \"#/components/schemas/StreamEnd\"\n     }\n    ],\n    \"discriminator\": {\n     \"propertyName\": \"type\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-4a494a9d": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/files\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"File\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/x-www-form-urlencoded\": {\n       \"schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n         \"name\": {\n          \"type\": \"string\"\n         }\n        }\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-5591f0c2": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/files\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"File\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"responses\": {\n     \"200\": {\n      \"description\": \"ok\",\n      \"content\": {\n       \"application/pdf\": {\n        \"schema\": {\n         \"type\": \"string\",\n         \"format\": \"binary\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-63bac464": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/chat\": {\n   \"post\": {\n    \"operationId\": \"chat\",\n    \"x-micro-contracts-service\": \"Chat\",\n    \"x-micro-contracts-method\": \"chat\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/json\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/ChatRequest\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"200\": {\n      \"description\": \"events\",\n      \"content\": {\n       \"text/event-stream\": {\n        \"schema\": {\n         \"type\": \"string\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"ChatRequest\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"prompt\"\n    ],\n    \"properties\": {\n     \"prompt\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"TextDelta\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\",\n     \"text\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"text\"\n      ]\n     },\n     \"text\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"StreamEnd\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"end\"\n      ]\n     }\n    }\n   },\n   \"ChatEvent\": {\n    \"oneOf\": [\n     {\n      \"$ref\": \"#/components/schemas/TextDelta\"\n     },\n     {\n      \"$ref\": \"#/components/schemas/StreamEnd\"\n     }\n    ],\n    \"discriminator\": {\n     \"propertyName\": \"type\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-6dc9e459": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/photos\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"Photo\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"multipart/form-data\": {\n       \"schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n         \"note\": {\n          \"type\": [\n           \"string\",\n           \"null\"\n          ]\n         }\n        }\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"stored\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Stored\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"PhotoUpload\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"jan\",\n     \"photo\"\n    ],\n    \"additionalProperties\": false,\n    \"properties\": {\n     \"jan\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[0-9]{13}$\"\n     },\n     \"rating\": {\n      \"type\": \"integer\"\n     },\n     \"photo\": {\n      \"type\": \"string\",\n      \"contentEncoding\": \"binary\",\n      \"contentMediaType\": \"image/jpeg\",\n      \"maxLength\": 2097152\n     },\n     \"scans\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\",\n       \"format\": \"binary\"\n      }\n     },\n     \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/components/schemas/Tag\"\n      }\n     }\n    }\n   },\n   \"Tag\": {\n    \"type\": \"string\",\n    \"enum\": [\n     \"front\",\n     \"back\"\n    ]\n   },\n   \"Stored\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"storedAt\"\n    ],\n    \"properties\": {\n     \"storedAt\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-74bfbc37": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/photos\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"Photo\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"multipart/form-data\": {\n       \"schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n         \"meta\": {\n          \"type\": \"object\",\n          \"properties\": {\n           \"a\": {\n            \"type\": \"string\"\n           }\n          }\n         }\n        }\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"stored\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Stored\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"PhotoUpload\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"jan\",\n     \"photo\"\n    ],\n    \"additionalProperties\": false,\n    \"properties\": {\n     \"jan\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[0-9]{13}$\"\n     },\n     \"rating\": {\n      \"type\": \"integer\"\n     },\n     \"photo\": {\n      \"type\": \"string\",\n      \"contentEncoding\": \"binary\",\n      \"contentMediaType\": \"image/jpeg\",\n      \"maxLength\": 2097152\n     },\n     \"scans\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\",\n       \"format\": \"binary\"\n      }\n     },\n     \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/components/schemas/Tag\"\n      }\n     }\n    }\n   },\n   \"Tag\": {\n    \"type\": \"string\",\n    \"enum\": [\n     \"front\",\n     \"back\"\n    ]\n   },\n   \"Stored\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"storedAt\"\n    ],\n    \"properties\": {\n     \"storedAt\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-80d9843a": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/photos\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"Photo\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"multipart/form-data\": {\n       \"encoding\": {}\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"stored\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Stored\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"PhotoUpload\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"jan\",\n     \"photo\"\n    ],\n    \"additionalProperties\": false,\n    \"properties\": {\n     \"jan\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[0-9]{13}$\"\n     },\n     \"rating\": {\n      \"type\": \"integer\"\n     },\n     \"photo\": {\n      \"type\": \"string\",\n      \"contentEncoding\": \"binary\",\n      \"contentMediaType\": \"image/jpeg\",\n      \"maxLength\": 2097152\n     },\n     \"scans\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\",\n       \"format\": \"binary\"\n      }\n     },\n     \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/components/schemas/Tag\"\n      }\n     }\n    }\n   },\n   \"Tag\": {\n    \"type\": \"string\",\n    \"enum\": [\n     \"front\",\n     \"back\"\n    ]\n   },\n   \"Stored\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"storedAt\"\n    ],\n    \"properties\": {\n     \"storedAt\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-94a720fa": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/chat\": {\n   \"post\": {\n    \"operationId\": \"chat\",\n    \"x-micro-contracts-service\": \"Chat\",\n    \"x-micro-contracts-method\": \"chat\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/json\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/ChatRequest\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"200\": {\n      \"description\": \"events\",\n      \"content\": {\n       \"application/x-ndjson\": {\n        \"schema\": {\n         \"type\": \"string\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"ChatRequest\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"prompt\"\n    ],\n    \"properties\": {\n     \"prompt\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"TextDelta\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\",\n     \"text\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"text\"\n      ]\n     },\n     \"text\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"StreamEnd\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"end\"\n      ]\n     }\n    }\n   },\n   \"ChatEvent\": {\n    \"oneOf\": [\n     {\n      \"$ref\": \"#/components/schemas/TextDelta\"\n     },\n     {\n      \"$ref\": \"#/components/schemas/StreamEnd\"\n     }\n    ],\n    \"discriminator\": {\n     \"propertyName\": \"type\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-ac03b790": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/chat\": {\n   \"post\": {\n    \"operationId\": \"chat\",\n    \"x-micro-contracts-service\": \"Chat\",\n    \"x-micro-contracts-method\": \"chat\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"application/json\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/ChatRequest\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"200\": {\n      \"description\": \"events\",\n      \"content\": {\n       \"text/event-stream\": {\n        \"x-stream-event\": {\n         \"$ref\": \"#/components/schemas/TextDelta\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"ChatRequest\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"prompt\"\n    ],\n    \"properties\": {\n     \"prompt\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"TextDelta\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\",\n     \"text\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"text\"\n      ]\n     },\n     \"text\": {\n      \"type\": \"string\"\n     }\n    }\n   },\n   \"StreamEnd\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"type\"\n    ],\n    \"properties\": {\n     \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n       \"end\"\n      ]\n     }\n    }\n   },\n   \"ChatEvent\": {\n    \"oneOf\": [\n     {\n      \"$ref\": \"#/components/schemas/TextDelta\"\n     },\n     {\n      \"$ref\": \"#/components/schemas/StreamEnd\"\n     }\n    ],\n    \"discriminator\": {\n     \"propertyName\": \"type\"\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-c9d83cde": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/photos\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"Photo\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"multipart/form-data\": {\n       \"schema\": {\n        \"$ref\": \"#/components/schemas/PhotoUpload\"\n       },\n       \"encoding\": {\n        \"photo\": {\n         \"contentType\": \"image/jpeg\"\n        }\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"stored\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Stored\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"PhotoUpload\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"jan\",\n     \"photo\"\n    ],\n    \"additionalProperties\": false,\n    \"properties\": {\n     \"jan\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[0-9]{13}$\"\n     },\n     \"rating\": {\n      \"type\": \"integer\"\n     },\n     \"photo\": {\n      \"type\": \"string\",\n      \"contentEncoding\": \"binary\",\n      \"contentMediaType\": \"image/jpeg\",\n      \"maxLength\": 2097152\n     },\n     \"scans\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\",\n       \"format\": \"binary\"\n      }\n     },\n     \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/components/schemas/Tag\"\n      }\n     }\n    }\n   },\n   \"Tag\": {\n    \"type\": \"string\",\n    \"enum\": [\n     \"front\",\n     \"back\"\n    ]\n   },\n   \"Stored\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"storedAt\"\n    ],\n    \"properties\": {\n     \"storedAt\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "lintSpec-df6588cc": {
+  "steps": [
+   [
+    "lint",
+    "spec.yaml"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.1.0\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/photos\": {\n   \"post\": {\n    \"operationId\": \"upload\",\n    \"x-micro-contracts-service\": \"Photo\",\n    \"x-micro-contracts-method\": \"upload\",\n    \"requestBody\": {\n     \"required\": true,\n     \"content\": {\n      \"multipart/form-data\": {\n       \"schema\": {\n        \"type\": \"string\"\n       }\n      }\n     }\n    },\n    \"responses\": {\n     \"201\": {\n      \"description\": \"stored\",\n      \"content\": {\n       \"application/json\": {\n        \"schema\": {\n         \"$ref\": \"#/components/schemas/Stored\"\n        }\n       }\n      }\n     }\n    }\n   }\n  }\n },\n \"components\": {\n  \"schemas\": {\n   \"PhotoUpload\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"jan\",\n     \"photo\"\n    ],\n    \"additionalProperties\": false,\n    \"properties\": {\n     \"jan\": {\n      \"type\": \"string\",\n      \"pattern\": \"^[0-9]{13}$\"\n     },\n     \"rating\": {\n      \"type\": \"integer\"\n     },\n     \"photo\": {\n      \"type\": \"string\",\n      \"contentEncoding\": \"binary\",\n      \"contentMediaType\": \"image/jpeg\",\n      \"maxLength\": 2097152\n     },\n     \"scans\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"type\": \"string\",\n       \"format\": \"binary\"\n      }\n     },\n     \"tags\": {\n      \"type\": \"array\",\n      \"items\": {\n       \"$ref\": \"#/components/schemas/Tag\"\n      }\n     }\n    }\n   },\n   \"Tag\": {\n    \"type\": \"string\",\n    \"enum\": [\n     \"front\",\n     \"back\"\n    ]\n   },\n   \"Stored\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"storedAt\"\n    ],\n    \"properties\": {\n     \"storedAt\": {\n      \"type\": \"string\",\n      \"format\": \"date-time\"\n     }\n    }\n   }\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-04eef141": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /users/{userId}/orders/{orderId}:\n    parameters:\n      - $ref: '#/components/parameters/UserId'\n    get:\n      operationId: getOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getOrder\n      parameters:\n        - $ref: '#/components/parameters/OrderId'\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema: { $ref: '#/components/schemas/Order' }\ncomponents:\n  parameters:\n    UserId:  { name: userId,  in: path, required: true, schema: { type: string, minLength: 1 } }\n    OrderId: { name: orderId, in: path, required: true, schema: { type: string, minLength: 1 } }\n  schemas:\n    Order: { type: object, properties: { orderId: { type: string } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-1290a628": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            text/event-stream:\n              x-stream-event: { $ref: '#/components/schemas/TextDelta' }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-1ad8797e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.json": "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"Test API\",\"version\":\"1.0.0\"},\"paths\":{}}",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.json\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-30d89cc6": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /files:\n    post:\n      operationId: upload\n      x-micro-contracts-service: File\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          application/x-www-form-urlencoded:\n            schema: { type: object, properties: { name: { type: string } } }\n      responses:\n        '200': { description: ok }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-36c5a8ee": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "order.yaml": "type: object\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths: {}\ncomponents:\n  schemas:\n    Holder:\n      type: object\n      properties:\n        order: { $ref: './order.yaml' }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-40539d12": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            application/x-ndjson:\n              schema: { type: string }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-478582fe": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            encoding: {}\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-4a8b1bcb": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /stats:\n    get:\n      operationId: getStats\n      x-micro-contracts-service: Stats\n      x-micro-contracts-method: getStats\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                type: object\n                required: [count]\n                properties:\n                  count: { type: integer }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-4c0bcfce": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.txt": "not a spec",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.txt\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-4e196080": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { $ref: '#/components/schemas/PhotoUpload' }\n            encoding:\n              photo: { contentType: image/jpeg }\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-6fa0be0f": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /files:\n    post:\n      operationId: upload\n      x-micro-contracts-service: File\n      x-micro-contracts-method: upload\n      responses:\n        '200':\n          description: ok\n          content:\n            application/pdf:\n              schema: { type: string, format: binary }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-816d4fc8": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            application/x-ndjson:\n              x-stream-event: { $ref: '#/components/schemas/ChatEvent' }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-92584956": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "shared.yaml": "\ncomponents:\n  __proto__:\n    only: [allowlist]\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: T\n  version: 1.0.0\n  x-note: { $ref: './shared.yaml#/components/__proto__/only' }\npaths: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-94af06a5": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { type: object, properties: { note: { type: [string, 'null'] } } }\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-94ff9b4f": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /orders:\n    post:\n      operationId: createOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: createOrder\n      requestBody: { $ref: '#/components/requestBodies/CreateOrderBody' }\n      responses:\n        '201': { $ref: '#/components/responses/OrderResponse' }\n  /orders/{orderId}:\n    get:\n      operationId: getOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getOrder\n      parameters:\n        - { name: orderId, in: path, required: true, schema: { type: string } }\n      responses:\n        '200': { $ref: '#/components/responses/OrderResponse' }\n        '404': { $ref: '#/components/responses/NotFound' }\ncomponents:\n  requestBodies:\n    CreateOrderBody:\n      required: true\n      content: { application/json: { schema: { $ref: '#/components/schemas/CreateOrderRequest' } } }\n  responses:\n    OrderResponse:\n      description: the order\n      content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }\n    NotFound:\n      description: not found\n      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }\n  schemas:\n    Order: { type: object, properties: { orderId: { type: string } } }\n    CreateOrderRequest: { type: object, properties: { quantity: { type: integer } } }\n    Error: { type: object, required: [message], properties: { message: { type: string } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-a2537581": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo:\n  title: Test API\n  version: 1.0.0\npaths: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-b235d409": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            text/event-stream:\n              schema: { type: string }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-baf9dd7e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            application/x-ndjson:\n              x-stream-event: { $ref: '#/components/schemas/TextDelta' }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-bcc1af01": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { type: object, required: [jan], properties: { jan: { type: string } } }\n            encoding:\n              photo: { contentType: image/jpeg }\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-c6db663a": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { type: string }\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-cb915654": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "plain.yaml": "openapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths: {}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"plain.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-d1bc3d33": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /jobs:\n    post:\n      operationId: startJob\n      x-micro-contracts-service: Job\n      x-micro-contracts-method: startJob\n      responses:\n        '202':\n          description: accepted\n          content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } }\n  /things:\n    get:\n      operationId: listThings\n      x-micro-contracts-service: Job\n      x-micro-contracts-method: listThings\n      responses:\n        '2XX':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/Things' } } }\n        '400':\n          description: bad\n          content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } }\ncomponents:\n  schemas:\n    Job: { type: object, properties: { id: { type: string } } }\n    Things: { type: object, properties: { items: { type: array, items: { type: string } } } }\n    Problem: { type: object, properties: { title: { type: string } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-d26788a0": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            text/event-stream:\n              x-stream-event:\n                oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n                discriminator: { propertyName: type }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "loadOpenAPISpec-e8f76c74": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { type: object, properties: { meta: { type: object, properties: { a: { type: string } } } } }\n      responses:\n        '201':\n          description: stored\n          content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [jan, photo]\n      additionalProperties: false\n      properties:\n        jan: { type: string, pattern: '^[0-9]{13}$' }\n        rating: { type: integer }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 2097152 }\n        scans: { type: array, items: { type: string, format: binary } }\n        tags: { type: array, items: { $ref: '#/components/schemas/Tag' } }\n    Tag: { type: string, enum: [front, back] }\n    Stored: { type: object, required: [storedAt], properties: { storedAt: { type: string, format: date-time } } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "resolveOperation-18fa16d9": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"responses\": {\n     \"200\": {\n      \"content\": {\n       \"text/event-stream\": {\n        \"x-stream-event\": null\n       }\n      }\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "resolveOperation-1b63770b": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"parameters\": [\n     {\n      \"$ref\": \"#/components/parameters/constructor\"\n     }\n    ],\n    \"responses\": {\n     \"204\": {}\n    }\n   }\n  }\n },\n \"components\": {\n  \"parameters\": {\n   \"constructor\": {\n    \"name\": \"key\",\n    \"in\": \"query\"\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "resolveOperation-3db60b0c": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"parameters\": [\n     {\n      \"$ref\": \"#/components/parameters/constructor\"\n     }\n    ],\n    \"responses\": {\n     \"204\": {}\n    }\n   }\n  }\n },\n \"components\": {\n  \"parameters\": {}\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "resolveOperation-79a829dd": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"responses\": {\n     \"200\": {}\n    },\n    \"parameters\": [\n     {\n      \"$ref\": 17\n     }\n    ]\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "resolveOperation-7f00869e": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"responses\": {\n     \"200\": null\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "resolveOperation-82849e9d": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"responses\": {\n     \"200\": {}\n    },\n    \"parameters\": [\n     null\n    ]\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "resolveOperation-a4f12aa0": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest",
+    "--skip-lint",
+    "--contracts-only"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "{\n \"openapi\": \"3.0.3\",\n \"info\": {\n  \"title\": \"T\",\n  \"version\": \"1.0.0\"\n },\n \"paths\": {\n  \"/p\": {\n   \"get\": {\n    \"responses\": {\n     \"200\": {\n      \"content\": {\n       \"application/json\": null\n      }\n     }\n    }\n   }\n  }\n }\n}\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"out\"\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ }
+}

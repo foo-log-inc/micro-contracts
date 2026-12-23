@@ -1,0 +1,36 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+// Operation parameter, request body and response schemas
+export const Report_getReportHeaderParams = {
+    "$id": "Report_getReportHeaderParams",
+    "type": "object",
+    "properties": {
+      "x-tenant-id": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "required": [
+      "x-tenant-id"
+    ]
+  } as const;
+
+export const Report_getReportResponse = {
+    "$id": "Report_getReportResponse",
+    "type": "object",
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Report_getReportResponse,
+] as const;

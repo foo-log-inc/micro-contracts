@@ -1,0 +1,54 @@
+{
+  "moduleName": "m",
+  "spec": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "hook",
+      "version": "1"
+    },
+    "webhooks": {
+      "notify": {
+        "post": {
+          "x-micro-contracts-published": true,
+          "x-middleware": [
+            "auth"
+          ],
+          "responses": {
+            "204": {
+              "description": "No content"
+            }
+          }
+        }
+      }
+    },
+    "paths": {}
+  },
+  "title": "hook",
+  "version": "1",
+  "baseUrl": "",
+  "extensionInfo": [],
+  "appliedOverlays": [
+    "handlers.yaml"
+  ],
+  "servicesPath": "fastify.services.m",
+  "contractPackage": "@project/contract/m",
+  "routes": [],
+  "services": [],
+  "serviceTypes": [],
+  "schemaTypes": [
+    "ProblemDetails"
+  ],
+  "schemaNames": [],
+  "uniqueOverlays": [],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": false,
+  "fastifyReadsCookies": false,
+  "fastifyValidatesInRoute": false,
+  "readsCookies": false,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": false,
+  "validatesInRoute": false,
+  "screens": [],
+  "outputConfig": {}
+}

@@ -1,0 +1,275 @@
+{
+  "moduleName": "m",
+  "spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Test API",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/api/users": {
+        "get": {
+          "operationId": "getUsers",
+          "x-micro-contracts-service": "User",
+          "x-micro-contracts-method": "getUsers",
+          "x-middleware": [
+            "requireAuth"
+          ],
+          "responses": {
+            "200": {
+              "description": "Success"
+            }
+          }
+        },
+        "post": {
+          "operationId": "createUser",
+          "x-micro-contracts-service": "User",
+          "x-micro-contracts-method": "createUser",
+          "x-middleware": [
+            "requireAuth",
+            "tenantIsolation"
+          ],
+          "responses": {
+            "201": {
+              "description": "Created"
+            }
+          },
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/TenantHeader"
+            }
+          ]
+        }
+      },
+      "/api/admin/stats": {
+        "get": {
+          "operationId": "getStats",
+          "x-micro-contracts-service": "Admin",
+          "x-micro-contracts-method": "getStats",
+          "x-middleware": [
+            "requireAuth",
+            "requireAdmin"
+          ],
+          "responses": {
+            "200": {
+              "description": "Success"
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "parameters": {
+        "TenantHeader": {
+          "name": "X-Tenant-Id",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      },
+      "schemas": {}
+    }
+  },
+  "title": "Test API",
+  "version": "1.0.0",
+  "baseUrl": "",
+  "extensionInfo": [
+    {
+      "name": "tenantIsolation",
+      "marker": "x-middleware",
+      "appliesTo": {},
+      "injectedParameters": [
+        {
+          "name": "X-Tenant-Id",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "injectedResponses": {}
+    }
+  ],
+  "appliedOverlays": [
+    "tenant.overlay.yaml"
+  ],
+  "servicesPath": "fastify.services.m",
+  "contractPackage": "@project/contract/m",
+  "routes": [
+    {
+      "path": "/api/users",
+      "fastifyPath": "/api/users",
+      "clientUrlPattern": "/api/users",
+      "clientUrlPatternInput": "/api/users",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "getUsers",
+      "service": "User",
+      "serviceKey": "user",
+      "serviceMethod": "getUsers",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "responses": [
+        {
+          "statusCode": "200"
+        }
+      ],
+      "responseSchemas": [],
+      "typeNameBase": "User_getUsers",
+      "successStatus": 200,
+      "responseType": "void",
+      "inputType": "User_getUsersInput",
+      "clientInputType": "User_getUsersInput"
+    },
+    {
+      "path": "/api/users",
+      "fastifyPath": "/api/users",
+      "clientUrlPattern": "/api/users",
+      "clientUrlPatternInput": "/api/users",
+      "method": "post",
+      "httpMethod": "POST",
+      "operationId": "createUser",
+      "service": "User",
+      "serviceKey": "user",
+      "serviceMethod": "createUser",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [
+        {
+          "marker": "x-middleware",
+          "value": "tenantIsolation"
+        }
+      ],
+      "extensionParams": [
+        {
+          "extensionName": "tenantIsolation",
+          "name": "X-Tenant-Id",
+          "location": "headers",
+          "tsType": "string",
+          "required": true
+        }
+      ],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {
+        "header": "User_createUserHeaderParams"
+      },
+      "responses": [
+        {
+          "statusCode": "201"
+        }
+      ],
+      "responseSchemas": [],
+      "typeNameBase": "User_createUser",
+      "successStatus": 201,
+      "responseType": "void",
+      "inputType": "User_createUserInput",
+      "clientInputType": "User_createUserInput"
+    },
+    {
+      "path": "/api/admin/stats",
+      "fastifyPath": "/api/admin/stats",
+      "clientUrlPattern": "/api/admin/stats",
+      "clientUrlPatternInput": "/api/admin/stats",
+      "method": "get",
+      "httpMethod": "GET",
+      "operationId": "getStats",
+      "service": "Admin",
+      "serviceKey": "admin",
+      "serviceMethod": "getStats",
+      "tags": [],
+      "isPublished": false,
+      "extensions": [],
+      "extensionParams": [],
+      "queryParams": [],
+      "pathParams": [],
+      "cookieParams": [],
+      "parameterSchemas": {},
+      "responses": [
+        {
+          "statusCode": "200"
+        }
+      ],
+      "responseSchemas": [],
+      "typeNameBase": "Admin_getStats",
+      "successStatus": 200,
+      "responseType": "void",
+      "inputType": "Admin_getStatsInput",
+      "clientInputType": "Admin_getStatsInput"
+    }
+  ],
+  "services": [
+    {
+      "name": "Admin",
+      "key": "admin",
+      "methods": [
+        "getStats"
+      ]
+    },
+    {
+      "name": "User",
+      "key": "user",
+      "methods": [
+        "getUsers",
+        "createUser"
+      ]
+    }
+  ],
+  "serviceTypes": [
+    "AdminServiceApi",
+    "UserServiceApi"
+  ],
+  "schemaTypes": [
+    "Admin_getStatsInput",
+    "ProblemDetails",
+    "User_createUserInput",
+    "User_getUsersInput"
+  ],
+  "schemaNames": [],
+  "uniqueOverlays": [
+    {
+      "name": "tenantIsolation",
+      "params": [
+        {
+          "extensionName": "tenantIsolation",
+          "name": "X-Tenant-Id",
+          "location": "headers",
+          "tsType": "string",
+          "required": true
+        }
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "X-Tenant-Id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "X-Tenant-Id"
+        ]
+      }
+    }
+  ],
+  "hasEmptyOverlayInput": false,
+  "hasOverlayInput": true,
+  "fastifyReadsCookies": true,
+  "fastifyValidatesInRoute": true,
+  "readsCookies": true,
+  "streams": false,
+  "forms": false,
+  "hasQueryParams": false,
+  "validatesInRoute": true,
+  "screens": [],
+  "outputConfig": {}
+}

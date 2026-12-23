@@ -1,0 +1,67 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Users v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const User = {
+    "$id": "User",
+    "type": "object",
+    "required": [
+      "id",
+      "name"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+// Operation parameter, request body and response schemas
+export const User_getUserPathParams = {
+    "$id": "User_getUserPathParams",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ]
+  } as const;
+
+export const User_getUserQueryParams = {
+    "$id": "User_getUserQueryParams",
+    "type": "object",
+    "properties": {
+      "fields": {
+        "type": "string"
+      }
+    }
+  } as const;
+
+export const User_getUserHeaderParams = {
+    "$id": "User_getUserHeaderParams",
+    "type": "object",
+    "properties": {
+      "authorization": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "authorization"
+    ]
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  User,
+  User_getUserPathParams,
+  User_getUserQueryParams,
+] as const;

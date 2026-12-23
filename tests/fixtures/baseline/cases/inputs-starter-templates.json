@@ -1,0 +1,734 @@
+{
+ "generate-02c72501": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Orders, version: 1.0.0 }\npaths:\n  /orders:\n    post:\n      operationId: createOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: createOrder\n      requestBody:\n        required: true\n        content: { application/json: { schema: { $ref: '#/components/schemas/CreateOrder' } } }\n      responses:\n        '201':\n          description: created\n          content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }\n  /orders/{id}:\n    parameters:\n      - { name: id, in: path, required: true, schema: { type: string } }\n    get:\n      operationId: getOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getOrder\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }\n    delete:\n      operationId: deleteOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: deleteOrder\n      responses:\n        '204': { description: deleted }\n  /stats:\n    get:\n      operationId: getStats\n      x-micro-contracts-service: Stats\n      x-micro-contracts-method: getStats\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                type: object\n                required: [count]\n                properties:\n                  count: { type: integer }\n  /jobs:\n    post:\n      operationId: startJob\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: startJob\n      responses:\n        '202':\n          description: accepted\n          content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } }\n  /things:\n    get:\n      operationId: listThings\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: listThings\n      responses:\n        '2XX':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/Things' } } }\n        '400':\n          description: bad\n          content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } }\ncomponents:\n  schemas:\n    CreateOrder: { type: object, required: [qty], properties: { qty: { type: integer } } }\n    Order: { type: object, properties: { id: { type: string } } }\n    Job: { type: object, properties: { id: { type: string } } }\n    Things: { type: object, properties: { items: { type: array, items: { type: string } } } }\n    Problem: { type: object, properties: { title: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-08761b89": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: Authorization, in: header, required: true, schema: { type: string } }\n        - { name: session, in: cookie, required: false, schema: { type: string } }\n      responses:\n        '401': { description: Unauthorized }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-0ccd6132": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Orders, version: 1.0.0 }\npaths:\n  /orders:\n    post:\n      operationId: createOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: createOrder\n      requestBody:\n        required: true\n        content: { application/json: { schema: { $ref: '#/components/schemas/CreateOrder' } } }\n      responses:\n        '201':\n          description: created\n          content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }\n  /orders/{id}:\n    parameters:\n      - { name: id, in: path, required: true, schema: { type: string } }\n    get:\n      operationId: getOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getOrder\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } }\n    delete:\n      operationId: deleteOrder\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: deleteOrder\n      responses:\n        '204': { description: deleted }\n  /stats:\n    get:\n      operationId: getStats\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: getStats\n      responses:\n        '200':\n          description: ok\n          content:\n            application/json:\n              schema:\n                type: object\n                required: [count]\n                properties:\n                  count: { type: integer }\n  /jobs:\n    post:\n      operationId: startJob\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: startJob\n      responses:\n        '202':\n          description: accepted\n          content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } }\n  /things:\n    get:\n      operationId: listThings\n      x-micro-contracts-service: Order\n      x-micro-contracts-method: listThings\n      responses:\n        '2XX':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/Things' } } }\n        '400':\n          description: bad\n          content: { application/json: { schema: { $ref: '#/components/schemas/Problem' } } }\ncomponents:\n  schemas:\n    CreateOrder: { type: object, required: [qty], properties: { qty: { type: integer } } }\n    Order: { type: object, properties: { id: { type: string } } }\n    Job: { type: object, properties: { id: { type: string } } }\n    Things: { type: object, properties: { items: { type: array, items: { type: string } } } }\n    Problem: { type: object, properties: { title: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-2b76d2a3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Query, version: '1' }\npaths:\n  /items:\n    get:\n      operationId: listItems\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: listItems\n      parameters:\n        - { in: query, name: __proto__, schema: { type: string } }\n      responses:\n        '204': { description: ok }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-2d07ab46": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters: []\n      responses:\n        '401': { description: Unauthorized }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-2e3d69e1": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n        - { name: choice, in: query, schema: { type: string } }\n        - { name: sid, in: cookie, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-3b0a5be9": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: Authorization, in: header, required: true, schema: { type: string } }\n      responses:\n        '401': { description: Unauthorized }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Shop, version: 1.0.0 }\npaths:\n  /items/{id}:\n    get:\n      operationId: getItem\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: getItem\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: integer } }\n        - { name: fields, in: query, required: false, schema: { type: string } }\n        - { name: X-Tenant-Id, in: header, required: true, schema: { type: string, format: uuid } }\n        - { name: cart_id, in: cookie, required: true, schema: { type: string, minLength: 2 } }\n      responses:\n        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } } }\n        '404': { description: missing, content: { application/json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } } }\n    delete:\n      operationId: deleteItem\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: deleteItem\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: integer } }\n      responses:\n        '204': { description: deleted }\n  /items/latest:\n    get:\n      operationId: latestItem\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: latestItem\n      responses:\n        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } } }\n  /items:\n    post:\n      operationId: createItem\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: createItem\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NewItem' } } } }\n      responses:\n        '201': { description: created, content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } } }\n        '4XX': { description: refused, content: { application/json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } } }\n  /items/{id}/events:\n    get:\n      operationId: watchItem\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: watchItem\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: integer } }\n      responses:\n        '200':\n          description: events\n          content:\n            text/event-stream:\n              x-stream-event:\n                oneOf: [ { $ref: '#/components/schemas/Changed' }, { $ref: '#/components/schemas/Removed' } ]\n                discriminator: { propertyName: type }\ncomponents:\n  schemas:\n    NewItem: { type: object, required: [name], properties: { name: { type: string, minLength: 1 }, qty: { type: integer } } }\n    Item: { type: object, required: [id, name], properties: { id: { type: integer }, name: { type: string } } }\n    Changed: { type: object, required: [type, qty], properties: { type: { type: string, enum: [changed] }, qty: { type: integer } } }\n    Removed: { type: object, required: [type], properties: { type: { type: string, enum: [removed] } } }\n    ProblemDetails:\n      type: object\n      required: [type, title, status]\n      properties:\n        type: { type: string }\n        title: { type: string }\n        status: { type: integer }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-5715cfd4": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: token, in: body, schema: { type: string } }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-57210512": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /pub:\n    get:\n      operationId: pub\n      x-micro-contracts-service: P\n      x-micro-contracts-method: pub\n      x-micro-contracts-published: true\n      responses:\n        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Pub' } } } }\n  /priv:\n    get:\n      operationId: priv\n      x-micro-contracts-service: P\n      x-micro-contracts-method: priv\n      responses:\n        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Priv' } } } }\n  /priv-events:\n    get:\n      operationId: privEvents\n      x-micro-contracts-service: P\n      x-micro-contracts-method: privEvents\n      responses:\n        '200': { description: events, content: { text/event-stream: { x-stream-event: { $ref: '#/components/schemas/Ev' } } } }\ncomponents:\n  schemas:\n    Pub: { type: object, properties: { a: { type: string } } }\n    Priv: { type: object, properties: { b: { type: string } } }\n    Ev:\n      oneOf: [ { $ref: '#/components/schemas/EvA' } ]\n      discriminator: { propertyName: type }\n    EvA: { type: object, required: [type], properties: { type: { type: string, enum: [a] } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-59585315": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /items/{id}:\n    get:\n      operationId: getItem\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: getItem\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: integer } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } }\n        '404':\n          description: failed\n          content: { application/json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }\ncomponents:\n  schemas:\n    Item: { type: object, properties: { id: { type: integer } } }\n    ProblemDetails:\n      type: object\n      required: [type, title, status]\n      properties:\n        type: { type: string }\n        title: { type: string }\n        status: { type: integer }\n        detail: { type: string }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-647c9e1d": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /cart:\n    get:\n      operationId: getCart\n      x-micro-contracts-service: Cart\n      x-micro-contracts-method: getCart\n      parameters:\n        - { name: cart_id, in: cookie, required: true, schema: { type: string, minLength: 2 } }\n        - { name: page, in: cookie, required: false, schema: { type: integer } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-6f94ea16": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /reports:\n    get:\n      operationId: getReport\n      x-micro-contracts-service: Report\n      x-micro-contracts-method: getReport\n      parameters:\n        - { name: X-Tenant-Id, in: header, required: true, schema: { type: string, format: uuid } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-73154c7d": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: Authorization, in: header, required: true, schema: { type: string } }\n      responses:\n        '401': { description: Unauthorized }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-78b65470": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: Authorization, in: header, required: true, schema: { type: string } }\n      responses:\n        '401': { description: Unauthorized }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n        - { name: fields, in: query, required: false, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-88f970b1": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /items/{id}:\n    get:\n      operationId: getItem\n      x-micro-contracts-service: Item\n      x-micro-contracts-method: getItem\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: integer } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } }\n        '4XX':\n          description: failed\n          content: { application/json: { schema: { $ref: '#/components/schemas/ProblemDetails' } } }\ncomponents:\n  schemas:\n    Item: { type: object, properties: { id: { type: integer } } }\n    ProblemDetails:\n      type: object\n      required: [type, title, status]\n      properties:\n        type: { type: string }\n        title: { type: string }\n        status: { type: integer }\n        detail: { type: string }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-d21705e3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: Authorization, in: header, required: true, description: 'Accepts */* tokens', schema: { type: string } }\n      responses:\n        '401': { description: Unauthorized }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Files, version: 1.0.0 }\npaths:\n  /files:\n    get:\n      operationId: listFiles\n      x-micro-contracts-service: File\n      x-micro-contracts-method: listFiles\n      x-middleware: [requireAuth]\n      summary: List files matching src/**/*.ts\n      parameters:\n        - { name: glob, in: query, description: 'Pattern such as src/**/*.ts', schema: { type: string } }\n      responses:\n        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/FileFilter' } } } }\ncomponents:\n  schemas:\n    FileFilter:\n      type: object\n      description: Glob filter such as src/**/*.ts\n      required: [include]\n      properties:\n        include: { type: string, description: 'Include glob such as src/**/*.ts' }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-d42cf3a3": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "session.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: sid, in: cookie, required: true, schema: { type: string } }\n      responses:\n        '401': { description: Unauthorized }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"session.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-d805b030": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /users:\n    get:\n      operationId: listUsers\n      x-micro-contracts-service: UserService\n      x-micro-contracts-method: listUsers\n      responses:\n        '200': { description: ok, content: { application/json: { schema: { type: object, properties: { n: { type: integer } } } } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-e1e9c8e7": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.1.0\ninfo: { title: Photos, version: 1.0.0 }\npaths:\n  /albums/{albumId}/photos:\n    post:\n      operationId: upload\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: upload\n      parameters:\n        - { name: albumId, in: path, required: true, schema: { type: string } }\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { $ref: '#/components/schemas/PhotoUpload' }\n            encoding:\n              photo: { contentType: image/jpeg }\n      responses:\n        '201': { description: stored, content: { application/json: { schema: { $ref: '#/components/schemas/Stored' } } } }\n  /notes:\n    post:\n      operationId: note\n      x-micro-contracts-service: Photo\n      x-micro-contracts-method: note\n      requestBody:\n        required: true\n        content:\n          multipart/form-data:\n            schema: { type: object, required: [text], properties: { text: { type: string, minLength: 1 } } }\n      responses:\n        '204': { description: noted }\ncomponents:\n  schemas:\n    PhotoUpload:\n      type: object\n      required: [caption, photo]\n      additionalProperties: false\n      properties:\n        caption: { type: string, pattern: '^[a-z ]+$' }\n        rating: { type: integer, minimum: 1 }\n        tags: { type: array, items: { type: string } }\n        photo: { type: string, contentEncoding: binary, contentMediaType: image/jpeg, maxLength: 16 }\n        thumbnails: { type: array, items: { type: string, format: binary } }\n    Stored: { type: object, required: [size], properties: { size: { type: integer } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-f42de41a": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "audit.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: audit, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*]\"\n    x-micro-contracts-overlay-name: audit\n    update:\n      parameters:\n        - { name: session, in: cookie, schema: { type: string } }\n",
+   "auth.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: auth, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: Authorization, in: header, required: true, schema: { type: string } }\n      responses:\n        '401': { description: Unauthorized }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"auth.overlay.yaml\",\n    \"audit.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-f7af0bb7": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: T, version: 1.0.0 }\npaths:\n  /messages:\n    post:\n      operationId: postMessage\n      x-micro-contracts-service: Msg\n      x-micro-contracts-method: postMessage\n      requestBody:\n        required: true\n        content: { application/json: { schema: { $ref: '#/components/schemas/Message' } } }\n      responses:\n        '200': { description: ok }\n  /notes:\n    post:\n      operationId: postNote\n      x-micro-contracts-service: Msg\n      x-micro-contracts-method: postNote\n      requestBody:\n        required: true\n        content: { application/json: { schema: { $ref: '#/components/schemas/Note' } } }\n      responses:\n        '200': { description: ok }\n  /plain:\n    post:\n      operationId: postPlain\n      x-micro-contracts-service: Msg\n      x-micro-contracts-method: postPlain\n      requestBody:\n        required: true\n        content: { application/json: { schema: { $ref: '#/components/schemas/Plain' } } }\n      responses:\n        '200': { description: ok }\ncomponents:\n  schemas:\n    Ping:\n      type: object\n      additionalProperties: false\n      required: [kind]\n      properties: { kind: { type: string, enum: [ping] } }\n    Text:\n      type: object\n      additionalProperties: false\n      required: [kind, text]\n      properties: { kind: { type: string, enum: [text] }, text: { type: string } }\n    TextOptional:\n      type: object\n      additionalProperties: false\n      required: [kind]\n      properties: { kind: { type: string, enum: [text] }, text: { type: string } }\n    Message:\n      oneOf: [ { $ref: '#/components/schemas/Ping' }, { $ref: '#/components/schemas/Text' } ]\n      discriminator: { propertyName: kind }\n    Note:\n      oneOf: [ { $ref: '#/components/schemas/Ping' }, { $ref: '#/components/schemas/TextOptional' } ]\n      discriminator: { propertyName: kind }\n    Plain:\n      oneOf: [ { $ref: '#/components/schemas/Ping' }, { $ref: '#/components/schemas/TextOptional' } ]\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-f867fb56": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [tenant-isolation]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "tenant.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: tenant, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'tenant-isolation')]\"\n    update:\n      parameters:\n        - { name: X-Tenant-Id, in: header, required: true, schema: { type: string } }\n",
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"tenant.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-fcd779d1": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "session.overlay.yaml": "\noverlay: 1.0.0\ninfo: { title: session, version: 1.0.0 }\nactions:\n  - target: \"$.paths[*][*][?(@.x-middleware contains 'requireAuth')]\"\n    update:\n      parameters:\n        - { name: session, in: cookie, required: true, schema: { type: string } }\n",
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Users, version: 1.0.0 }\npaths:\n  /users/{id}:\n    get:\n      operationId: getUser\n      x-micro-contracts-service: User\n      x-micro-contracts-method: getUser\n      x-middleware: [requireAuth]\n      parameters:\n        - { name: id, in: path, required: true, schema: { type: string } }\n      responses:\n        '200':\n          description: ok\n          content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }\ncomponents:\n  schemas:\n    User: { type: object, required: [id, name], properties: { id: { type: string }, name: { type: string } } }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [\n    \"session.overlay.yaml\"\n   ],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ },
+ "generate-ff58e8ad": {
+  "steps": [
+   [
+    "generate",
+    "--no-manifest"
+   ]
+  ],
+  "files": {
+   "spec.yaml": "\nopenapi: 3.0.3\ninfo: { title: Chat, version: 1.0.0 }\npaths:\n  /chat:\n    post:\n      operationId: chat\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: chat\n      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ChatRequest' } } } }\n      responses:\n        '200':\n          description: events\n          content:\n            text/event-stream:\n              x-stream-event:\n                oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n                discriminator: { propertyName: type }\n  /lines:\n    get:\n      operationId: lines\n      x-micro-contracts-service: Chat\n      x-micro-contracts-method: lines\n      responses:\n        '200':\n          description: events\n          content:\n            application/x-ndjson:\n              x-stream-event: { $ref: '#/components/schemas/ChatEvent' }\ncomponents:\n  schemas:\n    ChatRequest: { type: object, required: [prompt], properties: { prompt: { type: string } } }\n    TextDelta: { type: object, required: [type, text], properties: { type: { type: string, enum: [text] }, text: { type: string } } }\n    StreamEnd: { type: object, required: [type], properties: { type: { type: string, enum: [end] } } }\n    ChatEvent:\n      oneOf: [ { $ref: '#/components/schemas/TextDelta' }, { $ref: '#/components/schemas/StreamEnd' } ]\n      discriminator: { propertyName: type }\n",
+   "templates/fastify-routes.hbs": {
+    "starter": "fastify-routes.hbs"
+   },
+   "templates/fetch-client.hbs": {
+    "starter": "fetch-client.hbs"
+   },
+   "templates/lambda-routes.hbs": {
+    "starter": "lambda-routes.hbs"
+   },
+   "templates/overlay-adapter.hbs": {
+    "starter": "overlay-adapter.hbs"
+   },
+   "templates/overlay-stubs.hbs": {
+    "starter": "overlay-stubs.hbs"
+   },
+   "templates/service-stubs.hbs": {
+    "starter": "service-stubs.hbs"
+   },
+   "micro-contracts.config.yaml": "{\n \"defaults\": {\n  \"contract\": {\n   \"output\": \"contract/{module}\"\n  },\n  \"contractPublic\": {\n   \"output\": \"contract-published/{module}\"\n  },\n  \"overlays\": {\n   \"shared\": [],\n   \"collision\": \"error\"\n  },\n  \"outputs\": {\n   \"server-routes\": {\n    \"output\": \"server/routes.generated.ts\",\n    \"template\": \"templates/fastify-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"lambda-routes\": {\n    \"output\": \"server/lambda.generated.ts\",\n    \"template\": \"templates/lambda-routes.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-adapter\": {\n    \"output\": \"server/overlayAdapter.generated.ts\",\n    \"template\": \"templates/overlay-adapter.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   },\n   \"frontend-client\": {\n    \"output\": \"frontend/api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"shared-client\": {\n    \"output\": \"frontend/shared.api.generated.ts\",\n    \"template\": \"templates/fetch-client.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract-published/{module}\"\n    },\n    \"condition\": \"hasPublicEndpoints\"\n   },\n   \"service-stubs\": {\n    \"output\": \"server/services.stubs.ts\",\n    \"template\": \"templates/service-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    }\n   },\n   \"overlay-stubs\": {\n    \"output\": \"server/overlays.stubs.ts\",\n    \"template\": \"templates/overlay-stubs.hbs\",\n    \"config\": {\n     \"contractPackage\": \"../contract/{module}\",\n     \"servicesPath\": \"fastify.services.{module}\"\n    },\n    \"condition\": \"hasOverlays\"\n   }\n  }\n },\n \"modules\": {\n  \"m\": {\n   \"openapi\": \"spec.yaml\"\n  }\n }\n}\n"
+  }
+ }
+}

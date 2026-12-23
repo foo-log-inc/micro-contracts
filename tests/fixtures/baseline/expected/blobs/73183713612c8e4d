@@ -1,0 +1,25 @@
+/**
+ * Auto-generated JSON Schemas from OpenAPI specification
+ * Generated from: Test v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+export const Order = {
+    "$id": "Order",
+    "type": "object",
+    "properties": {
+      "kind": {
+        "const": "order"
+      },
+      "version": {
+        "type": "integer",
+        "const": 2
+      }
+    }
+  } as const;
+
+
+// All schemas for registration
+export const allSchemas = [
+  Order,
+] as const;

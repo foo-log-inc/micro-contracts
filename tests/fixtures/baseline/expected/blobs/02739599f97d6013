@@ -1,0 +1,17 @@
+/**
+ * Page Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Page_readInput,
+} from '../schemas/types.js';
+
+export interface PageServiceApi {
+  /**
+   * GET /p
+   */
+  read(input: Page_readInput): Promise<void>;
+
+}

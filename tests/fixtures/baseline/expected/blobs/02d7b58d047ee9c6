@@ -1,0 +1,18 @@
+/**
+ * Setting Service API Interface
+ * Auto-generated from OpenAPI specification
+ * DO NOT EDIT MANUALLY
+ */
+
+import type {
+  Setting_listInput,
+} from '../schemas/types.js';
+
+export interface SettingServiceApi {
+  /**
+   * GET /settings
+   * @internal Not included in public contract
+   */
+  list(input: Setting_listInput): Promise<void>;
+
+}

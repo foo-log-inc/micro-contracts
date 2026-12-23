@@ -1,0 +1,12 @@
+/**
+ * Service re-exports
+ * Auto-generated - DO NOT EDIT
+ */
+
+// API clients
+export * from './api.generated';
+
+// Contract types
+export * from '@project/contract/core/schemas';
+export * from '@project/contract/core/services';
+export * from '@project/contract/core/errors';

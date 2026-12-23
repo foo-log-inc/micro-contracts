@@ -1,0 +1,38 @@
+# Auto-generated OpenAPI specification
+# DO NOT EDIT MANUALLY
+# 
+# Source: spec.yaml
+# Regenerate: micro-contracts generate
+
+openapi: 3.0.3
+info:
+  title: T
+  version: 1.0.0
+paths:
+  /cart:
+    get:
+      operationId: getCart
+      x-micro-contracts-service: Cart
+      x-micro-contracts-method: getCart
+      parameters:
+        - name: cart_id
+          in: cookie
+          required: true
+          schema:
+            type: string
+            minLength: 2
+        - name: page
+          in: cookie
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean

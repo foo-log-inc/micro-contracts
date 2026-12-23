@@ -1,0 +1,21 @@
+/**
+ * Auto-generated screen navigation map from OpenAPI screen specification
+ * Generated from: 画面 v1
+ * DO NOT EDIT MANUALLY
+ */
+
+const _OP_ROUTES = {
+  detail: '/detail/{id}',
+  edit: '/edit/{item}',
+} as const;
+
+export const SCREENS = {
+  DETAIL: { id: 'detail' as const, route: _OP_ROUTES.detail, supportsBack: false } as const,
+  EDIT: { id: 'edit' as const, route: _OP_ROUTES.edit, supportsBack: false } as const,
+} as const;
+
+export const DETAIL_PAGE_LINKS = {
+  next: _OP_ROUTES.edit,
+  missing: _OP_ROUTES.absent,
+} as const;
+

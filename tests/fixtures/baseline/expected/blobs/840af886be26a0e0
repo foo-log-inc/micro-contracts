@@ -1,0 +1,46 @@
+/**
+ * Auto-generated Fastify routes
+ * Generated from: T v1.0.0
+ * DO NOT EDIT MANUALLY
+ */
+
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { allSchemas } from '../contracts/core/schemas/index.js';
+import * as types from '../contracts/core/schemas/types.js';
+import { } from '../contracts/core/schemas/validators.js';
+
+export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
+  // A component referenced from a shared file is a schema of every module that
+  // references it: the first module registers it, and a module defining a
+  // different schema under the same id is an error.
+  for (const schema of allSchemas) {
+    const registered = fastify.getSchema(schema.$id);
+    if (registered === undefined) {
+      fastify.addSchema(schema);
+    } else if (JSON.stringify(registered) !== JSON.stringify(schema)) {
+      throw new Error(`Schema '${schema.$id}' is already registered with a different definition`);
+    }
+  }
+
+  const { patient } = fastify.services.core;
+
+  // GET /patients/{patientId}
+  fastify.get('/patients/:patientId', {
+    schema: {
+      params: { $ref: 'Patient_getPatientPathParams#' },
+      querystring: { $ref: 'Patient_getPatientQueryParams#' },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    // Build input object (always required, even if empty)
+    const input: types.Patient_getPatientInput = {
+      ...(req.params as types.Patient_getPatientParams),
+      ...(Object.fromEntries(['phrPeriod', ].flatMap(name => {
+        const query = req.query as Record<string, unknown>;
+        return Object.hasOwn(query, name) ? [[name, query[name]]] : [];
+      })) as unknown as types.Patient_getPatientParams),
+    };
+    await patient.getPatient(input);
+    return reply.code(200).send();
+  });
+
+}
