@@ -3,7 +3,7 @@ cli_contracts: 0.1.0
 
 info:
   title: micro-contracts CLI
-  version: 0.20.8
+  version: 0.21.0
   description: >-
     Contract-first OpenAPI toolchain for TypeScript Web/API systems.
     Generates contract packages, server routes, and frontend clients
@@ -57,7 +57,9 @@ command_sets:
           Loads the multi-module config, lints each spec with the rules of
           the lint command (unless skipped), applies overlays, and generates
           contract packages, server routes, frontend clients, and
-          documentation from OpenAPI specs.
+          documentation from OpenAPI specs. Removes the published contract
+          it generated for a
+          module that no longer publishes an operation.
         usage:
           - micro-contracts generate
           - micro-contracts generate -c my-config.yaml
@@ -79,7 +81,7 @@ command_sets:
 
           - name: module
             aliases: [m]
-            description: Module names, comma-separated. Generates all modules if omitted.
+            description: Module names, comma-separated. Generates all modules if omitted. A name the config does not define is an error.
             value_name: names
             schema:
               type: string
@@ -176,7 +178,9 @@ command_sets:
         summary: Lint OpenAPI specification.
         description: >-
           Validates an OpenAPI specification against micro-contracts' own
-          rules: the x-micro-contracts-* extensions every operation needs,
+          rules: the x-micro-contracts-* extensions every operation needs, a
+          unique generated name for each operation, HTTP methods that code
+          is generated for,
           screen spec consistency, and what a published endpoint may reach
           (x-private, x-micro-contracts-non-exportable).
         usage:
@@ -598,7 +602,7 @@ command_sets:
 
           - name: module
             aliases: [m]
-            description: Module to analyze.
+            description: Module to analyze. A name the config does not define is an error.
             value_name: name
             schema:
               type: string
@@ -833,18 +837,18 @@ command_sets:
 
           - name: module
             aliases: [m]
-            description: Module name to audit (default is all modules).
+            description: Module name to audit (default is all modules). A name the config does not define is an error.
             value_name: name
             schema:
               type: string
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter (claude or openai), required unless --show-prompt is set.
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -924,7 +928,7 @@ command_sets:
           reads: [openapi-specs, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls unless --show-prompt is set
             requires_secrets: []
             idempotent: true
 
@@ -962,18 +966,18 @@ command_sets:
 
           - name: module
             aliases: [m]
-            description: Module name to review (default is all modules).
+            description: Module name to review (default is all modules). A name the config does not define is an error.
             value_name: name
             schema:
               type: string
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter (claude or openai), required unless --show-prompt is set.
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1053,7 +1057,7 @@ command_sets:
           reads: [openapi-specs, config, generated-packages]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls unless --show-prompt is set
             requires_secrets: []
             idempotent: true
 
@@ -1092,18 +1096,18 @@ command_sets:
 
           - name: module
             aliases: [m]
-            description: Module name to analyze (default is all modules).
+            description: Module name to analyze (default is all modules). A name the config does not define is an error.
             value_name: name
             schema:
               type: string
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter (claude or openai), required unless --show-prompt is set.
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1183,7 +1187,7 @@ command_sets:
           reads: [openapi-specs, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls unless --show-prompt is set
             requires_secrets: []
             idempotent: true
 
@@ -1204,7 +1208,7 @@ command_sets:
           Requires agent-contracts-runtime.
         usage:
           - micro-contracts audit-guardrails
-          - micro-contracts audit-guardrails --adapter mock --report-format json
+          - micro-contracts audit-guardrails --adapter claude --report-format json
 
         options:
           - name: config
@@ -1233,11 +1237,11 @@ command_sets:
 
           - name: adapter
             aliases: [a]
-            description: SDK adapter to use for LLM execution.
+            description: SDK adapter (claude or openai), required unless --show-prompt is set.
             value_name: name
             schema:
               type: string
-              enum: [claude, openai, gemini, mock]
+              enum: [claude, openai]
 
           - name: model
             description: LLM model override.
@@ -1317,7 +1321,7 @@ command_sets:
           reads: [guardrails-config, config]
           writes: []
           network:
-            description: LLM API calls when adapter is not mock
+            description: LLM API calls unless --show-prompt is set
             requires_secrets: []
             idempotent: true
 

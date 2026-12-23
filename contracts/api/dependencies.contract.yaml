@@ -1,0 +1,20 @@
+id: micro.dependencies
+version: 1.0.0
+typeName: ModuleDependenciesInput
+authority: 設定の依存先は OpenAPI で宣言したモジュールに限る。
+schema:
+  type: object
+  required: [moduleName, declared, configured]
+  properties:
+    moduleName: { type: string }
+    declared: { type: array, items: { type: string } }
+    configured: { type: array, items: { type: string } }
+behaviors:
+  errors:
+    kind: operation
+    description: 設定の順序で未宣言の依存先を報告する。
+    source: |
+      @behavior static errors(self: Self): string[] {
+        return self.configured.filter(d => !self.declared.includes(d)).map(d =>
+          self.moduleName + ".dependsOn includes '" + d + "' but it's not declared in OpenAPI x-micro-contracts-depend-on");
+      }

@@ -1,0 +1,16 @@
+[
+  { "schema": { "type": "number" }, "in": "1e3", "out": 1000 },
+  { "schema": { "type": "number" }, "in": "0x10", "out": 16 },
+  { "schema": { "type": "number" }, "in": " 12 ", "out": 12 },
+  { "schema": { "type": "number" }, "in": "1.25", "out": 1.25 },
+  { "schema": { "type": "number" }, "in": "", "error": true },
+  { "schema": { "type": "integer" }, "in": "1.0", "out": 1 },
+  { "schema": { "type": "integer" }, "in": "1.2", "error": true },
+  { "schema": { "type": "boolean" }, "in": "TRUE", "error": true },
+  { "schema": { "type": "boolean" }, "in": "false", "out": false },
+  { "schema": { "type": "integer", "default": 10 }, "out": 10 },
+  { "schema": { "type": "integer", "default": 10 }, "in": null, "out": 0 },
+  { "schema": { "type": "array", "items": { "type": "integer" } }, "in": "2", "out": [2] },
+  { "schema": { "type": "integer" }, "in": "99999999999999999999", "out": 1e20, "referenceOnly": true },
+  { "schema": { "type": "number" }, "in": "Infinity", "nonFinite": "Infinity", "referenceOnly": true }
+]

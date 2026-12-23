@@ -1,0 +1,32 @@
+import type { FastifyRequest, FastifyReply } from 'fastify';
+import { readParams, type Params } from './http.js';
+import { validateOverlay } from './validators.js';
+
+export const handlerNames = [{{#each overlays}}{{json name}}, {{/each}}] as const;
+export type Handlers = Record<typeof handlerNames[number], (req: FastifyRequest, reply: FastifyReply, params: Params) => Promise<void> | void>;
+
+const forwarded = Symbol('overlayParams');
+type Request = FastifyRequest & { [forwarded]?: Params };
+export function serviceParams(req: Request, params: Params): Params {
+  if (!req[forwarded]) return params;
+  for (const [location, values] of Object.entries(req[forwarded])) {
+    params[location] = { ...values, ...params[location] };
+  }
+  return params;
+}
+
+export const overlays = {
+{{#each overlays}}
+  [{{json key}}]: async (req: Request, reply: FastifyReply, handlers: Handlers, aliases: Record<string, string>) => {
+    const params = readParams(req, {{json (tsFields parameters)}}, aliases);
+    validateOverlay({{json key}}, params);
+{{#each (forwardedLocations parameters)}}
+    if (params.{{this}}) {
+      const target = req[forwarded] ??= {};
+      target.{{this}} = { ...target.{{this}}, ...params.{{this}} };
+    }
+{{/each}}
+    await handlers[{{json name}}](req, reply, params);
+  },
+{{/each}}
+};

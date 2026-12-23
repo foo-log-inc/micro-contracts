@@ -8,11 +8,15 @@
 import fs from 'fs';
 import path from 'path';
 import Handlebars from 'handlebars';
-import type { OpenAPISpec, ParameterObject, ResolvedOperation, ScreenEventDefinition, InlineEventDefinition, InteractionDefinitionRaw, StreamFormat } from '../types.js';
+import { presetHelpers } from './presetHelpers.js';
+import { overlaySchema } from './schemaGenerator.js';
+import type { OpenAPISpec, ParameterObject, ScreenEventDefinition, InlineEventDefinition, StreamFormat } from '../types.js';
 import { operationKey, overlayTypeName } from './overlayProcessor.js';
 import type { ExtensionInfo } from './overlayProcessor.js';
-import { isReference, getRefName, parseComponentRef, resolveOperation } from '../types.js';
-import { commentText, operationTypeNames } from './typeGenerator.js';
+import { getRefName, isTsIdentifier } from "../types.js";
+import { projectScreen } from "../composition/screen.js";
+import { collectApiRoutes } from "../composition/api.js";
+import { commentText, literalType, operationTypeNames } from './typeGenerator.js';
 import { serviceKey as serviceKeyOf } from './serviceGenerator.js';
 
 // =============================================================================
@@ -56,6 +60,10 @@ export interface TemplateContext {
   streams: boolean;
   /** Some route's request body is a form (see RouteContext.form) */
   forms: boolean;
+  /** Some route has a query parameter */
+  hasQueryParams: boolean;
+  /** Some route validates a part of the request Fastify does not: cookies, a form, or a body the contract does not require */
+  validatesInRoute: boolean;
   /** Screen contexts extracted from screen spec (populated when screen mode is enabled) */
   screens: ScreenContext[];
 }
@@ -86,7 +94,7 @@ export interface ScreenContext {
    * @deprecated Use screenEvent / links[].event / actions[].event instead
    */
   events: ScreenEventDefinition[];
-  /** Whether the screen requires authentication (has non-empty security) */
+  /** Whether the screen requires authentication: its security, or else the document's, admits no anonymous request */
   requiresAuth: boolean;
   /** Inline event on the GET operation (screen_view) */
   screenEvent?: InlineEventDefinition;
@@ -130,13 +138,20 @@ export interface ScreenInteraction {
 
 interface UniqueOverlayContext {
   name: string;
+  schema?: object;
   params: ExtensionParameterContext[];
 }
 
 interface RouteContext {
   path: string;
+  /** The path in the syntax of Fastify's router */
   fastifyPath: string;
-  /** URL pattern for client (with ${params.xxx} template syntax) */
+  /**
+   * The names fastifyPath gives the path parameters, for a path with a parameter whose own
+   * name the router would misread: a route gives req.params the names back before validation
+   */
+  pathParamAliases?: Array<{ name: string; alias: string }>;
+  /** URL for a client, to be placed in a template literal: each parameter encoded from `params` */
   clientUrlPattern: string;
   method: string;
   /** HTTP method in uppercase */
@@ -150,8 +165,8 @@ interface RouteContext {
   isPublished: boolean;
   /** Extensions applied to this route */
   extensions: RouteExtension[];
-  /** Query parameters */
-  queryParams: ParameterContext[];
+  /** Query parameters; `explode` tells whether a list is sent as one entry per item */
+  queryParams: Array<ParameterContext & { explode: boolean }>;
   /** Path parameters */
   pathParams: ParameterContext[];
   /** Cookie parameters */
@@ -210,7 +225,7 @@ interface RouteContext {
   inputType: string;
   /** The input a client calls the operation with: inputType, with its cookie parameters optional */
   clientInputType: string;
-  /** URL pattern for client using input object (with ${input.xxx} template syntax) */
+  /** URL for a client, to be placed in a template literal: each parameter encoded from `input` */
   clientUrlPatternInput: string;
   /** Parameters injected by extensions for this route */
   extensionParams: ExtensionParameterContext[];
@@ -262,16 +277,20 @@ interface ServiceContext {
 // Template Processor
 // =============================================================================
 
+/** Outputs in a markup language, where a template's values are text to escape */
+const MARKUP_OUTPUT = /\.(html?|xhtml|xml|svg)$/i;
+
 /**
- * Load and compile a template
+ * Load and compile a template. `{{value}}` writes the value as it is, except in
+ * a markup `output` (.html, .xml, .svg), where it is escaped as HTML.
  */
-export function loadTemplate(templatePath: string): Handlebars.TemplateDelegate {
+export function loadTemplate(templatePath: string, output = ''): Handlebars.TemplateDelegate {
   if (!fs.existsSync(templatePath)) {
     throw new Error(`Template not found: ${templatePath}`);
   }
   
   const content = fs.readFileSync(templatePath, 'utf-8');
-  return Handlebars.compile(content);
+  return Handlebars.compile(content, { noEscape: !MARKUP_OUTPUT.test(output) });
 }
 
 /**
@@ -295,8 +314,8 @@ export function buildTemplateContext(
     : [];
   const appliedOverlays = options.appliedOverlays || [];
   
-  const routes = extractRoutes(spec, extensionInfo);
-  const services = extractServices(routes);
+  const { routes, services: groups } = extractRoutes(spec, extensionInfo);
+  const services = groups.map(({ name, methods }) => ({ name, key: serviceKeyOf(name), methods }));
   const schemaNames = Object.keys(spec.components?.schemas || {});
   
   // Extract base URL from OpenAPI servers
@@ -310,9 +329,13 @@ export function buildTemplateContext(
 
   // Extract unique overlays with their parameters (deduplicated)
   const uniqueOverlays = extractUniqueOverlays(routes);
+  for (const overlay of uniqueOverlays) {
+    const params = extensionInfo.find(info => info.name === overlay.name)?.injectedParameters;
+    if (params?.length) overlay.schema = overlaySchema(params, spec);
+  }
 
   // Extract screen contexts when screen mode is enabled
-  const screens = options.screen ? extractScreens(spec) : [];
+  const screens = options.screen ? projectScreen(spec, moduleName).screens : [];
 
   return {
     moduleName,
@@ -333,6 +356,8 @@ export function buildTemplateContext(
     readsCookies: routes.some(r => r.cookieParams.length > 0 || r.extensions.length > 0),
     streams: routes.some(r => r.stream),
     forms: routes.some(r => r.form),
+    hasQueryParams: routes.some(r => r.queryParams.length > 0),
+    validatesInRoute: extensionInfo.length > 0 || routes.some(r => r.parameterSchemas.cookie || r.form || r.requestBody?.required === false),
     screens,
   };
 }
@@ -422,16 +447,19 @@ export function processTemplate(
  * generated content: a template that cannot be found, parsed or rendered is an
  * error, never a silent substitution.
  *
- * `label` names what is being generated, for the error message.
+ * `label` names what is being generated, for the error message. `output` is the file
+ * the content is for: what decides how values are written (see loadTemplate).
  */
 export function renderTemplate(
   templatePath: string,
   context: TemplateContext | Record<string, unknown>,
-  label: string
+  label: string,
+  output?: string,
+  reserved?: readonly string[],
 ): string {
   let template: Handlebars.TemplateDelegate;
   try {
-    template = loadTemplate(path.resolve(templatePath));
+    template = loadTemplate(path.resolve(templatePath), output);
   } catch (error) {
     throw new Error(
       `Cannot load template '${templatePath}' for ${label}: ` +
@@ -440,7 +468,7 @@ export function renderTemplate(
   }
 
   try {
-    return template(context);
+    return reserved ? template(context, { helpers: { ...presetHelpers(reserved), fastifyPath: toFastifyPath } }) : template(context);
   } catch (error) {
     throw new Error(
       `Cannot render template '${templatePath}' for ${label}: ` +
@@ -453,192 +481,206 @@ export function renderTemplate(
 // Route Extraction
 // =============================================================================
 
+/** The parts of an OpenAPI path in order: literal text at even places, parameter names at odd ones */
+function pathParts(apiPath: string): string[] {
+  return apiPath.split(/\{([^}]+)\}/);
+}
+
+/**
+ * A path in the syntax of Fastify's router (find-my-way).
+ *
+ * A `:` of the path itself is doubled. A parameter that is a whole segment is
+ * `:name`; one beside other text takes a pattern, which also tells the router
+ * where the name ends, and matches as the Lambda handler does: as much as it
+ * can. A name holding a character of the router's syntax cannot be written, so
+ * the parameters of such a path are named by their place.
+ */
+function toFastifyPath(apiPath: string): { path: string; aliases?: Array<{ name: string; alias: string }> } {
+  const parts = pathParts(apiPath);
+  const names = parts.filter((_, index) => index % 2 === 1);
+  const aliases = names.some(name => /[-.:()?*]/.test(name))
+    ? names.map((name, index) => ({ name, alias: `p${index}` }))
+    : undefined;
+
+  const path = parts.map((part, index) => {
+    if (index % 2 === 0) return part.replace(/:/g, '::');
+    const name = aliases?.[(index - 1) / 2].alias ?? part;
+    const wholeSegment = parts[index - 1].endsWith('/') && /^(\/|$)/.test(parts[index + 1]);
+    return wholeSegment ? `:${name}` : `:${name}(.+)`;
+  }).join('');
+  return { path, aliases };
+}
+
+/** The path of a request, as the text of a template literal: each parameter one encoded segment, read from `object` */
+function toUrlPattern(apiPath: string, object: string): string {
+  return apiPath.split('/').map(segment => {
+    const parts = pathParts(segment);
+    const pattern = parts.map((part, index) => index % 2 === 0
+      ? part.replace(/[`\\]|\$\{/g, '\\$&')
+      : `\${encodeURIComponent(String(${propertyAccess(object, part)}))}`
+    ).join('');
+    // 固定部分がドット以外の文字を含む区間は、値にかかわらず正規化されない。
+    const fixed = parts.filter((_, i) => i % 2 === 0).join('');
+    if (parts.length === 1 || !/^(?:\.|%2e){0,2}$/i.test(fixed)) return pattern;
+    const label = literalType('Path parameter ' + parts.filter((_, i) => i % 2 === 1).join(', ') + ': ');
+    return `\${((value = '') => { if (/^(?:\\.|%2e){1,2}$/i.test(value)) throw new Error(${label} + JSON.stringify(value) + ' would change the URL path'); return value; })(\`${pattern}\`)}`;
+  }).join('/');
+}
+
+/** A property of an object, in TypeScript: `input.id`, or `input['user-id']` for a name that is no identifier */
+function propertyAccess(object: string, name: string): string {
+  return isTsIdentifier(name) ? `${object}.${name}` : `${object}[${literalType(name)}]`;
+}
+
 function extractRoutes(
   spec: OpenAPISpec,
   extensionInfo: ExtensionInfo[]
-): RouteContext[] {
-  const routes: RouteContext[] = [];
-  const methods = ['get', 'post', 'put', 'patch', 'delete'] as const;
+) {
+  return collectApiRoutes<RouteContext>(spec, ({ path: apiPath, method, operation, service, serviceMethod, resolved }) => {
+    const operationId = operation.operationId || resolved.defaultId;
+    const typeNames = operationTypeNames(operation, resolved);
+    const typeNameBase = typeNames.base;
+    const { path: fastifyPath, aliases: pathParamAliases } = toFastifyPath(apiPath);
+    const serviceKey = serviceKeyOf(service);
 
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    for (const method of methods) {
-      const operation = pathItem[method];
-      if (!operation) continue;
+    // Extract extensions and their parameters
+    const extensions: RouteExtension[] = [];
+    const extensionParams: ExtensionParameterContext[] = [];
 
-      // Canonical extension names only
-      const service = operation['x-micro-contracts-service'];
-      const serviceMethod = operation['x-micro-contracts-method'];
-      
-      if (!service || !serviceMethod) continue;
+    const opKey = operationKey(apiPath, method);
 
-      const operationId = operation.operationId || `${method}${apiPath.replace(/[^a-zA-Z0-9]/g, '')}`;
-      const resolved = resolveOperation(spec, apiPath, method);
-      const typeNames = operationTypeNames(operation, resolved);
-      const typeNameBase = typeNames.base;
-      const fastifyPath = apiPath.replace(/\{([^}]+)\}/g, ':$1');
-      const serviceKey = serviceKeyOf(service);
+    for (const info of extensionInfo) {
+      // The overlay target already selected the operations this overlay covers.
+      // Reading that back beats re-deriving it from the operation's marker,
+      // which saw nothing whenever the overlay's name was not the marker's
+      // value — and nothing at all for `$.paths[*][*]`, which has no marker.
+      if (!info.appliesTo.has(opKey)) continue;
 
-      // Extract extensions and their parameters
-      const extensions: RouteExtension[] = [];
-      const extensionParams: ExtensionParameterContext[] = [];
-      
-      const opKey = operationKey(apiPath, method);
+      extensions.push({
+        marker: info.marker,
+        value: info.name,
+      });
 
-      for (const info of extensionInfo) {
-        // The overlay target already selected the operations this overlay covers.
-        // Reading that back beats re-deriving it from the operation's marker,
-        // which saw nothing whenever the overlay's name was not the marker's
-        // value — and nothing at all for `$.paths[*][*]`, which has no marker.
-        if (!info.appliesTo.has(opKey)) continue;
-
-        extensions.push({
-          marker: info.marker,
-          value: info.name,
+      // Add parameters injected by this extension
+      for (const param of info.injectedParameters) {
+        // A parameter is read from where it is declared, or not at all:
+        // reading it from anywhere else lets a client supply it there.
+        if (!Object.hasOwn(REQUEST_LOCATIONS, param.in)) {
+          throw new Error(
+            `Overlay '${info.name}' injects parameter '${param.name}' in '${param.in}', ` +
+            `which is not a request location (${Object.keys(REQUEST_LOCATIONS).join(', ')}).`
+          );
+        }
+        extensionParams.push({
+          extensionName: info.name,
+          name: param.name,
+          location: REQUEST_LOCATIONS[param.in],
+          tsType: parameterToTsType(param),
+          required: param.required || false,
         });
+      }
+    }
 
-        // Add parameters injected by this extension
-        for (const param of info.injectedParameters) {
-          // A parameter is read from where it is declared, or not at all:
-          // reading it from anywhere else lets a client supply it there.
-          if (!Object.hasOwn(REQUEST_LOCATIONS, param.in)) {
-            throw new Error(
-              `Overlay '${info.name}' injects parameter '${param.name}' in '${param.in}', ` +
-              `which is not a request location (${Object.keys(REQUEST_LOCATIONS).join(', ')}).`
-            );
+    // Extract parameters
+    const queryParams = resolved.parameters
+      .filter(p => p.in === 'query')
+      .map(p => ({ name: p.name, required: p.required || false, explode: p.explode !== false }));
+    const pathParams = resolved.parameters
+      .filter(p => p.in === 'path')
+      .map(p => ({ name: p.name, required: true }));
+    const cookieParams = resolved.parameters
+      .filter(p => p.in === 'cookie')
+      .map(p => ({ name: p.name, required: p.required || false }));
+
+    // Extract request body, under the names types.ts and validators.ts give it
+    let requestBody: RouteContext['requestBody'];
+    let form: RouteContext['form'];
+    if (resolved.requestBody && resolved.body && typeNames.body) {
+      const required = resolved.requestBody.required || false;
+      if (resolved.body.kind === 'form') {
+        form = {
+          schemaName: typeNames.body,
+          type: typeNames.form ?? typeNames.body,
+          required,
+          files: resolved.body.files.map(({ name, many }) => ({ name, many })),
+        };
+      } else {
+        requestBody = { schemaName: typeNames.body, required };
+      }
+    }
+
+    // Extract responses, each body under the name types.ts gives it
+    const bodyTypes = new Map(typeNames.otherResponses.map(r => [r.statusCode, r.type]));
+    if (typeNames.response) bodyTypes.set(resolved.success.statusCode, typeNames.response);
+    const responses: ResponseContext[] = Object.keys(resolved.responses).map(statusCode => {
+      const schemaName = bodyTypes.get(statusCode);
+      return schemaName ? { statusCode, schemaName } : { statusCode };
+    });
+    const responseSchemas = responses.flatMap(({ statusCode, schemaName }) => schemaName
+      ? [{
+          status: statusCode === resolved.success.statusCode
+            ? String(resolved.success.status)
+            : statusCode.toLowerCase(),
+          schemaName,
+        }]
+      : []);
+
+    // Client URL pattern: /users/{id} -> /users/${encodeURIComponent(String(params.id))}
+    const clientUrlPattern = toUrlPattern(apiPath, 'params');
+    // The same, over the input object
+    const clientUrlPatternInput = toUrlPattern(apiPath, 'input');
+
+    // Calculate type names
+    const responseType = typeNames.response ?? 'void';
+    const requestType = requestBody?.schemaName;
+    // Params type combines both path and query parameters
+    const paramsType = typeNames.params;
+    // Unified input type name (matches contract service API)
+    const inputType = typeNames.input;
+
+    return {
+      path: apiPath,
+      fastifyPath,
+      pathParamAliases,
+      clientUrlPattern,
+      clientUrlPatternInput,
+      method,
+      httpMethod: method.toUpperCase(),
+      operationId,
+      service,
+      serviceKey,
+      serviceMethod,
+      summary: operation.summary,
+      tags: operation.tags || [],
+      isPublished: operation['x-micro-contracts-published'] === true,
+      extensions,
+      extensionParams,
+      queryParams,
+      pathParams,
+      cookieParams,
+      parameterSchemas: typeNames.parameterSchemas,
+      requestBody,
+      form,
+      responses,
+      responseSchemas,
+      typeNameBase,
+      successStatus: resolved.success.status,
+      stream: resolved.success.body?.kind === 'stream' && typeNames.event
+        ? {
+            format: resolved.success.body.format,
+            mediaType: resolved.success.body.mediaType,
+            eventType: typeNames.event,
+            discriminator: resolved.success.body.discriminator,
           }
-          extensionParams.push({
-            extensionName: info.name,
-            name: param.name,
-            location: REQUEST_LOCATIONS[param.in],
-            tsType: parameterToTsType(param),
-            required: param.required || false,
-          });
-        }
-      }
-
-      // Extract parameters
-      const queryParams = resolved.parameters
-        .filter(p => p.in === 'query')
-        .map(p => ({ name: p.name, required: p.required || false }));
-      const pathParams = resolved.parameters
-        .filter(p => p.in === 'path')
-        .map(p => ({ name: p.name, required: true }));
-      const cookieParams = resolved.parameters
-        .filter(p => p.in === 'cookie')
-        .map(p => ({ name: p.name, required: p.required || false }));
-
-      // Extract request body, under the names types.ts and validators.ts give it
-      let requestBody: RouteContext['requestBody'];
-      let form: RouteContext['form'];
-      if (resolved.requestBody && resolved.body && typeNames.body) {
-        const required = resolved.requestBody.required || false;
-        if (resolved.body.kind === 'form') {
-          form = {
-            schemaName: typeNames.body,
-            type: typeNames.form ?? typeNames.body,
-            required,
-            files: resolved.body.files.map(({ name, many }) => ({ name, many })),
-          };
-        } else {
-          requestBody = { schemaName: typeNames.body, required };
-        }
-      }
-
-      // Extract responses, each body under the name types.ts gives it
-      const bodyTypes = new Map(typeNames.otherResponses.map(r => [r.statusCode, r.type]));
-      if (typeNames.response) bodyTypes.set(resolved.success.statusCode, typeNames.response);
-      const responses: ResponseContext[] = Object.keys(resolved.responses).map(statusCode => {
-        const schemaName = bodyTypes.get(statusCode);
-        return schemaName ? { statusCode, schemaName } : { statusCode };
-      });
-      const responseSchemas = responses.flatMap(({ statusCode, schemaName }) => schemaName
-        ? [{
-            status: statusCode === resolved.success.statusCode
-              ? String(resolved.success.status)
-              : statusCode.toLowerCase(),
-            schemaName,
-          }]
-        : []);
-
-      // Client URL pattern: /users/{id} -> /users/${params.id}
-      const clientUrlPattern = apiPath.replace(/\{([^}]+)\}/g, '${params.$1}');
-      // Client URL pattern using input object: /users/{id} -> /users/${input.id}
-      const clientUrlPatternInput = apiPath.replace(/\{([^}]+)\}/g, '${input.$1}');
-      
-      // Calculate type names
-      const responseType = typeNames.response ?? 'void';
-      const requestType = requestBody?.schemaName;
-      // Params type combines both path and query parameters
-      const paramsType = typeNames.params;
-      // Unified input type name (matches contract service API)
-      const inputType = typeNames.input;
-      
-      routes.push({
-        path: apiPath,
-        fastifyPath,
-        clientUrlPattern,
-        clientUrlPatternInput,
-        method,
-        httpMethod: method.toUpperCase(),
-        operationId,
-        service,
-        serviceKey,
-        serviceMethod,
-        summary: operation.summary,
-        tags: operation.tags || [],
-        isPublished: operation['x-micro-contracts-published'] === true,
-        extensions,
-        extensionParams,
-        queryParams,
-        pathParams,
-        cookieParams,
-        parameterSchemas: typeNames.parameterSchemas,
-        requestBody,
-        form,
-        responses,
-        responseSchemas,
-        typeNameBase,
-        successStatus: resolved.success.status,
-        stream: resolved.success.body?.kind === 'stream' && typeNames.event
-          ? {
-              format: resolved.success.body.format,
-              mediaType: resolved.success.body.mediaType,
-              eventType: typeNames.event,
-              discriminator: resolved.success.body.discriminator,
-            }
-          : undefined,
-        responseType,
-        requestType,
-        paramsType,
-        inputType,
-        clientInputType: typeNames.clientInput?.name ?? typeNames.input,
-      });
-    }
-  }
-
-  return routes;
+        : undefined,
+      responseType,
+      requestType,
+      paramsType,
+      inputType,
+      clientInputType: typeNames.clientInput?.name ?? typeNames.input,
+    };
+  });
 }
-
-function extractServices(routes: RouteContext[]): ServiceContext[] {
-  const serviceMap = new Map<string, ServiceContext>();
-
-  for (const route of routes) {
-    if (!serviceMap.has(route.service)) {
-      serviceMap.set(route.service, {
-        name: route.service,
-        key: route.serviceKey,
-        methods: [],
-      });
-    }
-    const service = serviceMap.get(route.service)!;
-    if (!service.methods.includes(route.serviceMethod)) {
-      service.methods.push(route.serviceMethod);
-    }
-  }
-
-  return Array.from(serviceMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-}
-
 
 /**
  * Convert OpenAPI parameter to TypeScript type
@@ -660,243 +702,6 @@ function parameterToTsType(param: ParameterObject): string {
     default:
       return 'unknown';
   }
-}
-
-// =============================================================================
-// Screen Extraction
-// =============================================================================
-
-/**
- * Build an operationId → route path lookup from spec paths
- */
-function buildOperationRouteMap(spec: OpenAPISpec): Map<string, string> {
-  const map = new Map<string, string>();
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
-      const operation = pathItem[method];
-      if (operation?.operationId) {
-        map.set(operation.operationId, apiPath);
-      }
-    }
-  }
-  return map;
-}
-
-/**
- * Extract {param} segments from a route path.
- */
-function extractPathParams(route: string): string[] {
-  const matches = route.matchAll(/\{(\w+)\}/g);
-  return [...matches].map(m => m[1]);
-}
-
-/**
- * Resolve raw x-event (string | object | $ref) into InlineEventDefinition.
- */
-function resolveInlineEvent(
-  raw: string | Record<string, unknown> | undefined,
-  eventDefs: Record<string, Record<string, unknown>>,
-  defaultType: string,
-): InlineEventDefinition | undefined {
-  if (raw == null) return undefined;
-
-  if (typeof raw === 'string') {
-    return { name: raw, type: defaultType };
-  }
-
-  if (typeof raw === 'object' && '$ref' in raw && typeof raw.$ref === 'string') {
-    const ref = raw.$ref;
-    const parsed = parseComponentRef(ref);
-    if (parsed?.section !== 'x-event-defs') {
-      return { name: ref, type: defaultType };
-    }
-    const defName = parsed.name;
-    const resolved = defName === undefined ? undefined : eventDefs[defName];
-    if (defName === undefined || !resolved) {
-      // Using the ref name as the event name would turn a typo into an event.
-      throw new Error(
-        `x-event references '${ref}' but components.x-event-defs has no ` +
-        `${defName === undefined ? 'entry by that reference' : `'${defName}'`}. ` +
-        `Defined: ${Object.keys(eventDefs).join(', ') || '(none)'}.`
-      );
-    }
-    return {
-      name: (resolved.name as string) ?? defName,
-      type: (resolved.type as string) ?? defaultType,
-      params: resolved.params as Record<string, string> | undefined,
-    };
-  }
-
-  return {
-    name: (raw.name as string) ?? '',
-    type: (raw.type as string) ?? defaultType,
-    params: raw.params as Record<string, string> | undefined,
-  };
-}
-
-/**
- * Auto-derive params from path parameters when no explicit params are set.
- * Only applies to 'get' (screen path params) and 'link' (target route params).
- */
-function deriveEventParams(
-  event: InlineEventDefinition,
-  placement: 'get' | 'link',
-  context: { routePath: string; targetRoute?: string },
-): InlineEventDefinition {
-  if (event.params) return event;
-
-  const route = placement === 'get' ? context.routePath : context.targetRoute;
-  if (route) {
-    const params = extractPathParams(route);
-    if (params.length > 0) {
-      event.params = Object.fromEntries(params.map(p => [p, 'string']));
-    }
-  }
-  return event;
-}
-
-/**
- * Extract schema $ref name from a mutation operation's request body.
- */
-function extractSchemaRef(resolved: ResolvedOperation): string {
-  const schema = resolved.body?.schema;
-  return schema && isReference(schema) ? getRefName(schema.$ref) : '';
-}
-
-/**
- * Extract screen contexts from OpenAPI spec.
- * Parses GET operations that have x-screen-id into ScreenContext objects.
- */
-function extractScreens(spec: OpenAPISpec): ScreenContext[] {
-  const screens: ScreenContext[] = [];
-  const operationRouteMap = buildOperationRouteMap(spec);
-  const components = (spec.components ?? {}) as Record<string, unknown>;
-  const eventDefs = (components['x-event-defs'] ?? {}) as Record<string, Record<string, unknown>>;
-
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    const operation = pathItem.get;
-    if (!operation) continue;
-
-    const screenId = operation['x-screen-id'];
-    if (!screenId) continue;
-
-    const screenConst = operation['x-screen-const'] || '';
-    const screenName = operation['x-screen-name'] || '';
-    const operationId = operation.operationId || '';
-    const supportsBack = operation['x-back-navigation'] === true;
-
-    // Legacy x-events (backward compat)
-    const legacyEvents = operation['x-events'] || [];
-
-    // Inline x-event on GET (screen_view)
-    let screenEvent = resolveInlineEvent(
-      operation['x-event'] as string | Record<string, unknown> | undefined,
-      eventDefs,
-      'screen_view',
-    );
-    if (screenEvent) {
-      deriveEventParams(screenEvent, 'get', { routePath: apiPath });
-    }
-
-    const requiresAuth = Array.isArray(operation.security)
-      ? operation.security.length > 0 && operation.security.some(s => Object.keys(s).length > 0)
-      : false;
-
-    const resolvedGet = resolveOperation(spec, apiPath, 'get');
-    const response200 = resolvedGet.responses['200'];
-
-    // A declared 200 is always the success response (the lowest 2xx code)
-    let viewModelSchema = operation['x-view-model'] || '';
-    const getBody = resolvedGet.success.body;
-    if (!viewModelSchema && resolvedGet.success.statusCode === '200' && getBody?.kind === 'json') {
-      const schema = getBody.schema;
-      if (schema && isReference(schema)) {
-        viewModelSchema = getRefName(schema.$ref);
-      }
-    }
-
-    // Navigation links from 200 response (with optional inline x-event)
-    const links: ScreenLink[] = [];
-    if (response200) {
-      const responseLinks = response200.links;
-      if (responseLinks) {
-        for (const [linkName, linkObj] of Object.entries(responseLinks)) {
-          if (linkObj.operationId) {
-            const targetRoute = operationRouteMap.get(linkObj.operationId) || '';
-            let linkEvent = resolveInlineEvent(
-              linkObj['x-event'] as string | Record<string, unknown> | undefined,
-              eventDefs,
-              'user_action',
-            );
-            if (linkEvent) {
-              deriveEventParams(linkEvent, 'link', { routePath: apiPath, targetRoute });
-            }
-            links.push({
-              name: linkName,
-              targetRoute,
-              targetOperationId: linkObj.operationId,
-              event: linkEvent,
-            });
-          }
-        }
-      }
-    }
-
-    // Mutation operations (post/put/patch/delete)
-    const actions: ScreenAction[] = [];
-    const mutationMethods = ['post', 'put', 'patch', 'delete'] as const;
-    for (const method of mutationMethods) {
-      const mutationOp = pathItem[method];
-      if (!mutationOp) continue;
-      const actionEvent = resolveInlineEvent(
-        mutationOp['x-event'] as string | Record<string, unknown> | undefined,
-        eventDefs,
-        'user_action',
-      );
-      actions.push({
-        method,
-        operationId: mutationOp.operationId ?? '',
-        summary: mutationOp.summary ?? '',
-        schemaRef: extractSchemaRef(resolveOperation(spec, apiPath, method)),
-        event: actionEvent,
-      });
-    }
-
-    // x-interactions
-    const rawInteractions = (operation['x-interactions'] ?? []) as InteractionDefinitionRaw[];
-    const interactions: ScreenInteraction[] = rawInteractions.map(i => {
-      const { name, description, 'x-event': rawEvent, ...extras } = i;
-      return {
-        name: name ?? '',
-        description: description ?? '',
-        event: resolveInlineEvent(
-          rawEvent as string | Record<string, unknown> | undefined,
-          eventDefs,
-          'user_action',
-        ),
-        extras,
-      };
-    });
-
-    screens.push({
-      route: apiPath,
-      screenConst,
-      screenId,
-      screenName,
-      operationId,
-      supportsBack,
-      viewModelSchema,
-      links,
-      events: legacyEvents,
-      screenEvent,
-      actions,
-      interactions,
-      pathParams: extractPathParams(apiPath),
-      requiresAuth,
-    });
-  }
-
-  return screens;
 }
 
 // =============================================================================
@@ -923,7 +728,7 @@ Handlebars.registerHelper('or', function(...args) {
 Handlebars.registerHelper('length', (arr) => arr?.length || 0);
 Handlebars.registerHelper('first', (arr) => arr?.[0]);
 Handlebars.registerHelper('last', (arr) => arr?.[arr?.length - 1]);
-Handlebars.registerHelper('join', (arr, sep) => arr?.join(sep) || '');
+Handlebars.registerHelper('join', (arr, sep) => arr?.join(typeof sep === 'string' ? sep : ', ') || '');
 Handlebars.registerHelper('includes', (arr, val) => arr?.includes(val));
 Handlebars.registerHelper('keys', (obj) => Object.keys(obj || {}));
 Handlebars.registerHelper('values', (obj) => Object.values(obj || {}));
@@ -931,16 +736,20 @@ Handlebars.registerHelper('values', (obj) => Object.values(obj || {}));
 // String helpers
 // Text from the spec inside a generated comment: {{comment summary}}
 Handlebars.registerHelper('comment', (str) => (typeof str === 'string' ? commentText(str) : str));
+// A value from the spec as a TypeScript literal, quotes included: fastify.get({{literal path}}, ...)
+Handlebars.registerHelper('literal', (value) => literalType(value));
+// A property in TypeScript, whatever its name: {{property "input" name}}
+Handlebars.registerHelper('property', (object: string, name: string) => propertyAccess(object, name));
 Handlebars.registerHelper('uppercase', (str) => str?.toUpperCase());
 Handlebars.registerHelper('lowercase', (str) => str?.toLowerCase());
 Handlebars.registerHelper('capitalize', (str) => str?.charAt(0).toUpperCase() + str?.slice(1));
-Handlebars.registerHelper('camelCase', (str: string) => {
-  return str?.replace(/[-_]([a-z])/g, (_match: string, c: string) => c.toUpperCase());
-});
-Handlebars.registerHelper('pascalCase', (str: string) => {
-  const camel = str?.replace(/[-_]([a-z])/g, (_match: string, c: string) => c.toUpperCase());
-  return camel?.charAt(0).toUpperCase() + camel?.slice(1);
-});
+function joinedName(value: string, upper: boolean): string {
+  const name = (value ?? '').replace(/[._-]+([^._-]?)/g, (_, next: string) => next.toUpperCase());
+  const first = name.charAt(0);
+  return (upper ? first.toUpperCase() : first.toLowerCase()) + name.slice(1);
+}
+Handlebars.registerHelper('camelCase', (name: string) => joinedName(name, false));
+Handlebars.registerHelper('pascalCase', (name: string) => joinedName(name, true));
 Handlebars.registerHelper('kebabCase', (str) => {
   return str?.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
 });

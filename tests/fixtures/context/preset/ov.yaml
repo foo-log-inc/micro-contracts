@@ -1,0 +1,13 @@
+overlay: 1.0.0
+info: { title: o, version: '1' }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'first')]"
+    update: { parameters: [ { name: X-Key, in: header, required: true, schema: { type: string } } ] }
+  - target: "$.paths[*][*][?(@.x-middleware contains 'second')]"
+    update: { parameters: [ { name: X-Ten, in: header, required: true, schema: { type: integer } } ] }
+  - target: "$.paths[*][*][?(@.x-middleware contains 'injected')]"
+    update:
+      parameters:
+        - { name: X-Ten, in: header, required: true, schema: { $ref: 'api.yaml#/components/schemas/Ten' } }
+        - { name: injected, in: query, schema: { type: integer } }
+        - { name: sid, in: cookie, schema: { type: string } }

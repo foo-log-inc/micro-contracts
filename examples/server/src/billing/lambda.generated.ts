@@ -94,6 +94,8 @@ interface RouteDefinition {
   /** The validators of the parts of the request, named as Fastify names them */
   params?: ValidateFunction;
   body?: ValidateFunction;
+  /** Whether a request may leave the body out */
+  optionalBody?: boolean;
   querystring?: ValidateFunction;
   headers?: ValidateFunction;
   cookies?: ValidateFunction;
@@ -101,6 +103,7 @@ interface RouteDefinition {
   cookieNames?: string[];
   /** The serializers of the declared responses, by status as Fastify reads it: `200`, `4xx`, `default` */
   response: Record<string, Serialize>;
+  onRequest?(request: RouteRequest, reply: Reply): Promise<Answer | undefined>;
   handler(request: RouteRequest, reply: Reply): Promise<Answer>;
 }
 
@@ -108,7 +111,7 @@ interface Route extends RouteDefinition {
   /** Matches the path, capturing the path parameters in order */
   pattern: RegExp;
   names: string[];
-  /** Orders routes as Fastify matches them: a literal segment before a parameter */
+  /** Orders routes as Fastify matches them (see rankOf) */
   rank: string;
 }
 
@@ -153,6 +156,13 @@ function headersOf(error: unknown): Record<string, string> {
   return headers ?? {};
 }
 
+/** The place of a path segment among those a request may match: literal text, text before a parameter, text after one, a parameter alone */
+function rankOf(segment: string): string {
+  if (!segment.includes('{')) return '0';
+  if (!segment.startsWith('{')) return '1';
+  return /^\{[^}]+\}$/.test(segment) ? '3' : '2';
+}
+
 /** A route of the spec's path: a pattern capturing its parameters, and its rank among routes */
 function routeOf(definition: RouteDefinition): Route {
   const names: string[] = [];
@@ -164,7 +174,7 @@ function routeOf(definition: RouteDefinition): Route {
       return '([^/]+)';
     })
     .join('');
-  const rank = definition.path.split('/').map(segment => (segment.includes('{') ? '1' : '0')).join('');
+  const rank = definition.path.split('/').map(rankOf).join('');
   return { ...definition, pattern: new RegExp(`^${source}$`), names, rank };
 }
 
@@ -187,12 +197,13 @@ function parseQuery(rawQueryString: string): Record<string, string | string[]> {
   return Object.fromEntries(query);
 }
 
-/** The JSON body of an event, none when it carries none, parsed as Fastify parses it */
+/** The JSON body of an event, none when it declares no content, parsed as Fastify parses it */
 function parseBody(event: HttpApiEvent, contentType: string | undefined): unknown {
-  if (!event.body) return undefined;
+  if (!event.body && contentType === undefined) return undefined;
   if (contentType?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw httpError(415, 'Unsupported Media Type');
   }
+  if (!event.body) throw httpError(400, "Body cannot be empty when content-type is set to 'application/json'");
   const text = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf-8') : event.body;
   let forbidden = false;
   let body: unknown;
@@ -235,14 +246,20 @@ async function answer(route: Route, values: string[], event: HttpApiEvent): Prom
         return value === undefined ? [] : [[name, value]];
       }),
     ),
-    body: route.body ? parseBody(event, headers['content-type']) : undefined,
+    body: undefined,
   };
+  const reply = replyOf(route.response);
+  if (route.onRequest) {
+    const refusal = await route.onRequest(request, reply);
+    if (refusal) return refusal;
+  }
+  if (route.body) request.body = parseBody(event, headers['content-type']);
   check(route.params, request.params, 'params');
-  check(route.body, request.body, 'body');
+  if (request.body !== undefined || !route.optionalBody) check(route.body, request.body, 'body');
   check(route.querystring, request.query, 'querystring');
   check(route.headers, request.headers, 'headers');
   check(route.cookies, request.cookieParams, 'cookies');
-  return route.handler(request, replyOf(route.response));
+  return route.handler(request, reply);
 }
 
 // ==========================================================================
@@ -280,9 +297,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       querystring: ajv.compile({ $ref: 'Billing_getInvoicesQueryParams#' }),
       headers: ajv.compile(Billing_getInvoicesHeaderParams),
       response: { '200': serializer('InvoiceListResponse'), },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('getInvoices', ['requireAuth', 'tenantIsolation'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('getInvoices', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_getInvoicesInput = {
           ...(Object.fromEntries(['userId', 'status', ].flatMap(name =>
             Object.hasOwn(request.query, name) ? [[name, request.query[name]]] : [],
@@ -299,9 +321,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       body: ajv.compile({ $ref: 'CreateInvoiceRequest#' }),
       headers: ajv.compile(Billing_createInvoiceHeaderParams),
       response: { '201': serializer('Invoice'), },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('createInvoice', ['requireAuth', 'tenantIsolation'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('createInvoice', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_createInvoiceInput = {
           data: request.body as types.CreateInvoiceRequest,
         };
@@ -316,9 +343,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       params: ajv.compile({ $ref: 'Billing_getInvoiceByIdPathParams#' }),
       headers: ajv.compile(Billing_getInvoiceByIdHeaderParams),
       response: { '200': serializer('Invoice'), },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('getInvoiceById', ['requireAuth', 'tenantIsolation'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('getInvoiceById', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_getInvoiceByIdInput = {
           ...(request.params as unknown as types.Billing_getInvoiceByIdParams),
         };
@@ -333,9 +365,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       params: ajv.compile({ $ref: 'Billing_watchInvoicePathParams#' }),
       headers: ajv.compile(Billing_watchInvoiceHeaderParams),
       response: { },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('watchInvoice', ['requireAuth', 'tenantIsolation'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('watchInvoice', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_watchInvoiceInput = {
           ...(request.params as unknown as types.Billing_watchInvoiceParams),
         };
@@ -353,9 +390,14 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
       body: ajv.compile({ $ref: 'PayInvoiceRequest#' }),
       headers: ajv.compile(Billing_payInvoiceHeaderParams),
       response: { '200': serializer('PaymentResult'), },
+      onRequest: async (request, reply) => {
+        const result = await runOverlays('payInvoice', ['requireAuth', 'tenantIsolation', 'validatePaymentMethod'], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
       handler: async (request, reply) => {
-        const result = await runOverlays('payInvoice', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
         const input: types.Billing_payInvoiceInput = {
           ...(request.params as unknown as types.Billing_payInvoiceParams),
           data: request.body as types.PayInvoiceRequest,

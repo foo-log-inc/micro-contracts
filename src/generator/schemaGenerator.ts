@@ -9,18 +9,20 @@ import type {
   ReferenceObject,
   ParameterObject,
 } from '../types.js';
-import { getRefName, resolveOperation } from '../types.js';
-import { operationTypeNames } from './typeGenerator.js';
+import { getRefName } from '../types.js';
+import { rewriteSubschemas } from './subschemas.js';
+import { commentText, generatedOperations } from './typeGenerator.js';
 
 /**
  * Generate JSON Schema TypeScript file from OpenAPI spec
  */
 export function generateSchemas(spec: OpenAPISpec): string {
   const lines: string[] = [];
+  const registration: string[] = [];
   
   lines.push('/**');
   lines.push(' * Auto-generated JSON Schemas from OpenAPI specification');
-  lines.push(` * Generated from: ${spec.info.title} v${spec.info.version}`);
+  lines.push(` * Generated from: ${commentText(`${spec.info.title} v${spec.info.version}`)}`);
   lines.push(' * DO NOT EDIT MANUALLY');
   lines.push(' */');
   lines.push('');
@@ -29,6 +31,7 @@ export function generateSchemas(spec: OpenAPISpec): string {
   if (spec.components?.schemas) {
     for (const [name, schema] of Object.entries(spec.components.schemas)) {
       lines.push(generateSchemaExport(name, schema, spec));
+      registration.push(`  ${name},`);
       lines.push('');
     }
   }
@@ -37,8 +40,9 @@ export function generateSchemas(spec: OpenAPISpec): string {
   const opSchemas = operationSchemas(spec);
   if (opSchemas.length > 0) {
     lines.push('// Operation parameter, request body and response schemas');
-    for (const { name, schema } of opSchemas) {
+    for (const { name, schema, registered } of opSchemas) {
       lines.push(generateSchemaExport(name, schema, spec));
+      if (registered) registration.push(`  ${name},`);
       lines.push('');
     }
   }
@@ -47,17 +51,7 @@ export function generateSchemas(spec: OpenAPISpec): string {
   lines.push('');
   lines.push('// All schemas for registration');
   lines.push('export const allSchemas = [');
-  
-  if (spec.components?.schemas) {
-    for (const name of Object.keys(spec.components.schemas)) {
-      lines.push(`  ${name},`);
-    }
-  }
-
-  for (const { name, registered } of opSchemas) {
-    if (registered) lines.push(`  ${name},`);
-  }
-
+  if (registration.length) lines.push(registration.join('\n'));
   lines.push('] as const;');
 
   return lines.join('\n');
@@ -93,18 +87,6 @@ function generateSchemaExport(
  */
 const EXCLUDED_KEYWORDS = new Set(['example', 'examples', 'xml', 'externalDocs', 'discriminator', '$id', '$schema']);
 
-/** Keywords whose value is a schema (or, for `items`, a list of them). */
-const SUBSCHEMA_KEYWORDS = new Set([
-  'items', 'additionalItems', 'additionalProperties', 'not', 'contains', 'propertyNames',
-  'if', 'then', 'else', 'unevaluatedItems', 'unevaluatedProperties', 'contentSchema',
-]);
-
-/** Keywords whose value is a list of schemas. */
-const SUBSCHEMA_LIST_KEYWORDS = new Set(['allOf', 'oneOf', 'anyOf', 'prefixItems']);
-
-/** Keywords whose value maps names to schemas. */
-const SUBSCHEMA_MAP_KEYWORDS = new Set(['properties', 'patternProperties', 'dependentSchemas', '$defs', 'definitions']);
-
 /**
  * Convert an OpenAPI schema to the JSON Schema Fastify validates (Ajv) and
  * serializes (fast-json-stringify) with.
@@ -134,16 +116,8 @@ function convertSchemaValue(
       // OpenAPI 3.0 flags `minimum` / `maximum` as exclusive; JSON Schema
       // states the exclusive bound itself.
       if (typeof value !== 'boolean') result[keyword] = value;
-    } else if (SUBSCHEMA_KEYWORDS.has(keyword)) {
-      result[keyword] = convertSubschema(value, spec);
-    } else if (SUBSCHEMA_LIST_KEYWORDS.has(keyword)) {
-      result[keyword] = (value as Array<SchemaObject | ReferenceObject>).map(s => convertSchemaValue(s, spec));
-    } else if (SUBSCHEMA_MAP_KEYWORDS.has(keyword)) {
-      result[keyword] = Object.fromEntries(
-        Object.entries(value as Record<string, unknown>).map(([name, s]) => [name, convertSubschema(s, spec)])
-      );
     } else {
-      result[keyword] = value;
+      result[keyword] = rewriteSubschemas(keyword, value, s => convertSchemaValue(s, spec));
     }
   }
 
@@ -167,17 +141,6 @@ function convertSchemaValue(
   return result;
 }
 
-/** A keyword's schema value: a schema, a boolean schema, or a list of schemas. */
-function convertSubschema(value: unknown, spec: OpenAPISpec): unknown {
-  if (Array.isArray(value)) {
-    return value.map(s => convertSchemaValue(s, spec));
-  }
-  if (typeof value === 'boolean') {
-    return value;
-  }
-  return convertSchemaValue(value as SchemaObject | ReferenceObject, spec);
-}
-
 /**
  * The schemas operations need beyond components.schemas:
  *
@@ -198,37 +161,28 @@ function convertSubschema(value: unknown, spec: OpenAPISpec): unknown {
  */
 function operationSchemas(spec: OpenAPISpec): Array<{ name: string; schema: SchemaObject; registered: boolean }> {
   const schemas: Array<{ name: string; schema: SchemaObject; registered: boolean }> = [];
-  const names = new Set<string>();
-  const add = (name: string, schema: SchemaObject, registered = true) => {
-    if (names.has(name)) return;
-    names.add(name);
-    schemas.push({ name, schema, registered });
-  };
 
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
-      const operation = pathItem[method];
-      if (!operation) continue;
-
-      const resolved = resolveOperation(spec, apiPath, method);
-      const { parameterSchemas, inline } = operationTypeNames(operation, resolved);
-
-      for (const [location, name] of Object.entries(parameterSchemas)) {
-        const params = resolved.parameters.filter(p => p.in === location);
-        if (location === 'header') {
-          add(name, parametersSchema(params.map(p => ({ ...p, name: p.name.toLowerCase() }))), false);
-        } else {
-          add(name, parametersSchema(params));
-        }
+  for (const { resolved, names } of generatedOperations(spec)) {
+    for (const [location, name] of Object.entries(names.parameterSchemas)) {
+      const params = resolved.parameters.filter(p => p.in === location);
+      if (location === 'header') {
+        schemas.push({ name, schema: parametersSchema(params.map(p => ({ ...p, name: p.name.toLowerCase() }))), registered: false });
+      } else {
+        schemas.push({ name, schema: parametersSchema(params), registered: true });
       }
+    }
 
-      for (const { name, schema } of inline) {
-        add(name, schema);
-      }
+    for (const { name, schema } of names.inline) {
+      schemas.push({ name, schema, registered: true });
     }
   }
 
   return schemas;
+}
+
+/** 各 overlay に渡す引数だけを、通常の route と同じ規則で検証する。 */
+export function overlaySchema(params: ParameterObject[], spec: OpenAPISpec): object {
+  return convertSchemaValue(parametersSchema(params), spec);
 }
 
 /** The object schema the parameters of one request location form. */

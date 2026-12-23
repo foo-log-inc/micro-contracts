@@ -287,7 +287,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/AdminUser'
 
   # ==========================================================================
   # Session (identified by the session cookie the browser sends)
@@ -371,10 +371,16 @@ components:
         updatedAt:
           type: string
           format: date-time
-        # Private field - should not appear in public contract
-        internalNotes:
-          type: string
-          x-micro-contracts-non-exportable: true
+
+    # A user as an administrator sees it - must not appear in the public contract
+    AdminUser:
+      x-micro-contracts-non-exportable: true
+      allOf:
+        - $ref: '#/components/schemas/User'
+        - type: object
+          properties:
+            internalNotes:
+              type: string
 
     Session:
       type: object

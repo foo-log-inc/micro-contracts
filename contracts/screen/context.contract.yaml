@@ -1,0 +1,66 @@
+id: micro.screen
+version: 1.0.0
+typeName: ScreenContextV1
+authority: 画面単体で利用する ViewModel、遷移、操作、画面内の操作とイベント。
+schema:
+  allOf:
+    - $ref: ../common/context.yaml#
+    - type: object
+      required: [screens]
+      properties:
+        screens: { type: array, items: { $ref: '#/$defs/ScreenV1' } }
+  $defs:
+    ScreenV1:
+      type: object
+      required: [route, screenId, screenConst, screenName, operationId, supportsBack, viewModelSchema, pathParams, requiresAuth, events, links, actions, interactions]
+      properties:
+        route: { type: string }
+        screenId: { type: string }
+        screenConst: { type: string }
+        screenName: { type: string }
+        operationId: { type: string }
+        supportsBack: { type: boolean }
+        viewModelSchema: { type: string }
+        pathParams: { type: array, items: { type: string } }
+        requiresAuth: { type: boolean }
+        screenEvent: { $ref: '#/$defs/EventV1' }
+        events: { type: array, items: { $ref: '#/$defs/EventV1' } }
+        links:
+          type: array
+          items:
+            type: object
+            required: [name, targetOperationId, targetRoute]
+            properties:
+              name: { type: string }
+              targetOperationId: { type: string }
+              targetRoute: { type: string }
+              event: { $ref: '#/$defs/EventV1' }
+        actions:
+          type: array
+          items:
+            type: object
+            required: [method, operationId, summary, schemaRef]
+            properties:
+              method: { enum: [post, put, patch, delete] }
+              operationId: { type: string }
+              summary: { type: string }
+              schemaRef: { type: string }
+              event: { $ref: '#/$defs/EventV1' }
+        interactions:
+          type: array
+          items:
+            type: object
+            required: [name, description, extras]
+            properties:
+              name: { type: string }
+              description: { type: string }
+              extras: { type: object, additionalProperties: true }
+              event: { $ref: '#/$defs/EventV1' }
+    EventV1:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string }
+        type: { type: string }
+        method: { type: string }
+        params: { type: object, additionalProperties: { type: string } }

@@ -1,0 +1,74 @@
+mod r#gen;
+mod ssotcheck;
+
+use serde_json::Value;
+use ssotcheck::{WireList, WireRow, WireValue as W};
+
+fn wire(value: Value) -> W {
+    match value {
+        Value::Null => W::Null,
+        Value::Bool(b) => W::Bool(b),
+        Value::Number(n) => n
+            .as_i64()
+            .map(W::Int)
+            .unwrap_or_else(|| W::Float(n.as_f64().unwrap())),
+        Value::String(s) => W::Str(s.into()),
+        Value::Array(a) => W::List(WireList {
+            items: a.into_iter().map(wire).collect(),
+        }),
+        Value::Object(o) => W::Row(WireRow {
+            entries: o.into_iter().map(|(k, v)| (k.into(), wire(v))).collect(),
+        }),
+    }
+}
+
+fn json(value: W) -> Value {
+    match value {
+        W::Null => Value::Null,
+        W::Bool(b) => b.into(),
+        W::Int(n) => n.into(),
+        W::Float(n) => n.into(),
+        W::Str(s) => s.into_owned().into(),
+        W::List(a) => Value::Array(a.items.into_iter().map(json).collect()),
+        W::Row(o) => Value::Object(
+            o.entries
+                .into_iter()
+                .map(|(k, v)| (k.into_owned(), json(v)))
+                .collect(),
+        ),
+    }
+}
+
+pub fn coerce(
+    kind: &str,
+    item_kind: &str,
+    present: bool,
+    value: Value,
+    has_default: bool,
+    default_value: Value,
+) -> Value {
+    let input = r#gen::InputValue {
+        kind: kind.into(),
+        itemKind: item_kind.into(),
+        present,
+        value: wire(value),
+        hasDefault: has_default,
+        defaultValue: wire(default_value),
+        ..Default::default()
+    };
+    let Ok(result) = r#gen::coerce(input) else {
+        return Value::Null;
+    };
+    let mut values = result.items.into_iter().map(|x| {
+        if x.decimal.is_empty() {
+            json(x.value)
+        } else {
+            Value::from(x.decimal.parse::<f64>().unwrap())
+        }
+    });
+    if result.array {
+        Value::Array(values.collect())
+    } else {
+        values.next().unwrap()
+    }
+}

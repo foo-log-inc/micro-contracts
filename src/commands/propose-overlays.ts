@@ -1,5 +1,5 @@
 import { styleText } from "node:util";
-import { buildProposeOverlaysContext } from "../agents/context-builder.js";
+import { commandContext, buildProposeOverlaysContext } from "../agents/context-builder.js";
 import {
   runAgentTask,
   TASK_IDS,
@@ -24,7 +24,7 @@ interface CommandProposeOverlaysOptions {
 }
 
 export async function commandProposeOverlays(opts: CommandProposeOverlaysOptions): Promise<void | string> {
-  const context = await buildProposeOverlaysContext(opts.config, opts.module);
+  const context = await commandContext(buildProposeOverlaysContext(opts.config, opts.module), opts);
 
   if (opts.showPrompt) return context;
 

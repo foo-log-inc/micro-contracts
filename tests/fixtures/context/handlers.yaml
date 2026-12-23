@@ -1,0 +1,14 @@
+overlay: 1.0.0
+info: { title: 入力, version: '1' }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'auth')]"
+    x-micro-contracts-overlay-name: session
+    update:
+      parameters:
+        - { name: sid, in: cookie, required: true, schema: { type: string } }
+      responses:
+        '401': { description: 未認証 }
+  - target: "$.paths[*][*][?(@.x-middleware contains 'tenant')]"
+    update:
+      parameters:
+        - { name: x-tenant, in: header, required: true, schema: { type: integer } }

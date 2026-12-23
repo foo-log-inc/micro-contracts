@@ -1,6 +1,6 @@
 /**
  * Auto-generated AWS Lambda handler
- * Generated from: {{spec.info.title}} v{{spec.info.version}}
+ * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}
  * DO NOT EDIT MANUALLY
  *
  * Answers the events of an API Gateway HTTP API (payload format 2.0) and of a
@@ -110,6 +110,8 @@ interface RouteDefinition {
   /** The validators of the parts of the request, named as Fastify names them */
   params?: ValidateFunction;
   body?: ValidateFunction;
+  /** Whether a request may leave the body out */
+  optionalBody?: boolean;
   querystring?: ValidateFunction;
   headers?: ValidateFunction;
   cookies?: ValidateFunction;
@@ -117,6 +119,9 @@ interface RouteDefinition {
   cookieNames?: string[];
   /** The serializers of the declared responses, by status as Fastify reads it: `200`, `4xx`, `default` */
   response: Record<string, Serialize>;
+{{#if extensionInfo.length}}
+  onRequest?(request: RouteRequest, reply: Reply): Promise<Answer | undefined>;
+{{/if}}
   handler(request: RouteRequest, reply: Reply): Promise<Answer>;
 }
 
@@ -124,7 +129,7 @@ interface Route extends RouteDefinition {
   /** Matches the path, capturing the path parameters in order */
   pattern: RegExp;
   names: string[];
-  /** Orders routes as Fastify matches them: a literal segment before a parameter */
+  /** Orders routes as Fastify matches them (see rankOf) */
   rank: string;
 }
 
@@ -171,6 +176,13 @@ function headersOf(error: unknown): Record<string, string> {
   return headers ?? {};
 }
 
+/** The place of a path segment among those a request may match: literal text, text before a parameter, text after one, a parameter alone */
+function rankOf(segment: string): string {
+  if (!segment.includes('{')) return '0';
+  if (!segment.startsWith('{')) return '1';
+  return /^\{[^}]+\}$/.test(segment) ? '3' : '2';
+}
+
 /** A route of the spec's path: a pattern capturing its parameters, and its rank among routes */
 function routeOf(definition: RouteDefinition): Route {
   const names: string[] = [];
@@ -182,7 +194,7 @@ function routeOf(definition: RouteDefinition): Route {
       return '([^/]+)';
     })
     .join('');
-  const rank = definition.path.split('/').map(segment => (segment.includes('{') ? '1' : '0')).join('');
+  const rank = definition.path.split('/').map(rankOf).join('');
   return { ...definition, pattern: new RegExp(`^${source}$`), names, rank };
 }
 
@@ -205,12 +217,13 @@ function parseQuery(rawQueryString: string): Record<string, string | string[]> {
   return Object.fromEntries(query);
 }
 
-/** The JSON body of an event, none when it carries none, parsed as Fastify parses it */
+/** The JSON body of an event, none when it declares no content, parsed as Fastify parses it */
 function parseBody(event: HttpApiEvent, contentType: string | undefined): unknown {
-  if (!event.body) return undefined;
+  if (!event.body && contentType === undefined) return undefined;
   if (contentType?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw httpError(415, 'Unsupported Media Type');
   }
+  if (!event.body) throw httpError(400, "Body cannot be empty when content-type is set to 'application/json'");
   const text = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf-8') : event.body;
   let forbidden = false;
   let body: unknown;
@@ -276,17 +289,25 @@ async function answer(route: Route, values: string[], event: HttpApiEvent): Prom
         return value === undefined ? [] : [[name, value]];
       }),
     ),
-    body: route.body ? parseBody(event, headers['content-type']) : undefined,
+    body: undefined,
 {{#if forms}}
     parts: () => formParts(event, headers['content-type']),
 {{/if}}
   };
+  const reply = replyOf(route.response);
+{{#if extensionInfo.length}}
+  if (route.onRequest) {
+    const refusal = await route.onRequest(request, reply);
+    if (refusal) return refusal;
+  }
+{{/if}}
+  if (route.body) request.body = parseBody(event, headers['content-type']);
   check(route.params, request.params, 'params');
-  check(route.body, request.body, 'body');
+  if (request.body !== undefined || !route.optionalBody) check(route.body, request.body, 'body');
   check(route.querystring, request.query, 'querystring');
   check(route.headers, request.headers, 'headers');
   check(route.cookies, request.cookieParams, 'cookies');
-  return route.handler(request, replyOf(route.response));
+  return route.handler(request, reply);
 }
 
 // ==========================================================================
@@ -328,12 +349,15 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
     // {{httpMethod}} {{path}}{{#if isPublished}} [PUBLISHED]{{/if}}
     routeOf({
       method: '{{httpMethod}}',
-      path: '{{path}}',
+      path: {{literal path}},
 {{#if parameterSchemas.path}}
       params: ajv.compile({ $ref: '{{parameterSchemas.path}}#' }),
 {{/if}}
 {{#if requestBody}}
       body: ajv.compile({ $ref: '{{requestBody.schemaName}}#' }),
+{{#unless requestBody.required}}
+      optionalBody: true,
+{{/unless}}
 {{/if}}
 {{#if parameterSchemas.query}}
       querystring: ajv.compile({ $ref: '{{parameterSchemas.query}}#' }),
@@ -343,17 +367,22 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
 {{/if}}
 {{#if parameterSchemas.cookie}}
       cookies: ajv.compile({ $ref: '{{parameterSchemas.cookie}}#' }),
-      cookieNames: [{{#each cookieParams}}'{{name}}', {{/each~}} ],
+      cookieNames: [{{#each cookieParams}}{{literal name}}, {{/each~}} ],
 {{/if}}
       response: { {{#each responseSchemas}}'{{status}}': serializer('{{schemaName}}'), {{/each~}} },
-      handler: async (request, reply) => {
 {{#if extensions.length}}
-        const result = await runOverlays('{{operationId}}', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+      onRequest: async (request, reply) => {
+        const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
 {{/if}}
+      handler: async (request, reply) => {
 {{#if form}}
         {{!-- The form is read once the overlays admit the request, as the Fastify route reads it --}}
-        const form = await readForm(await request.parts(), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => check({{typeNameBase}}FormValidator, body, 'body'));
+        const form = {{#unless form.required}}request.headers['content-type'] === undefined ? undefined : {{/unless}}await readForm(await request.parts(), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => check({{typeNameBase}}FormValidator, body, 'body'));
 {{/if}}
         {{!-- Each parameter from where it is declared: a query key of another parameter's name would replace that parameter --}}
         const input: types.{{inputType}} = {
@@ -361,7 +390,7 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
           ...(request.params as unknown as types.{{typeNameBase}}Params),
 {{/if}}
 {{#if queryParams.length}}
-          ...(Object.fromEntries([{{#each queryParams}}'{{name}}', {{/each~}} ].flatMap(name =>
+          ...(Object.fromEntries([{{#each queryParams}}{{literal name}}, {{/each~}} ].flatMap(name =>
             Object.hasOwn(request.query, name) ? [[name, request.query[name]]] : [],
           )) as unknown as types.{{typeNameBase}}Params),
 {{/if}}
@@ -369,17 +398,17 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
           ...(request.cookieParams as unknown as types.{{typeNameBase}}Params),
 {{/if}}
 {{#if requestBody}}
-          data: request.body as types.{{requestBody.schemaName}},
+          data: request.body as types.{{requestBody.schemaName}}{{#unless requestBody.required}} | undefined{{/unless}},
 {{/if}}
 {{#if form}}
-          data: form as types.{{form.type}},
+          data: form as types.{{form.type}}{{#unless form.required}} | undefined{{/unless}},
 {{/if}}
         };
 {{#if stream}}
 {{!-- A stream's first event is awaited before anything is answered: a service that fails at once is answered as an error --}}
         const events = {{serviceKey}}.{{serviceMethod}}(input)[Symbol.asyncIterator]();
         const first = await events.next();
-        const frames = encodeStream('{{stream.format}}', first, events, serializer('{{stream.eventType}}'), '{{stream.discriminator}}');
+        const frames = encodeStream('{{stream.format}}', first, events, serializer('{{stream.eventType}}'), {{literal stream.discriminator}});
         return reply.stream({{successStatus}}, '{{stream.mediaType}}', frames);
 {{else if (eq responseType "void")}}
         await {{serviceKey}}.{{serviceMethod}}(input);

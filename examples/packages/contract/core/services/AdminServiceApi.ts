@@ -5,10 +5,10 @@
  */
 
 import type {
+  AdminUser,
   Admin_getStatsInput,
   Admin_suspendUserInput,
   SystemStats,
-  User,
 } from '../schemas/types.js';
 
 export interface AdminServiceApi {
@@ -22,6 +22,6 @@ export interface AdminServiceApi {
    * POST /api/admin/users/{id}/suspend
    * @internal Not included in public contract
    */
-  suspendUser(input: Admin_suspendUserInput): Promise<User>;
+  suspendUser(input: Admin_suspendUserInput): Promise<AdminUser>;
 
 }

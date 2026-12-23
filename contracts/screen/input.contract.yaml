@@ -1,0 +1,79 @@
+id: micro.screenInput
+version: 1.0.0
+typeName: ScreenExtensions
+authority: 画面の操作・遷移・イベントの入力。参照先の存在は文書全体で照合する。
+schema:
+  type: object
+  properties:
+    x-screen-id: { type: string }
+    x-screen-const: { type: string }
+    x-screen-name: { type: string }
+    x-back-navigation: { type: boolean }
+    x-view-model: { type: string }
+    x-view-props: { type: string }
+    x-events:
+      type: array
+      items: { $ref: '#/$defs/ScreenEventDefinition' }
+      not: {}
+      x-ssot-violation:
+        - { keyword: not, severity: warning, code: SCREEN_DEPRECATED_X_EVENTS, message: 'x-events (flat list) is deprecated. Use inline x-event instead.' }
+        - { keyword: type, code: SCREEN_INVALID_EVENTS, message: x-events must be an array }
+    x-event: { $ref: '#/$defs/InlineEventRaw' }
+    x-interactions:
+      type: array
+      items: { $ref: '#/$defs/InteractionDefinitionRaw' }
+      x-ssot-violation: { keyword: type, code: SCREEN_INVALID_INTERACTIONS, message: x-interactions must be an array }
+  if:
+    required: [x-screen-id]
+    properties: { x-screen-id: { not: &absent { enum: ["", null, false, 0] } } }
+  then:
+    allOf:
+      - required: [x-screen-const]
+        properties: { x-screen-const: { not: *absent, x-ssot-violation: &constant { code: SCREEN_MISSING_CONST, message: Operation has x-screen-id but missing x-screen-const } } }
+        x-ssot-violation: *constant
+      - required: [x-screen-name]
+        properties: { x-screen-name: { not: *absent, x-ssot-violation: &name { code: SCREEN_MISSING_NAME, message: Operation has x-screen-id but missing x-screen-name } } }
+        x-ssot-violation: *name
+      - required: [operationId]
+        properties: { operationId: { not: *absent, x-ssot-violation: &id { code: SCREEN_MISSING_OPERATION_ID, message: Screen operation requires operationId } } }
+        x-ssot-violation: *id
+  not: { required: [x-events, x-event], properties: { x-event: { not: { type: "null" } } } }
+  x-ssot-violation: { keyword: not, code: SCREEN_CONFLICTING_EVENT_DEFS, message: x-events and x-event cannot coexist on the same operation }
+  $defs:
+    ScreenEventDefinition:
+      type: object
+      properties:
+        name: { type: string }
+        type: { type: string }
+        method: { type: string }
+        params: { type: object, additionalProperties: { type: string } }
+      required: [name, type]
+      not: { anyOf: [{ properties: { name: *absent } }, { properties: { type: *absent } }] }
+      x-ssot-violation: { keyword: not, code: SCREEN_INVALID_EVENT, message: 'x-events[{key}] must have name and type' }
+    InlineEventRaw:
+      anyOf:
+        - { type: string }
+        - type: object
+          required: [name]
+          properties:
+            name: { type: string, minLength: 1 }
+            type: { type: string }
+            params: { type: object, additionalProperties: { type: string } }
+        - { type: object, required: [$ref], properties: { $ref: { type: string, minLength: 1 } } }
+      if: { type: [object, array] }
+      then:
+        not: { properties: { name: *absent, $ref: *absent } }
+        x-ssot-violation: { keyword: not, code: SCREEN_INVALID_X_EVENT, message: x-event object must have either $ref or name }
+      else:
+        type: [string, "null"]
+        x-ssot-violation: { keyword: type, code: SCREEN_INVALID_X_EVENT, message: "x-event must be a string, object with {{name}}, or {{$ref}}" }
+    InteractionDefinitionRaw:
+      type: object
+      additionalProperties: true
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        x-event: { $ref: '#/$defs/InlineEventRaw' }
+      not: { properties: { name: *absent } }
+      x-ssot-violation: { keyword: not, code: SCREEN_INVALID_INTERACTION, message: 'x-interactions[{key}] must have a name' }

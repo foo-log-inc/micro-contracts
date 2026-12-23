@@ -47,11 +47,25 @@ export const User = {
       "updatedAt": {
         "type": "string",
         "format": "date-time"
-      },
-      "internalNotes": {
-        "type": "string"
       }
     }
+  } as const;
+
+export const AdminUser = {
+    "$id": "AdminUser",
+    "allOf": [
+      {
+        "$ref": "User#"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "internalNotes": {
+            "type": "string"
+          }
+        }
+      }
+    ]
   } as const;
 
 export const Session = {
@@ -583,6 +597,7 @@ export const Health_checkHeaderParams = {
 // All schemas for registration
 export const allSchemas = [
   User,
+  AdminUser,
   Session,
   UserListResponse,
   CreateUserRequest,

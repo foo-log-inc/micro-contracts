@@ -233,9 +233,6 @@ components:
         updatedAt:
           type: string
           format: date-time
-        internalNotes:
-          type: string
-          x-micro-contracts-non-exportable: true
     UserListResponse:
       type: object
       required:

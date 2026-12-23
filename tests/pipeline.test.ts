@@ -257,7 +257,7 @@ generated:
           '',
         ].join('\n'),
       );
-      const configFor = (dir: string) => [
+      const configFor = (dir: string, spec: string) => [
         'defaults:',
         '  contract:',
         `    output: ${dir}/contract/{module}`,
@@ -265,12 +265,12 @@ generated:
         `    output: ${dir}/published/{module}`,
         'modules:',
         '  core:',
-        '    openapi: api/core.yaml',
+        `    openapi: ${spec}`,
         '',
       ].join('\n');
       // The working directory's own config generates elsewhere.
-      fs.writeFileSync(path.join(tempDir, 'micro-contracts.config.yaml'), configFor('other'));
-      fs.writeFileSync(path.join(tempDir, 'conf/real.yaml'), configFor('gen'));
+      fs.writeFileSync(path.join(tempDir, 'micro-contracts.config.yaml'), configFor('other', 'api/core.yaml'));
+      fs.writeFileSync(path.join(tempDir, 'conf/real.yaml'), configFor('gen', '../api/core.yaml'));
       fs.writeFileSync(
         path.join(tempDir, 'micro-contracts.guardrails.yaml'),
         'generated:\n  - "gen/**"\n  - "other/**"\n',
@@ -395,8 +395,8 @@ generated:
     });
 
     it('init writes a spec that generate reads as it reads the one init was given', () => {
-      // generate reads specs with js-yaml's default schema: a quoted date stays
-      // text, an unquoted one is a date, and a merge key merges.
+      // A date is the string it is written as, quoted or not — by any YAML reader once
+      // init has written it — and a merge key merges.
       const source = [
         'openapi: 3.0.0',
         'info: {title: T, version: 1.0.0}',
@@ -421,7 +421,7 @@ generated:
       expect(runCli('init core --openapi my-spec.yaml').exitCode).toBe(0);
 
       const written = fs.readFileSync(path.join(tempDir, 'spec/core/openapi/core.yaml'), 'utf-8');
-      expect(yaml.load(written)).toEqual(yaml.load(source));
+      expect(yaml.load(written)).toEqual(yaml.load(source.replace('example: 2024-01-01}', 'example: "2024-01-01"}')));
     });
 
     it('runs the quick start with --lambda end to end, generating the Lambda handler as the server', () => {

@@ -1,3 +1,6 @@
+import type { ApiExtensions, ScreenExtensions, InlineEventRaw } from "./generated/composition/types.js";
+export type { ScreenEventDefinition, InlineEventRaw, InteractionDefinitionRaw } from "./generated/composition/types.js";
+import { configKeys as CONFIG_KEYS } from "./generated/composition/tables.js";
 /**
  * OpenAPI specification types for code generation
  */
@@ -15,11 +18,16 @@ export interface OpenAPISpec {
     description?: string;
   }>;
   paths: Record<string, PathItem>;
+  /** Requests the API itself sends (OpenAPI 3.1): no code is generated for them */
+  webhooks?: Record<string, PathItem>;
+  /** What an operation that declares no security of its own requires */
+  security?: Array<Record<string, string[]>>;
   components?: {
     schemas?: Record<string, SchemaObject>;
     responses?: Record<string, ResponseObject>;
     parameters?: Record<string, ParameterObject>;
     requestBodies?: Record<string, RequestBodyObject>;
+    pathItems?: Record<string, PathItem | ReferenceObject>;
     'x-event-defs'?: Record<string, { name?: string; type?: string; params?: Record<string, string> }>;
   };
   tags?: Array<{
@@ -40,7 +48,7 @@ export interface PathItem {
 /** The keys of a path item that hold an operation. */
 export type HttpMethod = Exclude<keyof PathItem, 'parameters'>;
 
-export interface OperationObject {
+export interface OperationObject extends ApiExtensions, ScreenExtensions {
   operationId?: string;
   summary?: string;
   description?: string;
@@ -49,61 +57,13 @@ export interface OperationObject {
   requestBody?: RequestBodyObject | ReferenceObject;
   responses: Record<string, ResponseObject | ReferenceObject>;
   security?: Array<Record<string, string[]>>;
-  // Custom extensions (canonical names)
-  'x-micro-contracts-service'?: string;
-  'x-micro-contracts-method'?: string;
-  'x-micro-contracts-published'?: boolean;  // Include in contract-published (default: false)
-  'x-micro-contracts-non-exportable'?: boolean;  // Must not be reachable from a published endpoint
-  'x-micro-contracts-depend-on'?: string[];  // Operation-level dependencies
   // Security extensions
   'x-auth'?: 'required' | 'optional' | 'none';
   'x-authz'?: string[];
   'x-middleware'?: string[];
-  // Screen spec extensions
-  'x-screen-const'?: string;
-  'x-screen-id'?: string;
-  'x-screen-name'?: string;
-  'x-back-navigation'?: boolean;
-  /** @deprecated Use inline x-event instead. Will be removed in v0.15. */
-  'x-events'?: ScreenEventDefinition[];
-  'x-event'?: string | InlineEventRaw;
-  'x-interactions'?: InteractionDefinitionRaw[];
-  'x-view-model'?: string;
-  'x-view-props'?: string;
 }
 
-/**
- * The `x-micro-contracts-*` operation extensions above, as a runtime list.
- *
- * The namespace belongs to this tool, so a key in it that nothing reads is a
- * typo or an invented setting — see the overlay processor, which rejects one
- * rather than merging it into every operation and generating nothing.
- */
-export const MICRO_CONTRACTS_OPERATION_EXTENSIONS: readonly string[] = [
-  'x-micro-contracts-service',
-  'x-micro-contracts-method',
-  'x-micro-contracts-published',
-  'x-micro-contracts-non-exportable',
-  'x-micro-contracts-depend-on',
-];
-
-/**
- * Screen analytics event definition (used in x-events)
- * @deprecated Use InlineEventDefinition with inline x-event instead
- */
-export interface ScreenEventDefinition {
-  /** Event name (e.g., 'home_view') */
-  name: string;
-  /** Event type (e.g., 'screen_view', 'user_action') */
-  type: string;
-  /**
-   * Generated method name (e.g., 'trackView')
-   * @deprecated Will be removed in v0.15
-   */
-  method?: string;
-  /** Event parameters with their types */
-  params?: Record<string, string>;
-}
+export { operationExtensions as MICRO_CONTRACTS_OPERATION_EXTENSIONS } from "./generated/composition/tables.js";
 
 /**
  * Inline event declaration (placed on get, links, actions, interactions).
@@ -118,31 +78,14 @@ export interface InlineEventDefinition {
   params?: Record<string, string>;
 }
 
-/**
- * Raw x-event value as it appears in OpenAPI YAML ($ref not yet resolved).
- */
-export type InlineEventRaw =
-  | string
-  | { name: string; type?: string; params?: Record<string, string> }
-  | { $ref: string };
-
-/**
- * Raw x-interactions entry as it appears in OpenAPI YAML.
- * `name` is required. All other fields are optional.
- * Projects may add custom fields which are passed through to templates.
- */
-export interface InteractionDefinitionRaw {
-  name: string;
-  description?: string;
-  'x-event'?: string | InlineEventRaw;
-  [key: string]: unknown;
-}
-
 export interface ParameterObject {
   name: string;
   in: 'query' | 'path' | 'header' | 'cookie';
   description?: string;
   required?: boolean;
+  /** Whether a list is sent as one entry per item (the default in a query) or as one value */
+  style?: string;
+  explode?: boolean;
   schema?: SchemaObject | ReferenceObject;
 }
 
@@ -164,7 +107,7 @@ export interface ResponseObject {
 export interface LinkObject {
   operationId?: string;
   description?: string;
-  'x-event'?: string | InlineEventRaw;
+  'x-event'?: InlineEventRaw;
 }
 
 export interface MediaTypeObject {
@@ -320,10 +263,11 @@ export interface OverlayConfig {
  * Output configuration for flexible template-based generation
  */
 export interface OutputConfig {
+  preset?: Preset;
   /** Output file/directory path (supports {module} placeholder) */
   output: string;
   /** Template file path (relative to spec/) */
-  template: string;
+  template?: string;
   /** Don't overwrite if file exists */
   overwrite?: boolean;
   /** Condition for generating this output */
@@ -444,6 +388,8 @@ export interface FrontendConfig {
  * Resolved output configuration
  */
 export interface ResolvedOutputConfig {
+  preset?: Preset;
+  part?: "routes" | "overlay" | "validators";
   /** Output ID */
   id: string;
   /** Output file/directory path (placeholders expanded) */
@@ -577,6 +523,23 @@ export function isMultiModuleConfig(config: unknown): config is MultiModuleConfi
   return typeof config === 'object' && config !== null && 'modules' in config;
 }
 
+/**
+ * The modules of a config that `names` selects, in the config's order; every
+ * module without `names`. A name the config does not define is an error: the
+ * command would otherwise answer for a module it never read.
+ */
+export function selectModules(config: MultiModuleConfig, names?: string[] | null): Array<[string, ModuleConfig]> {
+  const defined = Object.keys(config.modules);
+  const unknown = (names ?? []).filter(name => !defined.includes(name));
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown ${unknown.length === 1 ? 'module' : 'modules'}: ${unknown.map(name => `'${name}'`).join(', ')}. ` +
+      `Defined in the config: ${defined.join(', ') || '(none)'}.`
+    );
+  }
+  return Object.entries(config.modules).filter(([name]) => !names || names.includes(name));
+}
+
 // =============================================================================
 // Config Validation
 // =============================================================================
@@ -592,37 +555,6 @@ export function isMultiModuleConfig(config: unknown): config is MultiModuleConfi
  * (used for the `modules` and `outputs` records).
  */
 type KeySpec = { [key: string]: KeySpec | null };
-
-const SERVER_KEYS: KeySpec = { output: null, template: null, servicesPath: null };
-const FRONTEND_KEYS: KeySpec = { output: null, template: null, client: null, service: null };
-const OUTPUT_KEYS: KeySpec = {
-  output: null, template: null, overwrite: null, condition: null, enabled: null, config: null,
-};
-const CONTRACT_KEYS: KeySpec = { output: null, serviceTemplate: null };
-
-const MODULE_KEYS: KeySpec = {
-  openapi: null,
-  screen: null,
-  contract: CONTRACT_KEYS,
-  contractPublic: { output: null },
-  server: { ...SERVER_KEYS, enabled: null },
-  frontend: { ...FRONTEND_KEYS, enabled: null },
-  overlays: null,
-  outputs: { '*': OUTPUT_KEYS },
-  dependsOn: null,
-};
-
-const CONFIG_KEYS: KeySpec = {
-  defaults: {
-    contract: CONTRACT_KEYS,
-    contractPublic: { output: null },
-    server: SERVER_KEYS,
-    frontend: FRONTEND_KEYS,
-    overlays: { shared: null, collision: null },
-    outputs: { '*': OUTPUT_KEYS },
-  },
-  modules: { '*': MODULE_KEYS },
-};
 
 /** Keys removed from the config format, with the replacement to use instead. */
 const REMOVED_KEYS: Record<string, string> = {
@@ -694,6 +626,9 @@ export function expandPlaceholders(template: string, moduleName: string): string
 /**
  * Resolve outputs configuration
  */
+type Preset = "go" | "python" | "php" | "rust" | "ts";
+const extensions = { go: "go", python: "py", php: "php", rust: "rs", ts: "ts" };
+
 function resolveOutputs(
   moduleName: string,
   moduleConfig: ModuleConfig,
@@ -711,7 +646,14 @@ function resolveOutputs(
     ...Object.keys(moduleOutputs),
   ]);
   
+  const children = new Set<string>();
   for (const id of allOutputIds) {
+    if (moduleOutputs[id]?.preset ?? defaultOutputs[id]?.preset) {
+      for (const part of ["routes", "overlay", "validators"]) children.add(id + "." + part);
+    }
+  }
+  for (const id of allOutputIds) {
+    if (children.has(id)) continue;
     const defaultConfig = defaultOutputs[id];
     const moduleOverride = moduleOutputs[id];
     
@@ -719,6 +661,25 @@ function resolveOutputs(
     if (moduleOverride?.enabled === false) continue;
 
     const output = expand(moduleOverride?.output ?? defaultConfig?.output ?? '');
+    const preset = moduleOverride?.preset ?? defaultConfig?.preset;
+    if (preset) {
+      if (!Object.hasOwn(extensions, preset) || !output) throw new Error("Invalid preset or output for " + id);
+      for (const part of ["routes", "overlay", "validators"] as const) {
+        const key = id + "." + part;
+        const base = { ...defaultConfig, ...moduleOverride };
+        const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
+        const name = preset === "php" && part === "validators" ? "Validators" : part;
+        resolvedOutputs.push({
+          id: key, preset, part, template: child.template ?? "",
+          output: child.output ? expand(child.output) : output + "/" + name + "." + extensions[preset],
+          overwrite: child.overwrite ?? base.overwrite ?? true,
+          condition: child.condition ?? base.condition ?? "always",
+          enabled: child.enabled ?? base.enabled ?? true,
+          config: { ...base.config, ...child.config },
+        });
+      }
+      continue;
+    }
     const template = moduleOverride?.template ?? defaultConfig?.template ?? '';
 
     // An output that resolves to no file or no template generates nothing:
@@ -963,82 +924,6 @@ export function extractDependencies(spec: OpenAPISpec): ModuleDependencies {
 }
 
 /**
- * Walk a schema graph, visiting the schema and every subschema reachable from
- * it: properties, array items, additionalProperties, allOf/oneOf/anyOf members,
- * and the targets of $ref.
- *
- * The single traversal of the schema graph. Everything that asks a question
- * about "this schema and everything it pulls in" goes through here, so a branch
- * can never be reachable for one question and invisible to another — which is
- * how an x-private schema behind additionalProperties reached the published
- * contract while passing the x-private check.
- *
- * `visit` receives each resolved (non-reference) schema and, when the schema
- * was reached through a $ref, its component name. Returning false from `visit`
- * stops the walk.
- */
-function walkSchemaGraph(
-  schema: SchemaObject | ReferenceObject,
-  spec: OpenAPISpec,
-  visit: (schema: SchemaObject, refName?: string) => boolean | void,
-  visited = new Set<string>()
-): boolean {
-  let refName: string | undefined;
-  let resolved: SchemaObject | undefined;
-
-  if (isReference(schema)) {
-    refName = getRefName(schema.$ref);
-    if (visited.has(refName)) return true;
-    visited.add(refName);
-    resolved = spec.components?.schemas?.[refName];
-    if (!resolved) return true;
-  } else {
-    resolved = schema;
-  }
-
-  if (visit(resolved, refName) === false) return false;
-
-  if (resolved.properties) {
-    for (const propSchema of Object.values(resolved.properties)) {
-      if (!walkSchemaGraph(propSchema, spec, visit, visited)) return false;
-    }
-  }
-
-  if (resolved.items) {
-    if (!walkSchemaGraph(resolved.items, spec, visit, visited)) return false;
-  }
-
-  if (resolved.additionalProperties && typeof resolved.additionalProperties !== 'boolean') {
-    if (!walkSchemaGraph(resolved.additionalProperties, spec, visit, visited)) return false;
-  }
-
-  for (const composite of [resolved.allOf, resolved.oneOf, resolved.anyOf]) {
-    if (composite) {
-      for (const member of composite) {
-        if (!walkSchemaGraph(member, spec, visit, visited)) return false;
-      }
-    }
-  }
-
-  return true;
-}
-
-// Check if a schema contains x-private properties
-export function hasPrivateProperties(
-  schema: SchemaObject | ReferenceObject,
-  spec: OpenAPISpec
-): boolean {
-  let found = false;
-  walkSchemaGraph(schema, spec, (node) => {
-    if (node['x-private']) {
-      found = true;
-      return false;
-    }
-  });
-  return found;
-}
-
-/**
  * Every component reachable from `root`, as "<section>/<name>".
  *
  * Walks arbitrary spec JSON, following $ref across component sections and
@@ -1050,39 +935,70 @@ export function hasPrivateProperties(
  * copied into the public surface while being invisible to the checks — which is
  * how a private schema behind an error response and behind a $ref requestBody
  * reached contract-published.
+ *
+ * `visit` sees each definition (excluding literal data), with the component that holds it (none for
+ * what `root` holds itself), so a check of what is published reads exactly that.
  */
 export function collectReachableComponents(
   root: unknown,
   spec: OpenAPISpec,
-  reached = new Set<string>()
+  visit: (node: Record<string, unknown>, component?: string) => void = () => {}
 ): Set<string> {
-  const pending: unknown[] = [root];
+  const reached = new Set<string>();
+  type Position = 'object' | 'schema' | 'map' | 'schemas' | 'examples' | 'example';
+  const pending: Array<{ node: unknown; component?: string; at: Position }> = [{ node: root, at: 'object' }];
 
-  while (pending.length > 0) {
-    const node = pending.pop();
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    const { node, component, at } = next;
     if (!node || typeof node !== 'object') continue;
 
-    if (Array.isArray(node)) {
-      pending.push(...node);
-      continue;
-    }
+    if (!Array.isArray(node)) {
+      const record = node as Record<string, unknown>;
+      visit(record, component);
 
-    const record = node as Record<string, unknown>;
-
-    if (typeof record.$ref === 'string') {
-      const parsed = parseComponentRef(record.$ref);
-      if (parsed?.name !== undefined && !reached.has(`${parsed.section}/${parsed.name}`)) {
-        reached.add(`${parsed.section}/${parsed.name}`);
-        const target = (spec.components as Record<string, Record<string, unknown>> | undefined)
-          ?.[parsed.section]?.[parsed.name];
-        if (target) pending.push(target);
+      if (typeof record.$ref === 'string') {
+        const parsed = parseComponentRef(record.$ref);
+        const pointer = parsed?.name === undefined ? undefined : `${parsed.section}/${parsed.name}`;
+        if (pointer !== undefined && !reached.has(pointer)) {
+          reached.add(pointer);
+          const section = parsed!.section;
+          const target = ownComponent(spec, section, parsed!.name!);
+          pending.push({ node: target, component: pointer,
+            at: section === 'schemas' ? 'schema' : section === 'examples' ? 'example' : 'object' });
+        }
       }
     }
 
-    pending.push(...Object.values(record));
+    // 名前の表では example や default も名前。未知のキーワードの下も従来どおり辿る。
+    for (const [key, value] of Object.entries(node)) {
+      if (value === null || typeof value !== 'object') continue;
+      let child: Position = 'object';
+      if (at === 'schemas') child = 'schema';
+      else if (at === 'examples') child = 'example';
+      else if (at === 'example' && key === 'value') continue;
+      else if (at === 'schema') {
+        if (SCHEMA_DATA.has(key)) continue;
+        child = SCHEMA_MAPS.has(key) ? 'schemas' : 'schema';
+      } else if (at === 'object') {
+        if (key === 'example') continue;
+        if (key === 'schema' || key === 'x-stream-event') child = 'schema';
+        else if (key === 'examples') child = 'examples';
+        else if (OPENAPI_MAPS.has(key)) child = 'map';
+      }
+      pending.push({ node: value, component, at: child });
+    }
   }
 
   return reached;
+}
+
+const SCHEMA_DATA = new Set(['example', 'examples', 'default', 'enum', 'const']);
+const SCHEMA_MAPS = new Set(['properties', 'patternProperties', 'dependentSchemas', 'dependencies', '$defs', 'definitions']);
+const OPENAPI_MAPS = new Set(['headers', 'callbacks', 'responses', 'content', 'links', 'encoding']);
+
+function ownComponent(spec: OpenAPISpec, section: string, name: string): unknown {
+  const components = (spec.components as Record<string, Record<string, unknown>> | undefined)?.[section];
+  return components && Object.hasOwn(components, name) ? components[name] : undefined;
 }
 
 /** The sections of the Components Object (OpenAPI 3.0, and pathItems from 3.1) */
@@ -1121,7 +1037,7 @@ export function parseComponentRef(ref: string): { section: string; name?: string
  * A reference that points elsewhere or at nothing is an error, never skipped:
  * a skipped parameter, body or response silently vanishes from every artifact.
  */
-function resolveComponent<T extends object>(
+export function resolveComponent<T extends object>(
   value: T | ReferenceObject,
   section: string,
   spec: OpenAPISpec,
@@ -1132,6 +1048,7 @@ function resolveComponent<T extends object>(
 
   while (isReference(current)) {
     const ref = current.$ref;
+    if (typeof ref !== 'string') throw new Error(`$ref ${JSON.stringify(ref)} at ${location} must be a string.`);
     const parsed = parseComponentRef(ref);
     if (parsed?.name === undefined || parsed.section !== section) {
       throw new Error(`$ref '${ref}' at ${location} must point at #/components/${section}/<name>.`);
@@ -1141,14 +1058,14 @@ function resolveComponent<T extends object>(
     }
     seen.add(ref);
 
-    const target = (spec.components as Record<string, Record<string, unknown> | undefined> | undefined)
-      ?.[section]?.[parsed.name];
+    const target = ownComponent(spec, section, parsed.name);
     if (target === undefined) {
       throw new Error(`$ref '${ref}' at ${location} does not resolve: components.${section} has no '${parsed.name}'.`);
     }
     current = target;
   }
 
+  if (current == null) throw new Error(`Missing ${section} entry at ${location}.`);
   return current as T;
 }
 
@@ -1247,6 +1164,8 @@ interface SuccessResponse {
  * resolved.
  */
 export interface ResolvedOperation {
+  /** What names the operation where it declares no operationId: its method and path */
+  defaultId: string;
   /**
    * The path item's parameters and the operation's own, an operation parameter
    * replacing the path item's parameter of the same name and location.
@@ -1277,7 +1196,7 @@ function carriedMediaTypes(
 /** The JSON body `content` declares, if it declares one. */
 function jsonBody(content: Record<string, MediaTypeObject> | undefined): JsonBody | undefined {
   const [mediaType] = carriedMediaTypes(content, ['json']);
-  return mediaType === undefined ? undefined : { kind: 'json', mediaType, schema: content![mediaType].schema ?? {} };
+  return mediaType === undefined ? undefined : { kind: 'json', mediaType, schema: content![mediaType]?.schema ?? {} };
 }
 
 /**
@@ -1439,6 +1358,7 @@ function readBody(
 
   const [mediaType] = carried;
   if (mediaType === undefined) return undefined;
+  if (content![mediaType] == null) throw new Error(`Missing media type '${mediaType}' at ${location}.`);
   const carriedAs = BODY_MEDIA_TYPES[mediaType];
   switch (carriedAs.kind) {
     case 'json':
@@ -1453,6 +1373,10 @@ function readBody(
 /** Statuses whose response carries no content (RFC 9110). */
 const NO_CONTENT_STATUSES = new Set([204, 205]);
 
+export function lowestSuccess(codes: string[]): string | undefined {
+  return codes.filter(code => /^2[0-9][0-9]$/.test(code)).sort()[0];
+}
+
 /**
  * The response a successful call returns: the lowest 2xx status code the
  * operation declares, or else its `2XX` range, or else `default` — which
@@ -1465,9 +1389,7 @@ function selectSuccessResponse(
   spec: OpenAPISpec,
   location: string
 ): SuccessResponse {
-  const [lowest] = Object.keys(responses)
-    .filter(code => /^2\d\d$/.test(code))
-    .sort((a, b) => Number(a) - Number(b));
+  const lowest = lowestSuccess(Object.keys(responses));
   const statusCode = lowest ?? ['2XX', 'default'].find(key => key in responses);
   if (statusCode === undefined) {
     throw new Error(
@@ -1528,6 +1450,19 @@ export function resolveOperation(
     }
   }
 
+  // The service's input holds the path, query and cookie parameters by name (headers are left out)
+  const inputs = new Map<string, ParameterObject['in']>();
+  for (const { name, in: at } of parameters.filter(p => p.in !== 'header')) {
+    const other = inputs.get(name);
+    if (other !== undefined) {
+      throw new Error(
+        `Parameter '${name}' is declared both in ${other} and in ${at} at ${location}, and the service's input ` +
+        `holds one value under the name. Rename one of them.`
+      );
+    }
+    inputs.set(name, at);
+  }
+
   const requestBody = operation.requestBody
     ? resolveComponent<RequestBodyObject>(operation.requestBody, 'requestBodies', spec, `${location} requestBody`)
     : undefined;
@@ -1541,6 +1476,7 @@ export function resolveOperation(
 
   const success = selectSuccessResponse(responses, spec, location);
   return {
+    defaultId: `${method}${apiPath.replace(/[^a-zA-Z0-9]/g, '')}`,
     parameters,
     requestBody,
     responses,
@@ -1558,8 +1494,8 @@ export function collectReferencedSchemas(
   spec: OpenAPISpec,
   result = new Set<string>()
 ): Set<string> {
-  walkSchemaGraph(schema, spec, (_node, refName) => {
-    if (refName) result.add(refName);
-  });
+  for (const pointer of collectReachableComponents(schema, spec)) {
+    if (pointer.startsWith('schemas/')) result.add(pointer.slice('schemas/'.length));
+  }
   return result;
 }

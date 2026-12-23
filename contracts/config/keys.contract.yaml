@@ -1,0 +1,57 @@
+id: micro.config
+version: 1.0.0
+typeName: ConfigKeys
+authority: 設定のキーを検査する。テンプレート固有の config とモジュール単位の overlay は利用者が定める。
+schema:
+  additionalProperties: false
+  properties:
+    defaults:
+      additionalProperties: false
+      properties:
+        contract: { $ref: '#/$defs/ContractOutput' }
+        contractPublic: { $ref: '#/$defs/PublicOutput' }
+        server:
+          additionalProperties: false
+          properties: { output: {}, template: {}, servicesPath: {} }
+        frontend:
+          additionalProperties: false
+          properties: { output: {}, template: {}, client: {}, service: {} }
+        overlays:
+          additionalProperties: false
+          properties: { shared: {}, collision: {} }
+        outputs: { $ref: '#/$defs/Outputs' }
+    modules:
+      additionalProperties:
+        additionalProperties: false
+        properties:
+          openapi: {}
+          screen: {}
+          contract: { $ref: '#/$defs/ContractOutput' }
+          contractPublic: { $ref: '#/$defs/PublicOutput' }
+          server:
+            additionalProperties: false
+            properties: { output: {}, template: {}, servicesPath: {}, enabled: {} }
+          frontend:
+            additionalProperties: false
+            properties: { output: {}, template: {}, client: {}, service: {}, enabled: {} }
+          overlays: {}
+          outputs: { $ref: '#/$defs/Outputs' }
+          dependsOn: {}
+  $defs:
+    ContractOutput:
+      additionalProperties: false
+      properties: { output: {}, serviceTemplate: {} }
+    PublicOutput:
+      additionalProperties: false
+      properties: { output: {} }
+    Outputs:
+      additionalProperties:
+        additionalProperties: false
+        properties:
+          preset: {}
+          output: {}
+          template: {}
+          overwrite: {}
+          condition: {}
+          enabled: {}
+          config: {}

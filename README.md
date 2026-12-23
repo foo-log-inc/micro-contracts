@@ -1,6 +1,6 @@
 # micro-contracts
 
-[![npm version](https://img.shields.io/npm/v/micro-contracts.svg)](https://www.npmjs.com/package/micro-contracts) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.x-6BA539?logo=openapiinitiative&logoColor=white)](https://www.openapis.org/)
+[![npm version](https://img.shields.io/npm/v/micro-contracts.svg)](https://www.npmjs.com/package/micro-contracts) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![Node.js](https://img.shields.io/badge/Node.js-22.5.0%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.x-6BA539?logo=openapiinitiative&logoColor=white)](https://www.openapis.org/)
 
 **Contract-first vertical slices for TypeScript Web/API systems.**
 
@@ -47,11 +47,21 @@ The core architecture is organized along two axes:
 
 ## Quick Start
 
-> **Prerequisites**: Node.js 20.12+, TypeScript 5.0+, ESM (`"type": "module"`).
+> Node.js 22.5.0 以上が必要です。この例では TypeScript 5.0 以上と ESM（`"type": "module"`）を使います。
+
+micro-contracts は開発時のコード生成に使います。生成したアプリの実行に micro-contracts や ssot-contracts は不要です。Go・Python・PHP・Rust の検査を生成する場合は TypeScript を開発依存に追加してください（`npm install --save-dev typescript`）。Go の生成には gofmt も必要です。
+
+| 生成先 | 実行環境（試験版） | フレームワークと依存 |
+| --- | --- | --- |
+| TypeScript | Node.js 22.23.5（下限 22.5.0） | Fastify 5.12.8。従来の出力で Ajv と ajv-formats を import する場合は両方を追加 |
+| Go | Go 1.25 | 標準ライブラリと生成したパッケージ |
+| Python | Python 3.11.2（下限 3.11） | Starlette 1.11.2（HTTP 10件・競合経路4件合格） |
+| PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
+| Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
 ```bash
-# 1. Install
-npm install --save-dev micro-contracts
+# 1. この例の開発依存を追加
+npm install --save-dev micro-contracts typescript
 
 # 2. Initialize module structure
 npx micro-contracts init core --openapi path/to/your/spec.yaml
@@ -204,6 +214,12 @@ project/
 | `x-micro-contracts-service` | string | Service class name (e.g., `User`, `Order`) |
 | `x-micro-contracts-method` | string | Method name to call (should match `operationId`) |
 
+Every operation of a contract is generated, or is an error naming the operation: two operations
+whose service and method are the same pair (their types would share a name), a `head`, `options`
+or `trace` operation, and an operation declaring one parameter name in two of path, query and
+cookie (the service's input holds one value under a name) all fail `lint` and `generate`.
+A path item may be a `$ref` to `#/components/pathItems/<name>`.
+
 ### Optional Extensions
 
 | Extension | Type | Description |
@@ -213,13 +229,18 @@ project/
 | `x-micro-contracts-depend-on` | string[] | Explicit dependencies on other modules' published APIs |
 | `x-private` | boolean | Schema-level. A published endpoint that can reach it fails linting (`PUBLIC_ENDPOINT_PRIVATE_RESPONSE`) |
 
-"Can reach it" covers every way one schema refers to another (properties, array
-items, `additionalProperties`, `allOf`/`oneOf`/`anyOf`, `$ref` targets) and every
-part of an operation that reaches a schema: request bodies, parameters and
-responses of any status code, including through `components.requestBodies`,
-`components.parameters` and `components.responses`. `contract-published` contains
-exactly what that same reachability finds, so nothing can ship unchecked. The same
-reachability enforces `x-micro-contracts-non-exportable`.
+"Can reach it" covers every way one schema refers to another — whatever the keyword it is
+under, a `$ref` target, and what is written beside a `$ref` — and every part of an operation
+that reaches a schema: request bodies, parameters, callbacks and responses of any status
+code, including through `components.requestBodies`, `components.parameters` and
+`components.responses`. `contract-published` contains exactly what that same reachability
+finds, and the security schemes its operations name, so nothing can ship unchecked. A webhook
+(OpenAPI 3.1) is published, and checked, when its operation is marked `x-micro-contracts-published`
+as any other. The same reachability enforces `x-micro-contracts-non-exportable`.
+
+Once a module has no published operation left, `generate` removes the files it had generated in
+the module's `contract-published` directory; files of your own there stay. An output under
+`condition: hasPublicEndpoints` is no longer generated, and its last file is yours to delete.
 
 ### Screen Spec Extensions
 
@@ -293,6 +314,33 @@ generation fails, since `contract-published` would not carry it.
 
 Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 
+### サーバーコードの生成（preset）
+
+`micro-contracts generate` で経路、overlay、入力検査をまとめて生成できます。
+`preset` は `ts`（Fastify）、`go`（net/http）、`python`（Starlette）、`php`（Slim）、`rust`（axum）から選びます。
+
+```yaml
+modules:
+  user:
+    openapi: api.yaml
+    overlays: [handlers.yaml]
+    outputs:
+      backend:
+        preset: ts
+        output: gen/{module}
+```
+
+この例では `gen/user/routes.ts` の `registerRoutes(app, services, handlers)` を呼びます。
+たとえば overlay 名が `session` と `tenant` なら、第3引数に `{ session, tenant }` を渡します。
+各 handler は `(request, reply, params)` を受け取り、応答を返すと後続の処理を終了します。必要な handler が欠けていると経路の登録時に例外になります。
+
+経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
+`backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。
+
+- Go・Python・PHP・Rust の preset で型を指定する枝を含む `allOf` を使えるのは、引数・本文・応答の最上位の schema にあり、要素が1つのスキーマオブジェクト（参照を含む）だけの場合です。外側に `$ref`、`type`、`enum`、`const`、`oneOf`、`anyOf` がある場合や、内外で同じキーワードを使う場合は展開しません。
+- プロパティや `components` 内にある型付きの `allOf`、複数要素のもの、上記の条件で展開できないものは、この4言語では未対応です。入力検査の生成時に `unmappable-schema` で停止します。TypeScript の preset では型付きの複数要素の `allOf` も検査できます。
+- query の配列は `style: form` のカンマ区切り（`explode: false`）と同名パラメーターの繰り返し（`explode: true`）に対応します。`spaceDelimited`、`pipeDelimited`、`deepObject` は未対応です。
+
 ### defaults
 
 | Key | Type | Required | Description |
@@ -300,8 +348,8 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 | `contract.output` | string | yes | Output directory for contract packages |
 | `contract.serviceTemplate` | string | no | Custom Handlebars template for service interface generation |
 | `contractPublic.output` | string | yes | Output directory for public contract packages |
-| `outputs.<id>.output` | string | yes | Output file path |
-| `outputs.<id>.template` | string | yes | Handlebars template file path, used as written (resolved from the working directory) |
+| `outputs.<id>.output` | string | yes | 通常は出力ファイル、preset では出力ディレクトリ |
+| `outputs.<id>.template` | string | preset 以外で必須 | 通常の出力では作業ディレクトリを基準に解決する Handlebars テンプレートのパス |
 | `outputs.<id>.overwrite` | boolean | no | Overwrite existing files (default: `true`) |
 | `outputs.<id>.condition` | string | no | `hasPublicEndpoints` \| `hasOverlays` \| `always` (default: `always`). An output under `hasPublicEndpoints` is generated for a module with published operations, and rendered over what `contract-published` carries: those operations and their schemas |
 | `outputs.<id>.enabled` | boolean | no | Enable/disable this output (default: `true`) |
@@ -529,7 +577,7 @@ Run LLM-based OpenAPI design quality audit. Evaluates path design, module bounda
 |--------|-------------|
 | `-c, --config <path>` | Path to config file |
 | `-m, --module <name>` | Module name to audit (default: all) |
-| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, `gemini`, `mock`) |
+| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, required unless `--show-prompt` is set) |
 | `--model <name>` | LLM model override |
 | `--show-prompt` | Output the constructed prompt without calling LLM |
 | `--fail-on <level>` | Minimum severity for non-zero exit (`warning`, `error`, `critical`) |
@@ -544,7 +592,7 @@ Review published API surface for internal type leakage and backward compatibilit
 |--------|-------------|
 | `-c, --config <path>` | Path to config file |
 | `-m, --module <name>` | Module name to review (default: all) |
-| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, `gemini`, `mock`) |
+| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, required unless `--show-prompt` is set) |
 | `--model <name>` | LLM model override |
 | `--show-prompt` | Output the constructed prompt without calling LLM |
 | `--fail-on <level>` | Minimum severity for non-zero exit |
@@ -559,7 +607,7 @@ Propose cross-cutting overlay candidates for authentication, tenancy, rate limit
 |--------|-------------|
 | `-c, --config <path>` | Path to config file |
 | `-m, --module <name>` | Module name to analyze (default: all) |
-| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, `gemini`, `mock`) |
+| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, required unless `--show-prompt` is set) |
 | `--model <name>` | LLM model override |
 | `--show-prompt` | Output the constructed prompt without calling LLM |
 | `--fail-on <level>` | Minimum severity for non-zero exit |
@@ -574,7 +622,7 @@ Audit guardrails configuration for drift detection and lint rule coverage. File 
 |--------|-------------|
 | `-c, --config <path>` | Path to config file |
 | `-g, --guardrails <path>` | Path to micro-contracts.guardrails.yaml |
-| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, `gemini`, `mock`) |
+| `-a, --adapter <name>` | SDK adapter (`claude`, `openai`, required unless `--show-prompt` is set) |
 | `--model <name>` | LLM model override |
 | `--show-prompt` | Output the constructed prompt without calling LLM |
 | `--fail-on <level>` | Minimum severity for non-zero exit |
@@ -610,6 +658,37 @@ export class UserService implements UserServiceApi {
   }
 }
 ```
+
+### Request and Response Bodies
+
+A request body is required only when its `required` is `true` (OpenAPI's default is `false`).
+Otherwise the operation's input holds it as `data?`, a request without a body reaches the
+service without `data`, and one with a body is validated as any other.
+
+OpenAPI 3.0 reads `readOnly` and `writeOnly` by direction, and so does the generated code: a
+`readOnly` property is required of a response only, and a `writeOnly` one of a request only and
+is not sent in a response. A component that reads differently in a body — or references one that
+does — is generated in the form for it beside the component itself, as `<Name>InRequest` or
+`<Name>InResponse`, and the operation's types name that form:
+
+```yaml
+User:
+  type: object
+  required: [id, name, password]
+  properties:
+    id: { type: string, readOnly: true }
+    name: { type: string }
+    password: { type: string, writeOnly: true }
+```
+
+```typescript
+export type User_createInput = { data: UserInRequest };  // { id?: string; name: string; password: string }
+create(input: User_createInput): Promise<UserInResponse>;  // { id: string; name: string }
+```
+
+A schema whose `additionalProperties` is `true` or a schema admits properties it does not
+declare, so a `writeOnly` property the service returns under one is sent: leave it out in the
+service. In OpenAPI 3.1 both keywords are annotations, and validation is alike in both directions.
 
 ### Stream Responses
 
@@ -713,6 +792,32 @@ await registerRoutes(fastify);
 
 The starter fetch client sends each property as a part — a list as one part per item, a file's
 bytes as a file — in a `FormData` body.
+
+### Templates
+
+`init` writes the starter templates to `spec/default/templates/` once and never overwrites them:
+they are yours to change. A new version's fixes to them reach a project when it takes the new
+templates — run `init` in an empty directory, with the `--lambda` or `--screens` you use, and
+merge what changed into your copies — while
+fixes to the values a template is given come with the version.
+
+In a template, `{{value}}` writes the value as it is, except in an output named `.html`, `.htm`,
+`.xhtml`, `.xml` or `.svg`, where it is escaped as HTML. A value of the contract may
+hold a quote, a line break or a `*/`; these helpers write it so that it stays a value:
+
+| Helper | Writes |
+|--------|--------|
+| `{{literal path}}` | A TypeScript literal, quotes included: `'/users/{id}'` |
+| `{{property "input" name}}` | A property, whatever its name: `input.id`, `input['page-size']` |
+| `{{comment summary}}` | Text inside a `/* … */` comment |
+
+A route's `fastifyPath` is the path in the syntax of Fastify's router. The router cannot read a
+parameter name such as `user-id`: a path with one names its parameters by their place, and
+`pathParamAliases` tells the names a route gives `req.params` back. A route's `clientUrlPattern`
+and `clientUrlPatternInput` are URLs to place in a template literal, each parameter encoded from
+`params` or `input`. A path segment that evaluates to `.` or `..` raises an error before fetch because the URL standard reads it as a step
+in the path, encoded or not. A query parameter's `explode` tells whether a list is sent as one entry per
+item (`ids=a&ids=b`), as the generated servers read one, or as one value.
 
 ### Validators
 

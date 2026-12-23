@@ -38,7 +38,7 @@ export function generateTypes(spec: OpenAPISpec): string {
   
   lines.push('/**');
   lines.push(' * Auto-generated TypeScript types from OpenAPI specification');
-  lines.push(` * Generated from: ${spec.info.title} v${spec.info.version}`);
+  lines.push(` * Generated from: ${commentText(`${spec.info.title} v${spec.info.version}`)}`);
   lines.push(' * DO NOT EDIT MANUALLY');
   lines.push(' */');
   lines.push('');
@@ -331,7 +331,7 @@ function resolveTypeString(types: OpenAPIType[], schema: SchemaObject, nullable:
  * Generate a valid TypeScript identifier from service and method
  * e.g., "User" + "getSchema" -> "User_getSchema"
  */
-function getOperationTypeName(operation: OperationObject): string {
+function getOperationTypeName(operation: OperationObject, resolved: ResolvedOperation): string {
   const service = operation['x-micro-contracts-service'] as string | undefined;
   const method = operation['x-micro-contracts-method'] as string | undefined;
   
@@ -341,11 +341,7 @@ function getOperationTypeName(operation: OperationObject): string {
   }
   
   // Fallback: sanitize operationId (replace dots with underscores, etc.)
-  if (operation.operationId) {
-    return operation.operationId.replace(/[^a-zA-Z0-9]/g, '_');
-  }
-  
-  return 'Unknown';
+  return (operation.operationId || resolved.defaultId).replace(/[^a-zA-Z0-9]/g, '_');
 }
 
 /** The request locations whose parameters are validated, and the suffix of each one's schema. */
@@ -396,7 +392,7 @@ export function operationTypeNames(operation: OperationObject, resolved: Resolve
   /** The inline schemas named after the operation, with their names */
   inline: Array<{ name: string; schema: SchemaObject }>;
 } {
-  const base = getOperationTypeName(operation);
+  const base = getOperationTypeName(operation, resolved);
   const params = paramsTypeMembers(resolved).length > 0 ? `${base}Params` : undefined;
 
   const parameterSchemas: Partial<Record<keyof typeof PARAMETER_SCHEMA_SUFFIXES, string>> = {};
@@ -433,69 +429,108 @@ export function operationTypeNames(operation: OperationObject, resolved: Resolve
   return { base, input: `${base}Input`, params, parameterSchemas, clientInput, body, form, response, event, otherResponses, inline };
 }
 
+/** An operation as resolved, with the type names generated for it. */
+interface NamedOperation {
+  /** The operation's method and path: `GET /users/{id}` */
+  location: string;
+  resolved: ResolvedOperation;
+  names: ReturnType<typeof operationTypeNames>;
+}
+
+/** Two operations that would generate the same type, worded for an error. */
+export function duplicateOperationTypes(operations: NamedOperation[]): string[] {
+  const generatedBy = new Map<string, string>();
+  const duplicates = new Map<string, string>();
+  for (const { location, names } of operations) {
+    const { input, params, parameterSchemas, clientInput, form, inline } = names;
+    const generated = [input, params, ...Object.values(parameterSchemas), clientInput?.name, form, ...inline.map(i => i.name)];
+    for (const name of new Set(generated)) {
+      if (name === undefined) continue;
+      const first = generatedBy.get(name);
+      if (first === undefined) {
+        generatedBy.set(name, location);
+      } else if (!duplicates.has(`${first} ${location}`)) {
+        duplicates.set(`${first} ${location}`,
+          `${first} and ${location} would both generate the type '${name}'. Give each operation its own ` +
+          `x-micro-contracts-service and x-micro-contracts-method (or operationId, when it has neither).`);
+      }
+    }
+  }
+  return [...duplicates.values()];
+}
+
+/** Every operation of the spec, with the type names generated for it. */
+export function namedOperations(spec: OpenAPISpec): NamedOperation[] {
+  return Object.entries(spec.paths).flatMap(([apiPath, pathItem]) =>
+    (['get', 'post', 'put', 'patch', 'delete'] as const).flatMap(method => {
+      const operation = pathItem[method];
+      if (!operation) return [];
+      const resolved = resolveOperation(spec, apiPath, method);
+      return [{ location: `${method.toUpperCase()} ${apiPath}`, resolved, names: operationTypeNames(operation, resolved) }];
+    })
+  );
+}
+
+/**
+ * The operations types.ts and validators.ts are generated from. Operations
+ * sharing a type name are an error: one of them would be typed, and its requests
+ * validated, by what the other declares.
+ */
+export function generatedOperations(spec: OpenAPISpec): NamedOperation[] {
+  const operations = namedOperations(spec);
+  const duplicates = duplicateOperationTypes(operations);
+  if (duplicates.length > 0) throw new Error(duplicates.join('\n'));
+  return operations;
+}
+
 /**
  * Generate parameter types for operations
  */
 function generateOperationTypes(spec: OpenAPISpec): string {
   const lines: string[] = [];
-  const generatedTypes = new Set<string>();
 
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
-      const operation = pathItem[method];
-      if (!operation) continue;
+  for (const { resolved, names } of generatedOperations(spec)) {
+    const { input: inputTypeName, params: paramsTypeName, body: bodyTypeName, form: formTypeName, clientInput, inline } = names;
 
-      const resolved = resolveOperation(spec, apiPath, method);
-      const { input: inputTypeName, params: paramsTypeName, body: bodyTypeName, form: formTypeName, clientInput, inline } =
-        operationTypeNames(operation, resolved);
+    if (paramsTypeName) {
+      lines.push(generateParamsType(paramsTypeName, paramsTypeMembers(resolved), spec));
+      lines.push('');
+    }
 
-      if (paramsTypeName && !generatedTypes.has(paramsTypeName)) {
-        generatedTypes.add(paramsTypeName);
-        lines.push(generateParamsType(paramsTypeName, paramsTypeMembers(resolved), spec));
-        lines.push('');
-      }
+    // An inline body or response schema needs its type emitted; a $ref one
+    // names an existing component schema.
+    for (const { name, schema } of inline) {
+      lines.push(generateSchemaType(name, schema, spec));
+      lines.push('');
+    }
 
-      // An inline body or response schema needs its type emitted; a $ref one
-      // names an existing component schema.
-      for (const { name, schema } of inline) {
-        if (generatedTypes.has(name)) continue;
-        generatedTypes.add(name);
-        lines.push(generateSchemaType(name, schema, spec));
-        lines.push('');
-      }
+    // A form's files reach the service as bytes: its schema declares them as binary strings
+    if (formTypeName && resolved.body?.kind === 'form') {
+      const fileTypes = new Map(resolved.body.files.map(file => [file.name, file.many ? 'Uint8Array[]' : 'Uint8Array']));
+      lines.push(generateInterfaceType(formTypeName, resolved.body.object, spec, fileTypes));
+      lines.push('');
+    }
 
-      // A form's files reach the service as bytes: its schema declares them as binary strings
-      if (formTypeName && resolved.body?.kind === 'form' && !generatedTypes.has(formTypeName)) {
-        generatedTypes.add(formTypeName);
-        const fileTypes = new Map(resolved.body.files.map(file => [file.name, file.many ? 'Uint8Array[]' : 'Uint8Array']));
-        lines.push(generateInterfaceType(formTypeName, resolved.body.object, spec, fileTypes));
-        lines.push('');
-      }
+    // Generate Input type that combines params and body
+    // - params are flattened (path, query and cookie combined)
+    // - body becomes 'data' (not HTTP-specific), optional when the contract does not require it
+    // - Always generate (empty object for parameterless operations)
+    lines.push(generateInputType(
+      inputTypeName, paramsTypeName, formTypeName ?? bodyTypeName, resolved.requestBody?.required === true
+    ));
+    lines.push('');
 
-      // Generate Input type that combines params and body
-      // - params are flattened (path, query and cookie combined)
-      // - body becomes 'data' (not HTTP-specific)
-      // - Always generate (empty object for parameterless operations)
-      if (!generatedTypes.has(inputTypeName)) {
-        generatedTypes.add(inputTypeName);
-        lines.push(generateInputType(inputTypeName, paramsTypeName, formTypeName ?? bodyTypeName));
-        lines.push('');
-      }
-
-      // A client's input leaves the cookies out: the browser sends them. It is
-      // wider than the service's input, so a client implements the service API.
-      if (clientInput && !generatedTypes.has(clientInput.name)) {
-        generatedTypes.add(clientInput.name);
-        const cookies = clientInput.cookies.map(literalType).join(' | ');
-        lines.push(`export type ${clientInput.name} = Omit<${inputTypeName}, ${cookies}> & Partial<Pick<${inputTypeName}, ${cookies}>>;`);
-        lines.push('');
-      }
+    // A client's input leaves the cookies out: the browser sends them. It is
+    // wider than the service's input, so a client implements the service API.
+    if (clientInput) {
+      const cookies = clientInput.cookies.map(literalType).join(' | ');
+      lines.push(`export type ${clientInput.name} = Omit<${inputTypeName}, ${cookies}> & Partial<Pick<${inputTypeName}, ${cookies}>>;`);
+      lines.push('');
     }
   }
 
   return lines.join('\n');
 }
-
 /**
  * Generate Input type that combines params and body
  * - params (path, query and cookie) are flattened (HTTP details hidden)
@@ -507,11 +542,13 @@ function generateOperationTypes(spec: OpenAPISpec): string {
  *   - Params only: type Input = Params;
  *   - Body only: type Input = { data: Body };
  *   - Params + Body: type Input = Params & { data: Body };
+ *   - Optional body: type Input = { data?: Body };
  */
 function generateInputType(
   name: string,
-  paramsType?: string,
-  bodyType?: string
+  paramsType: string | undefined,
+  bodyType: string | undefined,
+  bodyRequired: boolean
 ): string {
   const parts: string[] = [];
   
@@ -522,7 +559,7 @@ function generateInputType(
   
   // Body becomes 'data' property (not HTTP-specific naming)
   if (bodyType) {
-    parts.push(`{ data: ${bodyType} }`);
+    parts.push(`{ data${bodyRequired ? '' : '?'}: ${bodyType} }`);
   }
   
   // Generate type alias
@@ -583,11 +620,13 @@ export function commentText(text: string): string {
   return text.replace(/\*\//g, '*\\/');
 }
 
-/** A JSON value as the TypeScript literal type admitting exactly that value. */
-function literalType(value: unknown): string {
-  if (typeof value === 'string') {
-    return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-  }
-  return JSON.stringify(value);
+/**
+ * A JSON value as the TypeScript literal of exactly that value: a string in
+ * single quotes, escaped as JSON escapes it.
+ */
+export function literalType(value: unknown): string {
+  const json = JSON.stringify(value);
+  return typeof value === 'string'
+    ? `'${json.slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'")}'`
+    : json;
 }
-

@@ -183,10 +183,10 @@ export async function requireAuth(input: RequireAuthOverlayInput): Promise<Overl
 
 > **📦 Full examples**: See [`examples/server/src/core/overlays/`](../examples/server/src/core/overlays/)
 
-A parameter the overlay declares `required: true` is always in the input: the generated
-adapter refuses a request without it — header, query or cookie — with 400 (a ProblemDetails
-naming the missing parameter) before the handler runs. The generated route also validates an
-injected header, query or cookie parameter against its schema, before any overlay runs.
+Fastify と Lambda は本文の解析・検証より前に overlay を順に実行します。
+各 overlay が宣言した引数はその呼び出し直前に検証します。
+認証の拒否は 401 など、handler が指定したステータスで返ります。
+認証情報の引数自体が `required: true` で欠落している場合は handler を呼ばずに 400 を返します。
 
 ### Layer Responsibilities
 
@@ -287,6 +287,9 @@ operations get a handler:
 | `[?(@.x-middleware contains 'requireAuth')]` | operations carrying that marker value | yes, named `requireAuth` |
 | `$.paths[*][*]` with `x-micro-contracts-overlay-name: auth` | every operation | yes, named `auth` |
 | `$.paths[*][*]` | every operation | no — spec injection only |
+
+`update` is optional: a named action without one injects nothing, and its handler runs on the
+operations it selects all the same.
 
 A named action gets an `OverlayRegistry` entry, a handler type, an extractor in the overlay
 adapter, and a `runOverlays` call on every operation its target selected — through a marker or

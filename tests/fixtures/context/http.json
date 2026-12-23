@@ -1,0 +1,12 @@
+[
+  {"method":"GET","url":"/users/u1/posts","operationId":"posts","calls":["posts"],"params":{"id":"u1","limit":10},"status":200},
+  {"method":"GET","url":"/users/me/posts","operationId":"myTab","calls":[],"status":400},
+  {"method":"GET","url":"/users/me/posts","cookie":{"sid":"deny"},"operationId":"myTab","calls":["session"],"status":401},
+  {"method":"GET","url":"/users/me/posts","cookie":{"sid":"ok"},"operationId":"myTab","calls":["session","myTab"],"status":204},
+  {"method":"POST","url":"/items/1:activate","cookie":{"sid":"deny"},"body":"{","operationId":"activate","calls":["session"],"status":401},
+  {"method":"POST","url":"/items/1:activate","cookie":{"sid":"ok"},"headers":{"x-tenant":"bad"},"body":"{","operationId":"activate","calls":["session"],"status":400},
+  {"method":"POST","url":"/items/1:activate","cookie":{"sid":"ok"},"headers":{"x-tenant":"2"},"body":"{","operationId":"activate","calls":["session","tenant"],"status":400},
+  {"method":"POST","url":"/items/1:activate","cookie":{"sid":"ok"},"headers":{"x-tenant":"2"},"body":"{\"title\":\"ok\"}","operationId":"activate","calls":["session","tenant","activate"],"status":204},
+  {"method":"GET","url":"/admin/settings","operationId":"adminPage","calls":[],"status":400},
+  {"method":"GET","url":"/acme/settings","operationId":"orgSettings","calls":["orgSettings"],"status":204}
+]

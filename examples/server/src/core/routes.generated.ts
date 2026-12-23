@@ -11,6 +11,16 @@ import { User_getUsersHeaderParams, User_createUserHeaderParams, User_getUserByI
 import { runOverlays, type HttpRequest } from './overlayAdapter.generated.js';
 import { parseCookies } from '@project/contract/core/http/index.js';
 
+/** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */
+function validatePart(req: FastifyRequest, schema: object, data: unknown, part: 'body' | 'cookies' | 'overlay'): void {
+  const check = req.compileValidationSchema(schema);
+  if (check(data)) return;
+  throw Object.assign(
+    new Error((check.errors ?? []).map(e => `${part}${e.instancePath} ${e.message}`).join(', ')),
+    { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: check.errors, validationContext: part },
+  );
+}
+
 /** The request as the overlays read it */
 function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>): HttpRequest {
   return {
@@ -18,7 +28,8 @@ function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>
     params: req.params as Record<string, string>,
     query: req.query as Record<string, unknown>,
     cookies,
-    body: req.body,
+    body: undefined,
+    validate: (schema, input) => validatePart(req, schema, input, 'overlay'),
   };
 }
 
@@ -45,15 +56,17 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // GET /api/users [PUBLISHED]
   fastify.get('/api/users', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('getUsers', ['requireAuth'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       querystring: { $ref: 'User_getUsersQueryParams#' },
       headers: User_getUsersHeaderParams,
       response: { '200': { $ref: 'UserListResponse#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('getUsers', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.User_getUsersInput = {
       ...(Object.fromEntries(['limit', 'offset', ].flatMap(name => {
@@ -67,15 +80,17 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // POST /api/users [PUBLISHED]
   fastify.post('/api/users', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('createUser', ['requireAuth'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       headers: User_createUserHeaderParams,
       body: { $ref: 'CreateUserRequest#' },
       response: { '201': { $ref: 'User#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('createUser', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.User_createUserInput = {
       data: req.body as types.CreateUserRequest,
@@ -86,15 +101,17 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // GET /api/users/{id} [PUBLISHED]
   fastify.get('/api/users/:id', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('getUserById', ['requireAuth'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       params: { $ref: 'User_getUserByIdPathParams#' },
       headers: User_getUserByIdHeaderParams,
       response: { '200': { $ref: 'User#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('getUserById', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.User_getUserByIdInput = {
       ...(req.params as types.User_getUserByIdParams),
@@ -105,6 +122,11 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // PUT /api/users/{id}
   fastify.put('/api/users/:id', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('updateUser', ['requireAuth'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       params: { $ref: 'User_updateUserPathParams#' },
       headers: User_updateUserHeaderParams,
@@ -112,9 +134,6 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       response: { '200': { $ref: 'User#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('updateUser', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.User_updateUserInput = {
       ...(req.params as types.User_updateUserParams),
@@ -126,14 +145,16 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // DELETE /api/users/{id}
   fastify.delete('/api/users/:id', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('deleteUser', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       params: { $ref: 'User_deleteUserPathParams#' },
       headers: User_deleteUserHeaderParams,
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('deleteUser', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.User_deleteUserInput = {
       ...(req.params as types.User_deleteUserParams),
@@ -144,14 +165,16 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // GET /api/tenant/data
   fastify.get('/api/tenant/data', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('getTenantData', ['requireAuth', 'tenantIsolation', 'rateLimit'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       headers: Tenant_getDataHeaderParams,
       response: { '200': { $ref: 'TenantData#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('getTenantData', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Tenant_getDataInput = {
     };
@@ -161,15 +184,17 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // POST /api/tenant/data
   fastify.post('/api/tenant/data', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('createTenantData', ['requireAuth', 'tenantIsolation', 'rateLimit'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       headers: Tenant_createDataHeaderParams,
       body: { $ref: 'CreateTenantDataRequest#' },
       response: { '201': { $ref: 'TenantData#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('createTenantData', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Tenant_createDataInput = {
       data: req.body as types.CreateTenantDataRequest,
@@ -180,14 +205,16 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // GET /api/admin/stats
   fastify.get('/api/admin/stats', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('getSystemStats', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       headers: Admin_getStatsHeaderParams,
       response: { '200': { $ref: 'SystemStats#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('getSystemStats', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Admin_getStatsInput = {
     };
@@ -197,16 +224,18 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
   // POST /api/admin/users/{id}/suspend
   fastify.post('/api/admin/users/:id/suspend', {
+    onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays('suspendUser', ['requireAuth', 'requireAdmin'], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+    },
     schema: {
       params: { $ref: 'Admin_suspendUserPathParams#' },
       headers: Admin_suspendUserHeaderParams,
       body: { $ref: 'SuspendUserRequest#' },
-      response: { '200': { $ref: 'User#' } },
+      response: { '200': { $ref: 'AdminUser#' } },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const cookies = parseCookies(req.headers.cookie);
-    const result = await runOverlays('suspendUser', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
     // Build input object (always required, even if empty)
     const input: types.Admin_suspendUserInput = {
       ...(req.params as types.Admin_suspendUserParams),
@@ -230,13 +259,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       const value = cookies.get(name);
       if (value !== undefined) cookieParams[name] = value;
     }
-    const validateCookies = req.compileValidationSchema(User_getSessionCookieParams);
-    if (!validateCookies(cookieParams)) {
-      throw Object.assign(
-        new Error((validateCookies.errors ?? []).map(e => `cookies${e.instancePath} ${e.message}`).join(', ')),
-        { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: validateCookies.errors, validationContext: 'cookies' },
-      );
-    }
+    validatePart(req, User_getSessionCookieParams, cookieParams, 'cookies');
     // Build input object (always required, even if empty)
     const input: types.User_getSessionInput = {
       ...(cookieParams as unknown as types.User_getSessionParams),

@@ -1,0 +1,10 @@
+id: micro.document
+version: 1.0.0
+typeName: OpenApiDocument
+authority: OpenAPI の参照を取り込んだ後、Path Item を展開した文書に overlay を適用する。
+schema:
+  type: object
+  properties:
+    paths: { type: object }
+    webhooks: { type: object }
+    components: { type: object }

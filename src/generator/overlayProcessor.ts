@@ -5,13 +5,14 @@
  * Parses overlays and applies transformations to OpenAPI specs.
  */
 
-import fs from 'fs';
 import path from 'path';
-import yaml from 'js-yaml';
-import { MICRO_CONTRACTS_OPERATION_EXTENSIONS, resolveParameter } from '../types.js';
-import type { OpenAPISpec, OperationObject, ParameterObject, ReferenceObject, ResponseObject } from '../types.js';
-import { bundleExternalRefs } from './specLoader.js';
-import { commentText, formatPropertyKey } from './typeGenerator.js';
+import { MICRO_CONTRACTS_OPERATION_EXTENSIONS, isReference, resolveParameter } from '../types.js';
+import type { OpenAPISpec, ParameterObject, ReferenceObject, ResponseObject, SchemaObject } from '../types.js';
+import { rewriteSubschemas } from './subschemas.js';
+import { composed, documentSource } from './specLoader.js';
+import { composeDocuments } from '../generated/composition/bindings.js';
+import { appliedOperations, overlayApplications } from '../composition/overlay.js';
+import { commentText, formatPropertyKey, literalType } from './typeGenerator.js';
 
 // =============================================================================
 // Types
@@ -44,8 +45,10 @@ export interface ExtensionInfo {
   marker?: string;
   /** Operations the target selected, keyed by {@link operationKey} */
   appliesTo: Set<string>;
-  /** Parameters injected by this extension */
+  /** 既存の TS handler は入力を名前で受け取る。 */
   injectedParameters: ParameterObject[];
+  /** 同名で位置の異なる宣言がある場合だけ、元の宣言順で全位置を保持する。 */
+  parametersByLocation?: ParameterObject[];
   /** Responses injected by this extension */
   injectedResponses: Record<string, ResponseObject>;
 }
@@ -108,140 +111,73 @@ export function processOverlays(
   overlayConfig: OverlayConfig,
   basePath: string = process.cwd()
 ): OverlayResult {
-  const result: OverlayResult = {
-    spec: JSON.parse(JSON.stringify(spec)),  // Deep clone
-    extensionInfo: new Map(),
-    appliedOverlays: [],
-    log: [],
-  };
+  return applyOverlays(spec, overlayConfig, basePath, documentSource());
+}
 
-  const collision = overlayConfig.collision || 'error';
-  const injectedKeys = new Map<string, { overlay: string; content: unknown }>();
-
-  for (const overlayFile of overlayConfig.files) {
-    const overlayPath = path.resolve(basePath, overlayFile);
-    
-    if (!fs.existsSync(overlayPath)) {
-      // Skipping would generate artifacts without the overlay's injections
-      // (middleware, auth, headers) and still report success.
-      throw new Error(`Overlay file not found: ${overlayFile} (resolved to ${overlayPath})`);
-    }
-
-    const overlayContent = fs.readFileSync(overlayPath, 'utf-8');
-    const overlay = yaml.load(overlayContent) as OverlaySpec;
-
-    result.appliedOverlays.push(overlayFile);
-
-    for (const action of overlay.actions) {
-      applyAction(
-        result,
-        overlay,
-        action,
-        overlayFile,
-        overlayPath,
-        collision,
-        injectedKeys
-      );
+export function applyOverlays(
+  spec: OpenAPISpec, overlayConfig: OverlayConfig, basePath: string, source: ReturnType<typeof documentSource>
+): OverlayResult {
+  const actions: Array<{
+    file: string; index: number; overlay: string; action: OverlayAction; parsed: ParsedTarget;
+  }> = [];
+  for (const overlay of overlayConfig.files) {
+    const file = path.resolve(basePath, overlay);
+    const doc = source.readOverlay(file, overlay) as OverlaySpec;
+    for (const [index, action] of doc.actions.entries()) {
+      validateAction(action, overlay);
+      const parsed = parseTarget(action.target);
+      if (!parsed) {
+        throw new Error(
+          `Overlay '${overlay}' has an unsupported target: ${action.target}. ` +
+          `Supported form: $.paths[*][*][?(@.x-<marker> contains '<value>')]`
+        );
+      }
+      // update のない action も handler の適用を記録する。
+      action.update ??= {};
+      actions.push({ file, index, overlay, action, parsed });
     }
   }
-
+  const applications = overlayApplications(spec.paths, actions, overlayConfig.collision);
+  const doc = composed(composeDocuments([1], path.resolve(basePath, 'expanded.yaml'), [spec],
+    source, undefined, { applications }));
+  const result: OverlayResult = {
+    spec: doc.spec, extensionInfo: new Map(), appliedOverlays: [...overlayConfig.files], log: [],
+  };
+  // 同じ action が選んだ全操作で、宣言引数の解決結果を共有する。
+  let previous = -1;
+  let parameters: ParameterObject[] = [];
+  let changes: string[] = [];
+  for (const match of appliedOperations(result.spec, doc.findings)) {
+    const { overlay, parsed, action } = actions[match.action];
+    if (previous !== match.action) {
+      previous = match.action;
+      const update = action.update!;
+      parameters = ((update.parameters ?? []) as Array<ParameterObject | ReferenceObject>).map(param => {
+        if (isReference(param)) return resolveParameter(localReference(param), result.spec, `overlay ${overlay}`);
+        return param.schema ? { ...param, schema: handlerSchema(param.schema) } : param;
+      });
+      changes = [
+        ...parameters.map(p => `+${p.name} (${p.in})`),
+        ...Object.keys(update.responses ?? {}).map(status => '+' + status),
+        ...Object.keys(update).filter(k => k !== 'parameters' && k !== 'responses').map(k => '+' + k),
+      ];
+    }
+    result.log.push({ overlay, target: action.target, path: match.path, method: match.method, changes: [...changes] });
+    extractExtensionInfo(result.extensionInfo, parsed, action, parameters, match.path, match.method);
+  }
   return result;
 }
 
-/**
- * Apply a single overlay action
- */
-function applyAction(
-  result: OverlayResult,
-  _overlay: OverlaySpec,
-  action: OverlayAction,
-  overlayFile: string,
-  overlayPath: string,
-  collision: 'error' | 'warn' | 'last-wins',
-  injectedKeys: Map<string, { overlay: string; content: unknown }>
-): void {
-  const { target, update } = action;
+// 後続の action で上書きされても handler には宣言時の引数を渡す。
+// 参照先は合成時に取り込まれており、ここでは参照の表記だけを文書内にそろえる。
+function localReference(ref: ReferenceObject): ReferenceObject {
+  return { ...ref, $ref: ref.$ref.slice(ref.$ref.indexOf('#')) };
+}
 
-  validateAction(action, overlayFile);
-
-  // Parse the target JSONPath pattern
-  const parsed = parseTarget(target);
-  if (!parsed) {
-    // Returning here would apply nothing for this action and still succeed.
-    throw new Error(
-      `Overlay '${overlayFile}' has an unsupported target: ${target}. ` +
-      `Supported form: $.paths[*][*][?(@.x-<marker> contains '<value>')]`
-    );
-  }
-
-  // Find matching operations
-  const matches = findMatchingOperations(result.spec, parsed);
-
-  for (const match of matches) {
-    const { path: apiPath, method, operation } = match;
-    const changes: string[] = [];
-    // The injected parameters as they resolve, for the overlay's handler input
-    const declaredParams: ParameterObject[] = [];
-
-    if (update) {
-      // Apply updates (parameters, responses)
-      for (const param of (update.parameters ?? []) as Array<ParameterObject | ReferenceObject>) {
-        const injected = bundleExternalRefs(param, overlayPath, result.spec);
-        const declared = resolveParameter(injected, result.spec, `overlay ${overlayFile}`);
-        declaredParams.push(declared);
-        const key = `${apiPath}:${method}:param:${declared.name}`;
-        checkCollision(key, injected, overlayFile, collision, injectedKeys);
-
-        if (!operation.parameters) {
-          operation.parameters = [];
-        }
-        // Replace the operation's parameter of the same name and location
-        const existing = operation.parameters.findIndex(p => {
-          const current = resolveParameter(p, result.spec, `${method.toUpperCase()} ${apiPath}`);
-          return current.name === declared.name && current.in === declared.in;
-        });
-        if (existing >= 0) {
-          operation.parameters[existing] = injected;
-        } else {
-          operation.parameters.push(injected);
-        }
-        changes.push(`+${declared.name} (${declared.in})`);
-      }
-
-      if (update.responses) {
-        const responses = update.responses as Record<string, ResponseObject>;
-        for (const [statusCode, response] of Object.entries(responses)) {
-          const injectedResponse = bundleExternalRefs(response, overlayPath, result.spec);
-          const key = `${apiPath}:${method}:response:${statusCode}`;
-          checkCollision(key, injectedResponse, overlayFile, collision, injectedKeys);
-          
-          operation.responses[statusCode] = injectedResponse as ResponseObject;
-          changes.push(`+${statusCode}`);
-        }
-      }
-
-      for (const [key, value] of Object.entries(update)) {
-        if (key === 'parameters' || key === 'responses') continue;
-        const injectedValue = bundleExternalRefs(value, overlayPath, result.spec);
-        const collisionKey = `${apiPath}:${method}:${key}`;
-        checkCollision(collisionKey, injectedValue, overlayFile, collision, injectedKeys);
-        (operation as unknown as Record<string, unknown>)[key] = injectedValue;
-        changes.push(`+${key}`);
-      }
-    }
-
-    // Log the application
-    result.log.push({
-      overlay: overlayFile,
-      target,
-      path: apiPath,
-      method,
-      changes,
-    });
-
-    // Extract extension info
-    extractExtensionInfo(result.extensionInfo, parsed, action, declaredParams, apiPath, method);
-  }
+function handlerSchema(schema: SchemaObject | ReferenceObject): SchemaObject | ReferenceObject {
+  if (isReference(schema)) return localReference(schema);
+  return Object.fromEntries(Object.entries(schema).map(([key, value]) =>
+    [key, rewriteSubschemas(key, value, handlerSchema)]));
 }
 
 /**
@@ -316,88 +252,6 @@ function parseTarget(target: string): ParsedTarget | null {
 }
 
 /**
- * Find operations matching the parsed target
- */
-interface MatchedOperation {
-  path: string;
-  method: string;
-  operation: OperationObject;
-}
-
-function findMatchingOperations(
-  spec: OpenAPISpec,
-  parsed: ParsedTarget
-): MatchedOperation[] {
-  const matches: MatchedOperation[] = [];
-  const methods = ['get', 'post', 'put', 'patch', 'delete'] as const;
-
-  for (const [apiPath, pathItem] of Object.entries(spec.paths)) {
-    for (const method of methods) {
-      const operation = pathItem[method];
-      if (!operation) continue;
-
-      // Check if operation matches the target
-      if (parsed.extensionMarker) {
-        const extValue = (operation as unknown as Record<string, unknown>)[parsed.extensionMarker];
-        
-        if (!extValue) continue;
-        
-        if (parsed.extensionValue) {
-          // Check if array contains the value
-          if (Array.isArray(extValue)) {
-            if (!extValue.includes(parsed.extensionValue)) continue;
-          } else if (extValue !== parsed.extensionValue) {
-            continue;
-          }
-        }
-      }
-
-      matches.push({ path: apiPath, method, operation });
-    }
-  }
-
-  return matches;
-}
-
-/**
- * Check for collision and handle according to policy
- */
-function checkCollision(
-  key: string,
-  content: unknown,
-  overlayFile: string,
-  collision: 'error' | 'warn' | 'last-wins',
-  injectedKeys: Map<string, { overlay: string; content: unknown }>
-): void {
-  const existing = injectedKeys.get(key);
-  
-  if (existing) {
-    const contentStr = JSON.stringify(content);
-    const existingStr = JSON.stringify(existing.content);
-    
-    if (contentStr === existingStr) {
-      // Identical content - idempotent, allow
-      return;
-    }
-    
-    const message = `Overlay collision at ${key}: ${existing.overlay} vs ${overlayFile}`;
-    
-    switch (collision) {
-      case 'error':
-        throw new Error(message);
-      case 'warn':
-        console.warn(`Warning: ${message}`);
-        break;
-      case 'last-wins':
-        // Just overwrite
-        break;
-    }
-  }
-  
-  injectedKeys.set(key, { overlay: overlayFile, content });
-}
-
-/**
  * Extract extension information from overlay action
  */
 function extractExtensionInfo(
@@ -408,9 +262,6 @@ function extractExtensionInfo(
   apiPath: string,
   method: string
 ): void {
-  const { update } = action;
-  if (!update) return;
-
   // The name is what handlers, interfaces and the registry are generated under.
   // A marker target names itself through the value it selects on; `$.paths[*][*]`
   // has no such value, so an action that wants handlers says so with
@@ -435,14 +286,18 @@ function extractExtensionInfo(
   info.appliesTo.add(operationKey(apiPath, method));
   
   for (const param of injectedParameters) {
-    // Avoid duplicates
-    if (!info.injectedParameters.find(p => p.name === param.name)) {
+    const current = info.injectedParameters.find(p => p.name === param.name);
+    if (!current) {
       info.injectedParameters.push(param);
+      info.parametersByLocation?.push(param);
+    } else if (current.in !== param.in) {
+      const all = info.parametersByLocation ??= [...info.injectedParameters];
+      if (!all.some(p => p.name === param.name && p.in === param.in)) all.push(param);
     }
   }
   
-  if (update.responses) {
-    const responses = update.responses as Record<string, ResponseObject>;
+  if (action.update?.responses) {
+    const responses = action.update.responses as Record<string, ResponseObject>;
     Object.assign(info.injectedResponses, responses);
   }
 }
@@ -520,7 +375,7 @@ export function generateExtensionInterfaces(
     lines.push('');
 
     // Generate value type
-    const values = extensions.map(e => `'${e.name}'`).join(' | ');
+    const values = extensions.map(e => literalType(e.name)).join(' | ');
     lines.push(`export type ${markerName}Value = ${values};`);
     lines.push('');
 
@@ -578,8 +433,8 @@ export function generateExtensionInterfaces(
   lines.push('');
   lines.push('export interface OverlayInfoMap {');
   for (const [key, info] of extensionInfo) {
-    lines.push(`  '${key}': {`);
-    lines.push(`    name: '${info.name}';`);
+    lines.push(`  ${literalType(key)}: {`);
+    lines.push(`    name: ${literalType(info.name)};`);
     if (info.marker) {
       lines.push(`    marker: '${info.marker}';`);
     }
@@ -604,7 +459,7 @@ function pushOverlayTypes(lines: string[], ext: ExtensionInfo): void {
 
   // Generate input type from injected parameters
   lines.push(`/**`);
-  lines.push(` * Input for ${ext.name} overlay`);
+  lines.push(` * Input for ${commentText(ext.name)} overlay`);
   lines.push(` * Parameters extracted from HTTP request by the routes layer`);
   lines.push(` */`);
   lines.push(`export interface ${inputName} {`);
@@ -617,7 +472,7 @@ function pushOverlayTypes(lines: string[], ext: ExtensionInfo): void {
         lines.push(`  /** ${commentText(param.description)} */`);
       }
       // Use OpenAPI parameter name as-is (quoted for names with special chars)
-      lines.push(`  '${param.name}'${optional}: ${tsType};`);
+      lines.push(`  ${literalType(param.name)}${optional}: ${tsType};`);
     }
   } else {
     // No parameters - empty input
@@ -628,7 +483,7 @@ function pushOverlayTypes(lines: string[], ext: ExtensionInfo): void {
 
   // Generate handler type
   lines.push(`/**`);
-  lines.push(` * Handler for ${ext.name} overlay`);
+  lines.push(` * Handler for ${commentText(ext.name)} overlay`);
   if (Object.keys(ext.injectedResponses).length > 0) {
     lines.push(` * May return errors: ${Object.keys(ext.injectedResponses).join(', ')}`);
   }
@@ -699,4 +554,3 @@ export function formatOverlayLog(result: OverlayResult): string {
 
   return lines.join('\n');
 }
-

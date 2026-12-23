@@ -8,7 +8,7 @@
 
 const STARTER_FASTIFY_ROUTES_TEMPLATE = `/**
  * Auto-generated Fastify routes
- * Generated from: {{spec.info.title}} v{{spec.info.version}}
+ * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}
  * DO NOT EDIT MANUALLY
  */
 
@@ -53,6 +53,18 @@ async function* formParts(parts: AsyncIterable<Multipart>): AsyncGenerator<FormP
   }
 }
 {{/if}}
+{{#if validatesInRoute}}
+
+/** Refuse a part of the request its schema does not admit, as Fastify refuses the parts it validates itself */
+function validatePart(req: FastifyRequest, schema: object, data: unknown, part: 'body' | 'cookies' | 'overlay'): void {
+  const check = req.compileValidationSchema(schema);
+  if (check(data)) return;
+  throw Object.assign(
+    new Error((check.errors ?? []).map(e => \`\${part}\${e.instancePath} \${e.message}\`).join(', ')),
+    { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: check.errors, validationContext: part },
+  );
+}
+{{/if}}
 {{#if extensionInfo.length}}
 
 /** The request as the overlays read it */
@@ -62,7 +74,8 @@ function toHttpRequest(req: FastifyRequest, cookies: ReadonlyMap<string, string>
     params: req.params as Record<string, string>,
     query: req.query as Record<string, unknown>,
     cookies,
-    body: req.body,
+    body: undefined,
+    validate: (schema, input) => validatePart(req, schema, input, 'overlay'),
   };
 }
 
@@ -106,11 +119,31 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   {{!-- Events are serialized as a JSON response is: by the schema of one event --}}
   const {{typeNameBase}}EventSchema = { $ref: '{{stream.eventType}}#' };
 {{/if}}
+{{#if requestBody}}
+{{#unless requestBody.required}}
+  {{!-- Fastify validates a missing body as null: the route validates a body the contract does not require, when there is one --}}
+  const {{typeNameBase}}BodySchema = { $ref: '{{requestBody.schemaName}}#' };
+{{/unless}}
+{{/if}}
 {{#if form}}
   {{!-- Fastify parses no form: the route reads it, and validates it with the validator Fastify validates the rest with --}}
   const {{typeNameBase}}FormSchema = { $ref: '{{form.schemaName}}#' };
 {{/if}}
-  fastify.{{method}}('{{fastifyPath}}', {
+  fastify.{{method}}({{literal fastifyPath}}, {
+{{#if (or pathParamAliases extensions.length)}}
+    onRequest: async (req: FastifyRequest{{#if extensions.length}}, reply: FastifyReply{{/if}}) => {
+{{#if pathParamAliases}}
+    {{!-- The router cannot read these names in a path: they are given back before anything reads the parameters --}}
+      const params = req.params as Record<string, string>;
+      req.params = { {{#each pathParamAliases}}{{literal name}}: params.{{alias}}{{#unless @last}}, {{/unless}}{{/each}} };
+{{/if}}
+{{#if extensions.length}}
+      const cookies = parseCookies(req.headers.cookie);
+      const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], handlers, toHttpRequest(req, cookies));
+      if (!result.success) return sendError(reply, result.error);
+{{/if}}
+    },
+{{/if}}
     schema: {
 {{#if parameterSchemas.path}}
       params: { $ref: '{{parameterSchemas.path}}#' },
@@ -121,7 +154,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 {{#if parameterSchemas.header}}
       headers: {{parameterSchemas.header}},
 {{/if}}
-{{#if requestBody}}
+{{#if requestBody.required}}
       body: { $ref: '{{requestBody.schemaName}}#' },
 {{/if}}
 {{#if responseSchemas.length}}
@@ -129,38 +162,24 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 {{/if}}
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-{{#if (or cookieParams.length extensions.length)}}
+{{#if requestBody}}
+{{#unless requestBody.required}}
+    if (req.body !== undefined) validatePart(req, {{typeNameBase}}BodySchema, req.body, 'body');
+{{/unless}}
+{{/if}}
+{{#if cookieParams.length}}
     const cookies = parseCookies(req.headers.cookie);
 {{/if}}
 {{#if parameterSchemas.cookie}}
     const cookieParams: Record<string, unknown> = {};
-    for (const name of [{{#each cookieParams}}'{{name}}', {{/each~}} ]) {
+    for (const name of [{{#each cookieParams}}{{literal name}}, {{/each~}} ]) {
       const value = cookies.get(name);
       if (value !== undefined) cookieParams[name] = value;
     }
-    const validateCookies = req.compileValidationSchema({{parameterSchemas.cookie}});
-    if (!validateCookies(cookieParams)) {
-      {{!-- The error Fastify itself raises for a schema it validates --}}
-      throw Object.assign(
-        new Error((validateCookies.errors ?? []).map(e => \`cookies\${e.instancePath} \${e.message}\`).join(', ')),
-        { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: validateCookies.errors, validationContext: 'cookies' },
-      );
-    }
-{{/if}}
-{{#if extensions.length}}
-    const result = await runOverlays('{{operationId}}', handlers, toHttpRequest(req, cookies));
-    if (!result.success) return sendError(reply, result.error);
+    validatePart(req, {{parameterSchemas.cookie}}, cookieParams, 'cookies');
 {{/if}}
 {{#if form}}
-    const validateForm = req.compileValidationSchema({{typeNameBase}}FormSchema);
-    const form = await readForm(formParts(req.parts()), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => {
-      if (!validateForm(body)) {
-        throw Object.assign(
-          new Error((validateForm.errors ?? []).map(e => \`body\${e.instancePath} \${e.message}\`).join(', ')),
-          { statusCode: 400, code: 'FST_ERR_VALIDATION', validation: validateForm.errors, validationContext: 'body' },
-        );
-      }
-    });
+    const form = {{#unless form.required}}req.headers['content-type'] === undefined ? undefined : {{/unless}}await readForm(formParts(req.parts()), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => validatePart(req, {{typeNameBase}}FormSchema, body, 'body'));
 {{/if}}
     // Build input object (always required, even if empty)
     {{!-- Each parameter from where it is declared: a query key of another parameter's name would replace that parameter --}}
@@ -169,7 +188,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(req.params as types.{{typeNameBase}}Params),
 {{/if}}
 {{#if queryParams.length}}
-      ...(Object.fromEntries([{{#each queryParams}}'{{name}}', {{/each~}} ].flatMap(name => {
+      ...(Object.fromEntries([{{#each queryParams}}{{literal name}}, {{/each~}} ].flatMap(name => {
         const query = req.query as Record<string, unknown>;
         return Object.hasOwn(query, name) ? [[name, query[name]]] : [];
       })) as unknown as types.{{typeNameBase}}Params),
@@ -178,10 +197,10 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
       ...(cookieParams as unknown as types.{{typeNameBase}}Params),
 {{/if}}
 {{#if requestBody}}
-      data: req.body as types.{{requestBody.schemaName}},
+      data: req.body as types.{{requestBody.schemaName}}{{#unless requestBody.required}} | undefined{{/unless}},
 {{/if}}
 {{#if form}}
-      data: form as types.{{form.type}},
+      data: form as types.{{form.type}}{{#unless form.required}} | undefined{{/unless}},
 {{/if}}
     };
 {{!-- The success status is set once the service has returned: an error it throws keeps its own status. --}}
@@ -191,7 +210,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
     const first = await events.next();
     const serialize = reply.compileSerializationSchema({{typeNameBase}}EventSchema);
     reply.code({{successStatus}}).header('content-type', '{{stream.mediaType}}').header('cache-control', 'no-cache');
-    return reply.send(Readable.from(encodeStream('{{stream.format}}', first, events, serialize, '{{stream.discriminator}}')));
+    return reply.send(Readable.from(encodeStream('{{stream.format}}', first, events, serialize, {{literal stream.discriminator}})));
 {{else if (eq responseType "void")}}
     await {{serviceKey}}.{{serviceMethod}}(input);
     return reply.code({{successStatus}}).send();
@@ -207,7 +226,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
 
 const STARTER_FETCH_CLIENT_TEMPLATE = `/**
  * Auto-generated HTTP Client from OpenAPI specification
- * Generated from: {{title}} v{{version}}
+ * Generated from: {{comment title}} v{{comment version}}
  * 
  * DO NOT EDIT MANUALLY
  * 
@@ -233,7 +252,7 @@ import { decodeStream } from '{{contractPackage}}/streams';
 
 // BASE_URL derived from OpenAPI servers[0].url: {{baseUrl}}
 // Can be overridden via environment variable (Vite: VITE_API_BASE_URL)
-const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '{{baseUrl}}';
+const BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || {{literal baseUrl}};
 
 /**
  * Handle HTTP response with typed error handling
@@ -253,6 +272,15 @@ async function handleResponse<T>(res: Response): Promise<T> {
   }
   return res.json();
 }
+{{#if hasQueryParams}}
+
+/** Add a query parameter: a list as one entry per item, and nothing for one that is not given */
+function addQuery(searchParams: URLSearchParams, name: string, value: unknown): void {
+  for (const item of Array.isArray(value) ? value : [value]) {
+    if (item !== undefined) searchParams.append(name, String(item));
+  }
+}
+{{/if}}
 {{#if streams}}
 
 /** The text of a response body in order; reading stopped early cancels the body */
@@ -298,7 +326,7 @@ export const {{key}}Api = {
 {{#each ../routes}}
 {{#if (eq service ../name)}}
   /**
-   * {{httpMethod}} {{path}}
+   * {{httpMethod}} {{comment path}}
    {{#if summary}}* {{comment summary}}{{/if}}
    {{#if isPublished}}* @published{{/if}}
    */
@@ -306,23 +334,26 @@ export const {{key}}Api = {
 {{#if queryParams.length}}
     const searchParams = new URLSearchParams();
 {{#each queryParams}}
-    if (input.{{name}} !== undefined) searchParams.set('{{name}}', String(input.{{name}}));
+    addQuery(searchParams, {{literal name}}, {{property "input" name}}{{#unless explode}} && String({{property "input" name}}){{/unless}});
 {{/each}}
 {{/if}}
-{{#if pathParams.length}}
     const url = \`\${BASE_URL}{{clientUrlPatternInput}}\`{{#if queryParams.length}} + (searchParams.toString() ? '?' + searchParams : ''){{/if}};
-{{else}}
-    const url = \`\${BASE_URL}{{path}}\`{{#if queryParams.length}} + (searchParams.toString() ? '?' + searchParams : ''){{/if}};
-{{/if}}
 {{#if (eq httpMethod "GET")}}
     const res = await fetch(url);
 {{else if form}}
-    const res = await fetch(url, { method: '{{httpMethod}}', body: formBody(input.data) });
+    const res = await fetch(url, { method: '{{httpMethod}}', body: {{#unless form.required}}input.data && {{/unless}}formBody(input.data) });
 {{else if requestType}}
     const res = await fetch(url, {
       method: '{{httpMethod}}',
+{{#if requestBody.required}}
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input.data),
+{{else}}
+      ...(input.data !== undefined && {
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input.data),
+      }),
+{{/if}}
     });
 {{else}}
     const res = await fetch(url, { method: '{{httpMethod}}' });
@@ -360,7 +391,7 @@ export class {{name}}Service implements {{name}}ServiceApi {
 {{#each ../routes}}
 {{#if (eq service ../name)}}
   /**
-   * {{httpMethod}} {{path}}{{#if summary}}: {{comment summary}}{{/if}}
+   * {{httpMethod}} {{comment path}}{{#if summary}}: {{comment summary}}{{/if}}
    */
   async {{#if stream}}*{{/if}}{{serviceMethod}}(input: types.{{inputType}}): {{#if stream}}AsyncGenerator<types.{{stream.eventType}}>{{else}}Promise<{{#if (eq responseType "void")}}void{{else}}types.{{responseType}}{{/if}}>{{/if}} {
     // TODO: Implement {{serviceMethod}}
@@ -376,7 +407,7 @@ export class {{name}}Service implements {{name}}ServiceApi {
 
 const STARTER_OVERLAY_ADAPTER_TEMPLATE = `/**
  * Auto-generated Overlay Adapter
- * Generated from: {{spec.info.title}} v{{spec.info.version}}
+ * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}
  * DO NOT EDIT MANUALLY
  */
 
@@ -395,7 +426,9 @@ export interface HttpRequest {
   query: Record<string, unknown>;
   /** The cookies the request carries, by name */
   cookies: ReadonlyMap<string, string>;
+  /** overlay 実行時は本文を解析していない。 */
   body: unknown;
+  validate?(schema: object, input: Record<string, unknown>): void;
 }
 
 /** Parameter extractor function */
@@ -417,31 +450,26 @@ const getCookie = (req: HttpRequest, name: string): string | undefined => req.co
 /** Overlay parameter extractors - each overlay defined once */
 const extractors: Record<string, ParamExtractor> = {
 {{#each uniqueOverlays}}
-  '{{name}}': (req) => ({
+  {{literal name}}: (req) => ({
 {{#each params}}
-    '{{name}}': {{#if (eq location "headers")}}getHeader(req, '{{name}}'){{else if (eq location "query")}}getQuery(req, '{{name}}'){{else if (eq location "params")}}getParam(req, '{{name}}'){{else if (eq location "cookies")}}getCookie(req, '{{name}}'){{/if}},
+    {{literal name}}: {{#if (eq location "headers")}}getHeader(req, {{literal name}}){{else if (eq location "query")}}getQuery(req, {{literal name}}){{else if (eq location "params")}}getParam(req, {{literal name}}){{else if (eq location "cookies")}}getCookie(req, {{literal name}}){{/if}},
 {{/each}}
   }),
+{{/each}}
+};
+
+const inputSchemas: Record<string, object> = {
+{{#each uniqueOverlays}}
+{{#if schema}}
+  {{literal name}}: {{{json schema}}},
+{{/if}}
 {{/each}}
 };
 
 /** The parameters each overlay requires: a request without one is refused before the overlay runs */
 const requiredParams: Record<string, string[]> = {
 {{#each uniqueOverlays}}
-  '{{name}}': [{{#each params}}{{#if required}}'{{name}}', {{/if}}{{/each~}} ],
-{{/each}}
-};
-
-// ==========================================================================
-// Endpoint → Overlay Mapping
-// ==========================================================================
-
-/** Which overlays apply to each endpoint */
-export const endpointOverlays: Record<string, string[]> = {
-{{#each routes}}
-{{#if extensions.length}}
-  '{{operationId}}': [{{#each extensions}}'{{value}}'{{#unless @last}}, {{/unless}}{{/each}}],
-{{/if}}
+  {{literal name}}: [{{#each params}}{{#if required}}{{literal name}}, {{/if}}{{/each~}} ],
 {{/each}}
 };
 
@@ -450,14 +478,14 @@ export const endpointOverlays: Record<string, string[]> = {
 // ==========================================================================
 
 /**
- * Execute overlays for an endpoint
+ * Execute the overlays of an operation, by name in the order they apply
  */
 export async function runOverlays(
   operationId: string,
+  overlayNames: string[],
   handlers: OverlayRegistry,
   req: HttpRequest
 ): Promise<{ success: true; context: Record<string, unknown> } | { success: false; error: ProblemDetails }> {
-  const overlayNames = endpointOverlays[operationId] || [];
   const context: Record<string, unknown> = {};
 
   for (const name of overlayNames) {
@@ -480,7 +508,9 @@ export async function runOverlays(
     // The extractor builds the input the handler is declared with, from the
     // same parameters; looked up by name, TypeScript cannot pair the two.
     const input = extract(req);
-    const missing = (requiredParams[name] ?? []).filter(param => input[param] === undefined);
+    const schema = inputSchemas[name];
+    if (schema && req.validate) req.validate(schema, input);
+    const missing = req.validate ? [] : (requiredParams[name] ?? []).filter(param => input[param] === undefined);
     if (missing.length > 0) {
       return {
         success: false,
@@ -523,7 +553,7 @@ import type {
 export const overlayHandlers: OverlayRegistry = {
 {{#each extensionInfo}}
   /**
-   * {{name}} overlay handler
+   * {{comment name}} overlay handler
    *
    * Runs before every operation the overlay applies to. Return
    * { success: false, error: { status, message, code } } to refuse the request.
@@ -535,9 +565,9 @@ export const overlayHandlers: OverlayRegistry = {
 {{/each}}
 {{/if}}
    */
-  '{{name}}': async (input: {{overlayTypeName name}}OverlayInput): Promise<OverlayResult> => {
+  {{literal name}}: async (input: {{overlayTypeName name}}OverlayInput): Promise<OverlayResult> => {
     // TODO: Implement {{name}}
-    throw new Error('Not implemented: {{name}}');
+    throw new Error('Not implemented: ' + {{literal name}});
   },
 
 {{/each}}
@@ -550,7 +580,7 @@ export const overlayHandlers: OverlayRegistry = {
 
 const STARTER_LAMBDA_ROUTES_TEMPLATE = `/**
  * Auto-generated AWS Lambda handler
- * Generated from: {{spec.info.title}} v{{spec.info.version}}
+ * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}
  * DO NOT EDIT MANUALLY
  *
  * Answers the events of an API Gateway HTTP API (payload format 2.0) and of a
@@ -660,6 +690,8 @@ interface RouteDefinition {
   /** The validators of the parts of the request, named as Fastify names them */
   params?: ValidateFunction;
   body?: ValidateFunction;
+  /** Whether a request may leave the body out */
+  optionalBody?: boolean;
   querystring?: ValidateFunction;
   headers?: ValidateFunction;
   cookies?: ValidateFunction;
@@ -667,6 +699,9 @@ interface RouteDefinition {
   cookieNames?: string[];
   /** The serializers of the declared responses, by status as Fastify reads it: \`200\`, \`4xx\`, \`default\` */
   response: Record<string, Serialize>;
+{{#if extensionInfo.length}}
+  onRequest?(request: RouteRequest, reply: Reply): Promise<Answer | undefined>;
+{{/if}}
   handler(request: RouteRequest, reply: Reply): Promise<Answer>;
 }
 
@@ -674,7 +709,7 @@ interface Route extends RouteDefinition {
   /** Matches the path, capturing the path parameters in order */
   pattern: RegExp;
   names: string[];
-  /** Orders routes as Fastify matches them: a literal segment before a parameter */
+  /** Orders routes as Fastify matches them (see rankOf) */
   rank: string;
 }
 
@@ -721,6 +756,13 @@ function headersOf(error: unknown): Record<string, string> {
   return headers ?? {};
 }
 
+/** The place of a path segment among those a request may match: literal text, text before a parameter, text after one, a parameter alone */
+function rankOf(segment: string): string {
+  if (!segment.includes('{')) return '0';
+  if (!segment.startsWith('{')) return '1';
+  return /^\\{[^}]+\\}$/.test(segment) ? '3' : '2';
+}
+
 /** A route of the spec's path: a pattern capturing its parameters, and its rank among routes */
 function routeOf(definition: RouteDefinition): Route {
   const names: string[] = [];
@@ -732,7 +774,7 @@ function routeOf(definition: RouteDefinition): Route {
       return '([^/]+)';
     })
     .join('');
-  const rank = definition.path.split('/').map(segment => (segment.includes('{') ? '1' : '0')).join('');
+  const rank = definition.path.split('/').map(rankOf).join('');
   return { ...definition, pattern: new RegExp(\`^\${source}$\`), names, rank };
 }
 
@@ -755,12 +797,13 @@ function parseQuery(rawQueryString: string): Record<string, string | string[]> {
   return Object.fromEntries(query);
 }
 
-/** The JSON body of an event, none when it carries none, parsed as Fastify parses it */
+/** The JSON body of an event, none when it declares no content, parsed as Fastify parses it */
 function parseBody(event: HttpApiEvent, contentType: string | undefined): unknown {
-  if (!event.body) return undefined;
+  if (!event.body && contentType === undefined) return undefined;
   if (contentType?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw httpError(415, 'Unsupported Media Type');
   }
+  if (!event.body) throw httpError(400, "Body cannot be empty when content-type is set to 'application/json'");
   const text = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf-8') : event.body;
   let forbidden = false;
   let body: unknown;
@@ -826,17 +869,25 @@ async function answer(route: Route, values: string[], event: HttpApiEvent): Prom
         return value === undefined ? [] : [[name, value]];
       }),
     ),
-    body: route.body ? parseBody(event, headers['content-type']) : undefined,
+    body: undefined,
 {{#if forms}}
     parts: () => formParts(event, headers['content-type']),
 {{/if}}
   };
+  const reply = replyOf(route.response);
+{{#if extensionInfo.length}}
+  if (route.onRequest) {
+    const refusal = await route.onRequest(request, reply);
+    if (refusal) return refusal;
+  }
+{{/if}}
+  if (route.body) request.body = parseBody(event, headers['content-type']);
   check(route.params, request.params, 'params');
-  check(route.body, request.body, 'body');
+  if (request.body !== undefined || !route.optionalBody) check(route.body, request.body, 'body');
   check(route.querystring, request.query, 'querystring');
   check(route.headers, request.headers, 'headers');
   check(route.cookies, request.cookieParams, 'cookies');
-  return route.handler(request, replyOf(route.response));
+  return route.handler(request, reply);
 }
 
 // ==========================================================================
@@ -878,12 +929,15 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
     // {{httpMethod}} {{path}}{{#if isPublished}} [PUBLISHED]{{/if}}
     routeOf({
       method: '{{httpMethod}}',
-      path: '{{path}}',
+      path: {{literal path}},
 {{#if parameterSchemas.path}}
       params: ajv.compile({ $ref: '{{parameterSchemas.path}}#' }),
 {{/if}}
 {{#if requestBody}}
       body: ajv.compile({ $ref: '{{requestBody.schemaName}}#' }),
+{{#unless requestBody.required}}
+      optionalBody: true,
+{{/unless}}
 {{/if}}
 {{#if parameterSchemas.query}}
       querystring: ajv.compile({ $ref: '{{parameterSchemas.query}}#' }),
@@ -893,17 +947,22 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
 {{/if}}
 {{#if parameterSchemas.cookie}}
       cookies: ajv.compile({ $ref: '{{parameterSchemas.cookie}}#' }),
-      cookieNames: [{{#each cookieParams}}'{{name}}', {{/each~}} ],
+      cookieNames: [{{#each cookieParams}}{{literal name}}, {{/each~}} ],
 {{/if}}
       response: { {{#each responseSchemas}}'{{status}}': serializer('{{schemaName}}'), {{/each~}} },
-      handler: async (request, reply) => {
 {{#if extensions.length}}
-        const result = await runOverlays('{{operationId}}', overlays, request);
-        if (!result.success) return reply.send(result.error.status, result.error);
+      onRequest: async (request, reply) => {
+        const result = await runOverlays({{literal operationId}}, [{{#each extensions}}{{literal value}}{{#unless @last}}, {{/unless}}{{/each}}], overlays, {
+          ...request,
+          validate: (schema, input) => check(ajv.compile(schema), input, 'overlay'),
+        });
+        return result.success ? undefined : reply.send(result.error.status, result.error);
+      },
 {{/if}}
+      handler: async (request, reply) => {
 {{#if form}}
         {{!-- The form is read once the overlays admit the request, as the Fastify route reads it --}}
-        const form = await readForm(await request.parts(), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => check({{typeNameBase}}FormValidator, body, 'body'));
+        const form = {{#unless form.required}}request.headers['content-type'] === undefined ? undefined : {{/unless}}await readForm(await request.parts(), [{{#each form.files}}{ name: {{{json name}}}, many: {{many}} }, {{/each~}} ], body => check({{typeNameBase}}FormValidator, body, 'body'));
 {{/if}}
         {{!-- Each parameter from where it is declared: a query key of another parameter's name would replace that parameter --}}
         const input: types.{{inputType}} = {
@@ -911,7 +970,7 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
           ...(request.params as unknown as types.{{typeNameBase}}Params),
 {{/if}}
 {{#if queryParams.length}}
-          ...(Object.fromEntries([{{#each queryParams}}'{{name}}', {{/each~}} ].flatMap(name =>
+          ...(Object.fromEntries([{{#each queryParams}}{{literal name}}, {{/each~}} ].flatMap(name =>
             Object.hasOwn(request.query, name) ? [[name, request.query[name]]] : [],
           )) as unknown as types.{{typeNameBase}}Params),
 {{/if}}
@@ -919,17 +978,17 @@ function createDispatcher(options: HandlerOptions): (event: HttpApiEvent) => Pro
           ...(request.cookieParams as unknown as types.{{typeNameBase}}Params),
 {{/if}}
 {{#if requestBody}}
-          data: request.body as types.{{requestBody.schemaName}},
+          data: request.body as types.{{requestBody.schemaName}}{{#unless requestBody.required}} | undefined{{/unless}},
 {{/if}}
 {{#if form}}
-          data: form as types.{{form.type}},
+          data: form as types.{{form.type}}{{#unless form.required}} | undefined{{/unless}},
 {{/if}}
         };
 {{#if stream}}
 {{!-- A stream's first event is awaited before anything is answered: a service that fails at once is answered as an error --}}
         const events = {{serviceKey}}.{{serviceMethod}}(input)[Symbol.asyncIterator]();
         const first = await events.next();
-        const frames = encodeStream('{{stream.format}}', first, events, serializer('{{stream.eventType}}'), '{{stream.discriminator}}');
+        const frames = encodeStream('{{stream.format}}', first, events, serializer('{{stream.eventType}}'), {{literal stream.discriminator}});
         return reply.stream({{successStatus}}, '{{stream.mediaType}}', frames);
 {{else if (eq responseType "void")}}
         await {{serviceKey}}.{{serviceMethod}}(input);
@@ -1030,19 +1089,19 @@ export function createStreamHandler(options: HandlerOptions): StreamHandler {
 
 const STARTER_SCREEN_NAVIGATION_TEMPLATE = `/**
  * Auto-generated screen navigation map from OpenAPI screen specification
- * Generated from: {{title}} v{{version}}
+ * Generated from: {{comment title}} v{{comment version}}
  * DO NOT EDIT MANUALLY
  */
 
 const _OP_ROUTES = {
 {{#each screens}}
-  {{operationId}}: '{{route}}',
+  {{operationId}}: {{literal route}},
 {{/each}}
 } as const;
 
 export const SCREENS = {
 {{#each screens}}
-  {{screenConst}}: { id: '{{screenId}}' as const, route: _OP_ROUTES.{{operationId}}, supportsBack: {{supportsBack}} } as const,
+  {{screenConst}}: { id: {{literal screenId}} as const, route: _OP_ROUTES.{{operationId}}, supportsBack: {{supportsBack}} } as const,
 {{/each}}
 } as const;
 
@@ -1060,7 +1119,7 @@ export const {{screenConst}}_PAGE_LINKS = {
 
 const STARTER_SCREEN_EVENTS_TEMPLATE = `/**
  * Auto-generated analytics event hooks from OpenAPI screen specification
- * Generated from: {{title}} v{{version}}
+ * Generated from: {{comment title}} v{{comment version}}
  * DO NOT EDIT MANUALLY
  */
 
@@ -1073,10 +1132,10 @@ export function use{{screenName}}Events() {
 {{#each events}}
 {{#if this.params}}
     {{this.method}}: ({{#each this.params}}{{@key}}: {{#if (eq this 'integer')}}number{{else}}{{this}}{{/if}}{{#unless @last}}, {{/unless}}{{/each}}) =>
-      trackEvent('{{this.name}}', '{{this.type}}', { {{#each this.params}}{{@key}}{{#unless @last}}, {{/unless}}{{/each}} }),
+      trackEvent({{literal this.name}}, {{literal this.type}}, { {{#each this.params}}{{@key}}{{#unless @last}}, {{/unless}}{{/each}} }),
 {{else}}
     {{this.method}}: () =>
-      trackEvent('{{this.name}}', '{{this.type}}', {}),
+      trackEvent({{literal this.name}}, {{literal this.type}}, {}),
 {{/if}}
 {{/each}}
   };

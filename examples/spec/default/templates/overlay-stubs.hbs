@@ -15,7 +15,7 @@ import type {
 export const overlayHandlers: OverlayRegistry = {
 {{#each extensionInfo}}
   /**
-   * {{name}} overlay handler
+   * {{comment name}} overlay handler
    *
    * Runs before every operation the overlay applies to. Return
    * { success: false, error: { status, message, code } } to refuse the request.
@@ -27,9 +27,9 @@ export const overlayHandlers: OverlayRegistry = {
 {{/each}}
 {{/if}}
    */
-  '{{name}}': async (input: {{overlayTypeName name}}OverlayInput): Promise<OverlayResult> => {
+  {{literal name}}: async (input: {{overlayTypeName name}}OverlayInput): Promise<OverlayResult> => {
     // TODO: Implement {{name}}
-    throw new Error('Not implemented: {{name}}');
+    throw new Error('Not implemented: ' + {{literal name}});
   },
 
 {{/each}}
