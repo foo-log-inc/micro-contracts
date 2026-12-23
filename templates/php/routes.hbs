@@ -112,7 +112,13 @@ return static function (App $app, Services $services{{#if hooks.length}}, Hooks 
 {{/if}}
         $result = $services->{{service}}->{{methodName}}({{{call}}});
         if ($result instanceof Response) return $result;
-        return $result === null ? $response->withStatus(204) : Http::jsonResponse($response, $result);
+{{#with (successStatus responses) as |status|}}
+{{#if (eq status "204")}}
+        return $response->withStatus(204);
+{{else}}
+        return Http::jsonResponse($response{{#if (ne status "200")}}->withStatus({{status}}){{/if}}, $result);
+{{/if}}
+{{/with}}
     })->setName({{{phpString operationId}}});
 {{/each}}
 };
