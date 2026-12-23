@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generatorVersion": "0.21.3",
+  "generatorVersion": "0.21.4",
   "files": {
     "frontend/src/billing/api.generated.ts": {
       "sha256": "9973ce878bee5328621c28559932be7f9e224f33616a67ea99a78084f9418652"
@@ -18,7 +18,7 @@
       "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
     },
     "packages/contract-published/billing/http/index.ts": {
-      "sha256": "8d3a12c8600eeff268cf724d872ff246aa6425da44c75909d0c3663fe49a913d"
+      "sha256": "cf5a9f44586cb682b660bb21e8086549c907e374a18b6e9cc45b52a3ab6b3abb"
     },
     "packages/contract-published/billing/index.ts": {
       "sha256": "84ef77ec5cd85239038c2d68b1034173465b6906301ea5d844423552c0959e3d"
@@ -48,7 +48,7 @@
       "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
     },
     "packages/contract-published/core/http/index.ts": {
-      "sha256": "8d3a12c8600eeff268cf724d872ff246aa6425da44c75909d0c3663fe49a913d"
+      "sha256": "cf5a9f44586cb682b660bb21e8086549c907e374a18b6e9cc45b52a3ab6b3abb"
     },
     "packages/contract-published/core/index.ts": {
       "sha256": "84ef77ec5cd85239038c2d68b1034173465b6906301ea5d844423552c0959e3d"
@@ -87,7 +87,7 @@
       "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
     },
     "packages/contract/billing/http/index.ts": {
-      "sha256": "8d3a12c8600eeff268cf724d872ff246aa6425da44c75909d0c3663fe49a913d"
+      "sha256": "cf5a9f44586cb682b660bb21e8086549c907e374a18b6e9cc45b52a3ab6b3abb"
     },
     "packages/contract/billing/index.ts": {
       "sha256": "5d8936136d47dbf936ada96b6abfd9ba060e0f40d1f9111d07070b2f036ebecc"
@@ -123,7 +123,7 @@
       "sha256": "580385488c70f8073a68df5767fe9324ce8c6bca6e6ac23dbaa9eb63e104852c"
     },
     "packages/contract/core/http/index.ts": {
-      "sha256": "8d3a12c8600eeff268cf724d872ff246aa6425da44c75909d0c3663fe49a913d"
+      "sha256": "cf5a9f44586cb682b660bb21e8086549c907e374a18b6e9cc45b52a3ab6b3abb"
     },
     "packages/contract/core/index.ts": {
       "sha256": "f61eb94e5c96a335ed870672429a528ad7f41c95155be50ca74c4e1d86ea32a3"
@@ -165,17 +165,17 @@
       "sha256": "a57e2d80ff6b8eba2e9be8846d50b78c35c54b429617ded5735f1bbe9ddd8633"
     },
     "server/src/billing/overlayAdapter.generated.ts": {
-      "sha256": "0b46b81d05ef0ed5cb97a4c326fcc5c64aaad5e4def83a690f38cd8a3af53fe7"
+      "sha256": "cac988d55a0d359d2a47c17c4511bac28685cb182a95d6231cc67d28abc6b1f9"
     },
     "server/src/billing/routes.generated.ts": {
-      "sha256": "26b3e516092ce1e88b58c142fa0e6357ba9e922ca68c8e1e3f3a6815757cd149"
+      "sha256": "2b2f59295938fdad93e6ff2997d031aecd0a883decb796d17d024a05713b3035"
     },
     "server/src/core/overlayAdapter.generated.ts": {
-      "sha256": "a8e1ad631d210ee21f63710913e3296621d7514486b3b20ccb2749c3f47a2863"
+      "sha256": "e3e1a6cdac476d200427c7bba24c231558eea5648d58e57fa42804514b1bb6d6"
     },
     "server/src/core/routes.generated.ts": {
-      "sha256": "c97b1618465e92b358eb439b2d56f4b443417612f164ee3093d1087117d425c9"
+      "sha256": "065b68c44e39bf16064bc75bc42c862fbaae571c87a1e1d891ecff825050a953"
     }
   },
-  "updatedAt": "2026-12-23T03:44:33.782Z"
+  "updatedAt": "2026-12-23T08:56:30.728Z"
 }

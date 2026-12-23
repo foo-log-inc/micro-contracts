@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 0.21.4
+
+- TypeScript・Go・Rust・Python・PHP の HTTP preset で、検査対象の引数がない操作の処理を簡略化しました。Go と Rust ではリクエストの値を直接検査します。
+- PHP では、既定値を設定した nullable の非文字列ヘッダーがリクエストにない場合、既定値を使うようになりました。以前は `null` になる場合がありました。
+- ssot-contracts を 0.21.32 に更新し、5 言語の入力変換コードを再生成しました。
+- TypeScript の契約を再生成すると、`parseCookies` は空の Cookie ヘッダーの分割と、文字列を配列に変換する処理を省きます。呼び出しごとに独立した `Map` を返します。
+- Fastify の `fastify-routes.hbs` と `overlay-adapter.hbs` も更新して再生成すると、引数のないフックだけを使う経路で、フック用の `HttpRequest` と検査関数の生成、Cookie の解析を省きます。必須引数がない場合は、欠落の検査に使う配列も作りません。独自の変更を残す更新手順は README を参照してください。
+
 ## 0.21.3
 
 - Python の preset から FastAPI 用の router と with_components を外しました。Starlette 用の routes は変わりません。

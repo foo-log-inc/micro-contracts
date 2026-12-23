@@ -232,6 +232,90 @@ actions:
 
     const userService = { getUser: async ({ id }: { id: string }) => ({ id, name: 'n' }) };
 
+    it('query の欠落と明示した undefined を区別し、path と cookie の値を保持する', async () => {
+      const spec = userSpec.replace('      responses:', `        - { name: choice, in: query, schema: { type: string } }
+        - { name: sid, in: cookie, schema: { type: string } }
+      responses:`);
+      await generateProject(spec);
+      const seen: Record<string, unknown>[] = [];
+      const app = await serve({ user: { getUser: async (input: Record<string, unknown>) => {
+        seen.push(input);
+        return { id: input.id, name: 'n' };
+      } } });
+      app.addHook('preHandler', async req => {
+        req.query = seen.length === 0 ? Object.create({ choice: 'inherited' })
+          : { choice: undefined, sid: 'other', id: 'other' };
+      });
+      try {
+        for (let i = 0; i < 2; i++) {
+          expect((await app.inject({ url: '/users/ab', headers: { cookie: 'sid=original' } })).statusCode).toBe(200);
+        }
+        expect(Object.hasOwn(seen[0], 'choice')).toBe(false);
+        expect(Object.hasOwn(seen[1], 'choice')).toBe(true);
+        expect(seen[1].choice).toBeUndefined();
+        expect(seen[1].sid).toBe('original');
+        expect(seen[1].id).toBe('ab');
+      } finally {
+        await app.close();
+      }
+    });
+
+    it('引数なしのフックに渡す入力と公開 Cookie マップは呼び出しごとに独立する', async () => {
+      await generateProject(userSpec, { 'auth.overlay.yaml': authOverlay.replace(
+        /parameters:\n        - \{ name: Authorization[^\n]+/, 'parameters: []',
+      ) });
+      const routes = fs.readFileSync(path.join(tmpDir, 'server/routes.generated.ts'), 'utf8');
+      expect(routes).not.toContain('parseCookies(');
+      expect(routes).not.toContain('toHttpRequest(');
+      const { parseCookies } = await import(path.join(tmpDir, 'contract/m/http/index.ts'));
+      parseCookies(undefined).set('sid', 'old');
+      expect(parseCookies(undefined).size).toBe(0);
+      expect([...parseCookies(['sid=one', 'sid=two; value=%21; bad=%ZZ'])]).toEqual([
+        ['sid', 'one'], ['value', '!'], ['bad', '%ZZ'],
+      ]);
+      const inputs: Record<string, unknown>[] = [];
+      const app = await serve({ user: userService }, { requireAuth: async (input: Record<string, unknown>) => {
+        inputs.push(input);
+        input.seen = true;
+        return { success: true };
+      } });
+      try {
+        for (let i = 0; i < 2; i++) {
+          expect((await app.inject({ url: '/users/ab', headers: { cookie: 'sid=x' } })).statusCode).toBe(200);
+        }
+        expect(inputs).toHaveLength(2);
+        expect(inputs[0]).not.toBe(inputs[1]);
+      } finally {
+        await app.close();
+      }
+    });
+
+    it('overlay 後に生の Cookie が変わった場合だけ新しい値をサービスに渡す', async () => {
+      await generateProject(userSpec, { 'session.overlay.yaml': authOverlay.replace(
+        'name: Authorization, in: header', 'name: sid, in: cookie',
+      ) });
+      const received: string[] = [];
+      const app = await serve({ user: { getUser: async ({ id, sid }: { id: string; sid: string }) => {
+        received.push(sid);
+        return { id, name: 'n' };
+      } } }, { requireAuth: async ({ sid }: { sid: string }) => {
+        received.push(sid);
+        return { success: true };
+      } });
+      app.addHook('preHandler', async req => {
+        if (req.headers['x-change']) req.headers.cookie = 'sid=changed';
+      });
+      try {
+        for (const change of ['', 'yes']) {
+          const result = await app.inject({ method: 'GET', url: '/users/ab', headers: { cookie: 'sid=old; sid=next', 'x-change': change } });
+          expect(result.statusCode).toBe(200);
+        }
+        expect(received).toEqual(['old', 'old', 'old', 'changed']);
+      } finally {
+        await app.close();
+      }
+    });
+
     it('refuse an operation whose overlay handler is not registered', async () => {
       await generateProject(userSpec, { 'auth.overlay.yaml': authOverlay });
       // requireAuth is not registered: the operation must not run without it.

@@ -3,6 +3,7 @@ package generated
 
 import (
 	"encoding/json"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -85,6 +86,9 @@ func TestHTTP(t *testing.T) {
 			}
 			w := httptest.NewRecorder()
 			router.ServeHTTP(w, r)
+			if c.Status == http.StatusBadRequest && (w.Code != c.Status || s.params != nil) {
+				t.Fatalf("入力エラー時の応答 %d、本体への引数 %v", w.Code, s.params)
+			}
 			if c.NotCalled {
 				if s.params != nil {
 					t.Fatalf("本体が呼ばれた %v", s.calls)
@@ -144,5 +148,65 @@ func TestRegistration(t *testing.T) {
 			}()
 			NewHandler(s, handlers)
 		})
+	}
+}
+
+func TestPresetRequestValues(t *testing.T) {
+	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
+		t.Skip("preset 専用の入力")
+	}
+	s := &recordingService{}
+	router := NewHandler(s, s.handlers())
+	for _, url := range []string{"/q?opt=1e999", "/q?ids=1&ids=-1e999", "/extra?ids=1,1e999"} {
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, url, nil))
+		if w.Code != http.StatusBadRequest || len(s.calls) != 0 {
+			t.Fatalf("%s: %d %v", url, w.Code, s.calls)
+		}
+	}
+
+	values := []any{int64(1)}
+	params := map[string]any{"query": map[string]any{"ids": values}}
+	if err := ValidateRequest("q", params, nil, ""); err != nil || values[0] != int64(1) {
+		t.Fatalf("整数の検査と元の値の保持: %v %v", err, values)
+	}
+	params["extra"] = values
+	delete(params, "query")
+	for _, invalid := range []any{math.NaN(), []byte{1}} {
+		values[0] = invalid
+		err := ValidateRequest("q", params, nil, "")
+		if err == nil {
+			t.Fatalf("未検査欄に %T を受理した", invalid)
+		}
+		if got := validateRequest("q", params, nil, "", true, true); got == nil || got.Error() != err.Error() {
+			t.Fatalf("フック共有値の違反: %v、公開関数: %v", got, err)
+		}
+	}
+}
+
+func TestSharedOverlayValues(t *testing.T) {
+	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
+		t.Skip("preset 専用の入力")
+	}
+	for _, invalid := range []bool{false, true} {
+		s := &recordingService{}
+		handlers := s.handlers()
+		handlers["injected"] = func(_ *http.Request, params map[string]any) *Response {
+			if invalid {
+				params["query"].(map[string]any)["values"].([]any)[0] = math.NaN()
+			}
+			return nil
+		}
+		req := httptest.NewRequest(http.MethodGet, "/shared?values=1&values=2", nil)
+		req.Header.Set("X-Ten", "10")
+		w := httptest.NewRecorder()
+		NewHandler(s, handlers).ServeHTTP(w, req)
+		if invalid {
+			if w.Code != http.StatusBadRequest || len(s.calls) != 0 {
+				t.Fatalf("共有配列の不正値: %d %v", w.Code, s.calls)
+			}
+		} else if w.Code != http.StatusNoContent || !reflect.DeepEqual(s.calls, []string{"sharedValues"}) {
+			t.Fatalf("正常な共有配列: %d %v", w.Code, s.calls)
+		}
 	}
 }

@@ -59,8 +59,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // GET /api/billing/invoices [PUBLISHED]
   fastify.get('/api/billing/invoices', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('getInvoices', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('getInvoices', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -83,8 +82,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // POST /api/billing/invoices [PUBLISHED]
   fastify.post('/api/billing/invoices', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('createInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('createInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -104,8 +102,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // GET /api/billing/invoices/{id} [PUBLISHED]
   fastify.get('/api/billing/invoices/:id', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('getInvoiceById', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('getInvoiceById', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -126,8 +123,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   const Billing_watchInvoiceEventSchema = { $ref: 'InvoiceEvent#' };
   fastify.get('/api/billing/invoices/:id/events', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('watchInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('watchInvoice', ['requireAuth', 'tenantIsolation'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {
@@ -149,8 +145,7 @@ export async function registerRoutes(fastify: FastifyInstance): Promise<void> {
   // POST /api/billing/invoices/{id}/pay [PUBLISHED]
   fastify.post('/api/billing/invoices/:id/pay', {
     onRequest: async (req: FastifyRequest, reply: FastifyReply) => {
-      const cookies = parseCookies(req.headers.cookie);
-      const result = await runOverlays('payInvoice', ['requireAuth', 'tenantIsolation', 'validatePaymentMethod'], handlers, toHttpRequest(req, cookies));
+      const result = await runOverlays('payInvoice', ['requireAuth', 'tenantIsolation', 'validatePaymentMethod'], handlers, toHttpRequest(req, parseCookies(req.headers.cookie)));
       if (!result.success) return sendError(reply, result.error);
     },
     schema: {

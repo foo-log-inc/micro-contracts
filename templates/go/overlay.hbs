@@ -1,12 +1,28 @@
 {{#*inline "readParameter"}}
-in.read(params, {{#if (and forward (ne in "header"))}}serviceParams{{else}}nil{{/if}}, {{{json in}}}, {{{json name}}}, {{{json kind}}}, {{{json itemKind}}},
-	{{and nullable (ne kind "string")}}, {{and (eq in "query") (eq kind "array") (eq effectiveExplode false)}}, {{this.hasDefault}}, {{{goValue defaultValue}}})
+if value, present, overflow := input.Param{{id}}({{#if (eq in "path")}}in.request.PathValue({{{json name}}}){{else}}in.values({{{json in}}}, {{{json name}}}){{/if}}); overflow {
+{{#if forward}}
+	return &Response{Status: http.StatusBadRequest}
+{{else}}
+	w.WriteHeader(http.StatusBadRequest)
+	return
+{{/if}}
+} else if present {
+	putParam(params, {{{json in}}}, {{{json name}}}, value)
+{{#if (and forward (ne in "header"))}}
+	switch value.(type) {
+	case []any, map[string]any:
+		in.shared = true
+	}
+	putParam(serviceParams, {{{json in}}}, {{{json name}}}, value)
+{{/if}}
+}
 {{/inline}}
 package generated
 
 import (
 	"net/http"
-	"strings"
+	"encoding/json"
+	"io"
 	"{{#if modulePath}}{{modulePath}}{{else}}{{moduleName}}{{/if}}/input"
 )
 
@@ -35,11 +51,13 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 				steps = append(steps, func(in *requestInput, serviceParams map[string]any) *Response {
 					params := map[string]any{}
 {{#each parameters}}
-					{{> readParameter forward=true}}
+					{{> readParameter id=(paramIndex this @root) forward=true}}
 {{/each}}
-					if ValidateOverlay(id, {{{json key}}}, params) != nil {
+{{#if parameters.length}}
+					if validateOverlay({{{json key}}}, params, true) != nil {
 						return &Response{Status: http.StatusBadRequest}
 					}
+{{/if}}
 					return handler(in.request, params)
 				})
 {{/each}}
@@ -55,11 +73,12 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 				}
 			}
 			var body any
-			var mediaType string
 			switch id {
 {{#each routes}}
+{{#if (or body (length (remainingParameters this @root.overlays)))}}
 			case {{{json operationId}}}:
 {{#if body}}
+				var mediaType string
 				var err error
 				body, mediaType, err = in.body()
 				if err != nil {
@@ -68,13 +87,19 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 				}
 {{/if}}
 {{#each (remainingParameters this @root.overlays)}}
-				{{> readParameter}}
+				{{> readParameter id=(paramIndex this @root)}}
 {{/each}}
+				if validateRequest(id, params, body, {{#if body}}mediaType{{else}}""{{/if}}, true, in.shared) != nil {
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+{{/if}}
 {{/each}}
-			}
-			if ValidateRequest(id, params, body, mediaType) != nil {
-				w.WriteHeader(http.StatusBadRequest)
-				return
+			default:
+				if in.shared && validateRequest(id, params, nil, "", true, true) != nil {
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
 			}
 			result := service.Invoke(r, id, params, body)
 			writeResponse(w, result.Status, result.MediaType, result.Body)
@@ -82,23 +107,6 @@ func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
 	})
 }
 
-func (in *requestInput) read(params, serviceParams map[string]any, location, name, kind, itemKind string, emptyAsNull, split, hasDefault bool, fallback any) {
-	values := in.values(location, name)
-	if len(values) == 0 && !hasDefault { return }
-	var value any
-	if !(emptyAsNull && len(values) == 1 && values[0] == "") {
-		if split && len(values) > 0 {
-			value = strings.Split(strings.Join(values, ","), ",")
-		} else if len(values) == 1 {
-			value = values[0]
-		} else if len(values) > 1 {
-			value = values
-		}
-		value = input.Coerce(kind, itemKind, len(values) != 0, value, hasDefault, fallback)
-	}
-	putParam(params, location, name, value)
-	if serviceParams != nil { putParam(serviceParams, location, name, value) }
-}
 
 func putParam(params map[string]any, location, name string, value any) {
 	group, ok := params[location].(map[string]any)
@@ -107,4 +115,29 @@ func putParam(params map[string]any, location, name string, value any) {
 		params[location] = group
 	}
 	group[name] = value
+}
+
+// overlay が続行した後にだけ読み、媒体種別は共通の振る舞いに委ねる。
+func (in *requestInput) body() (any, string, error) {
+	r := in.request
+	var data []byte
+	if r.Body != nil && r.Body != http.NoBody {
+		var err error
+		data, err = io.ReadAll(r.Body)
+		if err != nil { return nil, "", err }
+	}
+	media, decoder, err := input.BodyMedia(len(data) != 0, r.Header.Get("Content-Type"))
+	if err != nil { return nil, "", err }
+	switch decoder {
+	case "none":
+		return nil, media, nil
+	case "json":
+		var value any
+		err = json.Unmarshal(data, &value)
+		return value, media, err
+	case "text":
+		return string(data), media, nil
+	default:
+		return data, media, nil
+	}
 }

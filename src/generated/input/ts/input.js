@@ -1,3 +1,25 @@
+// input:./micro.text@1.0.0.js
+var Pure$Direct = class {
+  static parseNumber(self) {
+    const text = self;
+    const integer = /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
+    const hex = /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
+    const floating = !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+    const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
+    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
+    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+    const n = parsed < 0 ? -parsed - 1 : parsed;
+    return { integer: integer || hex ? /^\s*-/.test(text) ? -n : n : null, decimal };
+  }
+  static parseBoolean(self) {
+    const text = self;
+    return text === "true" ? true : text === "false" ? false : null;
+  }
+  static decoder(self) {
+    return self === "application/json" || /\+json$/.test(self) ? "json" : /^text\//.test(self) ? "text" : "bytes";
+  }
+};
+
 // node_modules/behavior-contracts/dist/expr-eval.js
 var I64_MIN = -(2n ** 63n);
 var I64_MAX = 2n ** 63n - 1n;
@@ -74,7 +96,7 @@ var Wire = {
 };
 
 // input:./micro.input@1.0.0.js
-var Pure$Direct = class {
+var Pure$Direct2 = class {
   static scalar(self) {
     const kind = self.kind;
     const value = self.value;
@@ -84,15 +106,15 @@ var Pure$Direct = class {
     const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
     const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
     const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
-    const s = Array.from(integer || hex || floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? s : "").map((c) => c.codePointAt(0));
-    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c === 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+    const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
+    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
+    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
     const n = parsed < 0 ? -parsed - 1 : parsed;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
-    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(s.startsWith("-") ? -n : n) : value;
+    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(/^\s*-/.test(text) ? -n : n) : value;
     const whole = Wire.asInt(value);
     const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false") : whole != null ? Wire.of((whole ?? 0).toString()) : value;
-    return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal: floating ? s : "" };
+    return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal };
   }
   static coerce(self) {
     const value = !self.present && self.hasDefault ? self.defaultValue : self.value;
@@ -117,24 +139,52 @@ var Pure$Direct = class {
     const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
     const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
     const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
-    const s = Array.from(integer || hex || floating ? text : "").filter((c) => !/\s/.test(c)).join("");
-    const digits = Array.from(integer || hex ? s : "").map((c) => c.codePointAt(0));
-    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c === 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
+    const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
+    const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
+    const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? -a - 1 : c < 48 || c >= 120 || c === 88 ? a : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
     const n = parsed < 0 ? -parsed - 1 : parsed;
     const boolean = text === "true" || Wire.asInt(value) === 1 ? Wire.of(true) : text === "false" || Wire.asInt(value) === 0 || type === "null" ? Wire.of(false) : value;
-    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(s.startsWith("-") ? -n : n) : value;
+    const number = type === "null" || Wire.asBool(value) === false ? Wire.of(0) : Wire.asBool(value) === true ? Wire.of(1) : integer || hex ? Wire.of(/^\s*-/.test(text) ? -n : n) : value;
     const whole = Wire.asInt(value);
     const string = type === "null" ? Wire.of("") : type === "boolean" ? Wire.of(Wire.asBool(value) === true ? "true" : "false") : whole != null ? Wire.of((whole ?? 0).toString()) : value;
-    return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal: floating ? s : "" };
+    return { value: numeric ? number : kind === "boolean" ? boolean : kind === "string" ? string : value, decimal };
   }
 };
 
 // contracts/input/adapters/input.js
 function coerce(kind, itemKind, present, value, hasDefault, defaultValue) {
-  const result = Pure$Direct.coerce({ kind, itemKind, present, value, hasDefault, defaultValue });
+  const result = Pure$Direct2.coerce({ kind, itemKind, present, value, hasDefault, defaultValue });
   const values = result.items.map((x) => x.decimal ? Number(x.decimal) : x.value);
   return result.array ? values : values[0];
 }
+function coerceNumber(text) {
+  const { integer, decimal } = Pure$Direct.parseNumber(text);
+  return integer ?? (decimal ? Number(decimal) : text);
+}
+function coerceBoolean(text) {
+  return Pure$Direct.parseBoolean(text) ?? text;
+}
+var BodyMedia = class {
+  #present;
+  constructor(present, contentType) {
+    this.#present = present;
+    if (present && contentType !== void 0) {
+      const end = contentType.indexOf(";");
+      this.media = (end < 0 ? contentType : contentType.slice(0, end)).trim().toLowerCase();
+    } else {
+      this.media = void 0;
+    }
+  }
+  get decoder() {
+    return this.#present ? Pure$Direct.decoder(this.media ?? "") : "none";
+  }
+};
+function bodyMedia(present, contentType) {
+  return new BodyMedia(present, contentType);
+}
 export {
-  coerce
+  bodyMedia,
+  coerce,
+  coerceBoolean,
+  coerceNumber
 };

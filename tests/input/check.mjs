@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { Ajv } from 'ajv';
-import { coerce } from '../../src/generated/input/ts/input.js';
+import { coerce, coerceNumber, coerceBoolean } from '../../src/generated/input/ts/input.js';
 
 const rows = JSON.parse(fs.readFileSync('tests/fixtures/context/coercion.json', 'utf8')).filter(r => !r.referenceOnly);
 const args = rows.map(({ schema: s, ...row }) =>
@@ -16,7 +16,14 @@ function run(cmd, argv, options = {}) {
   return JSON.parse(execFileSync(cmd, argv, { input: JSON.stringify(args), encoding: 'utf8', ...options }));
 }
 const targets = {
-  ts: () => args.map(a => coerce(...a)),
+  ts: () => args.map(a => {
+    const value = coerce(...a);
+    if (typeof a[3] === 'string' && a[2]) {
+      if (a[0] === 'integer' || a[0] === 'number') assert.deepEqual(coerceNumber(a[3]), value);
+      if (a[0] === 'boolean') assert.deepEqual(coerceBoolean(a[3]), value);
+    }
+    return value;
+  }),
   python: () => run('python3', ['-B', '-c', 'import json,sys; from src.generated.input.python.input import coerce; print(json.dumps([coerce(*a) for a in json.load(sys.stdin)]))']),
   php: () => run('php', ['-r', 'require "src/generated/input/php/Input.php"; echo json_encode(array_map(fn($a) => MicroContracts\\Input::coerce(...$a), json_decode(stream_get_contents(STDIN))));']),
   go() {

@@ -7,6 +7,23 @@ import Fastify from 'fastify';
 const { registerRoutes } = await import(pathToFileURL(process.argv[2]));
 const fixture = name => JSON.parse(readFileSync(new URL('../fixtures/context/preset/' + name + '.json', import.meta.url)));
 const rows = fixture('http');
+rows.push(
+  ...[
+    ['', {}],
+    ['?csv=', { csv: [''] }],
+    ['?repeated=', { repeated: null }],
+    ['?integers=', { integers: null }],
+    ['?csv=a,b&repeated=a&repeated=b', { csv: ['a', 'b'], repeated: ['a', 'b'] }],
+    ['?numbers=1,2&integers=1&integers=2', { numbers: [1, 2], integers: [1, 2] }],
+  ].map(([query, params]) => ({
+    name: 'nullable 配列 ' + query, method: 'GET', url: '/extra' + query, operationId: 'extra',
+    status: 204, calls: ['extra'], params: { query: { limit: 10, ...params } },
+  })),
+  { name: 'フックの非展開配列の空文字', method: 'GET', url: '/shared?forwarded=', headers: { 'x-ten': '10' },
+    operationId: 'sharedValues', status: 204, calls: ['injected', 'sharedValues'], params: { query: { forwarded: [''] } },
+    overlayParams: { injected: { header: { 'X-Ten': 10 }, query: { forwarded: [''] } } } },
+  { name: '非展開の整数配列の空文字', method: 'GET', url: '/extra?numbers=', operationId: 'extra', status: 400, calls: [] },
+);
 const registration = fixture('registration');
 const calls = [];
 let received;

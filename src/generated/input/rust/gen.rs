@@ -335,9 +335,6 @@ fn bc_expr_int_to_str(n: i64) -> String {
 fn bc_expr_chars(s: &str) -> Vec<String> {
     s.chars().map(|c| c.to_string()).collect()
 }
-fn bc_expr_starts_with(s: &str, p: &str) -> bool {
-    s.starts_with(p)
-}
 fn bc_expr_join(a: &[String], sep: &str) -> String {
     a.join(sep)
 }
@@ -352,7 +349,7 @@ fn bc_re_0(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_1(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*0[Xx][0-9A-Fa-f]+[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -360,7 +357,7 @@ fn bc_re_1(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_2(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*[+\\-]?(?:[0-9]+\\.?[0-9]*|\\.[0-9]+)(?:[Ee][+\\-]?[0-9]+)?[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -368,7 +365,15 @@ fn bc_re_2(s: &str) -> Result<bool, BehaviorError> {
 #[rustfmt::skip]
 fn bc_re_3(s: &str) -> Result<bool, BehaviorError> {
     static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
-    match RE.get_or_init(|| regex::Regex::new("[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]").map_err(|e| e.to_string())) {
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*0[Xx][0-9A-Fa-f]+[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*$").map_err(|e| e.to_string())) {
+        Ok(re) => Ok(re.is_match(s)),
+        Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
+    }
+}
+#[rustfmt::skip]
+fn bc_re_4(s: &str) -> Result<bool, BehaviorError> {
+    static RE: std::sync::OnceLock<Result<regex::Regex, String>> = std::sync::OnceLock::new();
+    match RE.get_or_init(|| regex::Regex::new("^[\u{9}-\u{d} \u{a0}\u{1680}\u{2000}-\u{200a}\u{2028}-\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}]*-").map_err(|e| e.to_string())) {
         Ok(re) => Ok(re.is_match(s)),
         Err(e) => Err(BehaviorError::new("REGEX_LIMIT", format!("reTest: pattern rejected by the regex engine: {e}"))),
     }
@@ -401,74 +406,67 @@ pub fn scalar(
     let cell_n2: RefCell<i64> = RefCell::new(Default::default());
     let produced_n2 = std::cell::Cell::new(false);
     let _ = &produced_n2;
+    // ── bc#87 real-concurrency stage {"n0", "n1"} — static parallel
+    // orchestration (scoped threads, bound=16); preflight+commit in ascending index order.
     // ── map 'n0' (pure expression, per-element, into:null, guarded) ──
     {
         let ex_0: String = self_.value.string_or_none().unwrap_or_default();
         let ex_1: bool = (self_.kind.as_str() == "integer") || (self_.kind.as_str() == "number");
         let ex_3: bool = if ex_1 { bc_re_0(ex_0.as_str())? } else { false };
         let ex_4: bool = ex_3;
-        let ex_6: bool = if ex_1 { bc_re_1(ex_0.as_str())? } else { false };
-        let ex_7: bool = ex_6;
-        let ex_9: bool = if ex_1 && (!ex_4) { bc_re_2(ex_0.as_str())? } else { false };
-        let ex_10: bool = ex_9;
-        let ov_n0 = bc_expr_chars((if (ex_4 || ex_7) || ex_10 { ex_0.clone() } else { "".to_string() }).as_str());
+        let ex_6: bool = if ex_1 && (!ex_4) { bc_re_1(ex_0.as_str())? } else { false };
+        let ov_n0 = bc_expr_chars((if ex_6 { ex_0.clone() } else { "".to_string() }).as_str());
         let over_n0 = &ov_n0;
         for oel_n0 in over_n0.iter() {
-            let ex_11 = bc_re_3(oel_n0.as_str())?;
-            let __keep = !ex_11;
+            let ex_7 = bc_re_2(oel_n0.as_str())?;
+            let __keep = !ex_7;
             if !__keep { continue; }
             cell_n0.borrow_mut().push(oel_n0.clone());
         }
     }
     produced_n0.set(true);
-    // ── map 'n1' (pure expression, per-element, into:null, parent:n0) ──
-    if produced_n0.get() {
-        {
-            let ex_12: String = self_.value.string_or_none().unwrap_or_default();
-            let ex_13: bool = (self_.kind.as_str() == "integer") || (self_.kind.as_str() == "number");
-            let ex_15: bool = if ex_13 { bc_re_0(ex_12.as_str())? } else { false };
-            let ex_16: bool = ex_15;
-            let ex_18: bool = if ex_13 { bc_re_1(ex_12.as_str())? } else { false };
-            let ex_19: bool = ex_18;
-            let ex_20: String = bc_expr_join(cell_n0.borrow().as_slice(), "");
-            let ov_n1 = bc_expr_chars((if ex_16 || ex_19 { ex_20.clone() } else { "".to_string() }).as_str());
-            let over_n1 = &ov_n1;
-            for oel_n1 in over_n1.iter() {
-                let ex_21 = bc_expr_code_point(oel_n1.as_str())?;
-                cell_n1.borrow_mut().push(ex_21);
-            }
+    // ── map 'n1' (pure expression, per-element, into:null) ──
+    {
+        let ex_8: String = self_.value.string_or_none().unwrap_or_default();
+        let ex_9: bool = (self_.kind.as_str() == "integer") || (self_.kind.as_str() == "number");
+        let ex_11: bool = if ex_9 { bc_re_0(ex_8.as_str())? } else { false };
+        let ex_12: bool = ex_11;
+        let ex_14: bool = if ex_9 { bc_re_3(ex_8.as_str())? } else { false };
+        let ex_15: bool = ex_14;
+        let ov_n1 = bc_expr_chars((if ex_12 || ex_15 { ex_8.clone() } else { "".to_string() }).as_str());
+        let over_n1 = &ov_n1;
+        for oel_n1 in over_n1.iter() {
+            let ex_16 = bc_expr_code_point(oel_n1.as_str())?;
+            cell_n1.borrow_mut().push(ex_16);
         }
-        produced_n1.set(true);
     }
+    produced_n1.set(true);
     // ── expr 'n2' (parent:n1) — pure Expression (no handler) ──
     if produced_n1.get() {
-        let ex_22: String = self_.value.string_or_none().unwrap_or_default();
-        let ex_23: bool = (self_.kind.as_str() == "integer") || (self_.kind.as_str() == "number");
-        let ex_25: bool = if ex_23 { bc_re_1(ex_22.as_str())? } else { false };
-        let ex_26: bool = ex_25;
-        let mut ex_27: i64 = 0i64;
-        for ex_28 in cell_n1.borrow().iter() {
-            let ex_40: i64 = if ex_27 < 0i64 { ex_27 } else if *ex_28 == 46i64 { let ex_29 = bc_expr_neg_i64(ex_27)?; bc_expr_sub_i64(ex_29, 1i64)? } else if ((*ex_28 < 48i64) || (*ex_28 == 120i64)) || (*ex_28 == 88i64) { ex_27 } else { let ex_31 = bc_expr_mul_i64(ex_27, if ex_26 { 16i64 } else { 10i64 })?; let ex_36: i64 = if *ex_28 >= 97i64 { bc_expr_sub_i64(*ex_28, 87i64)? } else if *ex_28 >= 65i64 { bc_expr_sub_i64(*ex_28, 55i64)? } else { bc_expr_sub_i64(*ex_28, 48i64)? }; bc_expr_add_i64(ex_31, ex_36)? };
-            ex_27 = ex_40;
+        let ex_17: String = self_.value.string_or_none().unwrap_or_default();
+        let ex_18: bool = (self_.kind.as_str() == "integer") || (self_.kind.as_str() == "number");
+        let ex_20: bool = if ex_18 { bc_re_3(ex_17.as_str())? } else { false };
+        let ex_21: bool = ex_20;
+        let mut ex_22: i64 = 0i64;
+        for ex_23 in cell_n1.borrow().iter() {
+            let ex_35: i64 = if ex_22 < 0i64 { ex_22 } else if *ex_23 == 46i64 { let ex_24 = bc_expr_neg_i64(ex_22)?; bc_expr_sub_i64(ex_24, 1i64)? } else if ((*ex_23 < 48i64) || (*ex_23 >= 120i64)) || (*ex_23 == 88i64) { ex_22 } else { let ex_26 = bc_expr_mul_i64(ex_22, if ex_21 { 16i64 } else { 10i64 })?; let ex_31: i64 = if *ex_23 >= 97i64 { bc_expr_sub_i64(*ex_23, 87i64)? } else if *ex_23 >= 65i64 { bc_expr_sub_i64(*ex_23, 55i64)? } else { bc_expr_sub_i64(*ex_23, 48i64)? }; bc_expr_add_i64(ex_26, ex_31)? };
+            ex_22 = ex_35;
         }
-        *cell_n2.borrow_mut() = ex_27;
+        *cell_n2.borrow_mut() = ex_22;
         produced_n2.set(true);
     }
-    let ex_41: String = self_.value.wire_type().to_string();
-    let ex_42: String = self_.value.string_or_none().unwrap_or_default();
-    let ex_43: bool = (self_.kind.as_str() == "integer") || (self_.kind.as_str() == "number");
-    let ex_45: bool = if ex_43 { bc_re_0(ex_42.as_str())? } else { false };
-    let ex_46: bool = ex_45;
-    let ex_48: bool = if ex_43 { bc_re_1(ex_42.as_str())? } else { false };
-    let ex_49: bool = ex_48;
-    let ex_51: bool = if ex_43 && (!ex_46) { bc_re_2(ex_42.as_str())? } else { false };
-    let ex_52: bool = ex_51;
-    let ex_53: String = bc_expr_join(cell_n0.take().as_slice(), "");
-    let ex_56: i64 = if *cell_n2.borrow() < 0i64 { let ex_54 = bc_expr_neg_i64(*cell_n2.borrow())?; bc_expr_sub_i64(ex_54, 1i64)? } else { *cell_n2.borrow() };
-    let ex_57: i64 = ex_56;
-    let ex_58: Option<i64> = self_.value.int_or_none();
-    let ex_72: WireValue = if ex_43 { if (ex_41.as_str() == "null") || (!self_.value.bool_or_none().unwrap_or(true)) { WireValue::Int(0i64) } else if self_.value.bool_or_none().unwrap_or(false) { WireValue::Int(1i64) } else if ex_46 || ex_49 { let ex_60: i64 = if bc_expr_starts_with(ex_53.as_str(), "-") { bc_expr_neg_i64(ex_57)? } else { ex_57 }; WireValue::Int(ex_60) } else { self_.value.clone() } } else if self_.kind.as_str() == "boolean" { let ex_66: bool = if ex_42.as_str() == "true" { true } else { let ex_64: bool = match self_.value.int_or_none() {     Some(ex_65) => { ex_65 == 1i64 }     None => false, }; ex_64 }; if ex_66 { WireValue::Bool(true) } else { let ex_69: bool = if ex_42.as_str() == "false" { true } else { let ex_67: bool = match self_.value.int_or_none() {     Some(ex_68) => { ex_68 == 0i64 }     None => false, }; ex_67 }; if ex_69 || (ex_41.as_str() == "null") { WireValue::Bool(false) } else { self_.value.clone() } } } else if self_.kind.as_str() == "string" { if ex_41.as_str() == "null" { WireValue::Str(Cow::Borrowed("")) } else if ex_41.as_str() == "boolean" { WireValue::Str(if self_.value.bool_or_none().unwrap_or(false) { "true".to_string() } else { "false".to_string() }.into()) } else if ex_58.is_some() { WireValue::Str(bc_expr_int_to_str(ex_58.unwrap_or(0i64)).into()) } else { self_.value.clone() } } else { self_.value.clone() };
-    let __out = T0 { decimal: (if ex_52 { ex_53.clone() } else { "".to_string() }), value: ex_72 };
+    let ex_36: String = self_.value.wire_type().to_string();
+    let ex_37: String = self_.value.string_or_none().unwrap_or_default();
+    let ex_38: bool = (self_.kind.as_str() == "integer") || (self_.kind.as_str() == "number");
+    let ex_40: bool = if ex_38 { bc_re_0(ex_37.as_str())? } else { false };
+    let ex_41: bool = ex_40;
+    let ex_43: bool = if ex_38 { bc_re_3(ex_37.as_str())? } else { false };
+    let ex_44: bool = ex_43;
+    let ex_47: i64 = if *cell_n2.borrow() < 0i64 { let ex_45 = bc_expr_neg_i64(*cell_n2.borrow())?; bc_expr_sub_i64(ex_45, 1i64)? } else { *cell_n2.borrow() };
+    let ex_48: i64 = ex_47;
+    let ex_49: Option<i64> = self_.value.int_or_none();
+    let ex_64: WireValue = if ex_38 { if (ex_36.as_str() == "null") || (!self_.value.bool_or_none().unwrap_or(true)) { WireValue::Int(0i64) } else if self_.value.bool_or_none().unwrap_or(false) { WireValue::Int(1i64) } else if ex_41 || ex_44 { let ex_50 = bc_re_4(ex_37.as_str())?; let ex_52: i64 = if ex_50 { bc_expr_neg_i64(ex_48)? } else { ex_48 }; WireValue::Int(ex_52) } else { self_.value.clone() } } else if self_.kind.as_str() == "boolean" { let ex_58: bool = if ex_37.as_str() == "true" { true } else { let ex_56: bool = match self_.value.int_or_none() {     Some(ex_57) => { ex_57 == 1i64 }     None => false, }; ex_56 }; if ex_58 { WireValue::Bool(true) } else { let ex_61: bool = if ex_37.as_str() == "false" { true } else { let ex_59: bool = match self_.value.int_or_none() {     Some(ex_60) => { ex_60 == 0i64 }     None => false, }; ex_59 }; if ex_61 || (ex_36.as_str() == "null") { WireValue::Bool(false) } else { self_.value.clone() } } } else if self_.kind.as_str() == "string" { if ex_36.as_str() == "null" { WireValue::Str(Cow::Borrowed("")) } else if ex_36.as_str() == "boolean" { WireValue::Str(if self_.value.bool_or_none().unwrap_or(false) { "true".to_string() } else { "false".to_string() }.into()) } else if ex_49.is_some() { WireValue::Str(bc_expr_int_to_str(ex_49.unwrap_or(0i64)).into()) } else { self_.value.clone() } } else { self_.value.clone() };
+    let __out = T0 { decimal: bc_expr_join(cell_n0.take().as_slice(), ""), value: ex_64 };
     Ok(__out)
 }
 
@@ -494,52 +492,60 @@ pub fn coerce(
     let _ = &produced_n0;
     // ── map 'n0' (pure expression, per-element, into:null) ──
     {
-        let ex_73: WireValue = if (!self_.present) && self_.hasDefault { self_.defaultValue.clone() } else { self_.value.clone() };
-        let ex_74: Vec<WireValue> = ex_73.array_or_none().unwrap_or_else(|| { let __v: Vec<WireValue> = vec![ex_73.clone()]; __v });
-        let ex_75: bool = self_.kind.as_str() == "array";
-        let ex_77: bool = if ex_75 { true } else { let ex_76 = bc_expr_len_arr(&ex_74)?; ex_76 == 1i64 };
-        let od0_n0; let over_n0 = if ex_77 { ex_74.as_slice() } else { od0_n0 = { let __v: Vec<WireValue> = vec![ex_73.clone()]; __v }; od0_n0.as_slice() };
+        let ex_65: WireValue = if (!self_.present) && self_.hasDefault { self_.defaultValue.clone() } else { self_.value.clone() };
+        let ex_66: Vec<WireValue> = ex_65.array_or_none().unwrap_or_else(|| { let __v: Vec<WireValue> = vec![ex_65.clone()]; __v });
+        let ex_67: bool = self_.kind.as_str() == "array";
+        let ex_69: bool = if ex_67 { true } else { let ex_68 = bc_expr_len_arr(&ex_66)?; ex_68 == 1i64 };
+        let od0_n0; let over_n0 = if ex_69 { ex_66.as_slice() } else { od0_n0 = { let __v: Vec<WireValue> = vec![ex_65.clone()]; __v }; od0_n0.as_slice() };
         for oel_n0 in over_n0.iter() {
-            let ex_78: bool = self_.kind.as_str() == "array";
-            let ex_79: String = if ex_78 { self_.itemKind.clone() } else { self_.kind.clone() };
-            let ex_80: String = oel_n0.wire_type().to_string();
-            let ex_81: String = oel_n0.string_or_none().unwrap_or_default();
-            let ex_82: bool = (ex_79.as_str() == "integer") || (ex_79.as_str() == "number");
-            let ex_84: bool = if ex_82 { bc_re_0(ex_81.as_str())? } else { false };
-            let ex_85: bool = ex_84;
-            let ex_87: bool = if ex_82 { bc_re_1(ex_81.as_str())? } else { false };
-            let ex_88: bool = ex_87;
-            let ex_90: bool = if ex_82 && (!ex_85) { bc_re_2(ex_81.as_str())? } else { false };
-            let ex_91: bool = ex_90;
-            let mut ex_92: Vec<String> = { let __v: Vec<String> = vec![]; __v };
-            for ex_93 in bc_expr_chars((if (ex_85 || ex_88) || ex_91 { ex_81.clone() } else { "".to_string() }).as_str()).iter() {
-                let ex_94 = bc_re_3(ex_93.as_str())?;
-                if !ex_94 {
-                    ex_92.push(ex_93.clone());
+            let ex_70: bool = self_.kind.as_str() == "array";
+            let ex_71: String = if ex_70 { self_.itemKind.clone() } else { self_.kind.clone() };
+            let ex_72: String = oel_n0.wire_type().to_string();
+            let ex_73: String = oel_n0.string_or_none().unwrap_or_default();
+            let ex_74: bool = (ex_71.as_str() == "integer") || (ex_71.as_str() == "number");
+            let ex_76: bool = if ex_74 { bc_re_0(ex_73.as_str())? } else { false };
+            let ex_77: bool = ex_76;
+            let ex_79: bool = if ex_74 { bc_re_3(ex_73.as_str())? } else { false };
+            let ex_80: bool = ex_79;
+            let mut ex_85: i64 = 0i64;
+            let mut ex_81: Vec<i64> = { let __v: Vec<i64> = vec![]; __v };
+            if ex_77 || ex_80 {
+                let mut ex_82 = String::new();
+                for ex_84 in ex_73.as_str().chars() {
+                    ex_82.clear();
+                    ex_82.push(ex_84);
+                    let ex_83 = bc_expr_code_point(ex_82.as_str())?;
+                    ex_81.push(ex_83);
                 }
             }
-            let ex_95: String = bc_expr_join(ex_92.as_slice(), "");
-            let mut ex_99: i64 = 0i64;
-            let mut ex_96: Vec<i64> = { let __v: Vec<i64> = vec![]; __v };
-            for ex_97 in bc_expr_chars((if ex_85 || ex_88 { ex_95.clone() } else { "".to_string() }).as_str()).iter() {
-                let ex_98 = bc_expr_code_point(ex_97.as_str())?;
-                ex_96.push(ex_98);
+            for ex_86 in ex_81.iter() {
+                let ex_98: i64 = if ex_85 < 0i64 { ex_85 } else if *ex_86 == 46i64 { let ex_87 = bc_expr_neg_i64(ex_85)?; bc_expr_sub_i64(ex_87, 1i64)? } else if ((*ex_86 < 48i64) || (*ex_86 >= 120i64)) || (*ex_86 == 88i64) { ex_85 } else { let ex_89 = bc_expr_mul_i64(ex_85, if ex_80 { 16i64 } else { 10i64 })?; let ex_94: i64 = if *ex_86 >= 97i64 { bc_expr_sub_i64(*ex_86, 87i64)? } else if *ex_86 >= 65i64 { bc_expr_sub_i64(*ex_86, 55i64)? } else { bc_expr_sub_i64(*ex_86, 48i64)? }; bc_expr_add_i64(ex_89, ex_94)? };
+                ex_85 = ex_98;
             }
-            for ex_100 in ex_96.iter() {
-                let ex_112: i64 = if ex_99 < 0i64 { ex_99 } else if *ex_100 == 46i64 { let ex_101 = bc_expr_neg_i64(ex_99)?; bc_expr_sub_i64(ex_101, 1i64)? } else if ((*ex_100 < 48i64) || (*ex_100 == 120i64)) || (*ex_100 == 88i64) { ex_99 } else { let ex_103 = bc_expr_mul_i64(ex_99, if ex_88 { 16i64 } else { 10i64 })?; let ex_108: i64 = if *ex_100 >= 97i64 { bc_expr_sub_i64(*ex_100, 87i64)? } else if *ex_100 >= 65i64 { bc_expr_sub_i64(*ex_100, 55i64)? } else { bc_expr_sub_i64(*ex_100, 48i64)? }; bc_expr_add_i64(ex_103, ex_108)? };
-                ex_99 = ex_112;
+            let ex_99: i64 = ex_85;
+            let ex_102: i64 = if ex_99 < 0i64 { let ex_100 = bc_expr_neg_i64(ex_99)?; bc_expr_sub_i64(ex_100, 1i64)? } else { ex_99 };
+            let ex_103: i64 = ex_102;
+            let ex_104: Option<i64> = oel_n0.int_or_none();
+            let mut ex_107: Vec<String> = { let __v: Vec<String> = vec![]; __v };
+            let ex_106: bool = if ex_74 && (!ex_77) { bc_re_1(ex_73.as_str())? } else { false };
+            if ex_106 {
+                let mut ex_108 = String::new();
+                for ex_110 in ex_73.as_str().chars() {
+                    ex_108.clear();
+                    ex_108.push(ex_110);
+                    let ex_109 = bc_re_2(ex_108.as_str())?;
+                    if !ex_109 {
+                        ex_107.push(ex_108.clone());
+                    }
+                }
             }
-            let ex_113: i64 = ex_99;
-            let ex_116: i64 = if ex_113 < 0i64 { let ex_114 = bc_expr_neg_i64(ex_113)?; bc_expr_sub_i64(ex_114, 1i64)? } else { ex_113 };
-            let ex_117: i64 = ex_116;
-            let ex_118: Option<i64> = oel_n0.int_or_none();
-            let ex_132: WireValue = if ex_82 { if (ex_80.as_str() == "null") || (!oel_n0.bool_or_none().unwrap_or(true)) { WireValue::Int(0i64) } else if oel_n0.bool_or_none().unwrap_or(false) { WireValue::Int(1i64) } else if ex_85 || ex_88 { let ex_120: i64 = if bc_expr_starts_with(ex_95.as_str(), "-") { bc_expr_neg_i64(ex_117)? } else { ex_117 }; WireValue::Int(ex_120) } else { oel_n0.clone() } } else if ex_79.as_str() == "boolean" { let ex_126: bool = if ex_81.as_str() == "true" { true } else { let ex_124: bool = match oel_n0.int_or_none() {     Some(ex_125) => { ex_125 == 1i64 }     None => false, }; ex_124 }; if ex_126 { WireValue::Bool(true) } else { let ex_129: bool = if ex_81.as_str() == "false" { true } else { let ex_127: bool = match oel_n0.int_or_none() {     Some(ex_128) => { ex_128 == 0i64 }     None => false, }; ex_127 }; if ex_129 || (ex_80.as_str() == "null") { WireValue::Bool(false) } else { oel_n0.clone() } } } else if ex_79.as_str() == "string" { if ex_80.as_str() == "null" { WireValue::Str(Cow::Borrowed("")) } else if ex_80.as_str() == "boolean" { WireValue::Str(if oel_n0.bool_or_none().unwrap_or(false) { "true".to_string() } else { "false".to_string() }.into()) } else if ex_118.is_some() { WireValue::Str(bc_expr_int_to_str(ex_118.unwrap_or(0i64)).into()) } else { oel_n0.clone() } } else { oel_n0.clone() };
-            cell_n0.borrow_mut().push(T0 { decimal: (if ex_91 { ex_95.clone() } else { "".to_string() }), value: ex_132 });
+            let ex_125: WireValue = if ex_74 { if (ex_72.as_str() == "null") || (!oel_n0.bool_or_none().unwrap_or(true)) { WireValue::Int(0i64) } else if oel_n0.bool_or_none().unwrap_or(false) { WireValue::Int(1i64) } else if ex_77 || ex_80 { let ex_111 = bc_re_4(ex_73.as_str())?; let ex_113: i64 = if ex_111 { bc_expr_neg_i64(ex_103)? } else { ex_103 }; WireValue::Int(ex_113) } else { oel_n0.clone() } } else if ex_71.as_str() == "boolean" { let ex_119: bool = if ex_73.as_str() == "true" { true } else { let ex_117: bool = match oel_n0.int_or_none() {     Some(ex_118) => { ex_118 == 1i64 }     None => false, }; ex_117 }; if ex_119 { WireValue::Bool(true) } else { let ex_122: bool = if ex_73.as_str() == "false" { true } else { let ex_120: bool = match oel_n0.int_or_none() {     Some(ex_121) => { ex_121 == 0i64 }     None => false, }; ex_120 }; if ex_122 || (ex_72.as_str() == "null") { WireValue::Bool(false) } else { oel_n0.clone() } } } else if ex_71.as_str() == "string" { if ex_72.as_str() == "null" { WireValue::Str(Cow::Borrowed("")) } else if ex_72.as_str() == "boolean" { WireValue::Str(if oel_n0.bool_or_none().unwrap_or(false) { "true".to_string() } else { "false".to_string() }.into()) } else if ex_104.is_some() { WireValue::Str(bc_expr_int_to_str(ex_104.unwrap_or(0i64)).into()) } else { oel_n0.clone() } } else { oel_n0.clone() };
+            cell_n0.borrow_mut().push(T0 { decimal: bc_expr_join(ex_107.as_slice(), ""), value: ex_125 });
         }
     }
     produced_n0.set(true);
-    let ex_133: bool = self_.kind.as_str() == "array";
-    let __out = T2 { array: ex_133, items: cell_n0.take() };
+    let ex_126: bool = self_.kind.as_str() == "array";
+    let __out = T2 { array: ex_126, items: cell_n0.take() };
     Ok(__out)
 }
 

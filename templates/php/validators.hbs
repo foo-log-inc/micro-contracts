@@ -16,32 +16,32 @@ final class Validators
 
     public static function validateOverlay(string $operation, string $key, array $params): void
     {
+        $check = match ($key) {
 {{#each handlers}}
-        if ($key === {{phpString key}}) {
-            self::check({{phpString check}}, (object)array_map(static fn($v) => (object)$v, $params));
-            return;
-        }
+            {{{phpString key}}} => {{{phpString check}}},
 {{/each}}
-        throw new \InvalidArgumentException($key);
+            default => throw new \InvalidArgumentException($key),
+        };
+        self::check($check, (object)array_map(static fn($v) => (object)$v, $params));
     }
 
     public static function validateRequest(string $operation, array $params, mixed $body, ?string $mediaType): void
     {
+        [$check, $required, $bodies] = match ($operation) {
 {{#each requests}}
-        if ($operation === {{phpString op}}) {
-            self::check({{phpString check}}, (object)array_map(static fn($v) => (object)$v, $params));
+            {{{phpString op}}} => [{{#if hasParameters}}{{{phpString check}}}{{else}}null{{/if}}, {{#if required}}true{{else}}false{{/if}}, [
 {{#each bodies}}
-            if ($mediaType === {{phpString media}}) {
-                self::check({{phpString check}}, $body);
-                return;
-            }
+                {{{phpString media}}} => {{{phpString check}}},
 {{/each}}
-{{#unless required}}
-            if ($mediaType === null) return;
-{{/unless}}
-            throw new \InvalidArgumentException($operation);
+            ]],
+{{/each}}
+            default => throw new \InvalidArgumentException($operation),
+        };
+        if ($check !== null) {
+            self::check($check, (object)array_map(static fn($v) => (object)$v, $params));
         }
-{{/each}}
-        throw new \InvalidArgumentException($operation);
+        if ($mediaType === null && !$required) return;
+        if ($mediaType === null || !isset($bodies[$mediaType])) throw new \InvalidArgumentException($operation);
+        self::check($bodies[$mediaType], $body);
     }
 }

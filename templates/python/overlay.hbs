@@ -1,32 +1,48 @@
 """操作ごとに合成済みの順で overlay を実行する。"""
 
-from json import loads
-
 from starlette.responses import Response
 
-from .http import overlay_input
+from . import input
+from .validators import validate_overlay
+
+{{#each overlays}}
+{{#if parameters.length}}
+def _params_{{@index}}(request, operation_id):
+    params = {"path": {}, "query": {}, "header": {}, "cookie": {}}
+{{#each parameters}}
+    present, value = input.param_{{paramIndex this @root}}(request.{{#if (eq in "query")}}query_params.getlist{{else if (eq in "path")}}path_params.get{{else if (eq in "header")}}headers.get{{else}}cookies.get{{/if}}({{json name}}))
+    if present:
+        params[{{json in}}][{{json name}}] = value
+{{/each}}
+    validate_overlay(operation_id, {{json key}}, params)
+    return params
 
 
+{{/if}}
+{{/each}}
 OVERLAYS = {
 {{#each overlays}}
-    {{json key}}: ({{json name}}, loads({{json (json parameters)}})),
+    {{json key}}: ({{json name}}, {{#if parameters.length}}_params_{{@index}}{{else}}None{{/if}}),
 {{/each}}
 }
 
 
 def bind_overlays(keys, handlers):
-    return [(key, handlers[OVERLAYS[key][0]], OVERLAYS[key][1]) for key in keys]
+    return [(handlers[name], read) for name, read in (OVERLAYS[k] for k in keys)]
 
 
 async def run_overlays(request, operation_id, chain, forwarded):
-    for key, handler, specs in chain:
-        try:
-            params = overlay_input(request, operation_id, key, specs)
-        except ValueError:
-            return Response(status_code=400)
-        for location in ("path", "query", "cookie"):
-            if params[location]:
-                forwarded.setdefault(location, {}).update(params[location])
+    for handler, read in chain:
+        if read is None:
+            params = {"path": {}, "query": {}, "header": {}, "cookie": {}}
+        else:
+            try:
+                params = read(request, operation_id)
+            except ValueError:
+                return Response(status_code=400)
+            for location in ("path", "query", "cookie"):
+                if params[location]:
+                    forwarded.setdefault(location, {}).update(params[location])
         refusal = await handler(request, params)
         if refusal is not None:
             return refusal
