@@ -1,6 +1,6 @@
 {
   "name": "micro-contracts",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "Contract-first OpenAPI toolchain that keeps TypeScript UI and microservices aligned via code generation",
   "type": "module",
   "main": "dist/index.js",
@@ -76,7 +76,7 @@
   "dependencies": {
     "handlebars": "^4.7.10",
     "js-yaml": "^4.3.2",
-    "ssot-contracts": "0.21.30"
+    "ssot-contracts": "0.21.31"
   },
   "peerDependencies": {
     "typescript": "^5.0.0 || ^6.0.0"

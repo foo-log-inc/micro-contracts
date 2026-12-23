@@ -17,7 +17,7 @@ export { Pure$Direct as ApiParameter };
 export function bindDirect(Std) { return (behavior ??= makeBehavior()).bindDirect(Std); }
 
 
-export const digest = "sha256:5a85ece6ec6b37020cb6a3731de0748b280761b16237f40a4c6fe3cc3282a9c1";
+export const digest = "sha256:ffdefc2e41597591d84db3696e5b59643ccdeabcccfdb1058ce5c5041e9029ce";
 
 export const className = "ApiParameter";
 

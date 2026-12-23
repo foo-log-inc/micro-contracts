@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { buildTemplateContext, lintSpec, loadOpenAPISpec, processOverlays } from '../../src/index.js';
 import { parseYaml } from '../../src/generator/specLoader.js';
 import { projectApi, validateDependsOn } from '../../src/composition/api.js';
+import { normalizeSchema } from '../../src/composition/schema.js';
 import { projectScreen } from '../../src/composition/screen.js';
 import { validators } from '../../src/generated/composition/index.js';
 
@@ -14,7 +15,7 @@ const spec = (name: string) => loadOpenAPISpec(join(root, name + '.yaml'));
 const expected = (name: string) => parseYaml(readFileSync(join(root, name + '.expected.yaml'), 'utf8'));
 
 describe('context v1', () => {
-  it('単一の allOf を引数・本文・応答で展開し、兄弟の制約を保持する', () => {
+  it('単一の allOf を引数・本文・応答で維持し、兄弟の制約を保持する', () => {
     const doc = spec('api');
     const op = doc.paths['/users/{id}/posts'].get!;
     const schema = { allOf: [{ type: 'integer' as const }], minimum: 1 };
@@ -23,11 +24,70 @@ describe('context v1', () => {
     op.requestBody = { content };
     op.responses = { '200': { description: '成功', content } };
     const [route] = projectApi(doc, 'm').routes;
-    const expectedSchema = { type: 'integer', minimum: 1 };
-    expect(route.parameters.find(p => p.name === 'one')).toMatchObject({ kind: 'integer', schema: expectedSchema });
-    expect(route.body?.content[0].schema).toEqual(expectedSchema);
-    expect(route.responses[0].content[0].schema).toEqual(expectedSchema);
+    expect(route.parameters.find(p => p.name === 'one')).toMatchObject({ kind: 'integer', schema });
+    expect(route.body?.content[0].schema).toEqual(schema);
+    expect(route.responses[0].content[0].schema).toEqual(schema);
     expect(schema.allOf).toHaveLength(1);
+  });
+
+  it('OpenAPI 3.0 の nullable を schema の位置だけで処理し、元文書を変えない', () => {
+    const doc = spec('api');
+    doc.openapi = '3.0.3';
+    const data = { nullable: true, $ref: '#/components/schemas/Data' };
+    const ref = { $ref: '#/components/schemas/Count' };
+    doc.components!.schemas = {
+      Count: { type: 'integer', minimum: 1 },
+      Holder: {
+        properties: { nullable: { type: 'integer', nullable: true } },
+        additionalProperties: { ...ref, nullable: true },
+        default: data, example: data,
+      },
+    };
+    const schema = { allOf: [ref], nullable: true };
+    doc.paths['/users/{id}/posts'].get!.parameters = [
+      { name: 'count', in: 'query', schema },
+      { name: 'list', in: 'query', schema: { type: 'array', items: { anyOf: [ref, { type: 'null' }] } } },
+      { name: 'arrays', in: 'query', schema: { anyOf: [
+        { type: 'array', items: { type: 'integer' } }, { type: 'array', items: { type: 'string' } },
+      ] } },
+      { name: 'text', in: 'query', schema: { oneOf: [ref, { type: 'string' }] } },
+    ];
+    const original = structuredClone(doc);
+    const { schemas, routes } = projectApi(doc, 'm');
+    const nil = { type: 'null' };
+    expect(schemas.Holder).toEqual({
+      properties: { nullable: { type: ['integer', 'null'] } },
+      additionalProperties: { anyOf: [nil, ref] },
+      default: data, example: data,
+    });
+    expect(normalizeSchema({ type: 'number', nullable: true, minimum: 1, exclusiveMinimum: true,
+      maximum: 5, exclusiveMaximum: false })).toEqual({ type: ['number', 'null'], exclusiveMinimum: 1, maximum: 5 });
+    expect(normalizeSchema({ enum: [data] })).toEqual({ enum: [data] });
+    const fields = routes[0].parameters;
+    expect(fields.find(p => p.name === 'count')).toMatchObject({
+      kind: 'integer', nullable: true, schema: { anyOf: [nil, { allOf: [ref] }] },
+    });
+    expect(fields.find(p => p.name === 'list')).toMatchObject({ kind: 'array', itemKind: 'integer' });
+    expect(fields.find(p => p.name === 'arrays')).toMatchObject({ kind: 'array', itemKind: 'string' });
+    expect(fields.find(p => p.name === 'text')).toMatchObject({ kind: 'string', nullable: false });
+    expect(doc).toEqual(original);
+  });
+
+  it('overlay の nullable な参照を投影しても既存の TemplateContext を変えない', () => {
+    const input = spec('api');
+    input.components!.schemas!.Count = { type: 'integer', minimum: 1 };
+    const { spec: merged, extensionInfo } = processOverlays(input, { files: ['handlers.yaml'] }, root);
+    const [info] = extensionInfo.values();
+    const ref = { $ref: '#/components/schemas/Count' };
+    const source = { allOf: [ref], nullable: true };
+    (info.parametersByLocation ?? info.injectedParameters)[0].schema = source;
+    const before = structuredClone(buildTemplateContext(merged, 'user', { extensionInfo }));
+    const { overlays } = projectApi(merged, 'user', extensionInfo);
+    expect(overlays[0].parameters[0]).toMatchObject({
+      kind: 'integer', nullable: true, schema: { anyOf: [{ type: 'null' }, { allOf: [ref] }] },
+    });
+    expect(buildTemplateContext(merged, 'user', { extensionInfo })).toEqual(before);
+    expect(source).toEqual({ allOf: [ref], nullable: true });
   });
 
   it('操作と overlay の参照型を解決し、明示した explode と実効値を区別する', () => {

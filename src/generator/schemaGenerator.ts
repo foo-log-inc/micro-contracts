@@ -10,7 +10,7 @@ import type {
   ParameterObject,
 } from '../types.js';
 import { getRefName } from '../types.js';
-import { rewriteSubschemas } from './subschemas.js';
+import { normalizeOpenApiConstraints, rewriteSubschemas } from './subschemas.js';
 import { commentText, generatedOperations } from './typeGenerator.js';
 
 /**
@@ -110,35 +110,12 @@ function convertSchemaValue(
 
     if (keyword === '$ref') {
       result.$ref = `${getRefName(value as string)}#`;
-    } else if (keyword === 'nullable') {
-      if (value === true) result.nullable = true;
-    } else if (keyword === 'exclusiveMinimum' || keyword === 'exclusiveMaximum') {
-      // OpenAPI 3.0 flags `minimum` / `maximum` as exclusive; JSON Schema
-      // states the exclusive bound itself.
-      if (typeof value !== 'boolean') result[keyword] = value;
     } else {
       result[keyword] = rewriteSubschemas(keyword, value, s => convertSchemaValue(s, spec));
     }
   }
 
-  for (const [flag, bound] of [['exclusiveMinimum', 'minimum'], ['exclusiveMaximum', 'maximum']] as const) {
-    if (node[flag] === true && node[bound] !== undefined) {
-      result[flag] = node[bound];
-      delete result[bound];
-    }
-  }
-
-  // Ajv and fast-json-stringify read `nullable` only as a widening of `type`.
-  // Without a type Ajv refuses the schema, and a `$ref` or composition beside
-  // it still rejects null — fast-json-stringify then writes null as `{}`.
-  // There, null becomes a branch of its own, tried first so that Ajv's type
-  // coercion cannot turn a null into the other branch's empty value.
-  if (result.nullable && (result.type === undefined || result.$ref || result.allOf || result.oneOf || result.anyOf)) {
-    delete result.nullable;
-    return { anyOf: [{ type: 'null' }, result] };
-  }
-
-  return result;
+  return normalizeOpenApiConstraints(result);
 }
 
 /**
