@@ -337,7 +337,9 @@ modules:
 経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
 `backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。
 
-型を指定する枝を含む複数要素の `allOf` は、TypeScript の preset では検査を生成できますが、Go・Python・PHP・Rust では未対応です（`unmappable-schema`）。
+- Go・Python・PHP・Rust の preset で型を指定する枝を含む `allOf` を使えるのは、引数・本文・応答の最上位の schema にあり、要素が1つのスキーマオブジェクト（参照を含む）だけの場合です。外側に `$ref`、`type`、`enum`、`const`、`oneOf`、`anyOf` がある場合や、内外で同じキーワードを使う場合は展開しません。
+- プロパティや `components` 内にある型付きの `allOf`、複数要素のもの、上記の条件で展開できないものは、この4言語では未対応です。入力検査の生成時に `unmappable-schema` で停止します。TypeScript の preset では型付きの複数要素の `allOf` も検査できます。
+- query の配列は `style: form` のカンマ区切り（`explode: false`）と同名パラメーターの繰り返し（`explode: true`）に対応します。`spaceDelimited`、`pipeDelimited`、`deepObject` は未対応です。
 
 ### defaults
 
