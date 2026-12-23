@@ -24,10 +24,9 @@ const Example = Object.fromEntries(['me', 'user', 'item', 'activate', 'abc', 'in
     }
     return { status: 200, body: {} };
   }]));
-const hooks = Object.fromEntries(['session', 'tenant'].map(name => [name, {
+const hooks = Object.fromEntries(['session', 'tenant'].map(name => ['x-middleware:' + name, {
   before(req, params, provided) {
     current.getStore().calls.push(name);
-    current.getStore().operationId = "submit";
     if (provided.session === "stop") return { status: 403 };
     if (provided.session === "before") throw new Error("before");
     return { value: name === 'session' ? params.cookie.sid : provided.session };
@@ -48,6 +47,9 @@ const handle = createHandler({ Example }, hooks);
 const server = createServer((req, res) => {
   const trace = { operationId: null, params: {}, calls: [], after: [], provided: {} };
   traces.set(req.headers['x-test-id'], trace);
+  // session の cookie 読み取りは submit だけで発生する。前処理の検査で止まる場合も選択を観測する。
+  const cookie = req.headers.cookie;
+  Object.defineProperty(req.headers, "cookie", { get() { trace.operationId = "submit"; return cookie; } });
   current.run(trace, handle, req, res);
 });
 server.listen(0, '127.0.0.1');
