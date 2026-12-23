@@ -355,7 +355,7 @@ async fn static_server() {
 
 // 型付きメソッドには検査を通った引数だけを渡す。
 #[tokio::test]
-// @verifies FR-102, FR-105
+// @verifies FR-102
 async fn invalid_integer_does_not_call_handler() {
     run(json!({
         "id": "invalid-integer",
