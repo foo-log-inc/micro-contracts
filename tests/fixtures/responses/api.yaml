@@ -1,0 +1,20 @@
+openapi: 3.0.3
+info: { title: responses, version: 1.0.0 }
+paths:
+  /empty:
+    get: { operationId: empty, x-micro-contracts-service: A, x-micro-contracts-method: empty, responses: { '204': { description: none } } }
+  /none:
+    get: { operationId: none, x-micro-contracts-service: A, x-micro-contracts-method: none, responses: { '200': { description: ok } } }
+  /text:
+    get: { operationId: text, x-micro-contracts-service: A, x-micro-contracts-method: text, responses: { '200': { description: ok } } }
+  /nan:
+    get: { operationId: nan, x-micro-contracts-service: A, x-micro-contracts-method: nan, responses: { '200': { description: ok } } }
+  /direct:
+    get: { operationId: direct, x-micro-contracts-service: A, x-micro-contracts-method: direct, responses: { '200': { description: ok } } }
+  /input:
+    get:
+      operationId: input
+      x-micro-contracts-service: A
+      x-micro-contracts-method: input
+      parameters: [ { name: n, in: query, required: true, schema: { type: integer } } ]
+      responses: { '200': { description: ok } }

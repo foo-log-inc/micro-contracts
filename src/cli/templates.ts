@@ -6,6 +6,7 @@
  * them: the example project is generated and type-checked with them.
  */
 
+// @implements FR-108, FR-109, FR-114, FR-116, FR-117, FR-118, FR-119
 const STARTER_FASTIFY_ROUTES_TEMPLATE = `/**
  * Auto-generated Fastify routes
  * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}
@@ -414,6 +415,7 @@ export class {{name}}Service implements {{name}}ServiceApi {
 {{/each}}
 `;
 
+// @implements FR-110, FR-111
 const STARTER_OVERLAY_ADAPTER_TEMPLATE = `/**
  * Auto-generated Overlay Adapter
  * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}
@@ -589,6 +591,7 @@ export const overlayHandlers: OverlayRegistry = {
 // AWS Lambda Templates
 // =============================================================================
 
+// @implements FR-109, FR-121, FR-122
 const STARTER_LAMBDA_ROUTES_TEMPLATE = `/**
  * Auto-generated AWS Lambda handler
  * Generated from: {{comment spec.info.title}} v{{comment spec.info.version}}

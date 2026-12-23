@@ -62,6 +62,7 @@ def routes(services: Services, handlers: Handlers):
         result = await services.{{service}}.{{method}}({{#each args}}{{#unless @first}}, {{/unless}}{{name}}{{/each}})
         if isinstance(result, Response):
             return result
+{{!-- @implements FR-106, FR-107, CR-002 --}}
 {{#with (successStatus route.responses) as |status|}}
 {{#if (eq status "204")}}
         return Response(status_code=204)

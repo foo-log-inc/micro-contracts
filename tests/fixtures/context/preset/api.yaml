@@ -129,3 +129,22 @@ paths:
       x-micro-contracts-method: sharedValues
       x-middleware: [injected]
       responses: { '204': { description: none } }
+  /created/{kind}:
+    get:
+      operationId: created
+      x-micro-contracts-service: A
+      x-micro-contracts-method: created
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+      responses:
+        '202': { description: 成功, content: { application/json: { schema: {} } } }
+        '201': { description: 成功, content: { application/json: { schema: {} } } }
+  /found/{kind}:
+    get:
+      operationId: found
+      x-micro-contracts-service: A
+      x-micro-contracts-method: found
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: {} } } }

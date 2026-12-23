@@ -5,7 +5,7 @@ pub mod http { include!(concat!(env!("RUST_PRESET_DIR"), "/http.rs")); }
 mod input { include!(concat!(env!("RUST_PRESET_DIR"), "/input/mod.rs")); }
 mod validators { include!(concat!(env!("RUST_PRESET_DIR"), "/validators.rs")); }
 
-use axum::{body::Body, extract::Request, http::StatusCode, response::Response};
+use axum::{body::Body, extract::Request, http::{HeaderValue, StatusCode}, response::Response};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use tower::ServiceExt;
@@ -15,6 +15,8 @@ struct Trace {
     calls: Vec<String>,
     overlays: Value,
     service: Option<Value>,
+    body: Value,
+    fail: String,
 }
 
 #[derive(Clone, Default)]
@@ -25,7 +27,52 @@ impl App {
         let mut trace = self.0.lock().unwrap();
         trace.calls.push(name.into());
         trace.overlays[name] = params.clone();
+        let fail = trace.fail == name;
+        drop(trace);
+        assert!(!fail, "{name}");
     }
+}
+
+fn wire_json(v: input::ssotcheck::WireValue) -> Value {
+    use input::ssotcheck::WireValue as W;
+    match v {
+        W::Str(x) => json!(x),
+        W::Bool(x) => json!(x),
+        W::Int(x) => json!(x),
+        W::Float(x) => json!(x),
+        W::Null => Value::Null,
+        W::List(x) => Value::Array(x.items.into_iter().map(wire_json).collect()),
+        W::Row(x) => Value::Object(x.entries.into_iter().map(|(k, v)| (k.into_owned(), wire_json(v))).collect()),
+    }
+}
+
+// WireValue の数は f64。型付き整数の欄は i64 のまま比較する。
+fn normalize_wire_numbers(value: &mut Value) {
+    match value {
+        Value::Object(fields) => fields.values_mut().for_each(normalize_wire_numbers),
+        Value::Array(items) => items.iter_mut().for_each(normalize_wire_numbers),
+        Value::Number(n) => *value = json!(n.as_f64().unwrap()),
+        _ => (),
+    }
+}
+
+fn received_body(body: validators::types::field6::Self_) -> Value {
+    let mut value = json!({"title":body.title});
+    for (k, v) in [("n",body.n), ("narrow",body.narrow), ("nested",body.nested), ("open",body.open), ("plain",body.plain)] {
+        if let Some(n) = v { value[k] = json!(n); }
+    }
+    for (k, v) in [("alternative",body.alternative), ("choices",body.choices), ("conditional",body.conditional),
+        ("either",body.either), ("exact",body.exact), ("excluded",body.excluded), ("negated",body.negated),
+        ("nullable",body.nullable), ("owner",body.owner), ("parent",body.parent), ("pet",body.pet)] {
+        if let Some(x) = v { value[k] = wire_json(x); }
+    }
+    if let Some(items) = body.unique { value["unique"] = Value::Array(items.into_iter().map(wire_json).collect()); }
+    if let Some(closed) = body.closed {
+        value["closed"] = json!({});
+        if let Some(n) = closed.inner { value["closed"]["inner"] = json!(n); }
+    }
+    for (k, v) in body.rest { value[k] = v.map(wire_json).unwrap_or(Value::Null); }
+    value
 }
 
 fn check_fields(actual: &Value, expected: &Value) {
@@ -42,23 +89,24 @@ fn check_fields(actual: &Value, expected: &Value) {
 async fn preset_http() {
     let app = App::default();
     let router = routes::router(app.clone());
-    // 言語ごとに結果が異なる行は overrides.rust で置き換える。
-    let cases: Vec<Value> = serde_json::from_str::<Vec<Value>>(include_str!("../fixtures/context/preset/http.json")).unwrap()
-        .into_iter().map(|mut case| {
-            if let Some(over) = case["overrides"]["rust"].as_object().cloned() {
-                case.as_object_mut().unwrap().extend(over);
-            }
-            case
-        }).collect();
-    for case in cases {
+    let cases: Vec<Value> = serde_json::from_str(include_str!("../fixtures/context/preset/http.json")).unwrap();
+    for mut case in cases {
+        if let Some(own) = case["overrides"]["rust"].as_object().cloned() {
+            case.as_object_mut().unwrap().extend(own);
+        }
         let mut req = Request::builder().method(case["method"].as_str().unwrap()).uri(case["url"].as_str().unwrap());
         if let Some(headers) = case["headers"].as_object() {
             for (key, value) in headers {
-                req = req.header(key, value.as_str().unwrap());
+                for value in value.as_array().map_or_else(|| vec![value], |values| values.iter().collect()) {
+                    req = req.header(key, HeaderValue::from_bytes(value.as_str().unwrap().as_bytes()).unwrap());
+                }
             }
         }
-        let body = Body::from(case["body"].as_str().unwrap_or_default().to_owned());
-        let res = router.clone().oneshot(req.body(body).unwrap()).await.unwrap();
+        let body: Vec<u8> = match case["bodyHex"].as_str() {
+            Some(hex) => (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect(),
+            None => case["body"].as_str().unwrap_or_default().as_bytes().to_vec(),
+        };
+        let res = router.clone().oneshot(req.body(Body::from(body.clone())).unwrap()).await.unwrap();
         let trace = std::mem::take(&mut *app.0.lock().unwrap());
         if case["status"] == 400 {
             assert!(trace.service.is_none(), "{case}");
@@ -72,9 +120,23 @@ async fn preset_http() {
         if let Some(expected) = case.get("overlayParams") {
             check_fields(&trace.overlays, expected);
         }
-        if let Some(expected) = case.get("params").filter(|v| !v.is_null()) {
+        if case["operationId"] == "postSecure" && res.status() == StatusCode::NO_CONTENT {
+            let mut expected: Value = if body.is_empty() { Value::Null } else { serde_json::from_slice(&body).unwrap() };
+            if let Some(fields) = expected.as_object_mut() {
+                for (key, v) in fields {
+                    if !matches!(key.as_str(), "n" | "narrow" | "nested" | "open" | "plain" | "closed") {
+                        normalize_wire_numbers(v);
+                    } else if v.as_f64() == Some(0.0) { *v = json!(0); }
+                }
+            }
+            assert_eq!(trace.body, expected, "{case}");
+        }
+        if let Some(expected) = case.get("params").filter(|expected| !expected.is_null()) {
             let params = trace.service.unwrap();
             check_fields(&params, expected);
+            for absent in case["absent"].as_array().into_iter().flatten() {
+                assert!(params.pointer(absent.as_str().unwrap()).is_none_or(Value::is_null), "{case}");
+            }
             assert!(params["header"].get("X-Key").is_none() && params["header"].get("X-Ten").is_none(), "{case}");
         }
     }
@@ -118,7 +180,7 @@ impl overlay::Handlers for App {
         Ok(Ok(()))
     }
 
-    async fn before_injected_6_0(&self, p: Hook6_0) -> Result<std::result::Result<(), Response>> {
+    async fn before_injected_8_0(&self, p: Hook8_0) -> Result<std::result::Result<(), Response>> {
         self.record("injected", &json!({"header":{"X-Ten":p.header_x_ten},"query":{"injected":p.query_injected,
             "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}}));
         Ok(Ok(()))
@@ -131,7 +193,18 @@ impl ServiceA0 for App {
     }
 
     async fn post_secure_1(&self, p: Input1) -> Result<Response> {
-        Ok(self.service("postSecure", json!({"path":{"id":p.path_id}})))
+        self.0.lock().unwrap().body = p.body.map(received_body).unwrap_or(Value::Null);
+        let response = self.service("postSecure", json!({"path":{"id":p.path_id}}));
+        assert!(self.0.lock().unwrap().fail != "postSecure", "postSecure");
+        Ok(response)
+    }
+
+    async fn created_4(&self, p: Input4) -> Result<Response> {
+        Ok(http::response(StatusCode::from_u16(p.path_kind.parse().unwrap()).unwrap(), Some(Value::Null)))
+    }
+
+    async fn found_5(&self, p: Input5) -> Result<Response> {
+        Ok(http::response(StatusCode::from_u16(p.path_kind.parse().unwrap()).unwrap(), Some(Value::Null)))
     }
 
     async fn open_op_2(&self, p: Input2) -> Result<Response> {
@@ -143,12 +216,12 @@ impl ServiceA0 for App {
             "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}})))
     }
 
-    async fn shared_values_6(&self, p: Input6) -> Result<Response> {
+    async fn shared_values_8(&self, p: Input8) -> Result<Response> {
         Ok(self.service("sharedValues", json!({"query":{"injected":p.query_injected,
             "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}})))
     }
 
-    async fn q_4(&self, p: Input4) -> Result<Response> {
+    async fn q_6(&self, p: Input6) -> Result<Response> {
         let modes = p.query_modes.map(|items| items.into_iter().map(|x| x.string_or_none()).collect::<Vec<_>>());
         Ok(self.service("q", json!({"query":{"ids":p.query_ids,"lim":p.query_lim,"opt":p.query_opt,
             "composed":p.query_composed,"maybe":p.query_maybe,"choice":p.query_choice,"single":p.query_single,
@@ -156,7 +229,7 @@ impl ServiceA0 for App {
             "flag":p.query_flag,"user.name":p.query_user_name,"s":p.query_s,"ratio":p.query_ratio},"header":{"X-Num":p.header_x_num}})))
     }
 
-    async fn extra_5(&self, p: Input5) -> Result<Response> {
+    async fn extra_7(&self, p: Input7) -> Result<Response> {
         Ok(self.service("extra", json!({"query":{"ids":p.query_ids,"csv":p.query_csv,"repeated":p.query_repeated,
             "numbers":p.query_numbers,"integers":p.query_integers,"limit":p.query_limit,"code":p.query_code,
             "one":p.query_one,"refs":p.query_refs}})))
@@ -173,6 +246,34 @@ async fn body_media_variants() {
         let res = routes::router(app.clone()).oneshot(req).await.unwrap();
         assert_eq!(res.status(), status, "{media}");
         assert_eq!(app.0.lock().unwrap().service.is_some(), status == 204);
+    }
+}
+
+// 契約にない code を含め、service が返した status を変えない。
+#[tokio::test]
+async fn service_status_is_unchanged() {
+    let rows: Vec<Value> = serde_json::from_str(include_str!("../fixtures/context/preset/responses.json")).unwrap();
+    for row in rows.iter().filter(|row| row["languages"].as_array().is_some_and(|l| l.contains(&json!("rust")))) {
+        let req = Request::get(row["url"].as_str().unwrap()).body(Body::empty()).unwrap();
+        let res = routes::router(App::default()).oneshot(req).await.unwrap();
+        assert_eq!(json!(res.status().as_u16()), row["status"], "{row}");
+        let body = axum::body::to_bytes(res.into_body(), 16).await.unwrap();
+        assert_eq!(body, row["responseBody"].as_str().unwrap(), "{row}");
+    }
+}
+
+// service と overlay の panic は、入力の誤りの応答に変換せず呼出元へ伝える。
+#[tokio::test]
+async fn panics_are_not_converted() {
+    for (target, calls) in [("postSecure", vec!["first", "second", "postSecure"]), ("second", vec!["first", "second"])] {
+        let app = App::default();
+        app.0.lock().unwrap().fail = target.into();
+        let req = Request::post("/secure/1").header("X-Key", "ok").header("X-Ten", "2")
+            .header("Content-Type", "application/json").body(Body::from(r#"{"title":"a"}"#)).unwrap();
+        let joined = tokio::spawn(routes::router(app.clone()).oneshot(req)).await;
+        assert!(joined.is_err_and(|error| error.is_panic()), "{target}");
+        let trace = app.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        assert_eq!(trace.calls, calls, "{target}");
     }
 }
 

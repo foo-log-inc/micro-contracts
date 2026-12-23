@@ -125,6 +125,7 @@ describe('context v1', () => {
     expect(lintSpec(input).valid).toBe(true);
     const { spec: merged, extensionInfo } = processOverlays(input, { files: ['handlers.yaml'] }, root);
     const context = projectApi(merged, 'user', extensionInfo);
+    // @verifies FR-801
     expect(context).toEqual(expected('api'));
     const check = validators['micro.api@1.0.0'];
     expect(check(context)).toEqual([]);
