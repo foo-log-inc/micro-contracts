@@ -15,17 +15,25 @@ return static function (App $app, array $handlers): array {
                 'overlay が未登録です: ' . {{{phpString name}}});
             return static function (Request $request, Next $next) use ($app, $operation, $middleware) {
                 $args = [];
+{{#if parameters.length}}
                 try {
 {{#each parameters}}
-                    Http::bind($args, $request, {{{phpString in}}}, {{{phpString name}}}, {{{phpString kind}}}, {{{phpString itemKind}}}, {{this.hasDefault}}, {{{phpValue defaultValue}}}, {{nullable}}, {{effectiveExplode}});
+                    [$present, $raw] = Http::parameter($request, {{{phpString in}}}, {{{phpString name}}});
+                    [$assign, $value] = Input::param{{paramIndex this @root}}($raw, $present);
+                    if ($assign) $args[{{{phpString in}}}][{{{phpString name}}}] = $value;
 {{/each}}
                     Validators::validateOverlay($operation, {{{phpString key}}}, $args);
                 } catch (\InvalidArgumentException) {
                     return $app->getResponseFactory()->createResponse(400);
                 }
+{{/if}}
+{{#if (length (forwardedLocations parameters))}}
                 $forward = $args;
                 unset($forward['header']);
                 $params = array_replace_recursive($request->getAttribute('micro.params', []), $forward);
+{{else}}
+                $params = $request->getAttribute('micro.params', []);
+{{/if}}
                 return $middleware->process($request->withAttribute('micro.params', $params)
                     ->withAttribute('micro.overlay', $args), $next);
             };
