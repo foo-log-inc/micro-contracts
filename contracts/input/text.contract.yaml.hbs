@@ -21,3 +21,11 @@ behaviors:
         const text = self;
         return {{> truth}} ? true : {{> falsity}} ? false : null;
       }
+  decoder:
+    kind: operation
+    description: HTTP 層で正規化した媒体型から本文の復号方式を選ぶ。
+    source: |
+      @behavior static decoder(self: Self): string {
+        return self === "application/json" || /\+json$/.test(self) ? "json"
+          : /^text\//.test(self) ? "text" : "bytes";
+      }

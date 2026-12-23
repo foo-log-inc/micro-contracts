@@ -15,3 +15,26 @@ export function coerceNumber(text) {
 export function coerceBoolean(text) {
   return TextInput.parseBoolean(text) ?? text;
 }
+
+// Fastify が本文を復号済みの場合は媒体型だけを参照する。
+class BodyMedia {
+  #present;
+
+  constructor(present, contentType) {
+    this.#present = present;
+    if (present && contentType !== undefined) {
+      const end = contentType.indexOf(';');
+      this.media = (end < 0 ? contentType : contentType.slice(0, end)).trim().toLowerCase();
+    } else {
+      this.media = undefined;
+    }
+  }
+
+  get decoder() {
+    return this.#present ? TextInput.decoder(this.media ?? '') : 'none';
+  }
+}
+
+export function bodyMedia(present, contentType) {
+  return new BodyMedia(present, contentType);
+}
