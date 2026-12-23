@@ -83,5 +83,9 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
       request: !!route.body || fields.some(f => f.in !== 'path'),
     };
   });
-  return { operations, hooks, suffix: context.routes.some(r => /}[^/]/.test(r.path)) };
+  const fields = operations.flatMap(op => op.fields);
+  const integer = fields.some(f => f.raw === 'i64' || f.raw === 'Vec<i64>');
+  const textInteger = fields.some(f => f.native && f.raw === 'i64');
+  const value = integer || fields.some(f => !f.native);
+  return { operations, hooks, integer, textInteger, value, suffix: context.routes.some(r => /}[^/]/.test(r.path)) };
 }

@@ -1,5 +1,8 @@
 // hyper が解析した要求と、生成した操作の境界。
-use http_body_util::{BodyExt, Full};
+use http_body_util::Full;
+{{#if body}}
+use http_body_util::BodyExt;
+{{/if}}
 use hyper::{
     body::{Body, Bytes, Incoming},
     header, StatusCode,
@@ -40,7 +43,9 @@ pub async fn invoke<T>(call: impl Future<Output = Result<T>>) -> Result<T> {
 
 pub struct Outcome {
     pub response: Response,
+    {{#if after}}
     pub error: Option<Error>,
+    {{/if}}
 }
 
 impl Outcome {
@@ -48,11 +53,15 @@ impl Outcome {
         match result {
             Ok(response) => Self {
                 response,
+                {{#if after}}
                 error: None,
+                {{/if}}
             },
-            Err(error) => Self {
+            Err({{#if after}}error{{else}}_{{/if}}) => Self {
                 response: status(StatusCode::INTERNAL_SERVER_ERROR),
+                {{#if after}}
                 error: Some(error),
+                {{/if}}
             },
         }
     }
@@ -76,10 +85,13 @@ impl Outcome {
 }
 
 pub struct Segment<'a> {
+    {{#if captures}}
     pub raw: &'a str,
+    {{/if}}
     pub decoded: Cow<'a, str>,
 }
 
+{{#if captures}}
 impl<'a> Segment<'a> {
     // 固定部は生の区間で照合する。%3A はリテラルの : に一致しない。
     pub fn capture(&self, prefix: &str, suffix: &str) -> Option<&str> {
@@ -92,6 +104,7 @@ impl<'a> Segment<'a> {
     }
 }
 
+{{/if}}
 fn decode(raw: &str) -> Option<Cow<'_, str>> {
     let Some(start) = raw.find('%') else {
         return Some(Cow::Borrowed(raw));
@@ -116,7 +129,9 @@ pub fn segments(path: &str) -> Option<Vec<Segment<'_>>> {
         .split('/')
         .map(|raw| {
             Some(Segment {
+                {{#if captures}}
                 raw,
+                {{/if}}
                 decoded: decode(raw)?,
             })
         })
@@ -127,6 +142,7 @@ pub fn unread(req: &Request) -> bool {
     !req.body().is_end_stream()
 }
 
+{{#if body}}
 pub async fn body(
     req: &mut Request,
     limit: usize,
@@ -148,11 +164,14 @@ pub async fn body(
     }
     Ok(Some(bytes))
 }
-
+{{/if}}
+{{#if arrayHeader}}
 
 pub fn header_text<'a>(req: &'a Request, name: &str) -> Option<Cow<'a, str>> {
     Some(String::from_utf8_lossy(req.headers().get(name)?.as_bytes()))
 }
+{{/if}}
+{{#if cookie}}
 
 pub fn cookies(req: &Request) -> impl Iterator<Item = (&str, &str)> {
     req.headers()
@@ -162,3 +181,4 @@ pub fn cookies(req: &Request) -> impl Iterator<Item = (&str, &str)> {
         .flat_map(|v| v.split(';'))
         .filter_map(|pair| pair.trim().split_once('='))
 }
+{{/if}}

@@ -2,9 +2,12 @@
 #[allow(unused_imports)]
 use super::{http, input, overlay::Handlers};
 use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
+{{#if value}}
 use serde_json::Value;
+{{/if}}
 use std::sync::Arc;
 
+{{> integers}}
 #[allow(dead_code)]
 fn invalid() -> Response { StatusCode::BAD_REQUEST.into_response() }
 
