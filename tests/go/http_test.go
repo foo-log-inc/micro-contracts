@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -381,12 +382,21 @@ func TestServiceStatus(t *testing.T) {
 	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
 		t.Skip("preset 専用の入力")
 	}
+	var rows []struct {
+		URL, ResponseBody string
+		Status            int
+		Languages         []string
+	}
+	readCases(t, "responses.json", &rows)
 	s := &recordingService{overlays: params{}}
-	for _, status := range []int{201, 202, 299} {
+	for _, row := range rows {
+		if !slices.Contains(row.Languages, "go") {
+			continue
+		}
 		w := httptest.NewRecorder()
-		NewHandler(s, s).ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/created/"+strconv.Itoa(status), nil))
-		if w.Code != status || w.Body.String() != "null" {
-			t.Fatalf("%d: %d %q", status, w.Code, w.Body.String())
+		NewHandler(s, s).ServeHTTP(w, httptest.NewRequest(http.MethodGet, row.URL, nil))
+		if w.Code != row.Status || w.Body.String() != row.ResponseBody {
+			t.Fatalf("%s: %d %q", row.URL, w.Code, w.Body.String())
 		}
 	}
 }

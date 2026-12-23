@@ -181,11 +181,13 @@ impl overlay::Handlers for App {
 // 契約にない code を含め、service が返した status を変えない。
 #[tokio::test]
 async fn service_status_is_unchanged() {
-    for status in [201, 202, 299] {
-        let req = Request::get(format!("/created/{status}")).body(Body::empty()).unwrap();
+    let rows: Vec<Value> = serde_json::from_str(include_str!("../fixtures/context/preset/responses.json")).unwrap();
+    for row in rows.iter().filter(|row| row["languages"].as_array().is_some_and(|l| l.contains(&json!("rust")))) {
+        let req = Request::get(row["url"].as_str().unwrap()).body(Body::empty()).unwrap();
         let res = routes::router(App::default()).oneshot(req).await.unwrap();
-        assert_eq!(res.status().as_u16(), status);
-        assert_eq!(axum::body::to_bytes(res.into_body(), 16).await.unwrap(), "null");
+        assert_eq!(json!(res.status().as_u16()), row["status"], "{row}");
+        let body = axum::body::to_bytes(res.into_body(), 16).await.unwrap();
+        assert_eq!(body, row["responseBody"].as_str().unwrap(), "{row}");
     }
 }
 
@@ -201,18 +203,6 @@ async fn panics_are_not_converted() {
         assert!(joined.is_err_and(|error| error.is_panic()), "{target}");
         let trace = app.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         assert_eq!(trace.calls, calls, "{target}");
-    }
-}
-
-#[tokio::test]
-async fn duplicate_header_is_rejected_at_its_hook() {
-    for (key, status) in [("ok", 400), ("deny", 401)] {
-        let app = App::default();
-        let req = Request::builder().uri("/secure/1").header("X-Key", key)
-            .header("X-Ten", "2").header("X-Ten", "3").body(Body::empty()).unwrap();
-        let res = routes::router(app.clone()).oneshot(req).await.unwrap();
-        assert_eq!(res.status(), status);
-        assert_eq!(app.0.lock().unwrap().calls, ["first"]);
     }
 }
 

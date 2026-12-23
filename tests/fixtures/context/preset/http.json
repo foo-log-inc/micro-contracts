@@ -117,7 +117,7 @@
   {"name":"query の値なし","method":"GET","url":"/q?s","operationId":"q","status":204,"calls":["q"],"params":{"query":{"s":""}}},
   {"name":"未定義の query は渡さない","method":"GET","url":"/q?unknown=1&ids[]=1","operationId":"q","status":204,"calls":["q"],"params":{}},
   {"name":"整数 1.0","method":"GET","url":"/q?user.name=1.0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":1}}},
-  {"name":"整数 1e3","method":"GET","url":"/q?user.name=1e3","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":1000.0}}},
+  {"name":"整数 1e3","method":"GET","url":"/q?user.name=1e3","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":1000.0}},"overrides":{"rust":{"params":{"query":{"user.name":1000}}}}},
   {"name":"整数 0x10","method":"GET","url":"/q?user.name=0x10","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":16}}},
   {"name":"整数 符号付き","method":"GET","url":"/q?user.name=%2B5","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":5}}},
   {"name":"整数 前の空白","method":"GET","url":"/q?user.name=+5","operationId":"q","status":204,"calls":["q"],"params":{"query":{"user.name":5}}},

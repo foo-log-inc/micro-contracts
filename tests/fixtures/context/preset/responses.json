@@ -5,5 +5,8 @@
   {"name":"200 の object","url":"/found/object","status":200,"responseBody":"{\"a\":1}"},
   {"name":"204 の null は本文なし","url":"/secure/1","headers":{"x-key":"ok","x-ten":"2"},"status":204,"responseBody":""},
   {"name":"文字列の戻り値は言語ごとの今の形","url":"/found/string","status":200,"responseBody":"\"x\"","overrides":{"ts":{"responseBody":"x"}}},
-  {"name":"直接返した Response はそのまま","url":"/found/response","status":202,"responseBody":"direct","languages":["python","php"]}
+  {"name":"直接返した Response はそのまま","url":"/found/response","status":202,"responseBody":"direct","languages":["python","php"]},
+  {"name":"service が返す 201 はそのまま","url":"/created/201","status":201,"responseBody":"null","languages":["go","rust"]},
+  {"name":"service が返す 202 はそのまま","url":"/created/202","status":202,"responseBody":"null","languages":["go","rust"]},
+  {"name":"service が返す契約にない 299 はそのまま","url":"/created/299","status":299,"responseBody":"null","languages":["go","rust"]}
 ]
