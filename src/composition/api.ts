@@ -56,12 +56,12 @@ function content(media: Record<string, MediaTypeObject> = {}): ContentV1 {
 /** lint と overlay 適用後の文書を受け取る。適用対象は合成結果だけから引く。 */
 export function projectApi(spec: OpenAPISpec, moduleName: string, extensions?: ReadonlyMap<string, ExtensionInfo>): ContextV1 {
   function parameter(p: ParameterObject): ParameterV1 {
-    const schema = p.schema ?? {};
+    const schema = schemaValue(p.schema ?? {}) as Schema;
     const items: Schema[] = [];
     const types = inputTypes([schema], spec, items);
     return ApiParameter.project({ name: p.name, in: p.in, required: p.required, style: p.style,
       explode: p.explode, types, itemTypes: items.length ? inputTypes(items, spec) : [],
-      hasDefault: Object.hasOwn(schema, 'default'), defaultValue: ((schema as SchemaObject).default ?? null) as ApiParameter['defaultValue'],
+      hasDefault: Object.hasOwn(p.schema ?? {}, 'default'), defaultValue: ((p.schema as SchemaObject | undefined)?.default ?? null) as ApiParameter['defaultValue'],
       schema }) as ParameterV1;
   }
   const overlays: ContextV1['overlays'] = [];
