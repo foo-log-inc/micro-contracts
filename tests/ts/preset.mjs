@@ -45,7 +45,8 @@ function expected(name, params) {
     return params[key.slice(0, dot)]?.[key.slice(dot + 1)];
   });
 }
-const services = { A: Object.fromEntries(rows.map(({ operationId }) => [operationId, (...args) => {
+const operations = [...rows.map(row => row.operationId), 'created', 'found'];
+const services = { A: Object.fromEntries(operations.map(operationId => [operationId, (...args) => {
   calls.push(operationId);
   received = args;
 }])) };
@@ -64,13 +65,20 @@ for (const { missing } of registration) {
   await app.close();
 }
 
+// inject は受信の処理を通らないため、Node と同じく重複した行を結合し、byte を latin1 で読む。
+const received_headers = headers => headers && Object.fromEntries(Object.entries(headers).map(([name, value]) =>
+  [name, Buffer.from([value].flat().join(name === 'cookie' ? '; ' : ', ')).toString('latin1')]));
+const bytes = row => row.bodyHex === undefined ? row.body : Buffer.from(row.bodyHex, 'hex');
+const send = (target, row) =>
+  target.inject({ method: row.method, url: row.url, headers: received_headers(row.headers), payload: bytes(row) });
+
 const app = Fastify();
 registerRoutes(app, services, handlers);
 for (const row of rows) {
   calls.length = 0;
   received = undefined;
   overlayParams = {};
-  const response = await app.inject({ method: row.method, url: row.url, headers: row.headers, payload: row.body });
+  const response = await send(app, row);
   if (row.notCalled) {
     assert.equal(received, undefined, row.name);
     continue;
@@ -79,7 +87,8 @@ for (const row of rows) {
   assert.deepEqual(calls, row.calls, row.name);
   if (row.params) {
     const args = expected(row.operationId, row.params);
-    if (row.operationId === 'postSecure') args.push(row.body === undefined ? undefined : JSON.parse(row.body));
+    const text = bytes(row)?.toString();
+    if (row.operationId === 'postSecure') args.push(text ? JSON.parse(text.replace(/^\uFEFF/, '')) : undefined);
     assert.deepEqual(received, args, row.name);
   }
   if (row.overlayParams) assert.deepEqual(overlayParams, Object.fromEntries(
@@ -87,4 +96,39 @@ for (const row of rows) {
   ), row.name);
 }
 await app.close();
+
+// service と overlay の例外は入力の誤りに変換せず、500 で message を返す。
+const valid = rows.find(row => row.operationId === 'postSecure' && row.status === 204);
+for (const target of ['postSecure', 'second']) {
+  const fail = () => { throw new Error('アプリケーションの例外'); };
+  const failing = Fastify();
+  registerRoutes(failing,
+    { A: { ...services.A, ...(target === 'postSecure' && { postSecure: fail }) } },
+    { ...handlers, ...(target === 'second' && { second: fail }) });
+  calls.length = 0;
+  overlayParams = {};
+  const response = await send(failing, valid);
+  assert.equal(response.statusCode, 500, target);
+  assert.equal(response.json().message, 'アプリケーションの例外', target);
+  assert.deepEqual(calls, target === 'postSecure' ? ['first', 'second'] : ['first'], target);
+  await failing.close();
+}
+// 成功の status は契約の最小の成功の code。null は、204 では本文なし、ほかはその status の JSON の null。
+const results = { object: { a: 1 }, null: null, string: 'x' };
+const respond = kind => results[kind];
+const responding = Fastify();
+registerRoutes(responding, { A: { ...services.A, created: respond, found: respond } }, handlers);
+const responses = fixture('responses').filter(row => row.languages?.includes('ts') ?? true)
+  .map(row => ({ ...row, ...row.overrides?.ts }));
+const failures = [];
+for (const row of responses) {
+  overlayParams = {};
+  const response = await send(responding, { method: 'GET', url: row.url, headers: row.headers });
+  if (response.statusCode !== row.status || response.body !== row.responseBody) {
+    failures.push([row.name, response.statusCode, response.body]);
+  }
+}
+await responding.close();
+assert.deepEqual(failures, []);
+console.log('Fastify 応答', responses.length);
 console.log('Fastify HTTP', rows.length, '登録不備', registration.length);

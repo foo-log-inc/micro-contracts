@@ -16,6 +16,10 @@ from starlette.responses import Response
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "context"
 
 
+def request_body(case):
+    return bytes.fromhex(case["bodyHex"]) if "bodyHex" in case else case.get("body", "").encode()
+
+
 async def send_request(app, case, *, json_body=False):
     headers = dict(case.get("headers", {}))
     if json_body and "body" in case:
@@ -27,12 +31,16 @@ async def send_request(app, case, *, json_body=False):
         "type": "http", "method": case["method"], "path": unquote(path),
         "server": ("test", 80), "scheme": "http",
         "query_string": query.encode(),
-        "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+        "headers": [
+            (k.lower().encode(), v.encode())
+            for k, values in headers.items()
+            for v in (values if isinstance(values, list) else [values])
+        ],
     }
     messages = []
 
     async def receive():
-        return {"type": "http.request", "body": case.get("body", "").encode()}
+        return {"type": "http.request", "body": request_body(case)}
 
     async def send(message):
         messages.append(message)
@@ -116,9 +124,10 @@ async def check_routes(routes):
 
 async def check_preset(routes):
     fixture = FIXTURES / "preset"
-    # 言語ごとに結果が異なる行は overrides.python で置き換える。
-    cases = [{**case, **case.get("overrides", {}).get("python", {})}
-             for case in json.loads((fixture / "http.json").read_text())]
+    cases = [
+        {**case, **case.get("overrides", {}).get("python", {})}
+        for case in json.loads((fixture / "http.json").read_text())
+    ]
     # 標準の json.loads が受け入れる非有限数も Schema 外で拒否する。
     example = next(case for case in cases if case["name"] == "追加キーの非有限数")
     for token in ("NaN", "Infinity", "-Infinity"):
@@ -139,7 +148,7 @@ async def check_preset(routes):
         "q": "ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s X-Num ratio",
         "extra": "ids csv repeated numbers integers limit code one refs",
         "getSecure": "id", "postSecure": "id body", "openOp": "id X-Limit",
-        "getExtra": "id " + forwarded, "sharedValues": forwarded,
+        "getExtra": "id " + forwarded, "sharedValues": forwarded, "created": "kind", "found": "kind",
     }
 
     async def first(request, key):
@@ -180,11 +189,13 @@ async def check_preset(routes):
             continue
         actual = (operation, status, calls)
         assert actual == (case["operationId"], case["status"], case["calls"]), (case, actual)
-        if case.get("params"):
+        if case.get("params") is not None:
             values = expected(case["params"], fields[operation])
-            if operation == "postSecure" and case.get("body"):
-                values[-1] = json.loads(case["body"])
+            if operation == "postSecure" and request_body(case):
+                values[-1] = json.loads(request_body(case).decode("utf-8-sig"))
+            # == は 1・1.0・True を区別しないため、JSON の表記でも照合する。
             assert inputs == values, (case, inputs, values)
+            assert json.dumps(inputs, sort_keys=True) == json.dumps(values, sort_keys=True), (case, inputs, values)
         if "overlayParams" in case:
             assert overlays == {"injected": expected(case["overlayParams"]["injected"], "X-Ten " + forwarded)}, (case, overlays)
     # 本文の整数の範囲。期待値は coercion.json の bodyPython 列（受け取る整数の文字列、拒否は null）。
@@ -228,6 +239,31 @@ async def check_preset(routes):
         else:
             raise AssertionError(target)
     print(f"追加 HTTP {len(cases)} 件・例外伝播 2 件合格")
+    await check_responses(routes, services, SimpleNamespace(first=first, second=second, injected=injected))
+
+
+async def check_responses(routes, services, handlers):
+    """成功の status は契約の最小の成功の code。null は、204 では本文なし、ほかはその status の JSON の null。"""
+    async def respond(kind):
+        if kind == "response":
+            return Response("direct", status_code=202)
+        return {"object": {"a": 1}, "null": None, "string": "x"}[kind]
+
+    services.A.created = services.A.found = respond
+    app = Starlette(routes=routes(services, handlers))
+    rows = [
+        {**row, **row.get("overrides", {}).get("python", {})}
+        for row in json.loads((FIXTURES / "preset" / "responses.json").read_text())
+        if "python" in row.get("languages", ["python"])
+    ]
+    failures = []
+    for row in rows:
+        request = {"method": "GET", "url": row["url"], "headers": row.get("headers", {})}
+        _, status, body = await send_request(app, request)
+        if (status, body.decode()) != (row["status"], row["responseBody"]):
+            failures.append((row["name"], status, body.decode()))
+    assert not failures, failures
+    print(f"応答 {len(rows)} 件合格")
 
 
 if __name__ == "__main__":

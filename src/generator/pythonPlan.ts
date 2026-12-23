@@ -45,7 +45,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     const steps: string[] = [];
     const names = new Set(['request', 'handlers', 'services', 'body', 'media', 'raw', 'refusal', 'result',
       'self', 'input', 'json', '_JsonNumber', '_finite', '_number', 'float', 'int', 'type', 'bool', 'str',
-      'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError']);
+      'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError', 'RecursionError', 'OverflowError']);
     function read(p: ParameterV1) {
       const id = paramIndex(p, context);
       const d = context.inputs[id];
@@ -110,8 +110,8 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
           }
           steps.push('        try:', '            body = ' + (json
             ? 'json.loads(raw, parse_float=_number, parse_constant=_number)' : 'raw.decode()'),
-            '        except ValueError:', '            ' + invalid);
-          if (json) steps.push('        if _number.nonfinite and not _finite(body):', '            ' + invalid);
+            ...(json ? ['            if _number.nonfinite and not _finite(body):', '                ' + invalid] : []),
+            json ? '        except (ValueError, RecursionError):' : '        except ValueError:', '            ' + invalid);
         }
         for (const line of b.emit('body', invalid).trimEnd().split('\n')) if (line) steps.push('        ' + line);
       }
