@@ -14,7 +14,7 @@ def _parameters(request: Request, specs):
         if where == "query":
             values = request.query_params.getlist(name)
             present = bool(values)
-            value = values if len(values) > 1 else request.query_params.get(name)
+            value = values[0] if len(values) == 1 else values or None
         else:
             if where == "header":
                 source = request.headers
@@ -24,12 +24,16 @@ def _parameters(request: Request, specs):
                 source = request.path_params
             present = name in source
             value = source.get(name)
-        schema = spec["schema"]
-        if not present and "default" not in schema:
+        if not present and not spec["hasDefault"]:
             continue
+        kind = spec["kind"]
+        if value == "" and spec["nullable"] and kind != "string":
+            params[where][name] = None
+            continue
+        if where == "query" and kind == "array" and not spec["effectiveExplode"] and present:
+            value = [item for raw in values for item in raw.split(",")]
         params[where][name] = coerce(
-            schema.get("type", ""), schema.get("items", {}).get("type", ""),
-            present, value, "default" in schema, schema.get("default"),
+            kind, spec["itemKind"], present, value, spec["hasDefault"], spec["defaultValue"],
         )
     return params
 

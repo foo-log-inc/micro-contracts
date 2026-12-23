@@ -18,12 +18,15 @@ def bind_overlays(keys, handlers):
     return [(key, handlers[OVERLAYS[key][0]], OVERLAYS[key][1]) for key in keys]
 
 
-async def run_overlays(request, operation_id, chain):
+async def run_overlays(request, operation_id, chain, forwarded):
     for key, handler, specs in chain:
         try:
             params = overlay_input(request, operation_id, key, specs)
         except ValueError:
             return Response(status_code=400)
+        for location in ("path", "query", "cookie"):
+            if params[location]:
+                forwarded.setdefault(location, {}).update(params[location])
         refusal = await handler(request, params)
         if refusal is not None:
             return refusal

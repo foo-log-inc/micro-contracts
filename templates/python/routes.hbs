@@ -11,13 +11,18 @@ from .overlay import bind_overlays, run_overlays
 
 def _endpoint(operation_id, service, chain, parameters, has_body):
     async def endpoint(request):
-        refusal = await run_overlays(request, operation_id, chain)
-        if refusal is not None:
-            return refusal
+        if chain:
+            forwarded = {}
+            refusal = await run_overlays(request, operation_id, chain, forwarded)
+            if refusal is not None:
+                return refusal
         try:
             params, body = await request_input(request, operation_id, parameters, has_body)
         except ValueError:
             return Response(status_code=400)
+        if chain:
+            for location, values in forwarded.items():
+                params[location].update(values)
         return response(await service(request, params, body))
 
     return endpoint
