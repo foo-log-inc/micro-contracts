@@ -1,0 +1,23 @@
+id: micro.text
+version: 1.0.0
+typeName: TextInput
+authority: HTTP から取得した単一文字列の型変換を行う。
+schema: { type: string }
+behaviors:
+  parseNumber:
+    kind: operation
+    description: 整数と小数の変換を区別し、変換できない場合は元の入力を保持する。
+    source: |
+      @behavior static parseNumber(self: Self): { integer: Int | null; decimal: string } {
+        const text = self;
+        {{> numeric}}
+        return { integer: integer || hex ? ({{> signed}}) : null, decimal: decimal };
+      }
+  parseBoolean:
+    kind: operation
+    description: 真偽値の表記に一致しない場合は変換しない。
+    source: |
+      @behavior static parseBoolean(self: Self): boolean | null {
+        const text = self;
+        return {{> truth}} ? true : {{> falsity}} ? false : null;
+      }

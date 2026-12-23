@@ -1,5 +1,6 @@
 mod r#gen;
 mod ssotcheck;
+mod text;
 
 use serde_json::Value;
 use ssotcheck::{WireList, WireRow, WireValue as W};
@@ -70,5 +71,26 @@ pub fn coerce(
         Value::Array(values.collect())
     } else {
         values.next().unwrap()
+    }
+}
+
+pub fn coerce_number(text: &str) -> Value {
+    let Ok(parsed) = text::parseNumber(text.into()) else {
+        return Value::Null;
+    };
+    if let Some(n) = parsed.integer {
+        n.into()
+    } else if !parsed.decimal.is_empty() {
+        Value::from(parsed.decimal.parse::<f64>().unwrap())
+    } else {
+        text.into()
+    }
+}
+
+pub fn coerce_boolean(text: &str) -> Value {
+    match text::parseBoolean(text.into()) {
+        Ok(Some(b)) => b.into(),
+        Ok(None) => text.into(),
+        Err(_) => Value::Null,
     }
 }
