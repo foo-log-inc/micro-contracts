@@ -341,7 +341,8 @@ export const Billing_getInvoiceByIdPathParams = {
     "type": "object",
     "properties": {
       "id": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "required": [
@@ -375,7 +376,8 @@ export const Billing_watchInvoicePathParams = {
     "type": "object",
     "properties": {
       "id": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "required": [
@@ -409,7 +411,8 @@ export const Billing_payInvoicePathParams = {
     "type": "object",
     "properties": {
       "id": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1
       }
     },
     "required": [

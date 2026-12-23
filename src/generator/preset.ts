@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
 import type { ContextV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
-import { mapSchema } from '../composition/schema.js';
+import { integerRange, resolveInputSchema, type ComponentRefs } from './integerRange.js';
 import { pythonHooks, pythonPlan } from './pythonPlan.js';
 import { inputDeclarations, tsParameter } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
@@ -18,80 +18,17 @@ const root = path.resolve(here, path.basename(here) === 'generator' ? '../..' : 
 const inputs = path.join(root, 'src/generated/input');
 const leaf = { go: 'http.go', python: 'http.py', php: 'Http.php', rust: 'http.rs', ts: 'http.ts' };
 
-type Bound = 'minimum' | 'maximum' | 'exclusiveMinimum' | 'exclusiveMaximum';
-type IntegerRange = Partial<Record<Bound, number>>;
-
-// 値の判定が正確にできる整数の範囲を、生成時に schema へ足す。実行時の検査は足さない。
-// TypeScript の整数は number なので ±(2^53−1) までで、引数も本文も同じ範囲にする。
-// Python・PHP の本文は 64 bit に限る。±2^63 は number で正確に表せるが 2^63−1 は表せないので、上端は exclusiveMaximum 2^63 にする。
-// Python は int の −2^63 を受けるので minimum、PHP は範囲外の値が float の −2^63 になるので exclusiveMinimum を使う。
-// 引数は変換の段で範囲を判定し、Go・Rust の本文は型付きの Handler が扱う。
-const SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
-const INT64_LIMIT = 2 ** 63;
-function integerRange(lang: NonNullable<ResolvedOutputConfig['preset']>, scope: 'parameter' | 'body'): IntegerRange | undefined {
-  if (lang === 'ts') return { minimum: -SAFE_INTEGER, maximum: SAFE_INTEGER };
-  if (scope !== 'body') return undefined;
-  if (lang === 'python') return { minimum: -INT64_LIMIT, exclusiveMaximum: INT64_LIMIT };
-  return lang === 'php' ? { exclusiveMinimum: -INT64_LIMIT, exclusiveMaximum: INT64_LIMIT } : undefined;
-}
-
-// 否定・排他・条件そのもの・contains の中では範囲を足さない。意味が逆になる（not の中で足すと、範囲外の整数を通してしまう）。then・else は否定ではないので足す。
-const NEGATED = new Set(['not', 'if', 'oneOf', 'contains']);
-
-// 契約の境界が狭ければ残し、広ければ範囲に置き換える。別の形の境界（minimum と exclusiveMinimum）は両方を残す。
-function bounded(node: Record<string, unknown>, range: IntegerRange) {
-  const types = [node.type].flat();
-  if (!types.includes('integer') || types.includes('number')) return node;
-  for (const [key, limit] of Object.entries(range) as [Bound, number][]) {
-    const declared = node[key];
-    const lower = key === 'minimum' || key === 'exclusiveMinimum';
-    if (typeof declared !== 'number' || (lower ? declared < limit : declared > limit)) node[key] = limit;
-  }
-  return node;
-}
-
-function resolveInputSchema(context: ContextV1, schema: object, range?: IntegerRange) {
-  // 範囲を足す側と足さない側から同じ部品が指される時だけ、範囲を足した写しを別の名前で置く。
-  const variants: Record<string, { plain?: unknown; bound?: unknown }> = Object.create(null);
-  const refs: { node: Record<string, unknown>; ref: string; name: string; bound: boolean }[] = [];
-  function project(node: Record<string, unknown>, within: boolean) {
-    const item = node.$ref;
-    if (typeof item !== 'string' || !item.startsWith('#/components/schemas/')) {
-      return range && within ? bounded(node, range) : node;
-    }
-    const ref = item.slice('#/components/schemas/'.length);
-    const name = ref.split('/')[0].replaceAll('~1', '/').replaceAll('~0', '~');
-    const key = range && within ? 'bound' : 'plain';
-    const entry = variants[name] ??= {};
-    if (!(key in entry)) {
-      entry[key] = null;
-      entry[key] = mapSchema(context.schemas[name], project, key === 'bound', child => !NEGATED.has(child));
-    }
-    const result = { ...node };
-    refs.push({ node: result, ref, name, bound: key === 'bound' });
-    return result;
-  }
-  const resolved = mapSchema(schema, project, true, child => !NEGATED.has(child));
-  const defs: Record<string, unknown> = Object.create(null);
-  const copies = new Map<string, string>();
-  for (const [name, { plain, bound }] of Object.entries(variants)) {
-    if (plain !== undefined && bound !== undefined) {
-      let copy = name + '.integer';
-      while (Object.hasOwn(variants, copy) || Object.hasOwn(context.schemas, copy)) copy += '_';
-      defs[name] = plain;
-      defs[copy] = bound;
-      copies.set(name, copy);
-    } else {
-      defs[name] = plain ?? bound;
-    }
-  }
-  for (const { node, ref, name, bound } of refs) {
-    const copy = bound ? copies.get(name) : undefined;
-    const segment = ref.split('/')[0];
-    node.$ref = '#/$defs/' + (copy === undefined ? ref : copy.replaceAll('~', '~0').replaceAll('/', '~1') + ref.slice(segment.length));
-  }
-  if (Object.keys(defs).length) resolved.$defs = { ...(resolved.$defs as object), ...defs };
-  return resolved;
+const COMPONENT = '#/components/schemas/';
+function componentRefs(context: ContextV1): ComponentRefs {
+  return {
+    parse(ref) {
+      if (!ref.startsWith(COMPONENT)) return undefined;
+      const path = ref.slice(COMPONENT.length);
+      const segment = path.split('/')[0];
+      return { name: segment.replaceAll('~1', '/').replaceAll('~0', '~'), segment, rest: path.slice(segment.length) };
+    },
+    component: name => Object.hasOwn(context.schemas, name) ? context.schemas[name] : undefined,
+  };
 }
 
 type EmitValidation = (schema: Record<string, unknown>, options: {
@@ -106,7 +43,7 @@ type EmitValidation = (schema: Record<string, unknown>, options: {
 export function planInputValidation(context: ContextV1, lang: NonNullable<ResolvedOutputConfig['preset']>,
   emitValidation: EmitValidation) {
   function bind(schema: object, prefix: string, scope: 'parameter' | 'body') {
-    const resolved = resolveInputSchema(context, schema, integerRange(lang, scope));
+    const { resolved } = resolveInputSchema(componentRefs(context), schema, integerRange(lang, scope));
     return (value: string, invalid: string, knownType?: string) => emitValidation(resolved, {
       lang: lang === 'ts' ? 'javascript' : lang, value, invalid, prefix,
       ...(typeof knownType === 'string' ? { knownType } : {}),

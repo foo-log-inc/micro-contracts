@@ -1779,7 +1779,7 @@ components:
         { statusCode: '404', schemaName: 'Error' },
       ]);
       const createOrder = routes.find(r => r.operationId === 'createOrder')!;
-      expect(createOrder.requestBody).toEqual({ schemaName: 'CreateOrderRequest', required: true });
+      expect(createOrder.requestBody).toEqual({ schemaName: 'CreateOrderRequest', validatorName: 'Order_createOrderBody', required: true });
       expect(createOrder.requestType).toBe('CreateOrderRequest');
       expect(createOrder.responseType).toBe('Order');
     });
