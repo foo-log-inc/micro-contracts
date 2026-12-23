@@ -50,6 +50,7 @@ paths:
       parameters:
         - { name: tag, in: query, schema: { type: array, items: { type: string } } }
         - { name: label, in: cookie, schema: { type: string } }
+        - { name: X-Label, in: header, schema: { type: string } }
         - { name: __proto__, in: query, schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, default: 10 } }
       responses:
