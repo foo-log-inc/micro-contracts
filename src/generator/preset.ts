@@ -124,21 +124,18 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   } else if (context.overlays.some(o => o.after !== undefined || o.provides || o.uses)) {
     throw new Error(`${output.id}: overlay after, provides and uses require server: static`);
   }
-  let compiled: Awaited<ReturnType<typeof compileHandlerPlan>> | undefined;
-  if (lang !== 'ts') {
-    const key = lang === 'go' ? lang + ':' + modulePath : lang;
-    const cache = shared.handlers ??= new Map();
-    compiled = cache.get(key);
-    if (!compiled) {
-      compiled = await compileHandlerPlan(context, lang, modulePath);
-      cache.set(key, compiled);
-    }
+  const key = lang === 'go' ? lang + ':' + modulePath : lang;
+  const cache = shared.handlers ??= new Map();
+  let compiled = cache.get(key);
+  if (!compiled) {
+    compiled = await compileHandlerPlan(context, lang, modulePath);
+    cache.set(key, compiled);
   }
   const extraHelpers = lang === "rust" ? staticRustHelpers(reserved) : undefined;
   const fullRustInput = output.fullRustInput || (!staticPlan && !!output.template);
   const rust = lang === "rust" && !fullRustInput ? shared.rust ??= rustUsage(context) : undefined;
-  const data = { ...context, staticPlan, rust, handlerPlan: compiled?.plan,
-    hasHandlerTypes: Boolean(compiled?.output.size) };
+  const data = { ...context, staticPlan, rust, handlerPlan: compiled.plan,
+    hasHandlerTypes: Boolean(compiled.output.size) };
   const templates = path.join(root, 'templates', lang);
   const folder = output.part === 'routes' ? variant : '';
   const template = output.template ? path.resolve(inputDir, output.template)
@@ -174,7 +171,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       const objects = new Map<string, NonNullable<ReturnType<typeof directObject>>>();
       const visitors = new Set<string>();
       if (lang === 'go' || (lang === 'rust' && staticPlan)) {
-        for (const { route, body } of compiled!.plan.operations) {
+        for (const { route, body } of compiled.plan.operations) {
           const object = directObject(route, body, emitter.emitValidation, lang);
           if (object) {
             objects.set(route.operationId, object);
@@ -199,7 +196,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       write(output.output, renderTemplate(template, { ...data, modulePath, hooks: hookPlan?.hooks, hookImports: hookPlan?.imports }, output.id, output.output, reserved, extraHelpers));
     }
     if (output.part === 'routes') {
-      for (const [name, text] of compiled?.output ?? []) write(path.join(dir, name), text);
+      for (const [name, text] of compiled.output) write(path.join(dir, name), text);
       if (lang === 'python') return;
       if (rust && staticPlan) {
         const captures = staticPlan.operations.some(op => op.captures.length > 0);
@@ -215,7 +212,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   if (lang === "rust" || lang === "go" || lang === "php" || lang === "python") {
     const base = path.join(inputs, lang);
     if (rust) {
-      const wire = rust.text || !!compiled?.output.size;
+      const wire = rust.text || !!compiled.output.size;
       write(path.join(dir, 'input/mod.rs'), renderTemplate(path.join(templates, 'input.hbs'), { ...rust, wire }, output.id));
       for (const name of [rust.text && 'text.rs', wire && 'ssotcheck.rs']) {
         if (name) write(path.join(dir, 'input', name), fs.readFileSync(path.join(base, name), 'utf8'));
@@ -227,7 +224,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
         const name = path.relative(base, file);
         let source = fs.readFileSync(file, "utf8");
         if (lang === "go") source = source.replace(/"input\//g, "\"" + modulePath + "/input/");
-        if (compiled?.output.size && name === "mod.rs") source = source.replace("mod ssotcheck;", "pub(crate) mod ssotcheck;");
+        if (compiled.output.size && name === "mod.rs") source = source.replace("mod ssotcheck;", "pub(crate) mod ssotcheck;");
         write(lang === "php" || lang === "python" ? path.join(dir, name) : path.join(dir, "input", name), source);
       }
     }
