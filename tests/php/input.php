@@ -34,4 +34,19 @@ foreach ($cases as $i => $case) {
 $params = [];
 Http::bind($params, $request, "query", "absent", "integer", "", false, null, false, true);
 if ($params !== []) throw new RuntimeException("既定値のない省略引数が追加されました");
+// 変換の失敗の扱い。PCRE の上限と i64 の範囲だけを「変換できない」（値は元のまま）として扱い、ほかの失敗は外へ出す。
+$unconvertible = new ReflectionMethod(MicroContracts\Input::class, 'unconvertible');
+foreach (['REGEX_LIMIT' => true, 'INT_OVERFLOW' => true, 'TYPE_MISMATCH' => false] as $code => $expected) {
+    if ($unconvertible->invoke(null, new BehaviorContractsNative\BehaviorError($code, 'x')) !== $expected) {
+        throw new RuntimeException("失敗の扱いが不一致 $code");
+    }
+}
+$limit = ini_get('pcre.backtrack_limit');
+ini_set('pcre.backtrack_limit', '1');
+try {
+    $kept = [MicroContracts\Input::coerceNumber('12345x'), MicroContracts\Input::coerce('integer', '', true, '12345x', false, null)];
+} finally {
+    ini_set('pcre.backtrack_limit', $limit);
+}
+if ($kept !== ['12345x', '12345x']) throw new RuntimeException("PCRE の上限で値が元のまま返りません");
 echo "入力変換 $count 件合格、TS 参照のみ " . (count($cases) - $count) . " 件\n";

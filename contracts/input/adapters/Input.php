@@ -34,13 +34,25 @@ final class Input
         return null;
     }
 
+    // 入力の長さや値が原因で起こる失敗（PCRE の上限、i64 の範囲）だけを「変換できない」として扱う。
+    // 値は元のまま返り、型の検査で拒否される。ほかの失敗は外へ出す。
+    private static function unconvertible(\Throwable $e): bool
+    {
+        return $e instanceof \BehaviorContractsNative\BehaviorError
+            && in_array($e->failureCode, ['REGEX_LIMIT', 'INT_OVERFLOW'], true);
+    }
+
     public static function coerceNumber(string $text): mixed
     {
         $fast = self::fastInteger($text);
         if ($fast !== null) {
             return $fast;
         }
-        $result = self::textModule()::parseNumber($text);
+        try {
+            $result = self::textModule()::parseNumber($text);
+        } catch (\Throwable $e) {
+            return self::unconvertible($e) ? $text : throw $e;
+        }
         return $result->integer ?? ($result->decimal !== '' ? (float) $result->decimal : $text);
     }
 
@@ -59,7 +71,11 @@ final class Input
         }
         static $module;
         $module ??= require __DIR__ . '/gen.php';
-        $result = $module::coerce((object) compact('kind', 'itemKind', 'present', 'value', 'hasDefault', 'defaultValue'));
+        try {
+            $result = $module::coerce((object) compact('kind', 'itemKind', 'present', 'value', 'hasDefault', 'defaultValue'));
+        } catch (\Throwable $e) {
+            return self::unconvertible($e) ? $value : throw $e;
+        }
         $values = array_map(static fn($x) => $x->decimal !== '' ? (float) $x->decimal : $x->value, $result->items);
         return $result->array ? $values : $values[0];
     }
