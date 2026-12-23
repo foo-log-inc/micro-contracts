@@ -7,6 +7,7 @@ import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
 import { presetHelpers } from './presetHelpers.js';
 import { planStaticServer, type StaticPlan } from './staticServer.js';
+import { compileHandlerPlan } from './handlerTypes.js';
 import { staticTsHelpers } from './staticTsHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
@@ -66,34 +67,65 @@ function validationPlan(context: ContextV1, helpers: ReturnType<typeof presetHel
   return { files, handlers, requests };
 }
 
+export interface PresetPlans {
+  tree?: StaticPlan;
+  handlers?: Map<string, Awaited<ReturnType<typeof compileHandlerPlan>>>;
+}
+
 export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
-  write: (file: string, content: string) => void, plans = new Map<ContextV1, StaticPlan>()) {
+  write: (file: string, content: string) => void, plans = new Map<ContextV1, PresetPlans>()) {
   const lang = output.preset!;
   const dir = path.dirname(output.output);
   const reserved = load(fs.readFileSync(path.join(root, 'tables', lang, 'reserved.yaml'), 'utf8')) as string[];
   const helpers = presetHelpers(reserved);
   const variant = output.server ?? '';
+  const modulePath = String(output.config.modulePath ?? context.moduleName);
+  const handlerMode = output.config.handler ?? (variant ? 'typed' : undefined);
+  const shared: PresetPlans = plans.get(context) ?? {};
+  if (handlerMode) plans.set(context, shared);
   let staticPlan: StaticPlan | undefined;
   if (variant) {
     const bodyLimit = (output.config.bodyLimit ?? 1048576) as number;
-    const cached = plans.get(context);
+    const cached = shared.tree;
     staticPlan = cached ? (cached.bodyLimit === bodyLimit ? cached : { ...cached, bodyLimit })
       : planStaticServer(context, bodyLimit);
-    if (!cached) plans.set(context, staticPlan);
+    shared.tree ??= staticPlan;
   } else if (context.overlays.some(o => o.after !== undefined || o.provides || o.uses)) {
     throw new Error(`${output.id}: overlay after, provides and uses require server: static`);
   }
-  const extraHelpers = staticPlan && lang === 'ts' ? staticTsHelpers(reserved) : undefined;
-  const data = staticPlan ? { ...context, staticPlan } : context;
+  let compiled: Awaited<ReturnType<typeof compileHandlerPlan>> | undefined;
+  if (handlerMode && lang !== 'ts') {
+    const key = lang === 'go' ? lang + ':' + modulePath : lang;
+    const cache = shared.handlers ??= new Map();
+    compiled = cache.get(key);
+    if (!compiled) {
+      compiled = await compileHandlerPlan(context, lang, modulePath);
+      cache.set(key, compiled);
+    }
+  }
+  const extraHelpers = handlerMode && lang === 'ts' ? staticTsHelpers(reserved) : undefined;
+  const data = handlerMode ? { ...context, handlerMode, staticPlan, handlerPlan: compiled?.plan,
+    hasHandlerTypes: Boolean(compiled?.output.size) } : context;
+  const templates = path.join(root, 'templates', lang);
+  let folder: string = variant;
+  if (output.part === 'validators') folder = '';
+  else if (handlerMode && lang === 'go') folder = output.part === 'overlay' ? 'static' : variant;
+  else if (handlerMode && (!variant || lang === 'rust' && output.part === 'overlay')) folder = 'typed';
   const template = output.template ? path.resolve(inputDir, output.template)
-    : path.join(root, 'templates', lang, output.part === 'validators' ? '' : variant, output.part + '.hbs');
-  const modulePath = String(output.config.modulePath ?? context.moduleName);
+    : path.join(templates, folder, output.part + '.hbs');
   if (output.part !== 'validators') {
     write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
     if (output.part === 'routes') {
+      for (const [name, text] of compiled?.output ?? []) write(path.join(dir, name), text);
+      if (handlerMode === 'adapter') {
+        const file = path.join(dir, 'adapter' + path.extname(leaf[lang]));
+        write(file, renderTemplate(path.join(templates, 'typed', 'adapter.hbs'), { ...data, modulePath },
+          output.id, file, reserved, extraHelpers));
+      }
+      const leafFolder = handlerMode && lang === 'go' ? 'static' : variant;
       const names = [leaf[lang]];
       if (!variant && lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
-      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, variant, name), 'utf8'));
+      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, leafFolder, name), 'utf8'));
     }
     return;
   }
