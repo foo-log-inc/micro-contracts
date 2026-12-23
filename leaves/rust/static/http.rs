@@ -124,41 +124,6 @@ pub fn segments(path: &str) -> Option<Vec<Segment<'_>>> {
         .collect()
 }
 
-pub fn header(req: &Request, name: &str) -> Option<Value> {
-    Some(Value::String(
-        String::from_utf8_lossy(req.headers().get(name)?.as_bytes()).into_owned(),
-    ))
-}
-
-pub fn cookie(req: &Request, name: &str) -> Option<Value> {
-    req.headers()
-        .get_all(header::COOKIE)
-        .iter()
-        .filter_map(|v| v.to_str().ok())
-        .flat_map(|v| v.split(';'))
-        .filter_map(|p| p.trim().split_once('='))
-        .find(|(k, _)| *k == name)
-        .map(|(_, v)| Value::String(v.into()))
-}
-
-pub fn query(req: &Request, name: &str) -> Option<Value> {
-    let mut values = form_urlencoded::parse(req.uri().query()?.as_bytes())
-        .filter(|(k, _)| k == name)
-        .map(|(_, v)| Value::String(v.into_owned()));
-    let first = values.next()?;
-    Some(match values.next() {
-        None => first,
-        Some(second) => Value::Array([first, second].into_iter().chain(values).collect()),
-    })
-}
-
-pub fn split_query_array(value: Value) -> Value {
-    match value {
-        Value::String(s) => Value::Array(s.split(',').map(Value::from).collect()),
-        other => other,
-    }
-}
-
 pub fn unread(req: &Request) -> bool {
     !req.body().is_end_stream()
 }
@@ -193,4 +158,17 @@ pub fn empty_params() -> &'static Value {
         || serde_json::json!({"path": {}, "query": {}, "header": {}, "cookie": {}}),
     );
     &EMPTY
+}
+
+pub fn header<'a>(req: &'a Request, name: &str) -> Option<Cow<'a, str>> {
+    Some(String::from_utf8_lossy(req.headers().get(name)?.as_bytes()))
+}
+
+pub fn cookies(req: &Request) -> impl Iterator<Item = (&str, &str)> {
+    req.headers()
+        .get_all(header::COOKIE)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|v| v.split(';'))
+        .filter_map(|pair| pair.trim().split_once('='))
 }

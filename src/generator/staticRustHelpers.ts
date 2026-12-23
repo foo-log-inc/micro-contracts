@@ -43,13 +43,15 @@ export function staticRustHelpers(reserved: readonly string[]) {
         result: hook.provides ? rustType(hook.provides) : '()',
         sources: hook.uses.map(key => op.hooks.findIndex(h => h.key === key)),
       }));
+      const parameters = [...hooks.flatMap(h => h.parameters), ...remainingParameters(route, op.hooks)];
+      const names = (location: string) => [...new Set(parameters.filter(p => p.in === location).map(p => p.name))];
       const fields = remainingParameters(route, op.hooks).map(p => {
         const base = rustType({ ...p.schema, type: p.kind, items: { type: p.itemKind } });
         const optional = !p.required && !p.hasDefault;
         const inner = p.nullable ? 'Option<' + base + '>' : base;
         return { ...p, optional, field: p.in + '_' + snake(p.name), type: optional ? 'Option<' + inner + '>' : inner };
       });
-      return { ...op, service, fn: snake(route.serviceMethod) + '_' + op.index, fields, hooks,
+      return { ...op, queries: names('query'), cookies: names('cookie'), service, fn: snake(route.serviceMethod) + '_' + op.index, fields, hooks,
         provided: hooks.filter(h => h.provides), afters: hooks.filter(h => h.after).reverse() };
     });
   }

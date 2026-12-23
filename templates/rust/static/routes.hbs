@@ -109,32 +109,54 @@ pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
 }
 
 {{#*inline "parameter"}}
-        let raw = {{#if (eq in "path")}}captures.get({{rustPosition names name}}).cloned().map(Value::String){{else}}http::{{in}}(req, {{json name}}){{/if}};
-        {{#if (and (eq in "query") (eq kind "array") (eq effectiveExplode false))}}
-        let raw = raw.map(http::split_query_array);
+        {{#if (and (eq in "path") required (or (eq kind "integer") (eq kind "number")))}}
+        {{target}}["path"][{{json name}}] = input::coerce_number(&captures[{{rustPosition names name}}]);
+        {{else}}
+        {{#if (eq in "query")}}
+        let raw = query_{{rustPosition queries name}}.as_ref().map(|items| items.iter().map(|v| v.as_ref()).collect::<Vec<&str>>());
+        let value = input::param_{{n}}(raw.as_deref());
+        {{else}}
+        let value = input::param_{{n}}({{#if (eq in "path")}}captures.get({{rustPosition names name}}).map(String::as_str){{else if (eq in "cookie")}}cookie_{{rustPosition cookies name}}{{else}}http::header(req, {{json name}}).as_deref(){{/if}});
         {{/if}}
-        if let Some(value) = raw {
-            {{target}}["{{in}}"][{{json name}}] = {{#if (and nullable (ne kind "string"))}}if value == "" { Value::Null } else {{/if}}{
-                {{#if (eq kind "string")}}
-                value
-                {{else}}
-                input::coerce("{{kind}}", "{{itemKind}}", true, value, false, Value::Null)
-                {{/if}}
-            };
-        {{#if hasDefault}}
-        } else {
-            {{target}}["{{in}}"][{{json name}}] =
-                input::coerce("{{kind}}", "{{itemKind}}", false, Value::Null, true, json!({{json defaultValue}}));
-        {{/if}}
+        if let Some(value) = value {
+            {{target}}["{{in}}"][{{json name}}] = value;
         }
+        {{/if}}
 {{/inline}}
-
 {{#each (rustOperations staticPlan.operations) as |op|}}
 #[allow(unused_variables, unused_mut)]
 async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &mut Request) -> Outcome {
     let mut completed = 0usize;
     let mut outcome = Outcome::new(http::invoke(async {
         let op = {{json route.operationId}};
+        {{#if queries}}
+        {{#each queries}}
+        let mut query_{{@index}}: Option<Vec<std::borrow::Cow<'_, str>>> = None;
+        {{/each}}
+        if let Some(query) = req.uri().query() {
+            for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+                match key.as_ref() {
+                    {{#each queries}}
+                    {{json this}} => query_{{@index}}.get_or_insert_with(Vec::new).push(value),
+                    {{/each}}
+                    _ => (),
+                }
+            }
+        }
+        {{/if}}
+        {{#if cookies}}
+        {{#each cookies}}
+        let mut cookie_{{@index}} = None;
+        {{/each}}
+        for (key, value) in http::cookies(req) {
+            match key {
+                {{#each cookies}}
+                {{json this}} => { cookie_{{@index}}.get_or_insert(value); }
+                {{/each}}
+                _ => (),
+            }
+        }
+        {{/if}}
         {{#if (or fields.length route.body)}}
         let mut params = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
         {{/if}}
@@ -142,7 +164,7 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
         {{#if parameters}}
         let mut injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
         {{#each parameters}}
-        {{> parameter target="injected" names=op.captures}}
+        {{> parameter target="injected" names=op.captures cookies=op.cookies queries=op.queries n=(paramIndex this @root)}}
         {{/each}}
         if validators::validate_overlay(op, {{json key}}, &injected).is_err() {
             return Ok(http::status(StatusCode::BAD_REQUEST));
@@ -157,17 +179,17 @@ async fn operation_{{index}}(app: &impl Handlers, captures: Vec<String>, req: &m
         {{/if}}
         {{/each}}
         {{#each (remainingParameters route @root.overlays)}}
-        {{> parameter target="params" names=op.captures}}
+        {{> parameter target="params" names=op.captures cookies=op.cookies queries=op.queries n=(paramIndex this @root)}}
         {{/each}}
         {{#if route.body}}
         let body = match http::body(req, {{@root.staticPlan.bodyLimit}}).await {
             Ok(value) => value,
             Err(status) => return Ok(http::status(status)),
         };
-        let media = req.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok())
-            .and_then(|v| v.split(';').next()).map(|v| v.trim().to_ascii_lowercase());
+        let content_type = req.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok());
+        let media = input::body_media(body.is_some(), content_type).media;
         {{/if}}
-        {{#if (or (length (remainingParameters route @root.overlays)) route.body)}}
+        {{#if (or fields.length route.body)}}
         if validators::validate_request(op, &params, {{#if route.body}}body.as_ref(), media.as_deref(){{else}}None, None{{/if}}).is_err() {
             return Ok(http::status(StatusCode::BAD_REQUEST));
         }
