@@ -66,7 +66,7 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | TypeScript | ±(2^53−1) まで（型は number）。引数も JSON の本文の `integer` も同じ範囲 |
 | Go・Python・PHP・Rust | 引数は 64 bit（−2^63〜2^63−1）まで |
 | Python・PHP | 本文の `integer` も 64 bit まで。`1.0` のように小数で書かれた値は float のまま渡る |
-| 全言語 | `number` の引数は、64 bit に入らない整数の表記（30 桁など）を受けず、400 を返す |
+| 全言語 | `number` の引数の、64 bit に入らない整数の表記（30 桁など）は、TypeScript だけ数として受け、ほかの言語は 400 を返す |
 
 ```bash
 # 1. この例の開発依存を追加

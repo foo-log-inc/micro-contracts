@@ -167,14 +167,18 @@ var Pure$Direct2 = class {
 };
 
 // contracts/input/adapters/input.js
+var plain = (value) => typeof value === "bigint" ? Number(value) : value;
+var WIDE = /^\s*([+-]?[0-9]+(\.0*)?|0[xX][0-9a-fA-F]+)\s*$/;
 function coerce(kind, itemKind, present, value, hasDefault, defaultValue) {
   const result = Pure$Direct2.coerce({ kind, itemKind, present, value, hasDefault, defaultValue });
-  const values = result.items.map((x) => x.decimal ? Number(x.decimal) : x.value);
+  const itemType = result.array ? itemKind : kind;
+  const numeric = itemType === "integer" || itemType === "number";
+  const values = result.items.map((x) => x.decimal ? Number(x.decimal) : numeric && typeof x.value === "string" && WIDE.test(x.value) ? Number(x.value) : plain(x.value));
   return result.array ? values : values[0];
 }
 function coerceNumber(text) {
   const { integer, decimal } = Pure$Direct.parseNumber(text);
-  return integer ?? (decimal ? Number(decimal) : text);
+  return integer !== null && integer !== void 0 ? plain(integer) : decimal ? Number(decimal) : WIDE.test(text) ? Number(text) : text;
 }
 function coerceBoolean(text) {
   return Pure$Direct.parseBoolean(text) ?? text;
