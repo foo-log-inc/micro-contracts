@@ -62,6 +62,7 @@ export function presetHelpers(reserved: readonly string[]) {
     successStatus: (responses: RouteV1["responses"]) => lowestSuccess(responses.map(r => r.status)) ?? "200",
     identifier: (name: string, style: 'camel' | 'pascal' | 'snake') => identifier(name, style, reserved),
     remainingParameters,
+    hasPathParameter: (fields: ParameterV1[]) => fields.some(p => p.in === 'path'),
     forwardedLocations: (fields: ParameterV1[]) => [...new Set(fields.map(p => p.in).filter(loc => loc !== 'header'))],
     tsFields: (fields: ParameterV1[], context: ParameterContext) => fields.map(p => {
       const name = JSON.stringify(p.name);

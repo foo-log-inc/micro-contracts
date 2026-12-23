@@ -13,11 +13,13 @@ export function registerRoutes(app: FastifyInstance, services: Record<string, Re
   }
 {{#each (planRoutes routes)}}
   {
+{{#if (or route.overlays.length (hasPathParameter route.parameters))}}
     const aliases: Record<string, string> = {
 {{#each (lookup (fastifyPath route.path) "aliases")}}
       [{{json name}}]: {{json alias}},
 {{/each}}
     };
+{{/if}}
     app.route({
       method: {{json (uppercase route.method)}},
       url: {{json (lookup (fastifyPath route.path) "path")}},

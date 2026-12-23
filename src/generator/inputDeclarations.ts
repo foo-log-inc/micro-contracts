@@ -151,7 +151,7 @@ export function tsParameters(entries: Declaration[]) {
       : p.conversion === 'boolean' ? 'coerceBoolean(' + v + ')' : v;
     const lines = ['', 'export function param' + p.id + '(raw) {',
       '  if (raw === undefined) return ' + (p.fallback === undefined ? 'undefined' : JSON.stringify(p.fallback)) + ';'];
-    if (p.emptyAsNull) lines.push("  if (raw === '') return null;");
+    if (p.emptyAsNull && !p.split) lines.push("  if (raw === '') return null;");
     if (p.split) lines.push("  if (typeof raw === 'string') raw = raw.split(',');");
     if (p.array) {
       lines.push('  const values = Array.isArray(raw) ? raw : [raw];');

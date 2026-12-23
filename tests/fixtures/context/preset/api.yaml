@@ -95,6 +95,10 @@ paths:
       x-micro-contracts-method: extra
       parameters:
         - { name: ids, in: query, explode: false, schema: { type: array, items: { type: integer } } }
+        - { name: csv, in: query, explode: false, schema: { type: array, nullable: true, items: { type: string } } }
+        - { name: repeated, in: query, explode: true, schema: { type: array, nullable: true, items: { type: string } } }
+        - { name: numbers, in: query, explode: false, schema: { type: array, nullable: true, items: { type: integer } } }
+        - { name: integers, in: query, explode: true, schema: { type: array, nullable: true, items: { type: integer } } }
         - { name: limit, in: query, schema: { type: integer, default: 10 } }
         - { name: code, in: query, schema: { type: string, pattern: '^[A-Z]{2}$' } }
         - { name: one, in: query, schema: { allOf: [ { $ref: '#/components/schemas/Ten' } ] } }

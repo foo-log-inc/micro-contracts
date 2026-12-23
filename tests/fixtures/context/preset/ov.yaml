@@ -12,3 +12,4 @@ actions:
         - { name: injected, in: query, schema: { type: integer } }
         - { name: sid, in: cookie, schema: { type: string } }
         - { name: values, in: query, schema: { type: array, items: { type: integer } } }
+        - { name: forwarded, in: query, explode: false, schema: { type: array, nullable: true, items: { type: string } } }

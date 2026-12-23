@@ -19,7 +19,7 @@ export function serviceParams(req: Request, params: Params): Params {
 
 export const overlays = {
 {{#each overlays}}
-  [{{json key}}]: (req: Request, reply: FastifyReply, handlers: Handlers, aliases: Record<string, string>) => {
+  [{{json key}}]: (req: Request, reply: FastifyReply, handlers: Handlers, {{#unless (hasPathParameter parameters)}}_{{/unless}}aliases: Record<string, string>) => {
 {{#if parameters.length}}
     const params: Params = {};
 {{#each (tsFields parameters @root)}}
