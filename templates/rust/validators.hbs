@@ -1,1 +1,6 @@
 // 入力の検査は routes.rs の各引数と本文を受け取る位置に生成する。
+{{#if hasHandlerTypes}}
+#[path = "types/mod.rs"]
+#[allow(dead_code, unused_imports)]
+pub mod types;
+{{/if}}

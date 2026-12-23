@@ -7,6 +7,10 @@ import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
 import { goParameters, inputDeclarations, phpParameters, pythonParameters, tsParameters } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
+import { directObject, staticRustHelpers } from './staticRustHelpers.js';
+import { planStaticServer, type StaticPlan } from './staticServer.js';
+import { compileHandlerPlan } from './handlerTypes.js';
+import { staticTsHelpers } from './staticTsHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -110,18 +114,55 @@ function validationPlan(context: ContextV1, helpers: ReturnType<typeof presetHel
   return { files, handlers, requests };
 }
 
+export interface PresetPlans {
+  tree?: StaticPlan;
+  handlers?: Map<string, Awaited<ReturnType<typeof compileHandlerPlan>>>;
+}
+
 export async function renderPreset(output: ResolvedOutputConfig, context: ContextV1, inputDir: string,
-  write: (file: string, content: string) => void) {
+  write: (file: string, content: string) => void, plans = new Map<ContextV1, PresetPlans>()) {
   const lang = output.preset!;
   const dir = path.dirname(output.output);
   const reserved = load(fs.readFileSync(path.join(root, 'tables', lang, 'reserved.yaml'), 'utf8')) as string[];
   const helpers = presetHelpers(reserved);
-  const template = output.template ? path.resolve(inputDir, output.template)
-    : path.join(root, 'templates', lang, output.part + '.hbs');
+  const variant = output.server ?? '';
   const modulePath = String(output.config.modulePath ?? context.moduleName);
-  if (lang === "rust") {
-    const data = { ...context, modulePath };
-    if (output.part === "routes") {
+  const handlerMode = output.config.handler ?? (variant ? 'typed' : undefined);
+  const shared: PresetPlans = plans.get(context) ?? {};
+  if (handlerMode) plans.set(context, shared);
+  let staticPlan: StaticPlan | undefined;
+  if (variant) {
+    const bodyLimit = (output.config.bodyLimit ?? 1048576) as number;
+    const cached = shared.tree;
+    staticPlan = cached ? (cached.bodyLimit === bodyLimit ? cached : { ...cached, bodyLimit })
+      : planStaticServer(context, bodyLimit);
+    shared.tree ??= staticPlan;
+  } else if (context.overlays.some(o => o.after !== undefined || o.provides || o.uses)) {
+    throw new Error(`${output.id}: overlay after, provides and uses require server: static`);
+  }
+  let compiled: Awaited<ReturnType<typeof compileHandlerPlan>> | undefined;
+  if (handlerMode && lang !== 'ts') {
+    const key = lang === 'go' ? lang + ':' + modulePath : lang;
+    const cache = shared.handlers ??= new Map();
+    compiled = cache.get(key);
+    if (!compiled) {
+      compiled = await compileHandlerPlan(context, lang, modulePath);
+      cache.set(key, compiled);
+    }
+  }
+  const extraHelpers = handlerMode && lang === 'ts' ? staticTsHelpers(reserved)
+    : handlerMode && lang === 'rust' ? staticRustHelpers(reserved) : undefined;
+  const data = handlerMode ? { ...context, handlerMode, staticPlan, handlerPlan: compiled?.plan,
+    hasHandlerTypes: Boolean(compiled?.output.size) } : context;
+  const templates = path.join(root, 'templates', lang);
+  let folder: string = variant;
+  if (output.part === 'validators') folder = '';
+  else if (handlerMode && lang === 'go') folder = output.part === 'overlay' ? 'static' : variant;
+  else if (handlerMode && (!variant || lang === 'rust' && output.part === 'overlay')) folder = 'typed';
+  const template = output.template ? path.resolve(inputDir, output.template)
+    : path.join(templates, folder, output.part + '.hbs');
+  if (output.part !== 'validators') {
+    if (lang === 'rust' && output.part === 'routes') {
       const ssot = await import("ssot-contracts");
       const { createValidationEmitter } = ssot as typeof ssot & {
         createValidationEmitter(options: { lang: "rust"; scope: string }): {
@@ -130,34 +171,49 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       };
       const emitter = createValidationEmitter({ lang, scope: "request" });
       const plan = planInputValidation(context, lang, emitter.emitValidation);
-      const routes = renderTemplate(template, { ...data, ...plan, inputs: inputDeclarations(context) }, output.id, output.output, reserved);
-      const support = emitter.finish();
-      write(output.output, [support.imports, support.declarations, routes].filter(Boolean).join("\n"));
-      const files = ["http.rs"];
-      if (helpers.hasPathSuffix(context.routes)) files.push("suffix.rs");
-      for (const name of files) write(path.join(dir, name), fs.readFileSync(path.join(root, "leaves", lang, name), "utf8"));
-    } else {
-      if (output.part === "validators") {
-        for (const name of fs.readdirSync(path.join(inputs, lang))) {
-          write(path.join(dir, "input", name), fs.readFileSync(path.join(inputs, lang, name), "utf8"));
+      const objects = new Map();
+      if (staticPlan && handlerMode === 'typed') {
+        for (const { route, body } of compiled!.plan.operations) {
+          const object = directObject(route, body, emitter.emitValidation);
+          if (object) objects.set(route.operationId, object);
         }
       }
-      write(output.output, renderTemplate(template, data, output.id, output.output, reserved));
+      const args = { ...data, modulePath, ...plan, inputs: inputDeclarations(context), objects };
+      const direct = handlerMode ? helpers.rustPlan(args) : undefined;
+      const routes = renderTemplate(template, { ...args, direct }, output.id, output.output, reserved, extraHelpers,
+        output.template ? '' : fs.readFileSync(path.join(templates, 'inputs.hbs'), 'utf8'));
+      const support = emitter.finish();
+      write(output.output, [support.imports, support.declarations, routes].filter(Boolean).join("\n"));
+    } else {
+      write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
+    }
+    if (output.part === 'routes') {
+      for (const [name, text] of compiled?.output ?? []) write(path.join(dir, name), text);
+      if (handlerMode === 'adapter') {
+        const file = path.join(dir, 'adapter' + path.extname(leaf[lang]));
+        write(file, renderTemplate(path.join(templates, 'typed', 'adapter.hbs'), { ...data, modulePath },
+          output.id, file, reserved, extraHelpers));
+      }
+      const leafFolder = handlerMode && lang === 'go' ? 'static' : variant;
+      const names = [leaf[lang]];
+      if (!variant && lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
+      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, leafFolder, name), 'utf8'));
     }
     return;
   }
-  if (output.part !== 'validators') {
-    write(output.output, renderTemplate(template, { ...context, modulePath }, output.id, output.output, reserved));
-    if (output.part === 'routes') {
-      const names = [leaf[lang]];
-      for (const name of names) write(path.join(dir, name), fs.readFileSync(path.join(root, 'leaves', lang, name), 'utf8'));
+  if (lang === 'rust') {
+    for (const name of fs.readdirSync(path.join(inputs, lang))) {
+      const source = fs.readFileSync(path.join(inputs, lang, name), 'utf8');
+      write(path.join(dir, 'input', name), compiled?.output.size && name === 'mod.rs'
+        ? source.replace('mod ssotcheck;', 'pub(crate) mod ssotcheck;') : source);
     }
+    write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
     return;
   }
   const { files, ...plan } = validationPlan(context, helpers);
   const { compileBehaviors, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
-  const packages = { go: 'checks', rust: 'crate::validators::checks', php: 'Checks', ts: undefined, python: undefined };
+  const packages = { go: 'checks', php: 'Checks', ts: undefined, python: undefined };
   const options = { out: 'checks', lang: lang === 'ts' ? 'javascript' : lang,
     validatorsOnly: true, package: packages[lang] } as const;
   const result = await compileBehaviors(source, options);
@@ -195,5 +251,5 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     }
     emit(lang === 'go' ? path.join('input', name) : name, content);
   }
-  write(output.output, renderTemplate(template, { ...context, ...plan, modulePath }, output.id, output.output, reserved));
+  write(output.output, renderTemplate(template, { ...data, ...plan, modulePath }, output.id, output.output, reserved, extraHelpers));
 }

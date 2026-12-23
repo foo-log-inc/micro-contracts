@@ -1,79 +1,3 @@
-{{#*inline "convert"}}{{#if (eq input.conversion "identity")}}Value::from(raw){{else}}input::coerce_{{input.conversion}}(raw){{/if}}{{/inline}}
-{{#*inline "field"}}
-    {{#if (and (and directPath (ne suffix true)) (and native (eq raw "String")))}}
-    {{#if check}}
-    let v = path.as_str();
-    {{{check}}}
-    {{/if}}
-    let {{local}} = path;
-    {{else}}
-    {{#if (eq in "header")}}
-    {{#if input.array}}
-    let raw = http::header_text(&req, {{{json name}}});
-    {{else}}
-    let mut headers = req.headers().get_all({{{json name}}}).iter();
-    let raw = headers.next().map(|h| String::from_utf8_lossy(h.as_bytes()));
-    if headers.next().is_some() { return invalid(); }
-    {{/if}}
-    {{else if (eq in "query")}}
-    {{#unless input.array}}
-    if duplicate_{{id}} { return invalid(); }
-    {{/unless}}
-    {{/if}}
-    {{#if (and directPath (ne suffix true))}}
-    let v = {
-        let raw = path.as_str();
-    {{else}}
-    let v = match {{#if (eq in "query")}}{{#if input.array}}query_{{id}}.first().map(|v| v.as_ref()){{else}}query_{{id}}.as_deref(){{/if}}{{else if (eq in "path")}}path.get({{capture}}).map(String::as_str){{else if (eq in "cookie")}}cookie_{{id}}{{else}}raw.as_deref(){{/if}} {
-        Some(raw) => {
-    {{/if}}
-            {{#if native}}
-            {{#if (eq raw "String")}}
-            let v = raw;
-            {{else if (eq raw "i64")}}
-            let Some(v) = integer(input::coerce_number(raw)) else { return invalid(); };
-            {{else if (eq raw "f64")}}
-            let Some(v) = input::coerce_number(raw).as_f64() else { return invalid(); };
-            {{else}}
-            let Some(v) = input::coerce_boolean(raw).as_bool() else { return invalid(); };
-            {{/if}}
-            {{else}}
-            let v = {{#if (and input.array (eq in "query"))}}if query_{{id}}.len() > 1 {
-                Value::Array(query_{{id}}.iter().map(|s| { let raw = s.as_ref(); {{> convert}} }).collect())
-            } else {{/if}}{{#if (and input.emptyAsNull (ne input.split true))}}if raw.is_empty() { Value::Null } else {{/if}}{ {{#if input.split}}Value::Array(raw.split(',').map(|raw| {{> convert}}).collect()){{else if input.array}}Value::Array(vec![{{> convert}}]){{else}}{{> convert}}{{/if}} };
-            {{/if}}
-            {{#unless required}}Some({{/unless}}v{{#unless required}}){{/unless}}
-        {{#unless (and directPath (ne suffix true))}}
-        }
-        {{#if hasDefault}}
-        None => {{#if native}}{{#if (eq raw "String")}}{{{fallback}}}{{else}}{{{fallback}}}{{#if (eq raw "f64")}}f64{{/if}}{{/if}}{{else}}serde_json::json!({{{fallback}}}){{/if}},
-        {{else}}
-        None => {{#if required}}return invalid(){{else}}None{{/if}},
-        {{/if}}
-        {{/unless}}
-    };
-    let {{local}} = {{#unless required}}if let Some(v) = v {{/unless}}{
-        {{{check}}}
-        {{#unless required}}Some({{/unless}}{{#if nullable}}if v.is_null() { None } else { Some({{/if}}
-        {{#if native}}
-        {{#if (eq raw "String")}}v.to_owned(){{else}}v{{/if}}
-        {{else if (eq raw "Value")}}
-        v
-        {{else if (eq raw "i64")}}
-        match integer(v) { Some(n) => n, None => return invalid() }
-        {{else if (eq raw "Vec<i64>")}}
-        {
-            let Value::Array(items) = v else { return invalid(); };
-            let Some(values) = items.into_iter().map(integer).collect::<Option<Vec<_>>>() else { return invalid(); };
-            values
-        }
-        {{else}}
-        match serde_json::from_value::<{{{raw}}}>(v) { Ok(value) => value, Err(_) => return invalid() }
-        {{/if}}
-        {{#if nullable}}) }{{/if}}{{#unless required}}){{/unless}}
-    }{{#unless required}} else { None }{{/unless}};
-    {{/if}}
-{{/inline}}
 {{#with (rustPlan @root) as |plan|}}
 #[allow(unused_imports)]
 use super::{http, input, overlay::Handlers};
@@ -83,13 +7,6 @@ use std::sync::Arc;
 
 #[allow(dead_code)]
 fn invalid() -> Response { StatusCode::BAD_REQUEST.into_response() }
-
-#[allow(dead_code)]
-fn integer(value: Value) -> Option<i64> {
-    if let Some(n) = value.as_i64() { return Some(n); }
-    value.as_f64().filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0)
-        .map(|n| n as i64)
-}
 
 pub fn router(handlers: impl Handlers) -> Router {
     let handlers = Arc::new(handlers);
@@ -107,39 +24,7 @@ pub fn router(handlers: impl Handlers) -> Router {
                 {{#if (and plan.suffix hasPath)}}
                 let path = req.extensions_mut().remove::<super::suffix::Params>().unwrap().0;
                 {{/if}}
-    {{#if query}}
-    {{#each query}}
-    {{#if input.array}}
-    let mut query_{{id}} = Vec::new();
-    {{else}}
-    let mut query_{{id}} = None;
-    let mut duplicate_{{id}} = false;
-    {{/if}}
-    {{/each}}
-    if let Some(query) = req.uri().query() {
-        for (key, value) in form_urlencoded::parse(query.as_bytes()) {
-            match key.as_ref() {
-                {{#each query}}
-                {{{json name}}} => {{#if input.array}}query_{{id}}.push(value){{else}}if query_{{id}}.is_none() { query_{{id}} = Some(value); } else { duplicate_{{id}} = true; }{{/if}},
-                {{/each}}
-                _ => (),
-            }
-        }
-    }
-    {{/if}}
-    {{#if cookie}}
-    {{#each cookie}}
-    let mut cookie_{{id}} = None;
-    {{/each}}
-    for (key, value) in http::cookies(&req) {
-        match key {
-            {{#each cookie}}
-            {{{json name}}} if cookie_{{id}}.is_none() => cookie_{{id}} = Some(value),
-            {{/each}}
-            _ => (),
-        }
-    }
-    {{/if}}
+    {{> collect}}
     {{#each chain}}
     {{#each fields}}
     {{> field suffix=plan.suffix}}

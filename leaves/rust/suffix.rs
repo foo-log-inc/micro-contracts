@@ -1,6 +1,6 @@
 // /items/{id}:activate などを含む場合だけ、全パスを末尾の固定文字に対応する木に登録する。
 // メソッド選択（HEAD・405・Allow を含む）は通常と同じ axum に任せる。
-use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, routing::MethodRouter};
+use axum::{extract::Request, http::StatusCode, response::IntoResponse, routing::MethodRouter};
 use tower::ServiceExt;
 
 pub fn router(routes: Vec<(&'static str, MethodRouter)>) -> axum::Router {

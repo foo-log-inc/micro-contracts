@@ -40,19 +40,19 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
     };
   });
   const byKey = new Map(hooks.map(h => [h.key, h]));
-  const plan = context as ContextV1 & Partial<ReturnType<typeof planInputValidation>> & { inputs?: ReturnType<typeof inputDeclarations> };
+  const plan = context as ContextV1 & Partial<ReturnType<typeof planInputValidation>> & { inputs?: ReturnType<typeof inputDeclarations>; objects?: Map<string, unknown> };
   const checks = new Map(plan.requests?.map(r => [r.op, r.bodies]));
   const operations = planRoutes(context.routes).map(({ route }) => {
     const ordered = route.overlays.map(key => byKey.get(key)!);
     const path = Array.from(route.path.matchAll(/\{([^{}]+)\}/g), m => m[1]);
-    const used = new Set(["handlers", "headers", "req", "body", "media", "path", "content_type", "invalid", "integer", "query", "key", "value", "raw", "v"]);
+    const used = new Set(["app", "outcome", "completed", "hook", "params", "input", "bytes", "handlers", "headers", "req", "body", "media", "path", "content_type", "invalid", "integer", "query", "key", "value", "raw", "v"]);
     const params = remaining(route, context.overlays).map(field);
     for (const f of [...params, ...ordered.flatMap(h => h.fields)]) {
       if (f.in === 'query') used.add('query_' + f.id).add('duplicate_' + f.id);
       if (f.in === 'cookie') used.add('cookie_' + f.id);
     }
     const capture = (f: ReturnType<typeof field>) => {
-      const local = method(f.name, used);
+      const local = plan.fieldChecks && 'handlerMode' in context ? 'arg_' + f.id : method(f.name, used);
       const input = plan.inputs?.[f.id];
       const emit = plan.fieldChecks?.[f.id].emit;
       const native = !f.nullable && f.kind !== "array" && f.raw !== "Value";
@@ -63,15 +63,23 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
     };
     const own = params.map(capture);
     const chain = ordered.map(h => ({ ...h, fields: h.fields.map(capture) }));
-    const fields = [...chain.flatMap(h => h.fields), ...own];
+    const hookFields = chain.flatMap(h => h.fields);
+    const fields = [...hookFields, ...own];
+    // 本文を読む間に Request の可変借用をまたがない。
+    const split = 'staticPlan' in context && context.staticPlan && route.body;
+    const collect = (args: typeof fields) => ({
+      query: args.filter(f => f.in === 'query'), cookie: args.filter(f => f.in === 'cookie'),
+    });
     const forwarded = new Map<string, ReturnType<typeof field>>();
     for (const h of chain) for (const f of h.fields) {
       if (f.in !== 'header') forwarded.set(f.in + ':' + f.name, f);
     }
     return { route, fn: method(route.operationId), chain, own, fields,
-      args: [...own, ...forwarded.values()], bodies: checks.get(route.operationId)?.map(b => ({ media: b.media, check: b.emit("v", "return invalid();") })),
+      args: [...own, ...forwarded.values()], object: plan.objects?.get(route.operationId),
+      bodies: checks.get(route.operationId)?.map(b => ({ media: b.media,
+        check: plan.objects?.has(route.operationId) ? '' : b.emit("v", "return invalid();") })),
       hasPath: path.length > 0, single: path.length === 1,
-      query: fields.filter(f => f.in === 'query'), cookie: fields.filter(f => f.in === 'cookie'),
+      ...collect(split ? hookFields : fields), afterBody: split ? collect(own) : undefined,
       request: !!route.body || fields.some(f => f.in !== 'path'),
     };
   });

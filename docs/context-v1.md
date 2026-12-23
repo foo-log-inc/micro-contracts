@@ -38,6 +38,8 @@ explode は明示時だけ保持する。本文がある場合の `body` には 
 
 route の `overlays` は適用順の key の列。トップレベルの overlays を key で引く。
 対象は合成結果で確定し、handler 名とマーカーの値を比較して再判定しない。
+[静的 HTTP サーバー](static-server.md) の overlay には、後処理の有無 `after`、提供値の schema `provides`、先行する handler 名の列 `uses` を任意で指定できる。
+`uses` は描画時の `staticPlan.operations[].hooks` でのみ操作ごとに提供元の key の列に変換する。
 overlay の parameters も name と in の組で区別する。同名の query と header は宣言順に両方を保持する。
 Fastify の本体 params には合成後の path・query・cookie を含める。overlay から追加した query・cookie も含み、overlay の header は含めない。
 各 handler の直前にその引数のみを変換・検査する。すべて通った後で本文と残りの引数を処理する。
