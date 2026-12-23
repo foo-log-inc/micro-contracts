@@ -1,0 +1,285 @@
+{{#*inline "read"}}
+if value, present := input.Param{{id}}({{#if (eq in "path")}}in.request.PathValue({{{json name}}}){{else}}in.values({{{json in}}}, {{{json name}}}){{/if}}); present {
+	putParam(params, {{{json in}}}, {{{json name}}}, value)
+{{#if (and forward (ne in "header"))}}
+	putParam(serviceParams, {{{json in}}}, {{{json name}}}, value)
+{{/if}}
+}
+{{/inline}}
+{{#*inline "value"}}
+{{nameGo}}: {{#if pair}}optional{{else if pointer}}pointer{{else}}required{{/if}}{{#if array}}List{{/if}}[{{{element}}}]({{source}}, {{{json in}}}, {{{json name}}}),
+{{/inline}}
+package generated
+
+{{#with (goStaticOperations handlerPlan staticPlan)}}
+import (
+{{#if modules.length}}
+	"{{@root.modulePath}}/checks/ssotcheck"
+{{#each modules}}
+	"{{@root.modulePath}}/types/{{module}}"
+{{/each}}
+{{/if}}
+	"net/http"
+{{#if hasInput}}
+	"{{@root.modulePath}}/input"
+{{/if}}
+{{#if hasBody}}
+	"encoding/json"
+{{/if}}
+)
+
+{{#each services}}
+type {{name}}Service interface {
+{{#each methods}}
+	{{name}}(*http.Request, {{input}}) Response
+{{/each}}
+}
+{{/each}}
+
+type Services struct {
+{{#each services}}
+	{{name}} {{name}}Service
+{{/each}}
+}
+
+{{#each hooks}}
+type {{name}}Params struct {
+{{#each fields}}
+	{{nameGo}} {{{type}}}
+{{/each}}
+}
+{{/each}}
+
+type Hooks struct {
+{{#each hooks}}
+	{{name}} func(*http.Request, {{name}}Params{{#each uses}}, {{{this}}}{{/each}}) {{#if result}}({{{result}}}, *Response){{else}}*Response{{/if}}
+{{#if after}}
+	{{name}}After After
+{{/if}}
+{{/each}}
+}
+
+type server struct {
+	services Services
+	hooks Hooks
+{{#if (eq @root.handlerMode "adapter")}}
+	legacy *legacyHandlers
+{{/if}}
+}
+
+func {{#if (eq @root.handlerMode "adapter")}}NewTypedHandler{{else}}NewHandler{{/if}}(services Services, hooks Hooks) http.Handler {
+	return (&server{services: services, hooks: hooks}).handler()
+}
+
+func (s *server) handler() http.Handler {
+{{#if @root.staticPlan}}
+	return s
+{{else}}
+	return NewRouter(func(id string, _ ...string) http.Handler {
+		switch id {
+{{#each operations}}
+		case {{{json route.operationId}}}:
+			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				in := requestInput{request:r}
+				in.write(w, s.operation{{index}}(&in))
+			})
+{{/each}}
+		}
+		return http.NotFoundHandler()
+	})
+{{/if}}
+}
+
+{{#if @root.staticPlan}}
+const (
+{{#each operations}}
+	route{{input}} = {{index}}
+{{/each}}
+)
+
+func (s *server) invoke(in *requestInput, op int, values *pathValues) (out Response) {
+	defer func() {
+		if recover() != nil { out = Response{Status: http.StatusInternalServerError} }
+	}()
+	switch op {
+{{#each operations}}
+	case route{{input}}:
+{{#each captures}}
+		in.request.SetPathValue({{{json this}}}, values[{{@index}}])
+{{/each}}
+		return s.operation{{index}}(in)
+{{/each}}
+	}
+	return Response{Status: http.StatusNotFound}
+}
+{{/if}}
+
+{{#each operations}}
+type {{input}} struct {
+{{#each fields}}
+	{{nameGo}} {{{type}}}
+{{/each}}
+{{#if route.body}}
+	Body {{#unless route.body.required}}*{{/unless}}{{{bodyType}}}
+	MediaType string
+{{/if}}
+{{#if provided.length}}
+	Provided struct {
+{{#each provided}}
+		{{name}} {{{type}}}
+{{/each}}
+	}
+{{/if}}
+}
+
+func (s *server) operation{{index}}(in *requestInput) (out Response) {
+{{#if fields.length}}
+	serviceParams := map[string]any{}
+{{/if}}
+{{#each steps}}
+{{#if result}}
+	var {{variable}} {{{result}}}
+{{/if}}
+	{
+{{#if fields.length}}
+		params := map[string]any{}
+{{#each fields}}
+		{{> read id=(paramIndex parameter @root) forward=true}}
+{{/each}}
+		if ValidateOverlay({{{json ../route.operationId}}}, {{{json key}}}, params) != nil {
+			return Response{Status: http.StatusBadRequest}
+		}
+{{/if}}
+		var stop *Response
+{{#if (eq @root.handlerMode "adapter")}}
+{{#unless @root.staticPlan}}
+		if s.legacy != nil {
+			stop = s.legacy.{{name}}(in.request, {{#if fields.length}}params{{else}}map[string]any{}{{/if}})
+		} else {
+{{/unless}}
+{{/if}}
+		{{#if result}}{{variable}}, {{/if}}stop = s.hooks.{{name}}(in.request, {{name}}Params{
+{{#each fields}}
+			{{> value source="params"}}
+{{/each}}
+		}{{#each uses}}, {{variable}}{{/each}})
+{{#if (eq @root.handlerMode "adapter")}}
+{{#unless @root.staticPlan}}
+		}
+{{/unless}}
+{{/if}}
+		if stop != nil { return *stop }
+{{#if after}}
+		defer in.finish(&out, s.hooks.{{name}}After)
+{{/if}}
+	}
+{{/each}}
+{{#if route.body}}
+	body, media, status := in.body({{#if @root.staticPlan}}{{@root.staticPlan.bodyLimit}}{{else}}0{{/if}})
+	if status != 0 { return Response{Status: status} }
+{{/if}}
+{{#if remaining.length}}
+	params := serviceParams
+{{#each remaining}}
+	{{> read id=(paramIndex parameter @root)}}
+{{/each}}
+{{/if}}
+{{#if validate}}
+	if ValidateRequest({{{json route.operationId}}}, {{#if fields.length}}serviceParams{{else}}map[string]any{}{{/if}}, {{#if route.body}}body, media{{else}}nil, ""{{/if}}) != nil {
+		return Response{Status: http.StatusBadRequest}
+	}
+{{/if}}
+{{#if (eq @root.handlerMode "adapter")}}
+	if s.legacy != nil {
+		return s.legacy.service.Invoke(in.request, {{{json route.operationId}}}, {{#if fields.length}}serviceParams{{else}}map[string]any{}{{/if}}, {{#if route.body}}body{{else}}nil{{/if}})
+	}
+{{/if}}
+{{#if route.body}}
+	var typedBody {{#unless route.body.required}}*{{/unless}}{{{bodyType}}}
+	if media != "" {
+{{#if bodyModule}}
+		value, err := decode{{bodyModule}}(body)
+		if err != nil { return Response{Status:http.StatusBadRequest} }
+{{else if bodyArray}}
+		value := list[{{{bodyItem}}}](body)
+{{else}}
+		value := scalar[{{{bodyType}}}](body)
+{{/if}}
+		typedBody = {{#unless route.body.required}}&{{/unless}}value
+	}
+{{/if}}
+	args := {{input}}{
+{{#each fields}}
+		{{> value source="serviceParams"}}
+{{/each}}
+{{#if route.body}}
+		Body: typedBody, MediaType: media,
+{{/if}}
+	}
+{{#each provided}}
+	args.Provided.{{name}} = {{variable}}
+{{/each}}
+	return s.services.{{service}}.{{method}}(in.request, args)
+}
+
+{{/each}}
+{{#if hasBody}}
+func (in *requestInput) body(limit int64) (any, string, int) {
+	data, status := in.readBody(limit)
+	if status != 0 { return nil, "", status }
+	media, decoder, err := input.BodyMedia(len(data) != 0, in.request.Header.Get("Content-Type"))
+	if err != nil { return nil, "", http.StatusBadRequest }
+	switch decoder {
+	case "none":
+		return nil, media, 0
+	case "json":
+		var value any
+		if json.Unmarshal(data, &value) != nil { return nil, "", http.StatusBadRequest }
+		return value, media, 0
+	case "text":
+		return string(data), media, 0
+	default:
+		return data, media, 0
+	}
+}
+{{/if}}
+
+{{#if modules.length}}
+// 検査を通った JSON 値を、再度文字列化せずに ssot の型復元関数へ渡す。
+func wireFields(obj map[string]any) []ssotcheck.WireField {
+	fields := make([]ssotcheck.WireField, 0, len(obj))
+	for key, item := range obj {
+		fields = append(fields, ssotcheck.WireField{Key:key, Val:wireValue(item)})
+	}
+	return fields
+}
+
+func wireValue(v any) ssotcheck.WireValue {
+	switch x := v.(type) {
+	case map[string]any:
+		return ssotcheck.WireRowOf(wireFields(x))
+	case []any:
+		items := make([]ssotcheck.WireValue, len(x))
+		for i, item := range x { items[i] = wireValue(item) }
+		return ssotcheck.WireListOf(items)
+	case string:
+		return ssotcheck.WireStr(x)
+	case bool:
+		return ssotcheck.WireBool(x)
+	case float64:
+		return ssotcheck.WireFloat(x)
+	case int64:
+		return ssotcheck.WireInt(x)
+	default:
+		return ssotcheck.WireNull()
+	}
+}
+
+{{#each modules}}
+func decode{{module}}(v any) ({{{name}}},error) {
+	scope := ssotcheck.WireRowOfFields([]ssotcheck.WireField{ {Key: "body", Val: wireValue(v)} })
+	return {{module}}.{{decoder}}(scope, "{{module}}", "body")
+}
+{{/each}}
+{{/if}}
+{{/with}}

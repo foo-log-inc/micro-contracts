@@ -1,6 +1,9 @@
 package generated
 
-import "net/http"
+import (
+	"net/http"
+	"regexp"
+)
 
 // NewRouter は各操作に適用する overlay を登録時に結び付ける。
 func NewRouter(bind func(operationID string, overlayKeys ...string) http.Handler) http.Handler {
@@ -28,4 +31,23 @@ func NewRouter(bind func(operationID string, overlayKeys ...string) http.Handler
 		}
 		mux.ServeHTTP(w, r)
 	})
+}
+// 競合群と複合 segment だけを共通の優先順で照合する。
+type pathMatcher func(*http.Request) http.Handler
+
+func compilePath(method, pattern string, handler http.Handler, names ...string) pathMatcher {
+	re := regexp.MustCompile(pattern)
+	return func(r *http.Request) http.Handler {
+		if r.Method != method && !(r.Method == "HEAD" && method == "GET") {
+			return nil
+		}
+		values := re.FindStringSubmatch(r.URL.Path)
+		if values == nil {
+			return nil
+		}
+		for i, name := range names {
+			r.SetPathValue(name, values[i+1])
+		}
+		return handler
+	}
 }

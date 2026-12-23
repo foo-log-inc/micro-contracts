@@ -6,7 +6,6 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 )
 
@@ -78,24 +77,4 @@ func writeResponse(w http.ResponseWriter, status int, mediaType string, body []b
 	}
 	_, err := w.Write(body)
 	return err
-}
-
-// 競合群と複合 segment だけを共通の優先順で照合する。
-type pathMatcher func(*http.Request) http.Handler
-
-func compilePath(method, pattern string, handler http.Handler, names ...string) pathMatcher {
-	re := regexp.MustCompile(pattern)
-	return func(r *http.Request) http.Handler {
-		if r.Method != method && !(r.Method == "HEAD" && method == "GET") {
-			return nil
-		}
-		values := re.FindStringSubmatch(r.URL.Path)
-		if values == nil {
-			return nil
-		}
-		for i, name := range names {
-			r.SetPathValue(name, values[i+1])
-		}
-		return handler
-	}
 }

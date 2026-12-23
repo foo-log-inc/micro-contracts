@@ -1,0 +1,28 @@
+package generated
+
+import "net/http"
+
+type Service interface {
+	Invoke(*http.Request, string, map[string]any, any) Response
+}
+
+{{#with (goTypedOperations handlerPlan)}}
+type Overlay func(*http.Request, map[string]any) *Response
+
+type legacyHandlers struct {
+	service Service
+{{#each hooks}}
+	{{name}} Overlay
+{{/each}}
+}
+
+// 旧サービスには検査後の元の値を渡し、型付き入力への変換を行わない。
+func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
+	legacy := &legacyHandlers{service: service}
+{{#each hooks}}
+	legacy.{{name}} = handlers[{{{json original}}}]
+	if legacy.{{name}} == nil { panic({{{json original}}} + " が未登録です") }
+{{/each}}
+	return (&server{legacy: legacy}).handler()
+}
+{{/with}}

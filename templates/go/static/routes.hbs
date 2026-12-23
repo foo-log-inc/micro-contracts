@@ -1,0 +1,117 @@
+package generated
+
+import (
+	"net/http"
+	"strings"
+	"unicode/utf8"
+)
+
+{{#with (goStaticNodes staticPlan)}}
+type pathValues [{{size}}]string
+
+{{#each nodes}}
+func match{{id}}(rest string, more bool, values *pathValues) int {
+	if !more {
+		return {{#if operation includeZero=true}}{{operation}}{{else}}-1{{/if}}
+	}
+{{#if branches}}
+	raw, tail, next := strings.Cut(rest, "/")
+{{#if fixed.length}}
+	text := decoded(raw)
+	switch text {
+{{#each fixed}}
+	case {{{json text}}}:
+		if op := match{{next}}(tail, next, values); op >= 0 { return op }
+{{/each}}
+	}
+{{/if}}
+{{#each groups}}
+{{#if tied}}
+	// 前後の固定部分が同じ長さの候補だけ、経路全体の優先順で選ぶ。
+	{
+		best := -1
+{{#each edges}}
+		if value, ok := capture(raw, {{{json prefix}}}, {{{json suffix}}}); ok {
+			var candidate pathValues
+			if op := match{{next}}(tail, next, &candidate); op >= 0 && (best < 0 || op < best) {
+				best = op
+				candidate[{{../../slot}}] = value
+				*values = candidate
+			}
+		}
+{{/each}}
+		if best >= 0 { return best }
+	}
+{{else}}
+{{#each edges}}
+	if value, ok := capture(raw, {{{json prefix}}}, {{{json suffix}}}); ok {
+		if op := match{{next}}(tail, next, values); op >= 0 {
+			values[{{../../slot}}] = value
+			return op
+		}
+	}
+{{/each}}
+{{/if}}
+{{/each}}
+{{/if}}
+	return -1
+}
+
+{{/each}}
+func matchRoute(method, path string, values *pathValues) int {
+	switch method {
+{{#each methods}}
+	case {{{json method}}}:
+{{#if exact.length}}
+		switch path {
+{{#each exact}}
+		case {{{json path}}}: return {{operation}}
+{{/each}}
+		}
+{{/if}}
+		return match{{root}}(path[1:], true, values)
+{{/each}}
+	}
+	return -1
+}
+
+func allowed(path string) string {
+	var methods []string
+{{#if methods.length}}
+	var values pathValues
+{{#each methods}}
+	if match{{root}}(path[1:], true, &values) >= 0 {
+		methods = append(methods, {{{json method}}}{{#if (eq method "GET")}}, "HEAD"{{/if}})
+	}
+{{/each}}
+{{/if}}
+	return strings.Join(methods, ", ")
+}
+
+{{/with}}
+func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	in := requestInput{request: r}
+	// net/http が URL を解析し、壊れた % を拒否する。照合は復号前の区切りで行う。
+	path := r.URL.EscapedPath()
+	if path == "" && r.URL.IsAbs() { path = "/" }
+	if !utf8.ValidString(r.URL.Path) {
+		in.write(w, Response{Status: http.StatusBadRequest})
+		return
+	}
+	method := r.Method
+	if method == "HEAD" { method = "GET" }
+	var values pathValues
+	if strings.HasPrefix(path, "/") {
+		op := matchRoute(method, path, &values)
+		if op >= 0 {
+			in.write(w, s.invoke(&in, op, &values))
+			return
+		}
+		if allow := allowed(path); allow != "" {
+			w.Header().Set("Allow", allow)
+			in.write(w, Response{Status: http.StatusMethodNotAllowed})
+			return
+		}
+	}
+	in.write(w, Response{Status: http.StatusNotFound})
+}
