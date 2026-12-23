@@ -19,7 +19,8 @@ function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Se
   const type = Array.isArray(schema.type) ? schema.type.filter(t => t !== 'null') : [schema.type];
   if (type.length !== 1) return {};
   const declared = received && Array.isArray(schema.type) && schema.type.includes('null') ? [type[0], 'null'] : type[0];
-  if (type[0] === 'array') return { type: declared, items: shape((schema.items ?? {}) as SchemaV1, schemas, seen, received) };
+  // 位置ごとに型が違う一覧は、要素の型を決めない。
+  if (type[0] === 'array') return { type: declared, items: Array.isArray(schema.prefixItems) ? {} : shape((schema.items ?? {}) as SchemaV1, schemas, seen, received) };
   if (type[0] === 'object' && schema.properties) {
     const properties: SchemaV1 = {};
     const required = new Set(schema.required as string[] | undefined);
