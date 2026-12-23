@@ -26,6 +26,7 @@ final class Overlay implements MicroContracts\Hooks
     {
         $this->trace[] = 'session';
         if ($sid === 'deny') return new Response(401);
+        if ($sid === 'throw') throw new InvalidArgumentException('フック例外');
         if ($sid !== 'ok') throw new RuntimeException('session の引数が異なります');
         return null;
     }
@@ -63,6 +64,7 @@ final class Services implements MicroContracts\Services, MicroContracts\UserServ
     {
         $this->trace[] = __FUNCTION__;
         if (($body->title ?? null) !== 'ok') throw new RuntimeException('本文が異なります');
+        if ($id === 'throw') throw new JsonException('本体例外');
         return null;
     }
 
@@ -117,3 +119,25 @@ foreach ($cases as $i => $case) {
     }
 }
 echo '生成先単体の Slim HTTP 試験 ' . count($cases) . " 件合格\n";
+
+// 利用者の例外は入力違反の 400 に変換せず、その時点で処理を終える。
+foreach ([
+    ['throw', '1', '{', InvalidArgumentException::class, 'フック例外', ['session']],
+    ['ok', 'throw', '{"title":"ok"}', JsonException::class, '本体例外', ['session', 'tenant', 'activate']],
+] as [$sid, $id, $body, $exception, $message, $calls]) {
+    $trace->exchangeArray([]);
+    $request = (new ServerRequestFactory())->createServerRequest('POST', "/items/$id:activate")
+        ->withCookieParams(['sid' => $sid])
+        ->withHeader('x-tenant', '2')
+        ->withHeader('Content-Type', 'application/json');
+    $request->getBody()->write($body);
+    try {
+        $app->handle($request);
+        throw new RuntimeException("$message が伝播しませんでした");
+    } catch (InvalidArgumentException|JsonException $error) {
+        if ($error::class !== $exception || $error->getMessage() !== $message || $trace->getArrayCopy() !== $calls) {
+            throw new RuntimeException("$message の型、内容または呼び出し順が異なります", 0, $error);
+        }
+    }
+}
+echo "例外伝播試験 2 件合格\n";

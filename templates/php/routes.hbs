@@ -8,24 +8,61 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\App;
 
 require_once __DIR__ . '/Input.php';
-require_once __DIR__ . '/Validators.php';
 require_once __DIR__ . '/Http.php';
 require_once __DIR__ . '/overlay.php';
 
+{{{support.imports}}}
+{{{support.declarations}}}
 {{#*inline "fields"}}
 {{#each args}}
 {{#unless existing}}
-{{#if optional}}
-        $raw = {{{source}}};
-        {{variable}} = Input::param{{id}}($raw);
-{{else}}
-        {{variable}} = Input::param{{id}}({{{source}}});
+{{#if firstQuery}}
+        $query = Http::query($request);
 {{/if}}
-        if ({{#if optional}}$raw !== null && {{else}}{{#unless path}}{{#unless hasDefault}}{{#unless nullable}}{{variable}} === null || {{/unless}}{{/unless}}{{/unless}}{{/if}}!\Checks\{{check}}\Contract::valid({{variable}})) return $response->withStatus(400);
+        {{variable}} = {{{source}}};
+{{#if optional}}
+        if ({{variable}} !== null) {
+{{else if hasDefault}}
+        if ({{variable}} === null) {
+            {{variable}} = {{{phpValue input.fallback}}};
+        } else {
+{{else unless path}}
+        if ({{variable}} === null) return $response->withStatus(400);
+{{/if}}
+{{#if input.emptyAsNull}}
+        if ({{variable}} === '') {
+            {{variable}} = null;
+        } else {
+{{/if}}
+{{#if input.array}}
+        if (is_string({{variable}})) {{variable}} = {{#if input.split}}explode(',', {{variable}}){{else}}[{{variable}}]{{/if}};
+{{#unless (eq input.conversion "identity")}}
+        foreach ({{variable}} as $i => $item) {
+            {{variable}}[$i] = Input::{{#if (eq input.conversion "number")}}coerceNumber{{else}}coerceBoolean{{/if}}($item);
+        }
+{{/unless}}
+{{else}}
+{{#if (eq in "query")}}
+        if (is_array({{variable}})) return $response->withStatus(400);
+{{/if}}
+{{#unless (eq input.conversion "identity")}}
+        {{variable}} = Input::{{#if (eq input.conversion "number")}}coerceNumber{{else}}coerceBoolean{{/if}}({{variable}});
+{{/unless}}
+{{/if}}
+{{#if input.emptyAsNull}}
+        }
+{{/if}}
+{{#if hasDefault}}
+        }
+{{/if}}
+        {{{check}}}
+{{#if optional}}
+        }
+{{/if}}
 {{/unless}}
 {{/each}}
 {{/inline}}
-{{#with (phpPreset @root)}}
+{{#*inline "routes"}}
 {{#each services}}
 interface {{type}}
 {
@@ -51,23 +88,26 @@ return static function (App $app, Services $services{{#if hooks.length}}, Hooks 
 {{/each}}
 {{> fields}}
 {{#if body}}
-        try {
-            [$present, $body] = Http::jsonBody($request);
-        } catch (\JsonException) {
-            return $response->withStatus(400);
-        }
-        if ($present) {
-            $media = strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'), 2)[0]));
-            if (!match ($media) {
-{{#each bodies}}
-                {{{phpString media}}} => \Checks\{{check}}\Contract::valid($body),
-{{/each}}
-                default => false,
-            }) return $response->withStatus(400);
+        $raw = (string) $request->getBody();
+        if ($raw === '') {
 {{#if body.required}}
-        } else {
             return $response->withStatus(400);
+{{else}}
+            $body = null;
 {{/if}}
+        } else {
+            try {
+                $body = json_decode($raw, flags: JSON_THROW_ON_ERROR);
+            } catch (\JsonException) {
+                return $response->withStatus(400);
+            }
+            $media = strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'), 2)[0]));
+{{#each bodies}}
+            {{#unless @first}}else {{/unless}}if ($media === {{{phpString media}}}) {
+                {{{check}}}
+            }
+{{/each}}
+            {{#if bodies.length}}else {{/if}}{ return $response->withStatus(400); }
         }
 {{/if}}
         $result = $services->{{service}}->{{methodName}}({{{call}}});
@@ -76,4 +116,9 @@ return static function (App $app, Services $services{{#if hooks.length}}, Hooks 
     })->setName({{{phpString operationId}}});
 {{/each}}
 };
-{{/with}}
+{{/inline}}
+{{#if direct}}
+{{#with direct}}{{> routes}}{{/with}}
+{{else}}
+{{#with (phpPreset @root)}}{{> routes}}{{/with}}
+{{/if}}

@@ -10,25 +10,22 @@ use Slim\Routing\RouteContext;
 final class Http
 {
     /** PSR-7 の URI ごとに一度だけ分解する。PHP の parse_str は点と同名の値を保持しない。 */
-    private static function query(Request $request): array
+    public static function query(Request $request): array
     {
-        static $cache;
-        $cache ??= new \WeakMap();
-        $uri = $request->getUri();
-        if (isset($cache[$uri])) return $cache[$uri];
         $values = [];
-        foreach (explode('&', $uri->getQuery()) as $pair) {
+        foreach (explode('&', $request->getUri()->getQuery()) as $pair) {
             if ($pair === '') continue;
             $parts = explode('=', $pair, 2);
-            $values[urldecode($parts[0])][] = urldecode($parts[1] ?? '');
+            $name = urldecode($parts[0]);
+            $value = urldecode($parts[1] ?? '');
+            if (!isset($values[$name])) {
+                $values[$name] = $value;
+            } else {
+                if (is_string($values[$name])) $values[$name] = [$values[$name]];
+                $values[$name][] = $value;
+            }
         }
-        return $cache[$uri] = $values;
-    }
-
-    public static function queryValue(Request $request, string $name): string|array|null
-    {
-        $values = self::query($request)[$name] ?? null;
-        return $values !== null && count($values) === 1 ? $values[0] : $values;
+        return $values;
     }
 
     /** 欠落と明示値を区別し、宣言された場所からだけ取得する。 */
@@ -43,7 +40,6 @@ final class Http
             'cookie' => $request->getCookieParams(),
         };
         $value = $source[$name] ?? null;
-        if ($in === 'query' && $value !== null && count($value) === 1) $value = $value[0];
         return [array_key_exists($name, $source), $value];
     }
 

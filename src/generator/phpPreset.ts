@@ -1,10 +1,13 @@
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
 
-type PhpContext = ContextV1 & {
-  fieldChecks?: { name: string }[];
-  requests?: { op: string; bodies: { media: string; name: string }[] }[];
+import type { planInputValidation } from "./preset.js";
+import type { inputDeclarations } from "./inputDeclarations.js";
+
+type PhpContext = ContextV1 & Partial<ReturnType<typeof planInputValidation>> & {
+  inputs?: ReturnType<typeof inputDeclarations>;
 };
+const invalid = "return $response->withStatus(400);";
 
 function typeOf(p: ParameterV1) {
   const type = p.schema.type;
@@ -25,8 +28,9 @@ export function phpPreset(root: PhpContext, reserved: readonly string[],
   const byService = new Map(root.services.map((s, i) => [s.name, services[i]]));
   const hooks = new Map<string, string>();
   const routes = planRoutes(root.routes).map(({ route }) => {
-    const used = new Set(['request', 'response', 'args', 'services', 'hooks', 'result', 'body', 'media', 'raw', 'this', 'GLOBALS']);
+    const used = new Set(['request', 'response', 'args', 'services', 'hooks', 'result', 'body', 'media', 'raw', 'query', 'i', 'item', 'this', 'GLOBALS']);
     const taken = new Map<string, string>();
+    let readQuery = false;
     const fields = (params: ParameterV1[]) => params.map(p => {
       const id = index(p, root);
       const key = p.in + ':' + p.name;
@@ -39,12 +43,15 @@ export function phpPreset(root: PhpContext, reserved: readonly string[],
       taken.set(key, variable);
       const k = quote(p.name);
       const source = p.in === 'path' ? '$args[' + k + ']'
-        : p.in === 'query' ? 'Http::queryValue($request, ' + k + ')'
+        : p.in === 'query' ? '$query[' + k + '] ?? null'
         : p.in === 'header' ? '$request->hasHeader(' + k + ') ? $request->getHeaderLine(' + k + ') : null'
         : '$request->getCookieParams()[' + k + '] ?? null';
-      const check = root.fieldChecks?.[id]?.name;
-      return { ...p, variable, type: typeOf(p), source, id, existing, check: check && pascal(check),
-        optional: !p.required && !p.hasDefault, path: p.in === 'path' };
+      const firstQuery = !existing && p.in === "query" && !readQuery;
+      if (firstQuery) readQuery = true;
+      const input = root.inputs?.[id];
+      const check = existing ? undefined : root.fieldChecks?.[id].emit(variable, invalid);
+      return { ...p, variable, type: typeOf(p), source, existing, check, input, firstQuery,
+        optional: !p.required && !p.hasDefault, path: p.in === "path" };
     });
     const signature = (args: ReturnType<typeof fields>) => args.map(a => a.type + ' ' + a.variable).join(', ');
     const chain = route.overlays.map(key => {
@@ -64,7 +71,7 @@ export function phpPreset(root: PhpContext, reserved: readonly string[],
       decl.push('mixed $body');
     }
     service.methods.set(method, decl.join(', '));
-    const bodies = requests.get(route.operationId)?.bodies.map(b => ({ media: b.media, check: pascal(b.name) }));
+    const bodies = requests.get(route.operationId)?.bodies.map(b => ({ media: b.media, check: b.emit("$body", invalid) }));
     return { ...route, service: service.name, methodName: method, chain, args, call: call.join(', '), bodies,
       pathArgs: route.parameters.some(p => p.in === 'path') };
   });

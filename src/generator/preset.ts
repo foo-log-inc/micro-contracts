@@ -5,7 +5,7 @@ import { load } from 'js-yaml';
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
-import { goParameters, inputDeclarations, phpParameters, pythonParameters, tsParameters } from './inputDeclarations.js';
+import { goParameters, inputDeclarations, pythonParameters, tsParameters } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
 import { directObject, staticRustHelpers } from './staticRustHelpers.js';
 import { planStaticServer, type StaticPlan } from './staticServer.js';
@@ -162,7 +162,19 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const template = output.template ? path.resolve(inputDir, output.template)
     : path.join(templates, folder, output.part + '.hbs');
   if (output.part !== 'validators') {
-    if (lang === 'rust' && output.part === 'routes') {
+    if (lang === "php" && output.part === "routes") {
+      const ssot = await import("ssot-contracts");
+      const { createValidationEmitter } = ssot as typeof ssot & {
+        createValidationEmitter(options: { lang: "php"; scope: string }): {
+          emitValidation: EmitValidation; finish(): { imports: string; declarations: string };
+        };
+      };
+      const emitter = createValidationEmitter({ lang, scope: "request" });
+      const plan = planInputValidation(context, lang, emitter.emitValidation);
+      const direct = helpers.phpPreset({ ...context, ...plan, inputs: inputDeclarations(context) });
+      write(output.output, renderTemplate(template, { ...data, modulePath, direct, support: emitter.finish() },
+        output.id, output.output, reserved, extraHelpers));
+    } else if (lang === "rust" && output.part === "routes") {
       const ssot = await import("ssot-contracts");
       const { createValidationEmitter } = ssot as typeof ssot & {
         createValidationEmitter(options: { lang: "rust"; scope: string }): {
@@ -201,10 +213,10 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     }
     return;
   }
-  if (lang === 'rust') {
+  if (lang === 'rust' || lang === 'php') {
     for (const name of fs.readdirSync(path.join(inputs, lang))) {
       const source = fs.readFileSync(path.join(inputs, lang, name), 'utf8');
-      write(path.join(dir, 'input', name), compiled?.output.size && name === 'mod.rs'
+      write(lang === "php" ? path.join(dir, name) : path.join(dir, "input", name), compiled?.output.size && name === 'mod.rs'
         ? source.replace('mod ssotcheck;', 'pub(crate) mod ssotcheck;') : source);
     }
     write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
@@ -213,7 +225,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const { files, ...plan } = validationPlan(context, helpers);
   const { compileBehaviors, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
-  const packages = { go: 'checks', php: 'Checks', ts: undefined, python: undefined };
+  const packages = { go: "checks", ts: undefined, python: undefined };
   const options = { out: 'checks', lang: lang === 'ts' ? 'javascript' : lang,
     validatorsOnly: true, package: packages[lang] } as const;
   const result = await compileBehaviors(source, options);
@@ -244,10 +256,6 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     if (lang === 'ts' && name === 'input.js') content += tsParameters(declarations);
     if (lang === 'python' && name === 'input.py') {
       content += pythonParameters(declarations);
-    }
-    if (lang === 'php' && name === 'Input.php') {
-      const methods = phpParameters(declarations, helpers.phpValue);
-      content = content.replace(/}\s*$/, () => methods + '}\n');
     }
     emit(lang === 'go' ? path.join('input', name) : name, content);
   }
