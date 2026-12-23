@@ -60,8 +60,6 @@ namespace {
             $produced_n2 = false;
             $t_n3 = null;
             $produced_n3 = false;
-            $t_n4 = null;
-            $produced_n4 = false;
             // map 'n0' (pure expression)
             $x1 = self::vocabRe0($self);
             $x2 = $x1;
@@ -97,100 +95,109 @@ namespace {
             $produced_n1 = true;
             // map 'n2' (pure expression)
             if ($produced_n1) {
-                $x11 = [];
-                foreach ($t_n1 as $x12) {
-                    if (\in_array(46, $x11, true)) {
-                    } else {
-                        $x11[] = $x12;
-                    }
-                }
-                $over_n2 = $x11;
+                $over_n2 = $t_n1;
                 $col_n2 = [];
                 foreach ($over_n2 as $e_n2) {
-                    if ((!($e_n2 !== 46))) {
-                        continue;
+                    if (($e_n2 === 46)) {
+                        $x17 = -2;
+                    } else {
+                        if (((($e_n2 < 48) || ($e_n2 >= 120)) || ($e_n2 === 88))) {
+                            $x16 = -1;
+                        } else {
+                            if (($e_n2 >= 97)) {
+                                $x11 = self::i64($e_n2 - 87);
+                                $x15 = $x11;
+                            } else {
+                                if (($e_n2 >= 65)) {
+                                    $x12 = self::i64($e_n2 - 55);
+                                    $x14 = $x12;
+                                } else {
+                                    $x13 = self::i64($e_n2 - 48);
+                                    $x14 = $x13;
+                                }
+                                $x15 = $x14;
+                            }
+                            $x16 = $x15;
+                        }
+                        $x17 = $x16;
                     }
-                    $col_n2[] = $e_n2;
+                    $col_n2[] = $x17;
                 }
                 $t_n2 = $col_n2;
                 $produced_n2 = true;
             }
-            // map 'n3' (pure expression)
+            // expr 'n3'
             if ($produced_n2) {
-                $over_n3 = $t_n2;
-                $col_n3 = [];
-                foreach ($over_n3 as $e_n3) {
-                    if (((($e_n3 < 48) || ($e_n3 >= 120)) || ($e_n3 === 88))) {
-                        $x18 = -1;
+                $x18 = self::vocabRe2($self);
+                $x19 = $x18;
+                $x20 = ($x19 ? 576460752303423487 : 922337203685477580);
+                $x21 = 0;
+                foreach ($t_n2 as $x22) {
+                    if ((($x21 < 0) || ($x22 === -1))) {
+                        $x28 = $x21;
                     } else {
-                        if (($e_n3 >= 97)) {
-                            $x13 = self::i64($e_n3 - 87);
-                            $x17 = $x13;
+                        if (($x22 === -2)) {
+                            $x23 = self::i64(0 - $x21);
+                            $x27 = $x23;
                         } else {
-                            if (($e_n3 >= 65)) {
-                                $x14 = self::i64($e_n3 - 55);
-                                $x16 = $x14;
+                            if ((($x21 > $x20) || (($x21 === $x20) && ($x22 > ($x19 ? 15 : 7))))) {
+                                $x26 = \PHP_INT_MIN;
                             } else {
-                                $x15 = self::i64($e_n3 - 48);
-                                $x16 = $x15;
+                                $x24 = self::i64($x21 * ($x19 ? 16 : 10));
+                                $x25 = self::i64($x24 + $x22);
+                                $x26 = $x25;
                             }
-                            $x17 = $x16;
+                            $x27 = $x26;
                         }
-                        $x18 = $x17;
+                        $x28 = $x27;
                     }
-                    $col_n3[] = $x18;
+                    $x21 = $x28;
                 }
-                $t_n3 = $col_n3;
+                $t_n3 = $x21;
                 $produced_n3 = true;
             }
-            // expr 'n4'
-            if ($produced_n3) {
-                $x19 = self::vocabRe2($self);
-                $x20 = $x19;
-                $x21 = ($x20 ? -576460752303423488 : -922337203685477580);
-                $x22 = 0;
-                foreach ($t_n3 as $x23) {
-                    if ((($x22 > 0) || ($x23 < 0))) {
-                        $x27 = $x22;
-                    } else {
-                        if ((($x22 > $x21) || (($x22 === $x21) && ($x23 <= ($x20 ? 0 : 8))))) {
-                            $x24 = self::i64($x22 * ($x20 ? 16 : 10));
-                            $x25 = self::i64($x24 - $x23);
-                            $x26 = $x25;
-                        } else {
-                            $x26 = 1;
-                        }
-                        $x27 = $x26;
-                    }
-                    $x22 = $x27;
-                }
-                $t_n4 = $x22;
-                $produced_n4 = true;
-            }
-            $x28 = self::vocabRe0($self);
-            $x29 = $x28;
-            $x30 = self::vocabRe2($self);
-            $x31 = $x30;
-            $x32 = self::vocabRe4($self);
-            $x33 = $x32;
-            $x34 = (($t_n4 > 0) || ((!$x33) && ($t_n4 === \PHP_INT_MIN)));
-            if ((($x29 || $x31) && (!$x34))) {
-                if ($x34) {
-                    $x37 = 0;
-                } else {
-                    if ($x33) {
-                        $x36 = $t_n4;
-                    } else {
-                        $x35 = self::i64(0 - $t_n4);
-                        $x36 = $x35;
-                    }
+            $x29 = self::vocabRe0($self);
+            $x30 = $x29;
+            $x31 = self::vocabRe2($self);
+            $x32 = $x31;
+            $x33 = self::vocabRe4($self);
+            $x34 = $x33;
+            $x35 = (($t_n3 === \PHP_INT_MIN) && (!$x34));
+            if (($t_n3 === \PHP_INT_MIN)) {
+                $x38 = 0;
+            } else {
+                if (($t_n3 < 0)) {
+                    $x36 = self::i64(0 - $t_n3);
                     $x37 = $x36;
+                } else {
+                    $x37 = $t_n3;
                 }
                 $x38 = $x37;
-            } else {
-                $x38 = null;
             }
-            return (object) ["decimal" => \implode("", $t_n0), "integer" => $x38];
+            $x39 = $x38;
+            if ((($x30 || $x32) && (!$x35))) {
+                if ($x35) {
+                    $x44 = 0;
+                } else {
+                    if ($x34) {
+                        $x43 = \PHP_INT_MIN;
+                    } else {
+                        $x40 = self::vocabRe5($self);
+                        if ($x40) {
+                            $x41 = self::i64(0 - $x39);
+                            $x42 = $x41;
+                        } else {
+                            $x42 = $x39;
+                        }
+                        $x43 = $x42;
+                    }
+                    $x44 = $x43;
+                }
+                $x45 = $x44;
+            } else {
+                $x45 = null;
+            }
+            return (object) ["decimal" => \implode("", $t_n0), "integer" => $x45];
         }
 
         public static function parseNumberWire(mixed $scope): mixed
@@ -227,13 +234,13 @@ namespace {
             if (($self === "application/json")) {
                 $x2 = true;
             } else {
-                $x1 = self::vocabRe5($self);
+                $x1 = self::vocabRe6($self);
                 $x2 = $x1;
             }
             if ($x2) {
                 $x4 = "json";
             } else {
-                $x3 = self::vocabRe6($self);
+                $x3 = self::vocabRe7($self);
                 $x4 = ($x3 ? "text" : "bytes");
             }
             return $x4;
@@ -382,7 +389,7 @@ namespace {
         /** reTest pattern 4 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe4(string $s): bool
         {
-            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-/uD", $s);
+            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-0*9223372036854775808(?:\\.0*)?[\t-\r    -  -   　﻿]*\$/uD", $s);
             if ($r === false) {
                 throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
             }
@@ -392,7 +399,7 @@ namespace {
         /** reTest pattern 5 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe5(string $s): bool
         {
-            $r = @\preg_match("/\\+json\$/uD", $s);
+            $r = @\preg_match("/^[\t-\r    -  -   　﻿]*-/uD", $s);
             if ($r === false) {
                 throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
             }
@@ -401,6 +408,16 @@ namespace {
 
         /** reTest pattern 6 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
         private static function vocabRe6(string $s): bool
+        {
+            $r = @\preg_match("/\\+json\$/uD", $s);
+            if ($r === false) {
+                throw new \BehaviorContractsNative\BehaviorError('REGEX_LIMIT', 'reTest: preg_match failed (' . \preg_last_error_msg() . ')');
+            }
+            return $r === 1;
+        }
+
+        /** reTest pattern 7 (expression-ir.md §2.4): preg_match false (a PCRE limit) is the failure REGEX_LIMIT. */
+        private static function vocabRe7(string $s): bool
         {
             $r = @\preg_match("/^text\\//uD", $s);
             if ($r === false) {
