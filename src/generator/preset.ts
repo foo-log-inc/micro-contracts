@@ -173,9 +173,9 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       const plan = planInputValidation(context, lang, emitter.emitValidation);
       const objects = new Map<string, NonNullable<ReturnType<typeof directObject>>>();
       const visitors = new Set<string>();
-      if (lang === 'rust' && staticPlan) {
+      if (lang === 'go' || (lang === 'rust' && staticPlan)) {
         for (const { route, body } of compiled!.plan.operations) {
-          const object = directObject(route, body, emitter.emitValidation);
+          const object = directObject(route, body, emitter.emitValidation, lang);
           if (object) {
             objects.set(route.operationId, object);
             for (const field of object.fields) visitors.add(field.kind);

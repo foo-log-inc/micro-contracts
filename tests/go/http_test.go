@@ -1,4 +1,4 @@
-// 生成した Go パッケージに置き、FIXTURES に共通入力のディレクトリを指定して go test を実行する。
+// module user の生成先に、このファイルと入力に対応する context_test.go または preset_test.go を置き、FIXTURES で契約のディレクトリを指定する。
 package generated
 
 import (
@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"maps"
-	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -16,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"user/input"
+	"user/input/ssotcheck"
 )
 
 type recordingService struct {
@@ -49,7 +50,12 @@ func add[T any](p params, group, key string, value *T) {
 	if p[group] == nil {
 		p[group] = params{}
 	}
-	p[group].(params)[key] = *value
+	switch v := any(*value).(type) {
+	case ssotcheck.WireValue, []ssotcheck.WireValue:
+		p[group].(params)[key] = fixtureValue(reflect.ValueOf(v))
+	default:
+		p[group].(params)[key] = v
+	}
 }
 
 func (s *recordingService) Posts(_ *http.Request, id string, limit int64) Response {
@@ -57,9 +63,6 @@ func (s *recordingService) Posts(_ *http.Request, id string, limit int64) Respon
 }
 func (s *recordingService) MyTab(_ *http.Request, tab, sid string) Response {
 	return s.record("myTab", params{"path": params{"tab": tab}, "cookie": params{"sid": sid}})
-}
-func (s *recordingService) Activate(_ *http.Request, id, sid string, body any) Response {
-	return s.record("activate", params{"path": params{"id": id}, "cookie": params{"sid": sid}})
 }
 func (s *recordingService) AdminPage(_ *http.Request, page, sid string) Response {
 	return s.record("adminPage", params{"path": params{"page": page}, "cookie": params{"sid": sid}})
@@ -70,21 +73,20 @@ func (s *recordingService) OrgSettings(_ *http.Request, org string) Response {
 func (s *recordingService) GetSecure(_ *http.Request, id string) Response {
 	return s.record("getSecure", params{"path": params{"id": id}})
 }
-func (s *recordingService) PostSecure(_ *http.Request, id string, body any) Response {
-	s.body = body
-	return s.record("postSecure", params{"path": params{"id": id}})
-}
-func (s *recordingService) OpenOp(_ *http.Request, id string, limit any) Response {
+func (s *recordingService) OpenOp(_ *http.Request, id string, limit *int64) Response {
 	return s.record("openOp", params{"path": params{"id": id}, "header": params{"X-Limit": limit}})
 }
+
 // 成功の status は service が返す値をそのまま使う。
 func statusResponse(kind string) Response {
 	status, _ := strconv.Atoi(kind)
 	return Response{Status: status, MediaType: "application/json", Body: []byte("null")}
 }
-func (s *recordingService) Created(_ *http.Request, kind string) Response { return statusResponse(kind) }
-func (s *recordingService) Found(_ *http.Request, kind string) Response   { return statusResponse(kind) }
-func forwardedParams(injected *int64, sid *string, values *[]any, forwarded *any) params {
+func (s *recordingService) Created(_ *http.Request, kind string) Response {
+	return statusResponse(kind)
+}
+func (s *recordingService) Found(_ *http.Request, kind string) Response { return statusResponse(kind) }
+func forwardedParams(injected *int64, sid *string, values *[]int64, forwarded **[]string) params {
 	p := params{}
 	add(p, "query", "injected", injected)
 	add(p, "cookie", "sid", sid)
@@ -92,15 +94,15 @@ func forwardedParams(injected *int64, sid *string, values *[]any, forwarded *any
 	add(p, "query", "forwarded", forwarded)
 	return p
 }
-func (s *recordingService) GetExtra(_ *http.Request, id string, injected *int64, sid *string, values *[]any, forwarded *any) Response {
+func (s *recordingService) GetExtra(_ *http.Request, id string, injected *int64, sid *string, values *[]int64, forwarded **[]string) Response {
 	p := forwardedParams(injected, sid, values, forwarded)
 	add(p, "path", "id", &id)
 	return s.record("getExtra", p)
 }
-func (s *recordingService) SharedValues(_ *http.Request, injected *int64, sid *string, values *[]any, forwarded *any) Response {
+func (s *recordingService) SharedValues(_ *http.Request, injected *int64, sid *string, values *[]int64, forwarded **[]string) Response {
 	return s.record("sharedValues", forwardedParams(injected, sid, values, forwarded))
 }
-func (s *recordingService) Q(_ *http.Request, ids *[]any, lim *int64, opt, composed, maybe, choice, single *any, mixed *int64, mode, serial *any, modes, choices *[]any, flag *bool, userName *int64, str *string, num *int64, ratio *float64) Response {
+func (s *recordingService) Q(_ *http.Request, ids *[]int64, lim *int64, opt, composed, maybe, choice, single **int64, mixed *int64, mode, serial *ssotcheck.WireValue, modes *[]ssotcheck.WireValue, choices *[]int64, flag *bool, userName *int64, str *string, num *int64, ratio *float64) Response {
 	p := params{}
 	add(p, "query", "ids", ids)
 	add(p, "query", "lim", lim)
@@ -121,7 +123,7 @@ func (s *recordingService) Q(_ *http.Request, ids *[]any, lim *int64, opt, compo
 	add(p, "query", "ratio", ratio)
 	return s.record("q", p)
 }
-func (s *recordingService) Extra(_ *http.Request, ids *[]any, csv, repeated, numbers, integers *any, limit int64, code *string, one *int64, refs *[]any) Response {
+func (s *recordingService) Extra(_ *http.Request, ids *[]int64, csv, repeated **[]string, numbers, integers **[]int64, limit int64, code *string, one *int64, refs *[]int64) Response {
 	p := params{}
 	add(p, "query", "ids", ids)
 	add(p, "query", "csv", csv)
@@ -167,7 +169,7 @@ func (s *recordingService) Tenant(_ *http.Request, id int64) *Response {
 	s.hook("tenant", params{"header": params{"x-tenant": id}})
 	return nil
 }
-func (s *recordingService) Injected(_ *http.Request, ten int64, injected *int64, sid *string, values *[]any, forwarded *any) *Response {
+func (s *recordingService) Injected(_ *http.Request, ten int64, injected *int64, sid *string, values *[]int64, forwarded **[]string) *Response {
 	p := forwardedParams(injected, sid, values, forwarded)
 	add(p, "header", "X-Ten", &ten)
 	s.hook("injected", p)
@@ -175,7 +177,9 @@ func (s *recordingService) Injected(_ *http.Request, ten int64, injected *int64,
 		*injected = 99
 	}
 	if s.mutate {
-		(*values)[0] = math.NaN()
+		(*values)[0] = 42
+		(**forwarded)[0] = "変更"
+		**forwarded = []string{"置換", "追加"}
 	}
 	return nil
 }
@@ -254,7 +258,7 @@ func TestHTTP(t *testing.T) {
 			}
 			w := httptest.NewRecorder()
 			router.ServeHTTP(w, r)
-			if c.Status == http.StatusBadRequest && (w.Code != c.Status || s.params != nil) {
+			if c.Status == http.StatusBadRequest && (w.Code != c.Status || s.params != nil || !reflect.DeepEqual(s.calls, c.Calls)) {
 				t.Fatalf("入力エラー時の応答 %d、本体への引数 %v", w.Code, s.params)
 			}
 			if c.NotCalled {
@@ -279,11 +283,13 @@ func TestHTTP(t *testing.T) {
 			if c.OperationID == "postSecure" && w.Code == http.StatusNoContent {
 				var want any
 				if len(body) > 0 {
-					if err := json.Unmarshal(bytes.TrimPrefix(body, []byte("\ufeff")), &want); err != nil {
+					decoder := json.NewDecoder(bytes.NewReader(bytes.TrimPrefix(body, []byte("\ufeff"))))
+					decoder.UseNumber()
+					if err := decoder.Decode(&want); err != nil {
 						t.Fatal(err)
 					}
 				}
-				if !reflect.DeepEqual(s.body, want) {
+				if !reflect.DeepEqual(s.body, exact(want, true)) {
 					t.Fatalf("サービスの本文: %#v、期待 %#v", s.body, want)
 				}
 			}
@@ -297,10 +303,10 @@ func TestHTTP(t *testing.T) {
 					}
 					s.params = flat
 				}
-				checkParams(t, s.params, exact(c.Params).(map[string]any))
+				checkParams(t, s.params, exact(c.Params, false).(map[string]any))
 			}
 			if c.OverlayParams != nil {
-				checkParams(t, s.overlays, exact(c.OverlayParams).(map[string]any))
+				checkParams(t, s.overlays, exact(c.OverlayParams, false).(map[string]any))
 			}
 		})
 	}
@@ -343,17 +349,17 @@ func TestSharedOverlayValues(t *testing.T) {
 	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
 		t.Skip("preset 専用の入力")
 	}
-	for _, invalid := range []bool{false, true} {
+	for _, change := range []bool{false, true} {
 		s := &recordingService{}
 		s.overlays = params{}
-		s.mutate = invalid
-		req := httptest.NewRequest(http.MethodGet, "/shared?values=1&values=2", nil)
+		s.mutate = change
+		req := httptest.NewRequest(http.MethodGet, "/shared?values=1&values=2&forwarded=a", nil)
 		req.Header.Set("X-Ten", "10")
 		w := httptest.NewRecorder()
 		NewHandler(s, s).ServeHTTP(w, req)
-		if invalid {
-			if w.Code != http.StatusBadRequest || s.params != nil {
-				t.Fatalf("共有配列の不正値: %d %v", w.Code, s.calls)
+		if change {
+			if w.Code != http.StatusNoContent || s.params["query"].(params)["values"].([]int64)[0] != 42 || !reflect.DeepEqual(*s.params["query"].(params)["forwarded"].(*[]string), []string{"変更"}) {
+				t.Fatalf("共有配列の更新: %d %v", w.Code, s.calls)
 			}
 		} else if w.Code != http.StatusNoContent || !reflect.DeepEqual(s.calls, []string{"injected", "sharedValues"}) {
 			t.Fatalf("正常な共有配列: %d %v", w.Code, s.calls)
@@ -421,7 +427,7 @@ func TestInvalidPresetBody(t *testing.T) {
 	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
 		t.Skip("preset 専用の入力")
 	}
-	for _, body := range []string{"null", `{"title":"a"}{"title":"a"}`} {
+	for _, body := range []string{"null", `{"title":"a"}{"title":"a"}`, `{"title":"a","nullable":1e999}`, `{"title":"a","extra":[{"n":1e999}]}`} {
 		t.Run(body, func(t *testing.T) {
 			s := &recordingService{overlays: params{}}
 			r := httptest.NewRequest(http.MethodPost, "/secure/1", strings.NewReader(body))
@@ -437,19 +443,19 @@ func TestInvalidPresetBody(t *testing.T) {
 	}
 }
 
-// fixture の整数を int64 の正確な値、それ以外の数を float64 にする。
-func exact(v any) any {
+// 本文の WireValue は整数値なら小数点の有無にかかわらず int64 で返る。
+func exact(v any, body bool) any {
 	switch v := v.(type) {
 	case map[string]any:
 		out := make(map[string]any, len(v))
 		for k, x := range v {
-			out[k] = exact(x)
+			out[k] = exact(x, body)
 		}
 		return out
 	case []any:
 		out := make([]any, len(v))
 		for i, x := range v {
-			out[i] = exact(x)
+			out[i] = exact(x, body)
 		}
 		return out
 	case json.Number:
@@ -457,7 +463,45 @@ func exact(v any) any {
 			return n
 		}
 		n, _ := v.Float64()
+		if body && float64(int64(n)) == n {
+			return int64(n)
+		}
 		return n
 	}
 	return v
+}
+
+// この試験の構造体は先頭だけ大文字の欄名を持つ。WireValue は値の種類を保って比較する。
+func fixtureValue(v reflect.Value) any {
+	if v.Kind() == reflect.Pointer {
+		if v.IsNil() {
+			return nil
+		}
+		return fixtureValue(v.Elem())
+	}
+	if w, ok := v.Interface().(ssotcheck.WireValue); ok {
+		return input.Unwrap(w)
+	}
+	switch v.Kind() {
+	case reflect.Slice:
+		items := make([]any, v.Len())
+		for i := range items {
+			items[i] = fixtureValue(v.Index(i))
+		}
+		return items
+	case reflect.Struct:
+		out := params{}
+		for i := 0; i < v.NumField(); i++ {
+			name, field := v.Type().Field(i).Name, v.Field(i)
+			if name == "Rest" {
+				for _, k := range field.MapKeys() {
+					out[k.String()] = fixtureValue(field.MapIndex(k))
+				}
+			} else if field.Kind() != reflect.Pointer || !field.IsNil() {
+				out[strings.ToLower(name[:1])+name[1:]] = fixtureValue(field)
+			}
+		}
+		return out
+	}
+	return v.Interface()
 }
