@@ -25,6 +25,19 @@ rows.push(
     overlayParams: { injected: { header: { 'X-Ten': 10 }, query: { forwarded: [''] } } } },
   { name: '非展開の整数配列の空文字', method: 'GET', url: '/extra?numbers=', operationId: 'extra', status: 400, calls: [] },
 );
+const allowed = rows.find(row => row.operationId === 'getSecure' && row.status === 204);
+for (const row of fixture('../coercion')) {
+  if (!Object.hasOwn(row, 'typedSafeInteger')) continue;
+  assert.equal(typeof row.in, 'string');
+  const valid = row.typedSafeInteger !== null;
+  rows.push({
+    ...allowed, name: '整数のヘッダー ' + row.in, headers: { ...allowed.headers, 'x-ten': row.in },
+    status: valid ? allowed.status : 400, calls: valid ? allowed.calls : ['first'],
+    params: valid ? allowed.params : undefined,
+    overlayParams: valid ? { first: { header: { 'X-Key': allowed.headers['x-key'] } },
+      second: { header: { 'X-Ten': Number(row.typedSafeInteger) } } } : undefined,
+  });
+}
 const registration = fixture('registration');
 const calls = [];
 let received;
@@ -71,6 +84,7 @@ for (const row of rows) {
   received = undefined;
   overlayParams = {};
   const response = await app.inject({ method: row.method, url: row.url, headers: row.headers, payload: row.body });
+  if (row.status === 400) assert.equal(received, undefined, row.name);
   if (row.notCalled) {
     assert.equal(received, undefined, row.name);
     continue;
@@ -85,6 +99,27 @@ for (const row of rows) {
   if (row.overlayParams) assert.deepEqual(overlayParams, Object.fromEntries(
     Object.entries(row.overlayParams).map(([name, values]) => [name, expected(name, values)]),
   ), row.name);
+}
+const refuse = () => { throw Object.assign(new Error('refused'), { statusCode: 403 }); };
+const send = reply => { reply.code(401).send(); };
+for (const [action, status] of [
+  [refuse, 403],
+  [send, 401],
+  [async () => refuse(), 403],
+  [reply => Promise.resolve().then(() => send(reply)), 401],
+  [() => Promise.resolve().then(() => { calls.push('resolved'); }), 204],
+]) {
+  calls.length = 0;
+  received = undefined;
+  handlers.first = (_req, reply) => {
+    calls.push('first');
+    return action(reply);
+  };
+  const { method, url, headers } = allowed;
+  const response = await app.inject({ method, url, headers });
+  assert.equal(response.statusCode, status);
+  assert.deepEqual(calls, status === 204 ? ['first', 'resolved', 'second', 'getSecure'] : ['first']);
+  if (status !== 204) assert.equal(received, undefined);
 }
 await app.close();
 console.log('Fastify HTTP', rows.length, '登録不備', registration.length);

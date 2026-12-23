@@ -2,8 +2,8 @@ import type { ContextV1, ParameterV1, SchemaV1 } from '../generated/composition/
 import type { HandlerPlan, TypeRef } from './handlerPlan.js';
 import { presetHelpers } from './presetHelpers.js';
 
-type Language = 'go' | 'rust' | 'php' | 'python';
-const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: 'object' };
+type Language = 'go' | 'rust' | 'php' | 'python' | 'ts';
+const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: 'object', ts: 'unknown' };
 const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
 
 // 型を共有するため、検査制約はplanInputValidation に残し、型を決める部分だけを集める。
@@ -37,7 +37,7 @@ function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Se
 }
 
 // ssot の公開する Self 別名を参照し、言語別の Schema → 型変換表を持たない。
-function alias(lang: Language, text: string) {
+function alias(lang: Exclude<Language, 'ts'>, text: string) {
   const pattern = {
     go: /^type Self = (.+)$/m,
     rust: /^pub type Self_ = (.+);$/m,
@@ -142,8 +142,13 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   };
   const output = new Map<string, string>();
   if (!units.size) return { plan, output };
-  const { compileBehaviors, memorySource } = await import('ssot-contracts');
+  const { compileBehaviors, contractTypes, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
+  if (lang === 'ts') {
+    output.set('handlerTypes.ts', contractTypes(source));
+    for (const { ref, name } of units.values()) ref.name = "import('./handlerTypes.js')." + name;
+    return { plan, output };
+  }
   const packages = { go: modulePath + '/checks', rust: 'crate::input', php: 'Checks', python: undefined };
   await compileBehaviors(source, { out: 'types', lang, package: packages[lang] });
   const locations = new Map<TypeRef,string>();

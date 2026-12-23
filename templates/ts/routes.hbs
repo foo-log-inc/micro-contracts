@@ -74,7 +74,8 @@ export function registerRoutes(app: FastifyInstance, services: Services, handler
 {{#each fields}}
 {{> field pathInfo=(fastifyPath ../../route.path)}}
 {{/each}}
-        await {{property "handlers" name}}(req, reply{{#each fields}}, {{local}} as {{type}}{{/each}});
+        const routes_result{{@index}} = {{property "handlers" name}}(req, reply{{#each fields}}, {{local}} as {{type}}{{/each}});
+        if (routes_result{{@index}}) await routes_result{{@index}};
         if (reply.sent) return reply;
 {{/each}}
 {{#each forwarded}}
