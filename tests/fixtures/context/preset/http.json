@@ -1,4 +1,7 @@
 [
+  {"name":"型なしのenumと整数","method":"GET","url":"/q?mode=0","operationId":"q","status":204,"calls":["q"],"params":{"query":{"mode":"0"}}},
+  {"name":"型なしのpatternで先頭のゼロを保持","method":"GET","url":"/q?serial=007","operationId":"q","status":204,"calls":["q"],"params":{"query":{"serial":"007"}}},
+  {"name":"配列要素の型なしの選択肢","method":"GET","url":"/q?modes=0&modes=all","operationId":"q","status":204,"calls":["q"],"params":{"query":{"modes":["0","all"]}}},
   {"name":"合成のnullable","method":"GET","url":"/q?composed=","operationId":"q","status":204,"calls":["q"],"params":{"query":{"composed":null}}},
   {"name":"所有者とnullable名の項目","method":"POST","url":"/secure/1","headers":{"x-key":"ok","x-ten":"2","content-type":"application/json"},"body":"{\"title\":\"a\",\"owner\":{\"id\":1,\"name\":\"a\"},\"nullable\":null}","operationId":"postSecure","status":204,"calls":["first","second","postSecure"],"params":{"path":{"id":"1"}}},
   {"name":"所有者のidなし","method":"POST","url":"/secure/1","headers":{"x-key":"ok","x-ten":"2","content-type":"application/json"},"body":"{\"title\":\"a\",\"owner\":{\"name\":\"a\"}}","operationId":"postSecure","status":400,"calls":["first","second"]},

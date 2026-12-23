@@ -50,8 +50,14 @@ function inputTypes(root: Schema, schemas: Record<string, SchemaV1>) {
       if (!branches) continue;
       const choices = branches.map(visit);
       const union = (key: keyof Types) => {
-        const values = choices.flatMap(choice => choice[key] ?? []);
-        return values.length ? [...new Set(values)] : undefined;
+        const values = new Set<OpenAPIType>();
+        for (const choice of choices) {
+          if (key === 'itemTypes' && choice.types && !choice.types.includes('array')) continue;
+          const types = choice[key];
+          if (!types) return undefined;
+          for (const type of types) values.add(type);
+        }
+        return values.size ? [...values] : undefined;
       };
       combine({ types: union('types'), itemTypes: union('itemTypes') });
     }
