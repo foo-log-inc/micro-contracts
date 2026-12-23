@@ -1,0 +1,13 @@
+overlay: 1.0.0
+info: { title: 静的サーバー, version: '1' }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'session')]"
+    x-micro-contracts-overlay-after: true
+    x-micro-contracts-overlay-provides: { type: string }
+    update:
+      parameters:
+        - { name: sid, in: cookie, required: true, schema: { type: string } }
+  - target: "$.paths[*][*][?(@.x-middleware contains 'tenant')]"
+    x-micro-contracts-overlay-after: true
+    x-micro-contracts-overlay-uses: [session]
+    x-micro-contracts-overlay-provides: { type: string }

@@ -264,6 +264,7 @@ export interface OverlayConfig {
  */
 export interface OutputConfig {
   preset?: Preset;
+  server?: "static";
   /** Output file/directory path (supports {module} placeholder) */
   output: string;
   /** Template file path (relative to spec/) */
@@ -389,6 +390,7 @@ export interface FrontendConfig {
  */
 export interface ResolvedOutputConfig {
   preset?: Preset;
+  server?: "static";
   part?: "routes" | "overlay" | "validators";
   /** Output ID */
   id: string;

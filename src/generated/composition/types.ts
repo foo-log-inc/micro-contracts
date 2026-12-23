@@ -14,6 +14,9 @@ export type ContextV1 = {
   }[];
   overlays: {
     key: string;
+    after?: boolean;
+    provides?: SchemaV1;
+    uses?: string[];
     name: string;
     parameters: ParameterV1[];
   }[];
@@ -239,6 +242,7 @@ export type MethodV1 = "get" | "post" | "put" | "patch" | "delete";
 export interface Outputs {
   [key: string]: {
     preset?: unknown;
+    server?: "static";
     output?: unknown;
     template?: unknown;
     overwrite?: unknown;

@@ -1,0 +1,20 @@
+[
+  {"id":"fixed","method":"GET","url":"/users/me","expect":{"operationId":"me","params":{},"calls":["me"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"absolute","method":"GET","url":"http://other/users/me","expect":{"operationId":"me","params":{},"calls":["me"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"head","method":"HEAD","url":"/users/me","expect":{"operationId":"me","params":{},"calls":["me"],"status":200,"headers":{},"hasBody":false}},
+  {"id":"allow","method":"OPTIONS","url":"/users/me","expect":{"operationId":null,"params":{},"calls":[],"status":405,"allow":["GET","HEAD","POST"],"headers":{},"hasBody":false}},
+  {"id":"post","method":"POST","url":"/users/me","expect":{"operationId":"user","params":{"path":{"id":"me"}},"calls":["user"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"suffix","method":"POST","url":"/items/5:activate","expect":{"operationId":"activate","params":{"path":{"id":"5"}},"calls":["activate"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"encoded-colon","method":"POST","url":"/items/x%3Aactivate","expect":{"operationId":"item","params":{"path":{"id":"x:activate"}},"calls":["item"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"slash","method":"POST","url":"/items/a%2Fb","expect":{"operationId":"item","params":{"path":{"id":"a/b"}},"calls":["item"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"once","method":"POST","url":"/items/a%252Fb","expect":{"operationId":"item","params":{"path":{"id":"a%2Fb"}},"calls":["item"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"encoded-fixed","method":"GET","url":"/%61bc","expect":{"operationId":"abc","params":{},"calls":["abc"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"dot","method":"POST","url":"/items/.","expect":{"operationId":"item","params":{"path":{"id":"."}},"calls":["item"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"dotdot","method":"POST","url":"/items/..","expect":{"operationId":"item","params":{"path":{"id":".."}},"calls":["item"],"status":200,"headers":{},"hasBody":true}},
+  {"id":"parent","method":"GET","url":"/x/../abc","expect":{"operationId":null,"params":{},"calls":[],"status":404,"headers":{},"hasBody":false}},
+  {"id":"empty","method":"POST","url":"/items/","expect":{"operationId":null,"params":{},"calls":[],"status":404,"headers":{},"hasBody":false}},
+  {"id":"trailing","method":"GET","url":"/users/me/","expect":{"operationId":null,"params":{},"calls":[],"status":404,"headers":{},"hasBody":false}},
+  {"id":"double","method":"GET","url":"/users//me","expect":{"operationId":null,"params":{},"calls":[],"status":404,"headers":{},"hasBody":false}},
+  {"id":"bad-percent","method":"POST","url":"/items/%","expect":{"operationId":null,"params":{},"calls":[],"status":400,"headers":{},"hasBody":false}},
+  {"id":"bad-utf8","method":"POST","url":"/items/%FF","expect":{"operationId":null,"params":{},"calls":[],"status":400,"headers":{},"hasBody":false}}
+]
