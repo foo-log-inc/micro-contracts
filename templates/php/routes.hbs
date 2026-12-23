@@ -17,20 +17,22 @@ return static function (App $app, array $services, array $handlers): void {
     $route = $app->{{route.method}}({{{phpString route.path}}}, static function (Request $request, Response $response) use ($services): Response {
         $params = $request->getAttribute('micro.params', []);
         $body = $mediaType = null;
+{{#if (or (length (remainingParameters route @root.overlays)) route.body)}}
         try {
 {{#if route.body}}
             [$present, $body] = Http::jsonBody($request);
-            if ($present) {
-                $mediaType = strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'), 2)[0]));
-            }
+            [$mediaType] = Input::bodyMedia($present, $present ? $request->getHeaderLine('Content-Type') : null);
 {{/if}}
 {{#each (remainingParameters route @root.overlays)}}
-            Http::bind($params, $request, {{{phpString in}}}, {{{phpString name}}}, {{{phpString kind}}}, {{{phpString itemKind}}}, {{this.hasDefault}}, {{{phpValue defaultValue}}}, {{nullable}}, {{effectiveExplode}});
+            [$present, $raw] = Http::parameter($request, {{{phpString in}}}, {{{phpString name}}});
+            [$assign, $value] = Input::param{{paramIndex this @root}}($raw, $present);
+            if ($assign) $params[{{{phpString in}}}][{{{phpString name}}}] = $value;
 {{/each}}
             Validators::validateRequest({{{phpString route.operationId}}}, $params, $body, $mediaType);
         } catch (\InvalidArgumentException | \JsonException) {
             return $response->withStatus(400);
         }
+{{/if}}
         $result = $services[{{{phpString route.service}}}][{{{phpString route.serviceMethod}}}]($params, $body, $request);
         if ($result instanceof Response) {
             return $result;
