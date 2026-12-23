@@ -1,17 +1,91 @@
+{{#if staticPlan}}
+pub use super::http::{Request, Response, Error};
+pub type Result<T> = std::result::Result<T, Error>;
+
+pub struct Call<'a> {
+    pub request: &'a Request,
+}
+{{#if rust.after}}
+use hyper::{HeaderMap, StatusCode};
+{{/if}}
+{{else}}
 use axum::response::Response;
-#[allow(unused_imports)]
+pub type Error = Box<dyn std::error::Error + Send + Sync>;
+pub type Result<T> = std::result::Result<T, Error>;
+{{/if}}
+{{#if (rustNeedsValue @root)}}
 use serde_json::Value;
+{{/if}}
 use std::future::Future;
 
-{{#with (rustPlan @root)}}
-pub trait Handlers: Send + Sync + 'static {
-    {{#each hooks}}
-    fn {{fn}}(&self{{#each fields}}, {{local}}: &{{{type}}}{{/each}})
-        -> impl Future<Output = Result<(), Response>> + Send;
+{{#*inline "fields"}}
+    {{#each fields}}
+    pub {{field}}: {{type}},
     {{/each}}
-    {{#each operations}}
-    fn {{fn}}(&self{{#each args}}, {{local}}: {{{type}}}{{/each}}{{#if route.body}}, body: {{#if route.body.required}}Value{{else}}Option<Value>{{/if}}{{/if}})
-        -> impl Future<Output = Response> + Send;
+{{/inline}}
+
+{{#each (rustOperations @root) as |op|}}
+pub struct Input{{index}} {
+    {{> fields}}
+    {{#if route.body}}
+    pub body: {{bodyType}},
+    {{/if}}
+    {{#if provided}}
+    pub provided: Provided{{index}},
+    {{/if}}
+}
+
+{{#if provided}}
+pub struct Provided{{index}} {
+    {{#each provided}}
+    pub {{field}}: {{result}},
     {{/each}}
 }
-{{/with}}
+{{/if}}
+{{#each hooks}}
+pub struct Hook{{op.index}}_{{slot}} {
+    {{> fields}}
+}
+{{/each}}
+{{/each}}
+
+{{#each (rustServices @root)}}
+pub trait {{name}}: Send + Sync {
+    {{#each members}}
+    fn {{fn}}(&self, {{#if @root.staticPlan}}call: Call<'_>, {{/if}}input: Input{{index}}) -> impl Future<Output = Result<Response>> + Send;
+    {{/each}}
+}
+{{/each}}
+
+pub trait Handlers: Send + Sync + 'static{{#each (rustServices @root)}} + {{name}}{{/each}} {
+    {{#each (rustOperations @root) as |op|}}
+    {{#each hooks}}
+    fn before_{{fn}}(&self, {{#if @root.staticPlan}}call: Call<'_>, {{/if}}params: Hook{{op.index}}_{{slot}}{{#each sources}}, source_{{this}}: {{rustBorrow (lookup (lookup op.hooks this) "result")}}{{/each}})
+        -> impl Future<Output = Result<std::result::Result<{{result}}, Response>>> + Send;
+    {{#if after}}
+    fn after_{{fn}}(&self, call: Call<'_>, status: &mut StatusCode, headers: &mut HeaderMap, error: Option<&Error>)
+        -> impl Future<Output = Result<()>> + Send;
+    {{/if}}
+    {{/each}}
+    {{/each}}
+}
+
+{{#if (rustHasRest @root)}}
+// 検査では借用した本文のうち、構造体で表せない追加プロパティだけを移す。
+pub(super) fn wire_value(value: Value) -> Option<crate::input::ssotcheck::WireValue> {
+    use crate::input::ssotcheck::{WireList, WireRow, WireValue as W};
+    Some(match value {
+        Value::Null => W::Null,
+        Value::Bool(b) => W::Bool(b),
+        Value::Number(n) => match n.as_i64() {
+            Some(i) => W::Int(i),
+            None => W::Float(n.as_f64()?),
+        },
+        Value::String(s) => W::Str(s.into()),
+        Value::Array(a) => W::List(WireList { items: a.into_iter().map(wire_value).collect::<Option<_>>()? }),
+        Value::Object(o) => W::Row(WireRow {
+            entries: o.into_iter().map(|(key, val)| Some((key.into(), wire_value(val)?))).collect::<Option<_>>()?,
+        }),
+    })
+}
+{{/if}}

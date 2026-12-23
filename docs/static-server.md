@@ -27,7 +27,7 @@ modules:
 
 Rust の静的出力では hyper 1、http-body-util、serde、serde_json、form_urlencoded、percent-encoding、regex を使用する。試験で使う依存版は `tests/rust/Cargo.lock` にある。生成した `http`、`routes`、`overlay`、`input`、`validators` をクレートのルートに置き、hyper のサービスから `routes::serve(&app, request)` を呼ぶ。フックとサービスの実装例は `tests/rust/static.rs` を参照する。
 
-既定の型付きハンドラでは、必須のスカラー欄だけで表現できる JSON オブジェクトを、生成した serde Visitor で構造体に直接復号する。重複キーは最後の値で確定し、追加のプロパティは契約に従って保持する。オブジェクト全体の検査が必要な場合や複数の媒体型を扱う場合は、JSON 値のまま検査してから変換する。`config.handler: adapter` は元の JSON 値をサービスに渡す。
+型付きハンドラでは、必須のスカラー欄だけで表現できる JSON オブジェクトを、生成した serde Visitor で構造体に直接復号する。重複キーは最後の値で確定し、追加のプロパティは契約に従って保持する。オブジェクト全体の検査が必要な場合や複数の媒体型を扱う場合は、JSON 値のまま検査してから変換する。
 
 単値のヘッダー引数に同名のヘッダーが複数届いた場合、Rust の静的サーバーはその引数の検査時に 400 を返す。標準の Axum preset は先頭の値を使う。
 

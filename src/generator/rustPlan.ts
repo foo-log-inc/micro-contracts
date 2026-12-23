@@ -41,19 +41,14 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
     };
   });
   const byKey = new Map(hooks.map(h => [h.key, h]));
-  const plan = context as ContextV1 & Partial<ReturnType<typeof planInputValidation>> & { inputs?: ReturnType<typeof inputDeclarations>; objects?: Map<string, unknown>; handlerPlan?: HandlerPlan; handlerMode?: string };
+  const plan = context as ContextV1 & Partial<ReturnType<typeof planInputValidation>> & { inputs?: ReturnType<typeof inputDeclarations>; objects?: Map<string, unknown>; handlerPlan?: HandlerPlan };
   const checks = new Map(plan.requests?.map(r => [r.op, r.bodies]));
   const operations = planRoutes(context.routes).map(({ route }) => {
     const ordered = route.overlays.map(key => byKey.get(key)!);
     const path = Array.from(route.path.matchAll(/\{([^{}]+)\}/g), m => m[1]);
-    const used = new Set(["app", "outcome", "completed", "hook", "params", "input", "bytes", "handlers", "headers", "req", "body", "media", "path", "content_type", "invalid", "integer", "query", "key", "value", "raw", "v"]);
     const params = remaining(route, context.overlays).map(field);
-    for (const f of [...params, ...ordered.flatMap(h => h.fields)]) {
-      if (f.in === 'query') used.add('query_' + f.id).add('duplicate_' + f.id);
-      if (f.in === 'cookie') used.add('cookie_' + f.id);
-    }
     const capture = (f: ReturnType<typeof field>) => {
-      const local = plan.fieldChecks && 'handlerMode' in context ? 'arg_' + f.id : method(f.name, used);
+      const local = 'arg_' + f.id;
       const input = plan.inputs?.[f.id];
       const emit = plan.fieldChecks?.[f.id].emit;
       const native = !f.nullable && f.kind !== "array" && f.raw !== "Value";
@@ -77,6 +72,8 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
     }
     return { route, fn: method(route.operationId), chain, own, fields,
       args: [...own, ...forwarded.values()], object: plan.objects?.get(route.operationId),
+      exactMedia: [...new Set(checks.get(route.operationId)?.map(b => b.media.toLowerCase())
+        .filter(media => media === media.trim() && !media.includes(';')))],
       bodies: checks.get(route.operationId)?.map(b => ({ media: b.media,
         check: plan.objects?.has(route.operationId) ? '' : b.emit("v", "return invalid();") })),
       hasPath: path.length > 0, single: path.length === 1,
@@ -90,7 +87,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
     return type.name === 'i64' || hasInteger(type.inner) || hasInteger(type.element) || !!type.members?.some(m => hasInteger(m.type));
   }
   const integer = fields.some(f => f.raw === 'i64' || f.raw === 'Vec<i64>') ||
-    (plan.handlerMode === 'typed' && plan.handlerPlan?.operations.some(op => !plan.objects?.has(op.route.operationId) && hasInteger(op.body)));
+    plan.handlerPlan?.operations.some(op => !plan.objects?.has(op.route.operationId) && hasInteger(op.body));
   const textInteger = fields.some(f => f.native && f.raw === 'i64');
   const value = integer || fields.some(f => !f.native);
   return { operations, hooks, integer, textInteger, value, suffix: context.routes.some(r => /}[^/]/.test(r.path)) };

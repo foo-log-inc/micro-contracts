@@ -120,6 +120,7 @@ impl ServiceExample0 for App {
         self.success("inputValues", p)
     }
     async fn submit_7(&self, _: Call<'_>, input: Input7) -> http::Result<Response> {
+        assert_eq!(input.cookie_sid, input.provided.session);
         let r = self.success("submit", json!({}))?;
         self.0.lock().unwrap()["receivedN"] = json!(input.body.n);
         self.0.lock().unwrap()["provided"] =
@@ -141,14 +142,14 @@ impl Handlers for App {
         &self,
         _: Call<'_>,
         _: Hook7_1,
-        sid: &String,
+        sid: &str,
     ) -> http::Result<std::result::Result<String, Response>> {
         self.record("tenant");
         self.0.lock().unwrap()["sid"] = json!(sid);
-        match sid.as_str() {
+        match sid {
             "stop" => Ok(Err(http::status(StatusCode::FORBIDDEN))),
             "before" => Err("before".into()),
-            _ => Ok(Ok(sid.clone())),
+            _ => Ok(Ok(sid.to_owned())),
         }
     }
     async fn after_tenant_7_1(

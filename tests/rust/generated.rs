@@ -60,51 +60,105 @@ async fn generated_status_and_authentication() {
         assert_eq!(json!(std::mem::take(&mut *trace.0.lock().unwrap())), calls);
     }
 }
-impl overlay::Handlers for App {
-    async fn before_session(&self, sid: &String) -> Result<(), Response> {
+
+use overlay::*;
+
+type HookResult = overlay::Result<std::result::Result<(), Response>>;
+
+impl App {
+    fn session(&self, sid: &str) -> HookResult {
         self.0.lock().unwrap().push("session".into());
         if sid == "deny" {
-            return Err(http::response(StatusCode::UNAUTHORIZED, None));
+            return Ok(Err(http::response(StatusCode::UNAUTHORIZED, None)));
         }
         assert_eq!(sid, "ok");
-        Ok(())
+        Ok(Ok(()))
+    }
+}
+
+impl Handlers for App {
+    async fn before_session_0_0(&self, p: Hook0_0) -> HookResult {
+        self.session(&p.cookie_sid)
     }
 
     #[cfg(feature = "suffix")]
-    async fn before_tenant(&self, tenant: &i64) -> Result<(), Response> {
+    async fn before_session_1_0(&self, p: Hook1_0) -> HookResult {
+        self.session(&p.cookie_sid)
+    }
+
+    #[cfg(feature = "suffix")]
+    async fn before_tenant_1_1(&self, p: Hook1_1) -> HookResult {
         self.0.lock().unwrap().push("tenant".into());
-        assert_eq!(*tenant, 2);
-        Ok(())
-    }
-
-    async fn posts(&self, id: String, limit: i64) -> Response {
-        self.0.lock().unwrap().push("posts".into());
-        assert_eq!(id, "u1");
-        assert_eq!(limit, 10);
-        http::response(StatusCode::OK, Some(json!([])))
+        assert_eq!(p.header_x_tenant, 2);
+        Ok(Ok(()))
     }
 
     #[cfg(feature = "suffix")]
-    async fn activate(&self, id: String, sid: String, body: Value) -> Response {
+    async fn before_session_3_0(&self, p: Hook3_0) -> HookResult {
+        self.session(&p.cookie_sid)
+    }
+
+    #[cfg(not(feature = "suffix"))]
+    async fn before_session_2_0(&self, p: Hook2_0) -> HookResult {
+        self.session(&p.cookie_sid)
+    }
+}
+
+#[cfg(feature = "suffix")]
+impl ServiceItem1 for App {
+    async fn activate_1(&self, input: Input1) -> overlay::Result<Response> {
         self.0.lock().unwrap().push("activate".into());
-        assert_eq!(id, "1");
-        assert_eq!(sid, "ok");
-        assert_eq!(body, json!({"title":"ok"}));
-        http::response(StatusCode::NO_CONTENT, None)
+        assert_eq!(input.path_id, "1");
+        assert_eq!(input.cookie_sid, "ok");
+        assert_eq!(input.body.title, "ok");
+        Ok(http::response(StatusCode::NO_CONTENT, None))
     }
+}
 
-    async fn my_tab(&self, _: String, _: String) -> Response {
+impl ServiceUser0 for App {
+    async fn my_tab_0(&self, input: Input0) -> overlay::Result<Response> {
+        assert_eq!(input.cookie_sid, "ok");
         self.0.lock().unwrap().push("myTab".into());
-        http::response(StatusCode::NO_CONTENT, None)
+        Ok(http::response(StatusCode::NO_CONTENT, None))
     }
 
-    async fn admin_page(&self, _: String, _: String) -> Response {
+    #[cfg(feature = "suffix")]
+    async fn posts_2(&self, input: Input2) -> overlay::Result<Response> {
+        self.0.lock().unwrap().push("posts".into());
+        assert_eq!(input.path_id, "u1");
+        assert_eq!(input.query_limit, 10);
+        Ok(http::response(StatusCode::OK, Some(json!([]))))
+    }
+
+    #[cfg(not(feature = "suffix"))]
+    async fn posts_1(&self, input: Input1) -> overlay::Result<Response> {
+        self.0.lock().unwrap().push("posts".into());
+        assert_eq!(input.path_id, "u1");
+        assert_eq!(input.query_limit, 10);
+        Ok(http::response(StatusCode::OK, Some(json!([]))))
+    }
+
+    #[cfg(feature = "suffix")]
+    async fn admin_page_3(&self, _: Input3) -> overlay::Result<Response> {
         self.0.lock().unwrap().push("adminPage".into());
-        http::response(StatusCode::NO_CONTENT, None)
+        Ok(http::response(StatusCode::NO_CONTENT, None))
     }
 
-    async fn org_settings(&self, _: String) -> Response {
+    #[cfg(not(feature = "suffix"))]
+    async fn admin_page_2(&self, _: Input2) -> overlay::Result<Response> {
+        self.0.lock().unwrap().push("adminPage".into());
+        Ok(http::response(StatusCode::NO_CONTENT, None))
+    }
+
+    #[cfg(feature = "suffix")]
+    async fn org_settings_4(&self, _: Input4) -> overlay::Result<Response> {
         self.0.lock().unwrap().push("orgSettings".into());
-        http::response(StatusCode::NO_CONTENT, None)
+        Ok(http::response(StatusCode::NO_CONTENT, None))
+    }
+
+    #[cfg(not(feature = "suffix"))]
+    async fn org_settings_3(&self, _: Input3) -> overlay::Result<Response> {
+        self.0.lock().unwrap().push("orgSettings".into());
+        Ok(http::response(StatusCode::NO_CONTENT, None))
     }
 }
