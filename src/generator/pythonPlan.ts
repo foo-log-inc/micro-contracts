@@ -59,7 +59,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     const steps: string[] = [];
     const names = new Set(['request', 'handlers', 'services', 'body', 'media', 'raw', 'refusal', 'result',
       'self', 'input', 'json', '_JsonNumber', '_finite', '_number', 'float', 'int', 'type', 'bool', 'str',
-      'range', 'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError', 'RecursionError', 'OverflowError']);
+      'range', 'enumerate', 'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError', 'RecursionError', 'OverflowError']);
     const operation = operations.get(route)!;
     const values = new Map<Field['parameter'], string>();
     function read({parameter: p}: Field) {
@@ -68,7 +68,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       const id = paramIndex(p, context);
       const d = context.inputs[id];
       let name = symbol(p.name);
-      while (names.has(name) || /^_bodyIndex\d+$/.test(name)) name = p.in + '_' + name;
+      while (names.has(name) || /^_body(?:Index|Item)\d+$/.test(name)) name = p.in + '_' + name;
       names.add(name);
       if (d.conversion !== 'identity') usesInput = true;
       const query = p.in === 'query';
