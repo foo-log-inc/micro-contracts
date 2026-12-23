@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import { readParams, type Params } from './http.js';
+import type { Params } from './http.js';
+import * as http from './http.js';
+import * as input from './input.js';
 import { overlays, handlerNames, serviceParams, type Handlers } from './overlay.js';
 import { validateRequest } from './validators.js';
 
@@ -11,7 +13,7 @@ export function registerRoutes(app: FastifyInstance, services: Record<string, Re
   }
 {{#each (planRoutes routes)}}
   {
-    const aliases = {
+    const aliases: Record<string, string> = {
 {{#each (lookup (fastifyPath route.path) "aliases")}}
       [{{json name}}]: {{json alias}},
 {{/each}}
@@ -28,8 +30,24 @@ export function registerRoutes(app: FastifyInstance, services: Record<string, Re
       },
 {{/if}}
       async handler(req, reply) {
-        const params = readParams(req, {{json (tsFields (remainingParameters route @root.overlays))}}, aliases);
-        validateRequest({{json route.operationId}}, params, req.body, req.headers['content-type']?.split(';')[0].trim().toLowerCase());
+        const params: Params = {};
+{{#each (tsFields (remainingParameters route @root.overlays) @root)}}
+        const value{{id}} = input.param{{id}}({{raw}});
+{{#if (eq name "__proto__")}}
+        if (value{{id}} !== undefined) Object.defineProperty(params.{{location}} ??= {}, {{json name}}, { value: value{{id}}, enumerable: true, configurable: true, writable: true });
+{{else}}
+        if (value{{id}} !== undefined) (params.{{location}} ??= {})[{{json name}}] = value{{id}};
+{{/if}}
+{{/each}}
+{{#if route.body}}
+        validateRequest({{json route.operationId}}, params, req.body, input.bodyMedia(req.body !== undefined, req.headers['content-type']).media);
+{{else}}
+{{#if (remainingParameters route @root.overlays)}}
+        validateRequest({{json route.operationId}}, params, req.body);
+{{else}}
+        if (req.body !== undefined) http.invalidInput();
+{{/if}}
+{{/if}}
         const result = await services[{{json route.service}}][{{json route.serviceMethod}}](serviceParams(req, params), req.body, req);
         return reply.code({{successStatus route.responses}}).send(result);
       },

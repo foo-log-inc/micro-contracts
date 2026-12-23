@@ -1,5 +1,7 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
-import { readParams, type Params } from './http.js';
+import type { Params } from './http.js';
+import * as http from './http.js';
+import * as input from './input.js';
 import { validateOverlay } from './validators.js';
 
 export const handlerNames = [{{#each overlays}}{{json name}}, {{/each}}] as const;
@@ -17,8 +19,17 @@ export function serviceParams(req: Request, params: Params): Params {
 
 export const overlays = {
 {{#each overlays}}
-  [{{json key}}]: async (req: Request, reply: FastifyReply, handlers: Handlers, aliases: Record<string, string>) => {
-    const params = readParams(req, {{json (tsFields parameters)}}, aliases);
+  [{{json key}}]: (req: Request, reply: FastifyReply, handlers: Handlers, aliases: Record<string, string>) => {
+{{#if parameters.length}}
+    const params: Params = {};
+{{#each (tsFields parameters @root)}}
+    const value{{id}} = input.param{{id}}({{raw}});
+{{#if (eq name "__proto__")}}
+    if (value{{id}} !== undefined) Object.defineProperty(params.{{location}} ??= {}, {{json name}}, { value: value{{id}}, enumerable: true, configurable: true, writable: true });
+{{else}}
+    if (value{{id}} !== undefined) (params.{{location}} ??= {})[{{json name}}] = value{{id}};
+{{/if}}
+{{/each}}
     validateOverlay({{json key}}, params);
 {{#each (forwardedLocations parameters)}}
     if (params.{{this}}) {
@@ -26,7 +37,10 @@ export const overlays = {
       target.{{this}} = { ...target.{{this}}, ...params.{{this}} };
     }
 {{/each}}
-    await handlers[{{json name}}](req, reply, params);
+    return handlers[{{json name}}](req, reply, params);
+{{else}}
+    return handlers[{{json name}}](req, reply, {});
+{{/if}}
   },
 {{/each}}
 };

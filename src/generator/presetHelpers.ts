@@ -63,9 +63,14 @@ export function presetHelpers(reserved: readonly string[]) {
     identifier: (name: string, style: 'camel' | 'pascal' | 'snake') => identifier(name, style, reserved),
     remainingParameters,
     forwardedLocations: (fields: ParameterV1[]) => [...new Set(fields.map(p => p.in).filter(loc => loc !== 'header'))],
-    tsFields: (fields: ParameterV1[]) => fields.map(({ name, in: location, kind, itemKind, nullable,
-      effectiveExplode, hasDefault, defaultValue }) =>
-      ({ name, in: location, kind, itemKind, nullable, effectiveExplode, hasDefault, defaultValue })),
+    tsFields: (fields: ParameterV1[], context: ParameterContext) => fields.map(p => {
+      const name = JSON.stringify(p.name);
+      const raw = p.in === 'header' ? 'req.headers[' + JSON.stringify(p.name.toLowerCase()) + ']'
+        : p.in === 'cookie' ? 'http.cookie(req, ' + name + ')'
+        : p.in === 'query' ? '(req.query as Record<string, unknown>)[' + name + ']'
+        : '(req.params as Record<string, string>)[aliases[' + name + '] ?? ' + name + ']';
+      return { id: paramIndex(p, context), location: p.in, name: p.name, raw };
+    }),
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),
     hasPathSuffix: (routes: RouteV1[]) => routes.some(r => /}[^/]/.test(r.path)),
     goPathNames: (path: string) => Array.from(path.matchAll(variable), m => m[1]),
