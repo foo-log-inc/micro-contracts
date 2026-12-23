@@ -167,9 +167,7 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
     const bodies = requests.get(route.operationId)!.bodies.map(b => ({
       media: b.media, check: b.emit('body', invalid).replaceAll('\n', '\n          '),
     }));
-    // 正規化後と同じ形（小文字・前後の空白なし・パラメータなし）の media だけ、正規化の前に完全一致で比べる。
-    const exactTest = bodies.filter(b => b.media === b.media.trim().toLowerCase() && !b.media.includes(';'))
-      .map(b => 'media !== ' + JSON.stringify(b.media)).join(' && ');
+    const exactTest = bodies.map(b => 'media !== ' + JSON.stringify(b.media)).join(' && ');
     return { route, args, overlays, forwarded, values: values.join(', '), bodies, exactTest };
   });
   return { hooks, routes, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
