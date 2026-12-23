@@ -27,13 +27,16 @@ it.each([false, true])('Rust Axum で個別テンプレートの有無に応じ�
   const routes = files.get('gen/routes.rs')!;
   expect(files.has('gen/suffix.rs')).toBe(true);
   expect(files.has('gen/input/gen.rs')).toBe(custom);
+  expect(routes).toMatch(/app\.my_tab_0\([\s\S]*app\.activate_1\([\s\S]*app\.posts_2\(/);
+  expect(routes).not.toMatch(/operation_|QueryValues|param_\d+|\.cloned\(\)/);
+  expect(files.get('gen/overlay.rs')).toContain('before_session_0_0');
   if (custom) {
-    expect(input).toBe(readFileSync('src/generated/input/rust/mod.rs', 'utf8'));
+    expect(input).toBe(readFileSync('src/generated/input/rust/mod.rs', 'utf8').replace('mod ssotcheck;', 'pub(crate) mod ssotcheck;'));
     expect(routes).toContain('input::body_media(true,');
   } else {
     expect(input).toContain('fn coerce_number(');
     expect(input).not.toMatch(/fn (coerce|coerce_boolean|wire|json)\(|Decoder/);
-    expect(routes).toContain('input::body_media(req.headers()');
+    expect(routes).toContain('input::body_media(other)');
   }
 });
 
@@ -45,7 +48,7 @@ function tsContext(source: ContextV1) {
   };
 }
 
-it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
+it.each(['go', 'python', 'php', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
   const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
   const data = lang === 'python' ? {
     ...context, hooks: pythonHooks(context, reserved),
@@ -53,14 +56,10 @@ it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレート�
       ...context, ...planInputValidation(context, lang, () => ''), inputs: inputDeclarations(context),
     }, reserved),
   } : lang === "ts" ? tsContext(context) : context;
-  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', data, name, name, reserved,
-    undefined, lang === 'rust' && name === 'routes' ? readFileSync('templates/rust/inputs.hbs', 'utf8') : '');
+  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', data, name, name, reserved);
   const routes = render('routes');
   expect(routes).toContain('activate');
-  if (lang === 'rust') {
-    expect(routes).toMatch(/handlers\.my_tab\([\s\S]*handlers\.posts\(/);
-    expect(routes).not.toMatch(/operation_|QueryValues|param_\d+|\.cloned\(\)/);
-  } else if (lang === "go") {
+  if (lang === "go") {
     expect(routes).toMatch(/svc\.MyTab\([\s\S]*svc\.Posts\(/);
   } else expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
   expect(render('overlay')).toContain('session');

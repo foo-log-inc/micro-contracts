@@ -70,14 +70,17 @@ export function staticRustHelpers(reserved: readonly string[]) {
         const hook = byKey.get(key)!;
         const step = planned?.hooks[slot];
         return { ...hook, slot, field: snake(hook.name), fn: snake(hook.name) + '_' + index + '_' + slot,
-          parameters: hook.parameters.map(f => f.parameter), fields: fields(hook.parameters).map((f, i) => ({ ...f, arg: args?.chain[slot].fields[i] })),
+          parameters: hook.parameters.map(f => f.parameter), fields: fields(hook.parameters).map((f, i) => ({
+            ...f, arg: args?.chain[slot].fields[i],
+            clone: f.in !== 'header' && !['i64', 'f64', 'bool'].includes(f.ref.name),
+          })),
           result: hook.provides ? typeName(hook.provides) : '()', after: step?.after,
           sources: (step?.uses ?? []).map(source => route.overlays.indexOf(source)) };
       });
       const parameters = spec.parameters.map(f => f.parameter);
       const body = spec.body && typeName(spec.body);
       return { index, route, captures: planned?.captures, parameters, service, fn: snake(route.serviceMethod) + '_' + index,
-        bodyRef: spec.body, fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.own[i] })), bodyType: route.body?.required ? body : 'Option<' + body + '>',
+        bodyRef: spec.body, fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.args[i] })), bodyType: route.body?.required ? body : 'Option<' + body + '>',
         args, hooks,
         provided: hooks.filter(h => h.provides), afters: hooks.filter(h => h.after).reverse() };
     });
@@ -99,7 +102,9 @@ export function staticRustHelpers(reserved: readonly string[]) {
     rustHasRest(context) ||
     context.handlerPlan.operations.some(op => op.body?.json || op.parameters.some(f => f.type.json)) ||
     context.handlerPlan.hooks.some(h => h.provides?.json || h.parameters.some(f => f.type.json));
-  return { rustHasRest, rustNeedsValue, rustBody, rustBranches, rustOperations, rustServices };
+  const rustBorrow = (name: string) => name === "String" ? "&str" :
+    name.startsWith("Vec<") ? "&[" + name.slice(4, -1) + "]" : "&" + name;
+  return { rustBorrow, rustHasRest, rustNeedsValue, rustBody, rustBranches, rustOperations, rustServices };
 }
 
 function customBody(type: TypeRef): boolean {

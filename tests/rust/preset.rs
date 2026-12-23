@@ -60,6 +60,9 @@ async fn preset_http() {
         let body = Body::from(case["body"].as_str().unwrap_or_default().to_owned());
         let res = router.clone().oneshot(req.body(body).unwrap()).await.unwrap();
         let trace = std::mem::take(&mut *app.0.lock().unwrap());
+        if case["status"] == 400 {
+            assert!(trace.service.is_none(), "{case}");
+        }
         if case["notCalled"] == true {
             assert!(trace.service.is_none(), "{case}");
             continue;
@@ -86,70 +89,90 @@ impl App {
     }
 }
 
+use overlay::*;
+
 impl overlay::Handlers for App {
-    async fn before_first(&self, key: &String) -> Result<(), Response> {
-        self.record("first", &json!({"header":{"X-Key":key}}));
-        if key == "deny" {
-            return Err(http::response(StatusCode::UNAUTHORIZED, None));
-        }
-        Ok(())
+    async fn before_first_0_0(&self, p: Hook0_0) -> Result<std::result::Result<(), Response>> {
+        self.record("first", &json!({"header":{"X-Key":p.header_x_key}}));
+        Ok(if p.header_x_key == "deny" { Err(http::response(StatusCode::UNAUTHORIZED, None)) } else { Ok(()) })
     }
 
-    async fn before_second(&self, ten: &i64) -> Result<(), Response> {
-        self.record("second", &json!({"header":{"X-Ten":ten}}));
-        if *ten == 9 {
-            return Err(http::response(StatusCode::FORBIDDEN, None));
-        }
-        Ok(())
+    async fn before_second_0_1(&self, p: Hook0_1) -> Result<std::result::Result<(), Response>> {
+        self.record("second", &json!({"header":{"X-Ten":p.header_x_ten}}));
+        Ok(if p.header_x_ten == 9 { Err(http::response(StatusCode::FORBIDDEN, None)) } else { Ok(()) })
     }
 
-    async fn before_injected(&self, ten: &i64, injected: &Option<i64>, sid: &Option<String>,
-        values: &Option<Vec<i64>>, forwarded: &Option<Option<Vec<String>>>) -> Result<(), Response> {
-        self.record("injected", &json!({"header":{"X-Ten":ten},"query":{"injected":injected,
-            "values":values,"forwarded":forwarded},"cookie":{"sid":sid}}));
-        Ok(())
+    async fn before_first_1_0(&self, p: Hook1_0) -> Result<std::result::Result<(), Response>> {
+        self.record("first", &json!({"header":{"X-Key":p.header_x_key}}));
+        Ok(if p.header_x_key == "deny" { Err(http::response(StatusCode::UNAUTHORIZED, None)) } else { Ok(()) })
     }
 
-    async fn get_secure(&self, id: String) -> Response {
-        self.service("getSecure", json!({"path":{"id":id}}))
+    async fn before_second_1_1(&self, p: Hook1_1) -> Result<std::result::Result<(), Response>> {
+        self.record("second", &json!({"header":{"X-Ten":p.header_x_ten}}));
+        Ok(if p.header_x_ten == 9 { Err(http::response(StatusCode::FORBIDDEN, None)) } else { Ok(()) })
     }
 
-    async fn post_secure(&self, id: String, _: Option<Value>) -> Response {
-        self.service("postSecure", json!({"path":{"id":id}}))
+    async fn before_injected_3_0(&self, p: Hook3_0) -> Result<std::result::Result<(), Response>> {
+        self.record("injected", &json!({"header":{"X-Ten":p.header_x_ten},"query":{"injected":p.query_injected,
+            "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}}));
+        Ok(Ok(()))
     }
 
-    async fn open_op(&self, id: String, limit: Option<i64>) -> Response {
-        self.service("openOp", json!({"path":{"id":id},"header":{"X-Limit":limit}}))
+    async fn before_injected_6_0(&self, p: Hook6_0) -> Result<std::result::Result<(), Response>> {
+        self.record("injected", &json!({"header":{"X-Ten":p.header_x_ten},"query":{"injected":p.query_injected,
+            "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}}));
+        Ok(Ok(()))
+    }
+}
+
+impl ServiceA0 for App {
+    async fn get_secure_0(&self, p: Input0) -> Result<Response> {
+        Ok(self.service("getSecure", json!({"path":{"id":p.path_id}})))
     }
 
-    async fn get_extra(&self, id: String, injected: Option<i64>, sid: Option<String>,
-        values: Option<Vec<i64>>, forwarded: Option<Option<Vec<String>>>) -> Response {
-        self.service("getExtra", json!({"path":{"id":id},"query":{"injected":injected,
-            "values":values,"forwarded":forwarded},"cookie":{"sid":sid}}))
+    async fn post_secure_1(&self, p: Input1) -> Result<Response> {
+        Ok(self.service("postSecure", json!({"path":{"id":p.path_id}})))
     }
 
-    async fn shared_values(&self, injected: Option<i64>, sid: Option<String>,
-        values: Option<Vec<i64>>, forwarded: Option<Option<Vec<String>>>) -> Response {
-        self.service("sharedValues", json!({"query":{"injected":injected,
-            "values":values,"forwarded":forwarded},"cookie":{"sid":sid}}))
+    async fn open_op_2(&self, p: Input2) -> Result<Response> {
+        Ok(self.service("openOp", json!({"path":{"id":p.path_id},"header":{"X-Limit":p.header_x_limit}})))
     }
 
-    async fn q(&self, ids: Option<Vec<i64>>, lim: Option<i64>, opt: Option<Option<i64>>,
-        composed: Option<Option<i64>>, maybe: Option<Option<i64>>, choice: Option<Option<i64>>,
-        single: Option<Option<i64>>, mixed: Option<i64>, mode: Option<Value>, serial: Option<Value>,
-        modes: Option<Vec<Value>>, choices: Option<Vec<i64>>, flag: Option<bool>,
-        user_name: Option<i64>, s: Option<String>, x_num: Option<i64>, ratio: Option<f64>) -> Response {
-        self.service("q", json!({"query":{"ids":ids,"lim":lim,"opt":opt,"composed":composed,
-            "maybe":maybe,"choice":choice,"single":single,"mixed":mixed,"mode":mode,"serial":serial,
-            "modes":modes,"choices":choices,"flag":flag,"user.name":user_name,"s":s,"ratio":ratio},"header":{"X-Num":x_num}}))
+    async fn get_extra_3(&self, p: Input3) -> Result<Response> {
+        Ok(self.service("getExtra", json!({"path":{"id":p.path_id},"query":{"injected":p.query_injected,
+            "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}})))
     }
 
-    async fn extra(&self, ids: Option<Vec<i64>>, csv: Option<Option<Vec<String>>>,
-        repeated: Option<Option<Vec<String>>>, numbers: Option<Option<Vec<i64>>>,
-        integers: Option<Option<Vec<i64>>>, limit: i64, code: Option<String>,
-        one: Option<i64>, refs: Option<Vec<i64>>) -> Response {
-        self.service("extra", json!({"query":{"ids":ids,"csv":csv,"repeated":repeated,
-            "numbers":numbers,"integers":integers,"limit":limit,"code":code,"one":one,"refs":refs}}))
+    async fn shared_values_6(&self, p: Input6) -> Result<Response> {
+        Ok(self.service("sharedValues", json!({"query":{"injected":p.query_injected,
+            "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}})))
+    }
+
+    async fn q_4(&self, p: Input4) -> Result<Response> {
+        let modes = p.query_modes.map(|items| items.into_iter().map(|x| x.string_or_none()).collect::<Vec<_>>());
+        Ok(self.service("q", json!({"query":{"ids":p.query_ids,"lim":p.query_lim,"opt":p.query_opt,
+            "composed":p.query_composed,"maybe":p.query_maybe,"choice":p.query_choice,"single":p.query_single,
+            "mixed":p.query_mixed,"mode":p.query_mode,"serial":p.query_serial,"modes":modes,"choices":p.query_choices,
+            "flag":p.query_flag,"user.name":p.query_user_name,"s":p.query_s,"ratio":p.query_ratio},"header":{"X-Num":p.header_x_num}})))
+    }
+
+    async fn extra_5(&self, p: Input5) -> Result<Response> {
+        Ok(self.service("extra", json!({"query":{"ids":p.query_ids,"csv":p.query_csv,"repeated":p.query_repeated,
+            "numbers":p.query_numbers,"integers":p.query_integers,"limit":p.query_limit,"code":p.query_code,
+            "one":p.query_one,"refs":p.query_refs}})))
+    }
+}
+
+#[tokio::test]
+async fn body_media_variants() {
+    for (media, status) in [("application/json", 204), ("application/json; charset=utf-8", 204),
+        ("Application/JSON", 204), ("", 400), ("text/plain", 400)] {
+        let app = App::default();
+        let req = Request::post("/secure/1").header("X-Key", "ok").header("X-Ten", "2")
+            .header("Content-Type", media).body(Body::from(r#"{"title":"a"}"#)).unwrap();
+        let res = routes::router(app.clone()).oneshot(req).await.unwrap();
+        assert_eq!(res.status(), status, "{media}");
+        assert_eq!(app.0.lock().unwrap().service.is_some(), status == 204);
     }
 }
 
