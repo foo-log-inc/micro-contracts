@@ -10,40 +10,70 @@ use Slim\App;
 require_once __DIR__ . '/Input.php';
 require_once __DIR__ . '/Validators.php';
 require_once __DIR__ . '/Http.php';
+require_once __DIR__ . '/overlay.php';
 
-return static function (App $app, array $services, array $handlers): void {
-    $overlays = (require __DIR__ . '/overlay.php')($app, $handlers);
-{{#each (planRoutes routes)}}
-    $route = $app->{{route.method}}({{{phpString route.path}}}, static function (Request $request, Response $response) use ($services): Response {
-        $params = $request->getAttribute('micro.params', []);
-        $body = $mediaType = null;
-{{#if (or (length (remainingParameters route @root.overlays)) route.body)}}
-        try {
-{{#if route.body}}
-            [$present, $body] = Http::jsonBody($request);
-            [$mediaType] = Input::bodyMedia($present, $present ? $request->getHeaderLine('Content-Type') : null);
+{{#*inline "fields"}}
+{{#each args}}
+{{#unless existing}}
+{{#if optional}}
+        $raw = {{{source}}};
+        {{variable}} = Input::param{{id}}($raw);
+{{else}}
+        {{variable}} = Input::param{{id}}({{{source}}});
 {{/if}}
-{{#each (remainingParameters route @root.overlays)}}
-            [$present, $raw] = Http::parameter($request, {{{phpString in}}}, {{{phpString name}}});
-            [$assign, $value] = Input::param{{paramIndex this @root}}($raw, $present);
-            if ($assign) $params[{{{phpString in}}}][{{{phpString name}}}] = $value;
+        if ({{#if optional}}$raw !== null && {{else}}{{#unless path}}{{#unless hasDefault}}{{#unless nullable}}{{variable}} === null || {{/unless}}{{/unless}}{{/unless}}{{/if}}!\Checks\{{check}}\Contract::valid({{variable}})) return $response->withStatus(400);
+{{/unless}}
 {{/each}}
-            Validators::validateRequest({{{phpString route.operationId}}}, $params, $body, $mediaType);
-        } catch (\InvalidArgumentException | \JsonException) {
+{{/inline}}
+{{#with (phpPreset @root)}}
+{{#each services}}
+interface {{type}}
+{
+{{#each methods}}
+    public function {{name}}({{{args}}}): mixed;
+{{/each}}
+}
+
+{{/each}}
+interface Services
+{
+{{#each services}}
+    public {{type}} ${{name}} { get; }
+{{/each}}
+}
+
+return static function (App $app, Services $services{{#if hooks.length}}, Hooks $hooks{{/if}}): void {
+{{#each routes}}
+    $app->{{method}}({{{phpString path}}}, static function (Request $request, Response $response{{#if pathArgs}}, array $args{{/if}}) use ($services{{#if chain.length}}, $hooks{{/if}}): Response {
+{{#each chain}}
+{{> fields}}
+        if (($result = $hooks->{{method}}({{{call}}})) !== null) return $result;
+{{/each}}
+{{> fields}}
+{{#if body}}
+        try {
+            [$present, $body] = Http::jsonBody($request);
+        } catch (\JsonException) {
             return $response->withStatus(400);
         }
+        if ($present) {
+            $media = strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'), 2)[0]));
+            if (!match ($media) {
+{{#each bodies}}
+                {{{phpString media}}} => \Checks\{{check}}\Contract::valid($body),
+{{/each}}
+                default => false,
+            }) return $response->withStatus(400);
+{{#if body.required}}
+        } else {
+            return $response->withStatus(400);
 {{/if}}
-        $result = $services[{{{phpString route.service}}}][{{{phpString route.serviceMethod}}}]($params, $body, $request);
-        if ($result instanceof Response) {
-            return $result;
         }
-        return $result === null ? $response->withStatus(204) : Http::jsonResponse($response, $result);
-    })->setName({{{phpString route.operationId}}});
-{{#if route.overlays.length}}
-    // Slim は最後に登録した middleware から呼ぶ。
-    foreach (array_reverse([{{#each route.overlays}}{{{phpString this}}}, {{/each}}]) as $key) {
-        $route->add($overlays[$key]({{{phpString route.operationId}}}));
-    }
 {{/if}}
+        $result = $services->{{service}}->{{methodName}}({{{call}}});
+        if ($result instanceof Response) return $result;
+        return $result === null ? $response->withStatus(204) : Http::jsonResponse($response, $result);
+    })->setName({{{phpString operationId}}});
 {{/each}}
 };
+{{/with}}

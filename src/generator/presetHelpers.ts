@@ -1,3 +1,4 @@
+import { phpPreset } from './phpPreset.js';
 import { lowestSuccess } from "../types.js";
 import type { ContextV1, ParameterV1, RouteV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
@@ -78,6 +79,7 @@ export function presetHelpers(reserved: readonly string[]) {
     goPattern: (path: string) => '^' + path.split(variable).map((part, i) =>
       i % 2 ? '([^/]+)' : part.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&')).join('') + '$',
     goValue,
+    phpPreset: (root: Parameters<typeof phpPreset>[0]) => phpPreset(root, reserved, paramIndex, phpString),
     phpString,
     phpValue,
   };

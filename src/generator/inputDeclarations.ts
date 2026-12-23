@@ -127,19 +127,18 @@ export function phpParameters(entries: Declaration[], literal: (value: unknown) 
   return entries.map(p => {
     const scalar = (v: string) => p.conversion === 'identity' ? v
       : 'self::' + (p.conversion === 'number' ? 'coerceNumber' : 'coerceBoolean') + '(' + v + ')';
-    const missing = p.fallback === undefined ? 'false, null' : 'true, ' + literal(p.fallback);
-    const lines = ['', '    public static function param' + p.id + '(mixed $raw, ?bool $present = null): array',
-      '    {', '        if (!($present ?? ($raw !== null))) return [' + missing + '];',
-      '        if ($raw === null) return [true, ' + literal(p.explicitNull()) + '];'];
-    if (p.emptyAsNull) lines.push("        if ($raw === '') return [true, null];");
+    const missing = p.fallback === undefined ? "null" : literal(p.fallback);
+    const lines = ['', '    public static function param' + p.id + '(mixed $raw): mixed',
+      '    {', '        if ($raw === null) return ' + missing + ';'];
+    if (p.emptyAsNull) lines.push("        if ($raw === '') return null;");
     if (p.array) {
       const single = p.split ? "explode(',', $raw)" : '[$raw]';
       lines.push('        $items = is_array($raw) ? $raw : ' + single + ';');
       if (p.conversion !== 'identity') lines.push('        foreach ($items as $i => $v) $items[$i] = ' + scalar('$v') + ';');
-      lines.push('        return [true, $items];');
+      lines.push('        return $items;');
     } else {
       const value = p.conversion === 'identity' ? '$raw' : 'is_array($raw) ? $raw : ' + scalar('$raw');
-      lines.push('        return [true, ' + value + '];');
+      lines.push('        return ' + value + ';');
     }
     return lines.join('\n') + '\n    }\n';
   }).join('');

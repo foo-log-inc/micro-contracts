@@ -25,6 +25,12 @@ final class Http
         return $cache[$uri] = $values;
     }
 
+    public static function queryValue(Request $request, string $name): string|array|null
+    {
+        $values = self::query($request)[$name] ?? null;
+        return $values !== null && count($values) === 1 ? $values[0] : $values;
+    }
+
     /** 欠落と明示値を区別し、宣言された場所からだけ取得する。 */
     public static function parameter(Request $request, string $in, string $name): array
     {

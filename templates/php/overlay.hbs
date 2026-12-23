@@ -3,41 +3,13 @@ declare(strict_types=1);
 
 namespace MicroContracts;
 
-use Psr\Http\Message\ServerRequestInterface as Request;
-use Psr\Http\Server\RequestHandlerInterface as Next;
-use Slim\App;
+use Psr\Http\Message\ResponseInterface as Response;
 
-return static function (App $app, array $handlers): array {
-    return [
-{{#each overlays}}
-        {{{phpString key}}} => static function (string $operation) use ($app, $handlers) {
-            $middleware = $handlers[{{{phpString name}}}] ?? throw new \InvalidArgumentException(
-                'overlay が未登録です: ' . {{{phpString name}}});
-            return static function (Request $request, Next $next) use ($app, $operation, $middleware) {
-                $args = [];
-{{#if parameters.length}}
-                try {
-{{#each parameters}}
-                    [$present, $raw] = Http::parameter($request, {{{phpString in}}}, {{{phpString name}}});
-                    [$assign, $value] = Input::param{{paramIndex this @root}}($raw, $present);
-                    if ($assign) $args[{{{phpString in}}}][{{{phpString name}}}] = $value;
+interface Hooks
+{
+{{#with (phpPreset @root)}}
+{{#each hooks}}
+    public function {{name}}({{{args}}}): ?Response;
 {{/each}}
-                    Validators::validateOverlay($operation, {{{phpString key}}}, $args);
-                } catch (\InvalidArgumentException) {
-                    return $app->getResponseFactory()->createResponse(400);
-                }
-{{/if}}
-{{#if (length (forwardedLocations parameters))}}
-                $forward = $args;
-                unset($forward['header']);
-                $params = array_replace_recursive($request->getAttribute('micro.params', []), $forward);
-{{else}}
-                $params = $request->getAttribute('micro.params', []);
-{{/if}}
-                return $middleware->process($request->withAttribute('micro.params', $params)
-                    ->withAttribute('micro.overlay', $args), $next);
-            };
-        },
-{{/each}}
-    ];
-};
+{{/with}}
+}
