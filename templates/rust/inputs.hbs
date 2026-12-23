@@ -8,12 +8,12 @@
     let {{local}} = path;
     {{else}}
     {{#if (eq in "header")}}
-    {{#if input.array}}
-    let raw = http::header_text(&req, {{{json name}}});
-    {{else}}
+    {{#if (and @root.staticPlan (ne input.array true))}}
     let mut headers = req.headers().get_all({{{json name}}}).iter();
     let raw = headers.next().map(|h| String::from_utf8_lossy(h.as_bytes()));
     if headers.next().is_some() { return invalid(); }
+    {{else}}
+    let raw = http::header_text(&req, {{{json name}}});
     {{/if}}
     {{else if (eq in "query")}}
     {{#unless input.array}}

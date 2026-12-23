@@ -147,14 +147,20 @@ impl overlay::Handlers for App {
 }
 
 #[tokio::test]
-async fn duplicate_header_is_rejected_at_its_hook() {
-    for (key, status) in [("ok", 400), ("deny", 401)] {
+async fn axum_uses_first_header_at_its_hook() {
+    for (key, status) in [("ok", 204), ("deny", 401)] {
         let app = App::default();
         let req = Request::builder().uri("/secure/1").header("X-Key", key)
             .header("X-Ten", "2").header("X-Ten", "3").body(Body::empty()).unwrap();
         let res = routes::router(app.clone()).oneshot(req).await.unwrap();
         assert_eq!(res.status(), status);
-        assert_eq!(app.0.lock().unwrap().calls, ["first"]);
+        let trace = app.0.lock().unwrap();
+        if status == 204 {
+            assert_eq!(trace.calls, ["first", "second", "getSecure"]);
+            assert_eq!(trace.overlays["second"]["header"]["X-Ten"], 2);
+        } else {
+            assert_eq!(trace.calls, ["first"]);
+        }
     }
 }
 
