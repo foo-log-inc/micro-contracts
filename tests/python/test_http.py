@@ -200,7 +200,16 @@ async def check_preset(routes):
         if "overlayParams" in case:
             assert overlays == {"injected": expected(case["overlayParams"]["injected"], "X-Ten " + forwarded)}, (case, overlays)
     # @verifies FR-105
-    # 本文の整数の範囲。期待値は coercion.json の bodyPython 列（受け取る整数の文字列、拒否は null）。
+    # @verifies FR-105
+    inputs.clear()
+    case = {"method": "POST", "url": "/secure/1",
+            "headers": {"x-key": "ok", "x-ten": "2", "content-type": "application/json"},
+            "body": '{"title":"a","n":1.0,"plain":2e0,"extra":3.0}'}
+    _, status, _ = await send_request(app, case)
+    assert status == 204
+    body = inputs[-1]
+    assert type(body["n"]) is int and type(body["plain"]) is int and type(body["extra"]) is float
+    # 本文の整数の範囲。期待値は coercion.json の bodyPython 列。
     # 比較の正確さは ssot-contracts の側で決まる。BODY_RANGE_STRICT=1 で未達を失敗にする。
     unmet = []
     for row in json.loads((FIXTURES / "coercion.json").read_text()):

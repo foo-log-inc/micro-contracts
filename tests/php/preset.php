@@ -206,7 +206,15 @@ foreach ($cases as $case) {
         }
     }
 }
-// 本文の整数の範囲。期待値は coercion.json の bodyPhp 列（受け取る整数の文字列、拒否は null）。
+// @verifies FR-105
+$request = $factory->createServerRequest('POST', '/secure/1')
+    ->withHeader('x-key', 'ok')->withHeader('x-ten', '2')->withHeader('content-type', 'application/json');
+$request->getBody()->write('{"title":"a","n":1.0,"plain":2e0,"extra":3.0}');
+if ($app->handle($request)->getStatusCode() !== 204 || $trace->body->n !== 1 ||
+    $trace->body->plain !== 2 || $trace->body->extra !== 3.0) {
+    throw new RuntimeException('整数欄だけを整数に変換してください');
+}
+// 本文の整数の範囲。期待値は coercion.json の bodyPhp 列。
 // 比較の正確さは ssot-contracts の側で決まる。BODY_RANGE_STRICT=1 で未達を失敗にする。
 $unmet = [];
 foreach ($coercion as $row) {

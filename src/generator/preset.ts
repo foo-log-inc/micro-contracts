@@ -193,7 +193,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       }
     } else {
       const hookPlan = lang === 'python' ? pythonHooks(data, reserved) : undefined;
-      write(output.output, renderTemplate(template, { ...data, modulePath, hooks: hookPlan?.hooks, hookImports: hookPlan?.imports }, output.id, output.output, reserved, extraHelpers));
+      write(output.output, renderTemplate(template, { ...data, modulePath, hooks: hookPlan?.hooks, hookTyping: hookPlan?.typing, hookImports: hookPlan?.imports }, output.id, output.output, reserved, extraHelpers));
     }
     if (output.part === 'routes') {
       for (const [name, text] of compiled.output) write(path.join(dir, name), text);
