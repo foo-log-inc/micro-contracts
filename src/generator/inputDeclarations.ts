@@ -8,6 +8,8 @@ function declaration(p: ParameterV1, id: number) {
   const kind = array ? p.itemKind : p.kind;
   return {
     id, array, location: p.in,
+    // integer の引数は、小数・指数の形の整数の範囲を入口の変換が判定する。
+    integer: kind === 'integer',
     conversion: kind === 'integer' || kind === 'number' ? 'number' : kind === 'boolean' ? 'boolean' : 'identity',
     split: array && p.in === 'query' && !p.effectiveExplode,
     emptyAsNull: p.nullable && p.kind !== 'string',

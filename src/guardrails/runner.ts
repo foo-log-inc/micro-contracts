@@ -248,6 +248,7 @@ export async function runAllChecks(options: CheckOptions = {}): Promise<CheckSum
  *
  * The only definition of the verdict — `check` and `pipeline` both print it.
  */
+// @implements FR-503
 export function formatVerdict(summary: { failed: number; passed: number }): string {
   if (summary.failed > 0) {
     return '❌ Some checks failed. Fix issues before committing.';

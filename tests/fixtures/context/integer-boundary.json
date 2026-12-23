@@ -21,5 +21,7 @@
   { "schema": { "type": "number" }, "in": "123", "out": 123 },
   { "schema": { "type": "number" }, "in": "-123", "out": -123 },
   { "schema": { "type": "number" }, "in": "-0", "out": 0 },
-  { "schema": { "type": "number" }, "in": "999999999999999", "out": 999999999999999 }
+  { "schema": { "type": "number" }, "in": "999999999999999", "out": 999999999999999 },
+  { "schema": { "type": "integer" }, "in": "9007199254740991.0", "out": 9007199254740991 },
+  { "schema": { "type": "integer" }, "in": "-9007199254740991.0", "out": -9007199254740991 }
 ]

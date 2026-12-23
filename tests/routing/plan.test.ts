@@ -9,6 +9,7 @@ const { routes } = load(fixture('api.expected.yaml')) as ContextV1;
 const rows = JSON.parse(fixture('http.json'));
 
 describe('描画用の経路選択', () => {
+  // @verifies FR-701
   it('固定区間を優先し、片方だけの認証を他の経路に移さない', () => {
     const plan = planRoutes(routes);
     for (const row of rows) {

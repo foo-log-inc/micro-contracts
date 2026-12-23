@@ -3,13 +3,17 @@ package generated
 
 import (
 	"bytes"
+	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -20,9 +24,13 @@ type recordingService struct {
 	overlays map[string]any
 	mutate   bool
 	body     any
+	fail     string
 }
 
 func (s *recordingService) record(id string, params map[string]any) Response {
+	if s.fail == id {
+		panic(id)
+	}
 	s.calls = append(s.calls, id)
 	s.params = params
 	if id == "posts" {
@@ -69,6 +77,13 @@ func (s *recordingService) PostSecure(_ *http.Request, id string, body any) Resp
 func (s *recordingService) OpenOp(_ *http.Request, id string, limit any) Response {
 	return s.record("openOp", params{"path": params{"id": id}, "header": params{"X-Limit": limit}})
 }
+// 成功の status は service が返す値をそのまま使う。
+func statusResponse(kind string) Response {
+	status, _ := strconv.Atoi(kind)
+	return Response{Status: status, MediaType: "application/json", Body: []byte("null")}
+}
+func (s *recordingService) Created(_ *http.Request, kind string) Response { return statusResponse(kind) }
+func (s *recordingService) Found(_ *http.Request, kind string) Response   { return statusResponse(kind) }
 func forwardedParams(injected *int64, sid *string, values *[]any, forwarded *any) params {
 	p := params{}
 	add(p, "query", "injected", injected)
@@ -121,6 +136,9 @@ func (s *recordingService) Extra(_ *http.Request, ids *[]any, csv, repeated, num
 }
 
 func (s *recordingService) hook(name string, p params) {
+	if s.fail == name {
+		panic(name)
+	}
 	s.calls = append(s.calls, name)
 	s.overlays[name] = p
 }
@@ -175,36 +193,61 @@ func readCases(t *testing.T, name string, dst any) {
 	}
 }
 
+// @verifies CR-001
 func TestHTTP(t *testing.T) {
 	var cases []struct {
-		Overrides                            map[string]json.RawMessage
-		Name, Method, URL, Body, OperationID string
-		Headers, Cookie                      map[string]string
-		Status                               int
-		Calls                                []string
-		Params, OverlayParams                map[string]any
-		NotCalled                            bool
+		Name, Method, URL, Body, BodyHex, OperationID string
+		Headers                                       map[string]any
+		Cookie                                        map[string]string
+		Status                                        int
+		Calls                                         []string
+		Params, OverlayParams                         map[string]any
+		NotCalled                                     bool
 	}
-	readCases(t, "http.json", &cases)
+	var rows []map[string]any
+	readCases(t, "http.json", &rows)
+	for _, row := range rows {
+		if overrides, ok := row["overrides"].(map[string]any); ok {
+			if own, ok := overrides["go"].(map[string]any); ok {
+				maps.Copy(row, own)
+			}
+		}
+	}
+	merged, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoder := json.NewDecoder(bytes.NewReader(merged))
+	decoder.UseNumber()
+	if err := decoder.Decode(&cases); err != nil {
+		t.Fatal(err)
+	}
 	s := &recordingService{}
 	router := NewHandler(s, s)
 	for _, c := range cases {
-		if raw, ok := c.Overrides["go"]; ok {
-			// 言語ごとに結果が異なる行は overrides.go で置き換える。
-			decoder := json.NewDecoder(bytes.NewReader(raw))
-			decoder.UseNumber()
-			if err := decoder.Decode(&c); err != nil {
-				t.Fatal(err)
-			}
-		}
 		t.Run(c.OperationID+" "+c.Method+" "+c.URL+" "+c.Name, func(t *testing.T) {
 			*s = recordingService{calls: []string{}, overlays: map[string]any{}}
-			r := httptest.NewRequest(c.Method, c.URL, strings.NewReader(c.Body))
+			body := []byte(c.Body)
+			if c.BodyHex != "" {
+				decoded, err := hex.DecodeString(c.BodyHex)
+				if err != nil {
+					t.Fatal(err)
+				}
+				body = decoded
+			}
+			r := httptest.NewRequest(c.Method, c.URL, bytes.NewReader(body))
 			if c.Name == "" && c.Body != "" {
 				r.Header.Set("Content-Type", "application/json")
 			}
 			for k, v := range c.Headers {
-				r.Header.Set(k, v)
+				values, ok := v.([]any)
+				if !ok {
+					values = []any{v}
+				}
+				r.Header.Del(k)
+				for _, value := range values {
+					r.Header.Add(k, value.(string))
+				}
 			}
 			for k, v := range c.Cookie {
 				r.AddCookie(&http.Cookie{Name: k, Value: v})
@@ -235,8 +278,8 @@ func TestHTTP(t *testing.T) {
 			}
 			if c.OperationID == "postSecure" && w.Code == http.StatusNoContent {
 				var want any
-				if c.Body != "" {
-					if err := json.Unmarshal([]byte(c.Body), &want); err != nil {
+				if len(body) > 0 {
+					if err := json.Unmarshal(bytes.TrimPrefix(body, []byte("\ufeff")), &want); err != nil {
 						t.Fatal(err)
 					}
 				}
@@ -288,7 +331,12 @@ func TestPresetRequestValues(t *testing.T) {
 			t.Fatalf("%s: %d %v", url, w.Code, s.calls)
 		}
 	}
-
+	// 不正な UTF-8 の query は byte のまま渡す。
+	router.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/q?s=%ff", nil))
+	query, _ := s.params["query"].(params)
+	if query["s"] != "\xff" {
+		t.Fatalf("不正な UTF-8 の引数: %q", query["s"])
+	}
 }
 
 func TestSharedOverlayValues(t *testing.T) {
@@ -313,6 +361,52 @@ func TestSharedOverlayValues(t *testing.T) {
 	}
 }
 
+// service と overlay の panic は、入力の誤りの応答に変換せず呼出元へ伝える。
+func TestPanicPropagates(t *testing.T) {
+	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
+		t.Skip("preset 専用の入力")
+	}
+	for _, target := range []string{"postSecure", "second"} {
+		s := &recordingService{overlays: params{}, fail: target}
+		r := httptest.NewRequest(http.MethodPost, "/secure/1", strings.NewReader(`{"title":"a"}`))
+		r.Header.Set("X-Key", "ok")
+		r.Header.Set("X-Ten", "2")
+		r.Header.Set("Content-Type", "application/json")
+		func() {
+			defer func() {
+				if got := recover(); got != target {
+					t.Fatalf("%s: panic %v", target, got)
+				}
+			}()
+			NewHandler(s, s).ServeHTTP(httptest.NewRecorder(), r)
+		}()
+	}
+}
+
+// 契約にない code を含め、service が返した status を変えない。
+func TestServiceStatus(t *testing.T) {
+	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
+		t.Skip("preset 専用の入力")
+	}
+	var rows []struct {
+		URL, ResponseBody string
+		Status            int
+		Languages         []string
+	}
+	readCases(t, "responses.json", &rows)
+	s := &recordingService{overlays: params{}}
+	for _, row := range rows {
+		if !slices.Contains(row.Languages, "go") {
+			continue
+		}
+		w := httptest.NewRecorder()
+		NewHandler(s, s).ServeHTTP(w, httptest.NewRequest(http.MethodGet, row.URL, nil))
+		if w.Code != row.Status || w.Body.String() != row.ResponseBody {
+			t.Fatalf("%s: %d %q", row.URL, w.Code, w.Body.String())
+		}
+	}
+}
+
 func TestRegistration(t *testing.T) {
 	defer func() {
 		if recover() == nil {
@@ -322,6 +416,7 @@ func TestRegistration(t *testing.T) {
 	NewHandler(&recordingService{}, nil)
 }
 
+// @verifies FR-102
 func TestInvalidPresetBody(t *testing.T) {
 	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
 		t.Skip("preset 専用の入力")

@@ -1,4 +1,4 @@
-{{#*inline "convert"}}{{#if (eq input.conversion "identity")}}Value::from(raw){{else}}input::coerce_{{input.conversion}}(raw){{/if}}{{/inline}}
+{{#*inline "convert"}}{{#if (eq input.conversion "identity")}}Value::from(raw){{else}}input::coerce_{{#if input.integer}}integer{{else}}{{input.conversion}}{{/if}}(raw){{/if}}{{/inline}}
 {{#*inline "field"}}
     {{#if (and (and directPath (ne suffix true)) (and native (eq raw "String")))}}
     {{#if check}}
@@ -117,6 +117,7 @@
 {{/inline}}
 {{#*inline "integers"}}
 {{#if integer}}
+{{!-- @implements FR-105 --}}
 fn integer(value: Value) -> Option<i64> {
     if let Some(n) = value.as_i64() { return Some(n); }
     value.as_f64().filter(|n| n.fract() == 0.0 && n.abs() <= 9_007_199_254_740_991.0)
@@ -127,7 +128,7 @@ fn integer(value: Value) -> Option<i64> {
 {{#if textInteger}}
 // 共通変換で絶対値の累積があふれた整数だけ、符号込みで読む。
 fn text_integer(raw: &str) -> Option<i64> {
-    let value = input::coerce_number(raw);
+    let value = input::coerce_integer(raw);
     if !value.is_null() { return integer(value); }
     let s = raw.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}');
     let whole = s.split_once('.').filter(|(_, tail)| tail.bytes().all(|b| b == b'0'))

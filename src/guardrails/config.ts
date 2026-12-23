@@ -103,6 +103,7 @@ export function loadGuardrailsConfig(configPath?: string): GuardrailsConfig {
  * Load guardrails configuration with path information
  * Returns both the config and the base directory for relative path resolution
  */
+// @implements FR-508
 export function loadGuardrailsConfigWithPath(configPath?: string): LoadedGuardrailsConfig {
   const resolvedPath = configPath || findGuardrailsConfig();
   

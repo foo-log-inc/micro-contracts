@@ -190,6 +190,7 @@ actions:
       fs.rmdirSync(tmpDir);
     });
 
+    // @verifies FR-215
     it('fails when a configured overlay file does not exist', () => {
       // Skipping it would generate artifacts without the overlay's injections
       // and still report success.
@@ -201,6 +202,7 @@ actions:
       expect(() => processOverlays(baseSpec, config)).toThrow(/Overlay file not found/);
     });
 
+    // @verifies FR-215
     it('fails on an unsupported overlay target', () => {
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'overlay-test-'));
       const overlayPath = path.join(tmpDir, 'bad-target.overlay.yaml');
@@ -222,6 +224,7 @@ actions:
       expect(() => processOverlays(baseSpec, config)).toThrow(/unsupported target/);
     });
 
+    // @verifies FR-214
     it('reaches code generation for a $.paths[*][*] overlay, not just the spec', () => {
       // The spec came out transformed while the generator saw no overlay at all,
       // so the declaration sat in the repository looking enforced and every
@@ -293,6 +296,7 @@ actions:
       expect(generateExtensionInterfaces(result.extensionInfo)).toContain("'X-Tenant-Id': string;");
     });
 
+    // @verifies FR-214
     it('keeps an unnamed $.paths[*][*] overlay a spec-only injection', () => {
       // Nothing names the overlay, so there is no handler to generate — the
       // action injects into the spec and stops there.
@@ -345,6 +349,7 @@ actions:
       expect([...auth!.appliesTo]).toEqual(['get /api/admin/stats']);
     });
 
+    // @verifies FR-211
     it('fails on an action key nothing reads', () => {
       // Accepting it would leave the overlay applied to every operation the
       // target selected, with the exclusion silently doing nothing.

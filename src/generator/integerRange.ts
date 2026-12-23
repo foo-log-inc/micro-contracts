@@ -18,6 +18,7 @@ export type RangeLanguage = 'ts' | 'go' | 'python' | 'php' | 'rust';
 // 引数は変換の段で範囲を判定し、Go・Rust の本文は型付きの Handler が扱う。
 const SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
 const INT64_LIMIT = 2 ** 63;
+// @implements FR-105
 export function integerRange(lang: RangeLanguage, scope: 'parameter' | 'body'): IntegerRange | undefined {
   if (lang === 'ts') return { minimum: -SAFE_INTEGER, maximum: SAFE_INTEGER };
   if (scope !== 'body') return undefined;
