@@ -15,6 +15,10 @@ from starlette.responses import Response
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "context"
 
 
+def request_body(case):
+    return bytes.fromhex(case["bodyHex"]) if "bodyHex" in case else case.get("body", "").encode()
+
+
 async def send_request(app, case, *, json_body=False):
     headers = dict(case.get("headers", {}))
     if json_body and "body" in case:
@@ -26,12 +30,16 @@ async def send_request(app, case, *, json_body=False):
         "type": "http", "method": case["method"], "path": unquote(path),
         "server": ("test", 80), "scheme": "http",
         "query_string": query.encode(),
-        "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+        "headers": [
+            (k.lower().encode(), v.encode())
+            for k, values in headers.items()
+            for v in (values if isinstance(values, list) else [values])
+        ],
     }
     messages = []
 
     async def receive():
-        return {"type": "http.request", "body": case.get("body", "").encode()}
+        return {"type": "http.request", "body": request_body(case)}
 
     async def send(message):
         messages.append(message)
@@ -115,7 +123,10 @@ async def check_routes(routes):
 
 async def check_preset(routes):
     fixture = FIXTURES / "preset"
-    cases = json.loads((fixture / "http.json").read_text())
+    cases = [
+        {**case, **case.get("overrides", {}).get("python", {})}
+        for case in json.loads((fixture / "http.json").read_text())
+    ]
     # 標準の json.loads が受け入れる非有限数も Schema 外で拒否する。
     example = next(case for case in cases if case["name"] == "追加キーの非有限数")
     for token in ("NaN", "Infinity", "-Infinity"):
@@ -177,11 +188,13 @@ async def check_preset(routes):
             continue
         actual = (operation, status, calls)
         assert actual == (case["operationId"], case["status"], case["calls"]), (case, actual)
-        if "params" in case:
+        if case.get("params") is not None:
             values = expected(case["params"], fields[operation])
-            if operation == "postSecure" and case.get("body"):
-                values[-1] = json.loads(case["body"])
+            if operation == "postSecure" and request_body(case):
+                values[-1] = json.loads(request_body(case).decode("utf-8-sig"))
+            # == は 1・1.0・True を区別しないため、JSON の表記でも照合する。
             assert inputs == values, (case, inputs, values)
+            assert json.dumps(inputs, sort_keys=True) == json.dumps(values, sort_keys=True), (case, inputs, values)
         if "overlayParams" in case:
             assert overlays == {"injected": expected(case["overlayParams"]["injected"], "X-Ten " + forwarded)}, (case, overlays)
     # 入力が正常なら、フックとサービスが送出した ValueError は呼び出し元まで届く。
