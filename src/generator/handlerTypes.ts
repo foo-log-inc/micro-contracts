@@ -1,4 +1,4 @@
-import { goType } from "./goBody.js";
+import { goDeclarations, goType } from "./goBody.js";
 import type { ContextV1, ParameterV1, SchemaV1 } from '../generated/composition/types.js';
 import type { HandlerPlan, TypeRef } from './handlerPlan.js';
 import { presetHelpers } from './presetHelpers.js';
@@ -8,33 +8,75 @@ const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: '
 const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
 
 // 型を共有するため、検査制約はplanInputValidation に残し、型を決める部分だけを集める。
-// received: 受け取った本文をそのまま型にする（null を残し、default で必須にしない。本文には既定値が入らない）。
-function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>(), received = false): SchemaV1 {
+// 本文に default は補わない。整数の変換では、省略・null をともに許す欄でも元の型を使う。
+function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>(), mode: 'parameter' | 'body' | 'integers' = 'parameter'): SchemaV1 {
   if (parents.has(schema)) return {};
   const seen = new Set(parents).add(schema);
   if (typeof schema.$ref === 'string' && schema.$ref.startsWith('#/components/schemas/')) {
     const name = schema.$ref.slice(21).replaceAll('~1', '/').replaceAll('~0', '~');
-    return shape(schemas[name] ?? {}, schemas, seen, received);
+    return shape(schemas[name] ?? {}, schemas, seen, mode);
   }
-  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return shape(schema.allOf[0], schemas, seen, received);
+  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return shape(schema.allOf[0], schemas, seen, mode);
   const type = Array.isArray(schema.type) ? schema.type.filter(t => t !== 'null') : [schema.type];
   if (type.length !== 1) return {};
-  const declared = received && Array.isArray(schema.type) && schema.type.includes('null') ? [type[0], 'null'] : type[0];
+  const declared = mode !== 'parameter' && Array.isArray(schema.type) && schema.type.includes('null') ? [type[0], 'null'] : type[0];
   // 位置ごとに型が違う一覧は、要素の型を決めない。
-  if (type[0] === 'array') return { type: declared, items: Array.isArray(schema.prefixItems) ? {} : shape((schema.items ?? {}) as SchemaV1, schemas, seen, received) };
+  if (type[0] === 'array') return { type: declared, items: Array.isArray(schema.prefixItems) ? {} : shape((schema.items ?? {}) as SchemaV1, schemas, seen, mode) };
   if (type[0] === 'object' && schema.properties) {
     const properties: SchemaV1 = {};
     const required = new Set(schema.required as string[] | undefined);
     for (const [key, child] of Object.entries(schema.properties as Record<string, SchemaV1>)) {
-      const field = shape(child, schemas, seen, received);
+      const field = shape(child, schemas, seen, mode);
       const nullable = Array.isArray(field.type) || (Array.isArray(child.type) && child.type.includes('null'));
-      if (child.default !== undefined && !received) required.add(key);
+      if (child.default !== undefined && mode === 'parameter') required.add(key);
       Object.defineProperty(properties, key, { enumerable: true,
-        value: nullable && !required.has(key) ? {} : nullable && typeof field.type === 'string' ? { ...field, type: [field.type, 'null'] } : field });
+        value: mode !== 'integers' && nullable && !required.has(key) ? {} : nullable && typeof field.type === 'string' ? { ...field, type: [field.type, 'null'] } : field });
     }
     return { type: declared, properties, required: [...required], ...(schema.additionalProperties === false && { additionalProperties: false }) };
   }
   return ['string', 'integer', 'number', 'boolean'].includes(type[0] as string) ? { type: declared } : {};
+}
+
+// @implements FR-105
+// 検査済みの JSON のうち、integer を含む経路だけを生成する。省略と null はそのまま残す。
+export function bodyIntegers(schema: SchemaV1, schemas: ContextV1['schemas'], phpQuote?: (key: string) => string) {
+  const php = !!phpQuote;
+  const block = (test: string, lines: string[], loop = false) => {
+    const start = php ? (loop ? 'for' : 'if') + ' (' + test + ') {' : (loop ? 'for ' : 'if ') + test + ':';
+    return [start, ...lines.map(line => '    ' + line), ...(php ? ['}'] : [])];
+  };
+  function visit(node: SchemaV1, path: string, depth: number, optional: boolean, target = path): string[] {
+    const [kind, nullable] = Array.isArray(node.type) ? node.type : [node.type];
+    let lines: string[] = [];
+    if (kind === 'integer') {
+      if (php) return block('is_float(' + path + (optional ? ' ?? null' : '') + ')', [path + ' = (int) ' + path + ';']);
+      lines = block('type(' + path + ') is float', [target + ' = int(' + path + ')']);
+    } else if (kind === 'object' && node.properties) {
+      const required = new Set(node.required as string[]);
+      for (const [key, child] of Object.entries(node.properties as Record<string, SchemaV1>)) {
+        const accessor = phpQuote ? '->{' + phpQuote(key) + '}' : '[' + JSON.stringify(key) + ']';
+        const sub = visit(child, path + accessor, depth, !required.has(key));
+        if (sub.length) lines.push(...(!php && !required.has(key) ? block(JSON.stringify(key) + ' in ' + path, sub) : sub));
+      }
+    } else if (kind === 'array') {
+      const items = node.items as SchemaV1;
+      const i = (php ? '$' : '') + '_bodyIndex' + depth;
+      const item = '_bodyItem' + depth;
+      const slot = path + '[' + i + ']';
+      const sub = visit(items, php ? slot : item, depth + 1, false, slot);
+      if (!sub.length) return [];
+      // スカラーの値だけは、変換した要素を同じ位置に書き戻す。
+      if (php) lines = block(i + ' = 0; ' + i + ' < count(' + path + '); ++' + i, sub, true);
+      else if ((Array.isArray(items.type) ? items.type[0] : items.type) === 'integer') {
+        lines = block(i + ', ' + item + ' in enumerate(' + path + ')', sub, true);
+      } else lines = block(item + ' in ' + path, sub, true);
+    }
+    if (lines.length && kind !== 'integer' && (nullable || (php && optional))) {
+      return block(php ? 'isset(' + path + ')' : path + ' is not None', lines);
+    }
+    return lines;
+  }
+  return visit(shape(schema, schemas, new Set(), 'integers'), php ? '$body' : 'body', 0, false);
 }
 
 // ssot の公開する Self 別名を参照し、言語別の Schema → 型変換表を持たない。
@@ -96,7 +138,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   const units = new Map<string, { ref: TypeRef; schema: SchemaV1; id: string; name: string }>();
   const opaque = { name: jsonName[lang], json: true };
   function add(schema: SchemaV1, body = false): TypeRef {
-    const value = shape(schema, context.schemas, new Set(), body);
+    const value = shape(schema, context.schemas, new Set(), body ? 'body' : 'parameter');
     if (!value.type) return opaque;
     const key = JSON.stringify(value);
     const known = units.get(key);
@@ -181,10 +223,12 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       continue;
     }
     ref.module = id;
-    output.set(file, text);
+    if (lang === 'python') {
+      const declarations = text.split('\n').filter(line => /^\w+ = _bc_typing\.TypedDict\(/.test(line) || line.startsWith('Self = '));
+      output.set(file, ['import typing as _bc_typing', '', ...declarations, ''].join('\n'));
+    } else output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath) : text);
     if (lang === 'go') {
       if (ref.members) ref.name = id + '.Self';
-      ref.decoder = 'Decode' + name + 'Wire';
     } else if (lang === 'python') {
       ref.name = name;
     } else {

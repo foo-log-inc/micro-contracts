@@ -90,7 +90,7 @@ export function presetHelpers(reserved: readonly string[]) {
   };
 }
 
-type TsCheck = { emit(value: string, invalid: string): string };
+type TsCheck = { emit(value: string, invalid: string, knownType?: string): string };
 const invalid = "throw Object.assign(new Error('Invalid input'), { statusCode: 400 });";
 
 type TsContext = ParameterContext & {
@@ -128,8 +128,10 @@ function tsFields(context: ParameterContext, reserved: readonly string[], parame
 
 function tsPlan(context: TsContext, reserved: readonly string[]) {
   const requests = new Map(context.requests.map(r => [r.op, r]));
+  let usesInput = false;
   function fields(parameters: Field[], used: Set<string>) {
     const group = tsFields(context, reserved, parameters, used);
+    usesInput ||= group.some(({p}) => ['integer', 'number', 'boolean'].includes(p.kind === 'array' ? p.itemKind : p.kind));
     // hook ごとにヘッダーが変わり得るため、同じ段の最初の cookie でだけまとめて読む。
     const cookies = group.filter(f => f.p.in === 'cookie');
     const batch = cookies.length > 1 ? cookies.map(f => ({
@@ -138,7 +140,10 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
     return group.map(field => ({
       ...field, cookies: field === cookies[0] ? batch : undefined,
       raw: batch && field.p.in === 'cookie' ? 'routes_cookie_' + field.local : undefined,
-      check: context.fieldChecks[field.id].emit(field.local, invalid)
+      // path と通常の header は Fastify が文字列で渡す。set-cookie は配列にもなる。
+      check: context.fieldChecks[field.id].emit(field.local, invalid,
+        field.p.kind === 'string' && !field.p.hasDefault && (field.p.in === 'path' ||
+          (field.p.in === 'header' && field.p.name.toLowerCase() !== 'set-cookie')) ? 'string' : undefined)
         .replaceAll('\n', field.p.required ? '\n        ' : '\n          '),
     }));
   }
@@ -173,7 +178,10 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
       media: b.media, check: b.emit('body', invalid).replaceAll('\n', '\n          '),
     }));
     const exactTest = bodies.map(b => 'media !== ' + JSON.stringify(b.media)).join(' && ');
-    return { route, args, overlays, forwarded, values: values.join(', '), bodies, exactTest };
+    // 本文のある経路は Fastify の parser より前に引数を確定する。
+    const early = route.body ? args : [];
+    return { route, args: route.body ? [] : args, early, overlays, forwarded: route.body ? all : forwarded,
+      onRequest: route.body || overlays.length, values: values.join(', '), bodies, exactTest, multiple: bodies.length > 1 };
   });
-  return { hooks, routes, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
+  return { hooks, routes, usesInput, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
 }

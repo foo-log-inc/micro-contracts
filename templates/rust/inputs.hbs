@@ -254,15 +254,17 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
 
 {{#*inline "media"}}
     let normalized;
-    let media = match req.headers().get("content-type").and_then(|h| h.to_str().ok()) {
+    let media = match req.headers().get("content-type").map(|h| h.to_str()) {
+        None | Some(Ok("")) => None,
+        Some(Err(_)) => Some(""),
         {{#each args.exactMedia}}
-        Some({{{json this}}}) => Some({{{json this}}}),
+        Some(Ok({{{json this}}})) => Some({{{json this}}}),
         {{/each}}
-        other => {
+        Some(Ok(other)) => {
             {{#if @root.fullRustInput}}
-            normalized = input::body_media(true, other).media;
+            normalized = input::body_media(true, Some(other)).media;
             {{else}}
-            normalized = input::body_media(other);
+            normalized = input::body_media(Some(other));
             {{/if}}
             normalized.as_deref()
         }
@@ -300,20 +302,23 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{#if route.body}}
     {{> media}}
     {{#unless static}}
-    let bytes = match http::json_body(req).await {
-        Ok(body) => body,
-        Err(status) => return Ok(status.into_response()),
+    let bytes = match <axum::body::Bytes as axum::extract::FromRequest<()>>::from_request(req, &()).await {
+        Ok(bytes) => (!bytes.is_empty()).then_some(bytes),
+        Err(error) => return Ok(error.into_response()),
     };
     {{/unless}}
     let body = match bytes {
         None => {{#if route.body.required}}return invalid(){{else}}None{{/if}},
         Some(bytes) => {
-            {{#if args.object}}
-            if media != Some({{{json (lowercase args.bodies.0.media)}}}) { return invalid(); }
+            let Some(media) = media else { return invalid(); };
+            {{#unless route.body.required}}Some({{/unless}}match media {
+            {{#each args.bodies}}
+            {{{json (lowercase media)}}} => {
+            {{#if ../args.object}}
             let mut de = serde_json::Deserializer::from_slice(&bytes);
-            let Ok(body) = serde::Deserializer::deserialize_map(&mut de, Decode{{index}}) else { return invalid(); };
+            let Ok(body) = serde::Deserializer::deserialize_map(&mut de, Decode{{../index}}) else { return invalid(); };
             if de.end().is_err() { return invalid(); }
-            {{#each args.object.fields}}
+            {{#each ../args.object.fields}}
             {{#if check}}
             {
                 let v = body.{{field}}{{#if (eq kind "string")}}.as_str(){{/if}};
@@ -321,26 +326,15 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
             }
             {{/if}}
             {{/each}}
-            {{#if route.body.required}}body{{else}}Some(body){{/if}}
+            body
             {{else}}
-            {{#if static}}
-            let Ok(value) = serde_json::from_slice::<Value>(&bytes) else { return invalid(); };
-            {{else}}
-            let value = bytes;
+            let Ok(item) = serde_json::from_slice::<Value>(&bytes) else { return invalid(); };
+            {{{decode}}}
             {{/if}}
-            let v = &value;
-            match media {
-                {{#each args.bodies}}
-                Some({{{json (lowercase media)}}}) => { {{{check}}} }
-                {{/each}}
-                _ => return invalid(),
             }
-            {{#if route.body.required}}
-            {{rustBody bodyRef "value"}}
-            {{else}}
-            Some({{rustBody bodyRef "value"}})
-            {{/if}}
-            {{/if}}
+            {{/each}}
+            _ => return Ok({{#if static}}http::status(StatusCode::UNSUPPORTED_MEDIA_TYPE){{else}}StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response(){{/if}}),
+            }{{#unless route.body.required}}){{/unless}}
         }
     };
     {{/if}}

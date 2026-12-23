@@ -59,7 +59,11 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
 | Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
+Go の生成サーバーは本文の大きさに上限を設けません。上限は前段のプロキシか利用者の middleware で設定してください。例えば `handler := http.MaxBytesHandler(generated.NewHandler(svc, hooks), maxBytes)` とすると、上限を超えたときに 413 を返します。
+
 Go の `Service` と `Hooks` は型付きの引数を受け取ります。省略可能な引数と null を許す引数はそれぞれポインタで表し、両方を許す場合は二重ポインタで区別します。JSON 本文の型を一意に決められない欄（省略と null の両方を許す欄を含む）には `ssotcheck.WireValue` を使います。本文の既定値は補いません。本文全体の型が決まらない場合や複数の媒体を受け付ける場合は、従来どおり `any` で受け取り、JSON の数は `float64` になります。
+
+型付き Handler の JSON 本文で省略と `null` の両方を許す欄には、検査済みの値が汎用の型（Go は `*ssotcheck.WireValue`、Rust は `Option<WireValue>`、TypeScript は `unknown`、Python は `Any`、PHP は `mixed`）で届き、次の版で契約に対応する型に変わる予定です。Python と PHP では型表記が許していても、必須欄の欠落や `null` を許さない欄への `null` は入力検査で 400 になります。
 
 整数の引数・本文の範囲は、生成した検査が言語ごとに次のとおり判定し、範囲外は 400 を返します。
 
@@ -67,7 +71,7 @@ Go の `Service` と `Hooks` は型付きの引数を受け取ります。省略
 | --- | --- |
 | TypeScript | ±(2^53−1) まで（型は number）。引数も JSON の本文の `integer` も同じ範囲 |
 | Go・Python・PHP・Rust | 引数は 64 bit（−2^63〜2^63−1）まで。query・path・header の `1.0` のような小数点付きの形は、文字から正確に読み、64 bit に入れば受ける。指数の形（`1e3` など）は、±(2^53−1) 以内の整数値だけ受ける |
-| Python・PHP | 本文の `integer` も 64 bit まで。±(2^53−1) の決めは、JSON の解析で浮動小数になる本文の値と指数の形の引数に当たる。`1.0` のように小数で書かれた本文の値は float のまま渡る |
+| Python・PHP | 本文の `integer` も 64 bit まで。±(2^53−1) の決めは、JSON の解析で浮動小数になる本文の値と指数の形の引数に当たる。型付き本文の `integer` 欄は `1.0` のような表記でも検査後に整数で渡す |
 | Go | 型付き本文の `integer` は符号付き 64 bit。小数点または指数を含む整数表記は ±(2^53−1) まで |
 | 従来の出力（Fastify と Lambda の雛形） | 整数の引数と JSON の本文は TypeScript と同じ ±(2^53−1) まで。空の path の引数（文字列）は 400 |
 | 全言語 | `number` の引数の、64 bit に入らない整数の表記（30 桁など）は、TypeScript だけ数として受け、ほかの言語は 400 を返す |
@@ -361,6 +365,38 @@ modules:
 この例では `gen/user/routes.ts` の `registerRoutes(app, services, handlers)` を呼びます。
 たとえば overlay 名が `session` と `tenant` なら、第3引数に `{ session, tenant }` を渡します。
 各 handler は `(req, reply, <overlay の引数>...)` を受け取ります。overlay の引数は宣言順に別々の引数で渡り、型は生成する `Handlers` で確認できます。handler が応答を返すと後続の処理を終了します。必要な handler が欠けていると経路の登録時に例外になります。
+
+Python の Starlette では、フックがある場合は `routes(services, handlers)`、ない場合は `routes(services)` で登録します。本文の上限は前段のサーバーかアプリケーションの middleware で決めます。生成した経路に既定の上限はありません。
+
+次の例では、Starlette のアプリケーション `app` に上限をバイト数 `limit_bytes` で設定します。`Content-Length` の有無にかかわらず、受信した本文の累計が上限を超えると 413 を返します。
+
+```python
+from starlette.exceptions import HTTPException
+
+class BodyLimit:
+    def __init__(self, app, limit):
+        self.app = app
+        self.limit = limit
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        size = 0
+
+        async def limited_receive():
+            nonlocal size
+            message = await receive()
+            if message["type"] == "http.request":
+                size += len(message.get("body", b""))
+                if size > self.limit:
+                    raise HTTPException(status_code=413)
+            return message
+
+        await self.app(scope, limited_receive, send)
+
+app.add_middleware(BodyLimit, limit=limit_bytes)
+```
 
 経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
 `backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。

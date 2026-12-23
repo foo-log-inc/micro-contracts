@@ -80,7 +80,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
       const parameters = spec.parameters.map(f => f.parameter);
       const body = spec.body && typeName(spec.body);
       return { index, route, captures: planned?.captures, parameters, service, fn: snake(route.serviceMethod) + '_' + index,
-        bodyRef: spec.body, fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.args[i] })), bodyType: route.body?.required ? body : 'Option<' + body + '>',
+        fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.args[i] })), bodyType: route.body?.required ? body : 'Option<' + body + '>',
         args, hooks,
         provided: hooks.filter(h => h.provides), afters: hooks.filter(h => h.after).reverse() };
     });
@@ -104,43 +104,74 @@ export function staticRustHelpers(reserved: readonly string[]) {
     context.handlerPlan.hooks.some(h => h.provides?.json || h.parameters.some(f => f.type.json));
   const rustBorrow = (name: string) => name === "String" ? "&str" :
     name.startsWith("Vec<") ? "&[" + name.slice(4, -1) + "]" : "&" + name;
-  return { rustBorrow, rustHasRest, rustNeedsValue, rustBody, rustBranches, rustOperations, rustServices };
+  return { rustBorrow, rustHasRest, rustNeedsValue, rustBranches, rustOperations, rustServices };
 }
 
-function customBody(type: TypeRef): boolean {
-  return type.name === 'i64' || type.name === 'f64' || !!type.wire || !!type.members || (!!type.inner && customBody(type.inner)) || (!!type.element && customBody(type.element));
-}
+type BodyCheck = ReturnType<typeof planInputValidation>['requests'][number]['bodies'][number]['emit'];
+const composite = new Set(['allOf', 'anyOf', 'oneOf', 'not', 'if']);
+const structural = new Set(['type', 'properties', 'required', 'additionalProperties', 'items',
+  '$defs', 'title', 'description', 'default', 'examples', 'deprecated', 'readOnly', 'writeOnly']);
 
-// 検査済みの本文から ssot の構造体へ移す。schema を実行時に解釈しない。
-// 型と検査がずれて移せない時は panic でなくエラーを返す（500）。f64 に直せない数は 400。
-const mismatch = 'return Err("request body does not match its type".into())';
-function rustBody(type: TypeRef, value: string): string {
-  if (type.json) return value;
-  if (type.name === 'i64') return 'match integer(' + value + ') { Some(n) => n, None => return invalid() }';
-  if (type.name === 'f64') return 'match ' + value + '.as_f64() { Some(n) => n, None => return invalid() }';
-  if (type.inner) return 'if ' + value + '.is_null() { None } else { Some(' + rustBody(type.inner, value) + ') }';
-  if (type.wire) return 'match wire_value(' + value + ') { Some(w) => w, None => return invalid() }';
-  if (type.element && customBody(type.element)) {
-    const inner = rustBody(type.element, 'item');
-    return '{ let Value::Array(items) = ' + value + ' else { ' + mismatch + ' }; '
-      + 'let mut values = Vec::with_capacity(items.len()); for item in items { values.push(' + inner + '); } values }';
+// 参照と整数範囲を解決した検査計画から、型を組み立てる位置に検査を出す。
+// 部分木全体を必要とする制約だけは、その部分木の所有権を移す前に検査する。
+export function rustBody(root: TypeRef, emit: BodyCheck): string {
+  const defs = emit.resolved.$defs as Record<string,SchemaV1> | undefined;
+  let seq = 0;
+  function check(schema: SchemaV1, known?: string) {
+    const code = emit('v', 'return invalid();', known, schema, '_part' + seq++);
+    return code ? 'let v = ' + (known === 'string' ? 'decoded.as_str()' : known ? 'decoded' : '&item') + '; ' + code : '';
   }
-  if (!type.members) return 'serde_json::from_value(' + value + ')?';
-  const members = type.members.map(m => {
-    const read = 'object.remove(' + JSON.stringify(m.name) + ')';
-    const inner = rustBody(m.type, 'item');
-    const mapped = m.nullable ? 'if item.is_null() { None } else { Some(' + inner + ') }' : inner;
-    const expr = m.optional ? 'match ' + read + ' { Some(item) => Some(' + mapped + '), None => None }'
-      : 'match ' + read + ' { Some(item) => { ' + mapped + ' } None => { ' + mismatch + ' } }';
-    return m.field + ': ' + expr;
-  });
-  if (type.rest) {
-    const extra = type.optionalRest ? 'Some(w)' : 'w';
-    members.push(type.rest + ': { let mut rest = std::collections::BTreeMap::new(); for (k, v) in object { '
-      + 'let Some(w) = wire_value(v) else { return invalid(); }; rest.insert(k, ' + extra + '); } rest }');
+  function build(t: TypeRef, schema?: SchemaV1): string {
+    if (schema && typeof schema.$ref === 'string' && /^#\/\$defs\/[^/]+$/.test(schema.$ref) &&
+        Object.keys(schema).every(key => key === '$ref' || key === '$defs')) {
+      const name = schema.$ref.slice(8).replaceAll('~1', '/').replaceAll('~0', '~');
+      schema = defs?.[name] ?? schema;
+    }
+    const container = t.members || t.element || t.inner;
+    if (schema && (t.wire || t.json || schema.$ref || !schema.type ||
+        Object.keys(schema).some(k => composite.has(k)) || (container &&
+        (Object.keys(schema).some(k => !structural.has(k)) || typeof schema.additionalProperties === 'object' ||
+         (schema.required as string[] | undefined)?.some(key => !Object.hasOwn(schema.properties ?? {},key)))))) {
+      const validation = check(defs ? { ...schema, $defs: defs } : schema);
+      return '{ ' + validation + ' ' + build(t) + ' }';
+    }
+    if (t.json) return 'item';
+    if (t.wire) return 'match wire_value(item) { Some(w) => w, None => return invalid() }';
+    if (t.inner) return 'if item.is_null() { None } else { Some(' + build(t.inner,schema) + ') }';
+    if (t.element) {
+      const inner = build(t.element, schema?.items as SchemaV1 | undefined);
+      return '{ let Value::Array(items) = item else { return invalid(); }; '
+        + 'let mut values = Vec::with_capacity(items.len()); for item in items { values.push(' + inner + '); } values }';
+    }
+    if (!t.members) {
+      const kind = t.name === 'i64' ? 'integer' : t.name === 'f64' ? 'number' : t.name === 'String' ? 'string' : 'boolean';
+      const take = kind === 'integer' ? 'Some(decoded) = integer(item)' : kind === 'number' ? 'Some(decoded) = item.as_f64()'
+        : kind === 'string' ? 'Value::String(decoded) = item' : 'Value::Bool(decoded) = item';
+      const validation = schema ? check({ ...schema, type: kind }, kind) : '';
+      return '{ let ' + take + ' else { return invalid(); }; ' + validation + ' decoded }';
+    }
+    const properties = schema?.properties as Record<string,SchemaV1> | undefined;
+    const locals = t.members.map((_, i) => 'let mut field_' + i + ' = None;');
+    const arms = t.members.map((m, i) => {
+      const type = m.nullable ? { name: 'Option<' + m.type.name + '>', json: false, inner: m.type } : m.type;
+      const mapped = build(type, properties?.[m.name]);
+      return JSON.stringify(m.name) + ' => field_' + i + ' = Some(' + mapped + '),';
+    });
+    const members = t.members.map((m, i) => m.field + ': ' + (m.optional ? 'field_' + i
+      : 'match field_' + i + ' { Some(value) => value, None => return invalid() }'));
+    if (t.rest) {
+      locals.push('let ' + (schema?.additionalProperties === false ? '' : 'mut ') + 'rest = std::collections::BTreeMap::new();');
+      members.push(t.rest + ': rest');
+    }
+    if (t.rest && schema?.additionalProperties !== false) {
+      arms.push('_ => { let Some(w) = wire_value(item) else { return invalid(); }; rest.insert(key, '
+        + (t.optionalRest ? 'Some(w)' : 'w') + '); }');
+    } else arms.push('_ => return invalid(),');
+    return '{ let Value::Object(object) = item else { return invalid(); }; ' + locals.join(' ')
+      + ' for (key, item) in object { match key.as_str() { ' + arms.join(' ') + ' } } '
+      + t.name + ' { ' + members.join(', ') + ' } }';
   }
-  return '{ let Value::Object(mut object) = ' + value + ' else { ' + mismatch + ' }; '
-    + type.name + ' { ' + members.join(', ') + ' } }';
+  return build(root,emit.resolved);
 }
 
 // オブジェクト全体の制約がある場合は、元の schema の検査を維持する。

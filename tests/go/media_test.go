@@ -27,7 +27,7 @@ func TestBodyMediaType(t *testing.T) {
 		{"Application/JSON", float64(123)},
 		{"Application/Other", nil},
 		{"image/png", nil},
-		{"", []byte("123")},
+		{"", nil},
 		{"text/plain; charset=utf-8", "123"},
 		{"application/problem+json", float64(123)},
 	} {
@@ -41,7 +41,10 @@ func TestBodyMediaType(t *testing.T) {
 			NewHandler(s, s).ServeHTTP(w, r)
 			expected := http.StatusNoContent
 			if tc.want == nil {
-				expected = http.StatusBadRequest
+				expected = http.StatusUnsupportedMediaType
+				if tc.header == "" {
+					expected = http.StatusBadRequest
+				}
 			}
 			if w.Code != expected || !reflect.DeepEqual(s.body, tc.want) {
 				t.Fatalf("%q: %d %T(%v)、期待 %T(%v)", tc.header, w.Code, s.body, s.body, tc.want, tc.want)

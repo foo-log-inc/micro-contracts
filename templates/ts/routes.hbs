@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
+{{#if handlerPlan.hooks.length}}
 import type { Handlers } from './overlay.js';
+{{/if}}
 import * as http from './http.js';
-import * as input from './input.js';
 
 {{#*inline "field"}}
 {{#if cookies}}
@@ -18,34 +19,46 @@ import * as input from './input.js';
         {{{tsRead this pathInfo @root}}}
 {{#if p.required}}
         if ({{local}} === undefined) http.invalidInput();
+{{#if check}}
         {{{check}}}
-{{else}}
+{{/if}}
+{{else if check}}
         if ({{local}} !== undefined) {
           {{{check}}}
         }
 {{/if}}
 {{/inline}}
-{{#*inline "bodyCheck"}}
+{{#*inline "mediaCheck"}}
         const contentType = req.headers['content-type'];
-        if (contentType === undefined) http.invalidInput();
-{{#if exactTest}}
+        if (!contentType) http.invalidInput();
         let media = contentType;
         if ({{{exactTest}}}) {
           const separator = media.indexOf(';');
           media = (separator < 0 ? media : media.slice(0, separator)).trim().toLowerCase();
+          if ({{{exactTest}}}) throw Object.assign(new Error('Unsupported Media Type'), { statusCode: 415 });
         }
-{{else}}
-        const separator = contentType.indexOf(';');
-        const media = (separator < 0 ? contentType : contentType.slice(0, separator)).trim().toLowerCase();
+{{#if multiple}}
+        (req as typeof req & { [routes_media]: string })[routes_media] = media;
+{{/if}}
+{{/inline}}
+{{#*inline "bodyCheck"}}
+{{#if multiple}}
+        const media = (req as typeof req & { [routes_media]: string })[routes_media];
 {{/if}}
 {{#each bodies}}
+{{#if ../multiple}}
         {{#unless @first}}else {{/unless}}if (media === {{json media}}) {
+{{/if}}
           {{{check}}}
+{{#if ../multiple}}
         }
+{{/if}}
 {{/each}}
-        {{#if bodies.length}}else {{/if}}http.invalidInput();
 {{/inline}}
 {{#with (tsPlan @root)}}
+{{#if usesInput}}
+import * as input from './input.js';
+{{/if}}
 export interface Services {
 {{#each services}}
   {{json name}}: {
@@ -56,7 +69,7 @@ export interface Services {
 {{/each}}
 }
 
-export function registerRoutes(app: FastifyInstance, services: Services, handlers: Handlers) {
+export function registerRoutes(app: FastifyInstance, services: Services{{#if hooks.length}}, handlers: Handlers{{/if}}) {
 {{#each hooks}}
   {{!-- @implements FR-111 --}}
   if (!handlers || typeof {{property "handlers" name}} !== 'function') throw new Error('Missing overlay handler: ' + {{json name}});
@@ -66,10 +79,13 @@ export function registerRoutes(app: FastifyInstance, services: Services, handler
 {{#each forwarded}}
     const slot{{id}} = Symbol();
 {{/each}}
+{{#if multiple}}
+    const routes_media = Symbol();
+{{/if}}
     app.route({
       method: {{json (uppercase route.method)}},
       url: {{json (lookup (fastifyPath route.path) "path")}},
-{{#if overlays.length}}
+{{#if onRequest}}
       async onRequest(req, reply) {
 {{#each overlays}}
 {{#each fields}}
@@ -79,6 +95,17 @@ export function registerRoutes(app: FastifyInstance, services: Services, handler
         if (routes_result{{@index}}) await routes_result{{@index}};
         if (reply.sent) return reply;
 {{/each}}
+{{#each early}}
+{{> field pathInfo=(fastifyPath ../route.path)}}
+{{/each}}
+{{#if route.body}}
+        if (req.headers['transfer-encoding'] === undefined && (!req.headers['content-length'] || req.headers['content-length'] === '0')) {
+          // Fastify は空の JSON でも parser を呼ぶ。本文が無い場合だけ parser の選択を省く。
+          if (req.headers['content-type'] !== undefined) req.headers = { 'content-type': undefined };
+        } else {
+{{> mediaCheck}}
+        }
+{{/if}}
 {{#each forwarded}}
         (req as typeof req & { [slot{{id}}]: {{type}} })[slot{{id}}] = {{local}} as {{type}};
 {{/each}}

@@ -53,15 +53,16 @@ export function planInputValidation(context: ContextV1, lang: NonNullable<Resolv
   emitValidation: EmitValidation) {
   function bind(schema: object, prefix: string, scope: 'parameter' | 'body') {
     const { resolved } = resolveInputSchema(componentRefs(context), schema, integerRange(lang, scope));
-    return (value: string, invalid: string, knownType?: string) => {
+    const emit = (value: string, invalid: string, knownType?: string, target = resolved, suffix = "") => {
       let limited = false;
-      const code = emitValidation(resolved, {
-        lang: lang === 'ts' ? 'javascript' : lang, value, invalid, prefix,
+      const code = emitValidation(target, {
+        lang: lang === 'ts' ? 'javascript' : lang, value, invalid, prefix: prefix + suffix,
         ...(typeof knownType === 'string' ? { knownType } : {}),
         limit: () => { limited = true; },
       });
       return limited ? limitGuards[lang]!(code, invalid) : code;
     };
+    return Object.assign(emit, { resolved });
   }
   const fieldChecks: { id: number; emit: ReturnType<typeof bind> }[] = [];
   for (const group of [context.overlays, context.routes]) {
@@ -193,7 +194,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       }
     } else {
       const hookPlan = lang === 'python' ? pythonHooks(data, reserved) : undefined;
-      write(output.output, renderTemplate(template, { ...data, modulePath, hooks: hookPlan?.hooks, hookImports: hookPlan?.imports }, output.id, output.output, reserved, extraHelpers));
+      write(output.output, renderTemplate(template, { ...data, modulePath, hooks: hookPlan?.hooks, hookTyping: hookPlan?.typing, hookImports: hookPlan?.imports }, output.id, output.output, reserved, extraHelpers));
     }
     if (output.part === 'routes') {
       for (const [name, text] of compiled.output) write(path.join(dir, name), text);

@@ -24,7 +24,10 @@ it.each(['python', 'php'] as const)('%s の本文とフックの型を標準の�
     const body = /def postSecure\(self, id: str, body: (\w+) \| None\)/.exec(routes)?.[1];
     expect(body).toBeDefined();
     const module = new RegExp('from \\.types\\.(\\w+)\\.gen import Self as ' + body + '\\b').exec(routes)?.[1];
-    expect(files.get('gen/types/' + module + '/gen.py')).toContain('TypedDict');
+    const types = files.get('gen/types/' + module + '/gen.py')!;
+    expect(types).toContain('TypedDict');
+    expect(types).not.toMatch(/BehaviorError|EXPECTED_SPEC_VERSIONS|COMPONENT_NAMES_NATIVE|def /);
+    expect(routes).not.toMatch(/isinstance\((?:id|x_key), str\)/);
     expect(files.get('gen/overlay.py')).toContain('request: Request, x_key: str');
     expect(routes).toContain('if media != "application/json":');
   } else {
@@ -33,6 +36,7 @@ it.each(['python', 'php'] as const)('%s の本文とフックの型を標準の�
     expect(routes).toContain('postSecure(string $id, object|null $body)');
     expect(routes).toContain('getExtra(string $id, int|float|null $injected');
     expect(files.get('gen/overlay.php')).toContain('first(string $xKey)');
+    expect(routes).not.toContain('is_string($xKey)');
     expect(routes).toContain("if ($media !== 'application/json')");
   }
 });

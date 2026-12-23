@@ -3,6 +3,7 @@ import { identifier, planRoutes } from '../generated/routing/index.js';
 
 import type { planInputValidation } from "./preset.js";
 import type { Field, HandlerPlan } from './handlerPlan.js';
+import { bodyIntegers } from './handlerTypes.js';
 import { canonicalMedia, type inputDeclarations } from "./inputDeclarations.js";
 
 type PhpContext = ContextV1 & Partial<ReturnType<typeof planInputValidation>> & {
@@ -11,11 +12,11 @@ type PhpContext = ContextV1 & Partial<ReturnType<typeof planInputValidation>> & 
 };
 const invalid = "return $response->withStatus(400);";
 
-function signatureType(type: string, optional: boolean) {
+function signatureType(type: string, optional: boolean, body = false) {
   const nullable = optional || type.endsWith('|null');
   type = type.replace(/\|null$/, '');
   const base = type.startsWith('object{') ? 'object' : type.startsWith('list<') ? 'array'
-    : type === 'int' || type === 'float' ? 'int|float' : type;
+    : (!body && type === 'int') || type === 'float' ? 'int|float' : type;
   return nullable && base !== 'mixed' ? base + '|null' : base;
 }
 
@@ -53,7 +54,9 @@ export function phpPreset(root: PhpContext, reserved: readonly string[],
       const firstQuery = !existing && p.in === "query" && !readQuery;
       if (firstQuery) readQuery = true;
       const input = root.inputs?.[id];
-      const check = existing ? undefined : root.fieldChecks?.[id].emit(variable, invalid);
+      // PSR-7 の getHeaderLine の戻り値は string。経路引数は middleware で差し替えられる。
+      const string = p.in === 'header' && input?.conversion === 'identity' && !input.array && !input.emptyAsNull && !p.hasDefault;
+      const check = existing ? undefined : root.fieldChecks?.[id].emit(variable, invalid, string ? 'string' : undefined);
       return { ...p, variable, type: signatureType(type.name, optional || nullable), source, existing, check, input, firstQuery,
         optional, path: p.in === "path" };
     });
@@ -76,13 +79,16 @@ export function phpPreset(root: PhpContext, reserved: readonly string[],
       call.push('$body');
       const type = operation.body?.name ?? 'mixed';
       const optional = !route.body.required;
-      decl.push(signatureType(type, optional) + ' $body');
+      decl.push(signatureType(type, optional, true) + ' $body');
       if (type.startsWith('object{') || type.startsWith('list<')) {
         bodyDoc = type.replaceAll('*/', '* /') + (optional && !type.endsWith('|null') ? '|null' : '');
       }
     }
     service.methods.set(method, { args: decl.join(', '), bodyDoc });
-    const bodies = requests.get(route.operationId)?.bodies.map(b => ({ media: b.media, check: b.emit("$body", invalid) }));
+    const bodies = requests.get(route.operationId)?.bodies.map((b, i) => ({
+      media: b.media, check: b.emit("$body", invalid),
+      integers: bodyIntegers(route.body!.content[i].schema ?? {}, root.schemas, quote),
+    }));
     const normalize = bodies?.filter(b => canonicalMedia(b.media)).map(b => '$media !== ' + quote(b.media)).join(' && ');
     return { ...route, normalize, service: service.name, methodName: method, chain, args, call: call.join(', '), bodies,
       pathArgs: route.parameters.some(p => p.in === 'path') };

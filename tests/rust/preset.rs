@@ -48,12 +48,22 @@ fn wire_json(v: input::ssotcheck::WireValue) -> Value {
 
 fn received_body(body: validators::types::field6::Self_) -> Value {
     let mut value = json!({"title":body.title});
-    for (k, v) in [("n",body.n), ("narrow",body.narrow), ("nested",body.nested), ("open",body.open), ("plain",body.plain)] {
+    for (k, v) in [("n",body.n), ("narrow",body.narrow), ("nested",body.nested), ("open",body.open), ("plain",body.plain),
+        ("wholeEnum",body.wholeEnum), ("wholeConst",body.wholeConst), ("wholeStep",body.wholeStep),
+        ("wholeNot",body.wholeNot), ("wholeAny",body.wholeAny)] {
         if let Some(n) = v { value[k] = json!(n); }
+    }
+    for (k, v) in [("realEnum",body.realEnum), ("realConst",body.realConst), ("realStep",body.realStep),
+        ("realNot",body.realNot), ("realAny",body.realAny)] {
+        if let Some(n) = v { value[k] = json!(n); }
+    }
+    for (k, v) in [("wordEnum",body.wordEnum), ("wordConst",body.wordConst)] {
+        if let Some(s) = v { value[k] = json!(s); }
     }
     for (k, v) in [("alternative",body.alternative), ("choices",body.choices), ("conditional",body.conditional),
         ("either",body.either), ("exact",body.exact), ("excluded",body.excluded), ("negated",body.negated),
-        ("nullable",body.nullable), ("owner",body.owner), ("parent",body.parent), ("pet",body.pet)] {
+        ("nullable",body.nullable), ("owner",body.owner), ("parent",body.parent), ("pet",body.pet),
+        ("withNull",body.withNull), ("withoutNull",body.withoutNull)] {
         if let Some(x) = v { value[k] = wire_json(x); }
     }
     if let Some(items) = body.unique { value["unique"] = Value::Array(items.into_iter().map(wire_json).collect()); }
@@ -70,6 +80,9 @@ fn check_fields(actual: &Value, expected: &Value) {
         for (key, value) in fields {
             check_fields(actual.get(key).unwrap_or_else(|| panic!("{key} がない: {actual}")), value);
         }
+    } else if expected.is_f64() {
+        // arbitrary_precision が保持した小数の字面を引数の f64 表現に合わせる。
+        assert_eq!(actual, &json!(expected.as_f64().unwrap()));
     } else {
         assert_eq!(actual, expected);
     }
@@ -111,10 +124,18 @@ async fn preset_http() {
             check_fields(&trace.overlays, expected);
         }
         if case["operationId"] == "postSecure" && res.status() == StatusCode::NO_CONTENT {
-            let mut expected: Value = if body.is_empty() { Value::Null } else { serde_json::from_slice(&body).unwrap() };
-            // 型付き整数の -0 は i64 の 0 になる。
-            if expected.get("n").and_then(Value::as_f64) == Some(0.0) { expected["n"] = json!(0); }
-            assert_eq!(trace.body, expected, "{case}");
+            if let Some(expected) = case.get("expectedBody") {
+                assert_eq!(&trace.body, expected, "{case}");
+            } else {
+                let mut expected: Value = if body.is_empty() { Value::Null } else { serde_json::from_slice(&body).unwrap() };
+                // 型付き整数の -0 は i64 の 0 になる。
+                if expected.get("n").and_then(Value::as_f64) == Some(0.0) { expected["n"] = json!(0); }
+                // arbitrary_precision では Value が -0 の字面を保つ。WireValue の整数は 0。
+                if expected.pointer("/exact/b").is_some_and(|b| b.to_string() == "-0") {
+                    expected["exact"]["b"] = json!(0);
+                }
+                assert_eq!(trace.body, expected, "{case}");
+            }
         }
         if let Some(expected) = case.get("params").filter(|expected| !expected.is_null()) {
             let params = trace.service.unwrap();
@@ -224,7 +245,7 @@ impl ServiceA0 for App {
 #[tokio::test]
 async fn body_media_variants() {
     for (media, status) in [("application/json", 204), ("application/json; charset=utf-8", 204),
-        ("Application/JSON", 204), ("", 400), ("text/plain", 400)] {
+        ("Application/JSON", 204), ("", 400), ("text/plain", 415)] {
         let app = App::default();
         let req = Request::post("/secure/1").header("X-Key", "ok").header("X-Ten", "2")
             .header("Content-Type", media).body(Body::from(r#"{"title":"a"}"#)).unwrap();
