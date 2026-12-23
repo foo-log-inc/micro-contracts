@@ -12,7 +12,10 @@ import type {
   PathItem,
   ResolvedOperation,
 } from '../types.js';
-import { isReference, collectReferencedSchemas, collectReachableComponents, isTsIdentifier, parseComponentRef, resolveOperation } from '../types.js';
+import { isReference, collectReferencedSchemas, collectReachableComponents, parseComponentRef, resolveOperation } from '../types.js';
+import { validate as validateApi } from "../generated/composition/micro.apiInput@1.0.0.js";
+import { validate as validateScreen } from "../generated/composition/micro.screenInput@1.0.0.js";
+import type { CheckViolation } from "ssot-contracts/check";
 import { duplicateOperationTypes, namedOperations } from './typeGenerator.js';
 
 export interface LintOptions {
@@ -62,186 +65,7 @@ export function lintSpec(spec: OpenAPISpec, options: LintOptions = {}): LintResu
       const location = `${method.toUpperCase()} ${path}`;
       const resolved = resolveOperation(spec, path, method);
       
-      // Routes, service interfaces and template contexts are all keyed by these
-      // extensions: an operation without them is dropped from every artifact.
-      // In screen mode operations are consumed via ScreenContext instead.
-      if (!options.screen) {
-        const service = operation['x-micro-contracts-service'];
-        const serviceMethod = operation['x-micro-contracts-method'];
-
-        if (!service) {
-          errors.push({
-            type: 'error',
-            code: 'MISSING_X_SERVICE',
-            message: `Missing x-micro-contracts-service extension (operation would be dropped from routes and services)`,
-            path,
-            location,
-          });
-        } else if (!isTsIdentifier(service)) {
-          errors.push({
-            type: 'error',
-            code: 'INVALID_X_SERVICE',
-            message: `x-micro-contracts-service '${service}' is not a valid TypeScript identifier (used verbatim in generated type and interface names)`,
-            path,
-            location,
-          });
-        }
-
-        if (!serviceMethod) {
-          errors.push({
-            type: 'error',
-            code: 'MISSING_X_METHOD',
-            message: `Missing x-micro-contracts-method extension (operation would be dropped from routes and services)`,
-            path,
-            location,
-          });
-        } else if (!isTsIdentifier(serviceMethod)) {
-          errors.push({
-            type: 'error',
-            code: 'INVALID_X_METHOD',
-            message: `x-micro-contracts-method '${serviceMethod}' is not a valid TypeScript identifier (used verbatim in generated method and type names)`,
-            path,
-            location,
-          });
-        }
-      }
-      
-      // Screen spec consistency: if x-screen-id is present, require x-screen-const and x-screen-name
-      if (operation['x-screen-id']) {
-        if (!operation['x-screen-const']) {
-          errors.push({
-            type: 'error',
-            code: 'SCREEN_MISSING_CONST',
-            message: `Operation has x-screen-id but missing x-screen-const`,
-            path,
-            location,
-          });
-        }
-        if (!operation['x-screen-name']) {
-          errors.push({
-            type: 'error',
-            code: 'SCREEN_MISSING_NAME',
-            message: `Operation has x-screen-id but missing x-screen-name`,
-            path,
-            location,
-          });
-        }
-        if (!operation.operationId) {
-          errors.push({
-            type: 'error',
-            code: 'SCREEN_MISSING_OPERATION_ID',
-            message: `Screen operation requires operationId`,
-            path,
-            location,
-          });
-        }
-      }
-      
-      // Deprecated x-events validation (warn + still validate structure)
-      if (operation['x-events']) {
-        warnings.push({
-          type: 'warning',
-          code: 'SCREEN_DEPRECATED_X_EVENTS',
-          message: 'x-events (flat list) is deprecated. Use inline x-event instead.',
-          path,
-          location,
-        });
-        const events = operation['x-events'];
-        if (!Array.isArray(events)) {
-          errors.push({
-            type: 'error',
-            code: 'SCREEN_INVALID_EVENTS',
-            message: `x-events must be an array`,
-            path,
-            location,
-          });
-        } else {
-          for (let i = 0; i < events.length; i++) {
-            const event = events[i];
-            if (!event.name || !event.type) {
-              errors.push({
-                type: 'error',
-                code: 'SCREEN_INVALID_EVENT',
-                message: `x-events[${i}] must have name and type`,
-                path,
-                location,
-              });
-            }
-          }
-        }
-      }
-
-      // Conflicting x-events + x-event on same operation
-      if (operation['x-events'] && operation['x-event'] != null) {
-        errors.push({
-          type: 'error',
-          code: 'SCREEN_CONFLICTING_EVENT_DEFS',
-          message: 'x-events and x-event cannot coexist on the same operation',
-          path,
-          location,
-        });
-      }
-
-      // Validate inline x-event on this operation (any method)
-      if (operation['x-event'] != null) {
-        validateInlineEvent(operation['x-event'], path, location, errors, eventDefs);
-      }
-
-      // Validate x-event on links (200 response only, GET operations)
-      if (method === 'get') {
-        const resp200 = resolved.responses['200'];
-        if (resp200) {
-          const responseLinks = resp200.links;
-          if (responseLinks) {
-            for (const [linkName, linkObj] of Object.entries(responseLinks)) {
-              if (linkObj['x-event'] != null) {
-                validateInlineEvent(
-                  linkObj['x-event'],
-                  `${path}.responses.200.links.${linkName}`,
-                  location,
-                  errors,
-                  eventDefs,
-                );
-              }
-            }
-          }
-        }
-
-        // Validate x-interactions
-        if (operation['x-interactions']) {
-          const interactions = operation['x-interactions'];
-          if (!Array.isArray(interactions)) {
-            errors.push({
-              type: 'error',
-              code: 'SCREEN_INVALID_INTERACTIONS',
-              message: 'x-interactions must be an array',
-              path,
-              location,
-            });
-          } else {
-            for (let i = 0; i < interactions.length; i++) {
-              if (!interactions[i].name) {
-                errors.push({
-                  type: 'error',
-                  code: 'SCREEN_INVALID_INTERACTION',
-                  message: `x-interactions[${i}] must have a name`,
-                  path,
-                  location,
-                });
-              }
-              if (interactions[i]['x-event'] != null) {
-                validateInlineEvent(
-                  interactions[i]['x-event'],
-                  `${path}.x-interactions[${i}]`,
-                  location,
-                  errors,
-                  eventDefs,
-                );
-              }
-            }
-          }
-        }
-      }
+      lintExtensions(operation, path, location, errors, warnings, eventDefs, options.screen, method === 'get' ? resolved : undefined);
 
       // Check public endpoints for private schema references
       if (operation['x-micro-contracts-published'] === true) {
@@ -426,40 +250,11 @@ function checkPrivateInRequired(schemaName: string, schema: SchemaObject): LintE
   return warnings;
 }
 
-/**
- * Validate an inline x-event value (string, {name}, or {$ref}).
- */
-function validateInlineEvent(
-  raw: unknown,
-  path: string,
-  location: string,
-  errors: LintError[],
-  eventDefs: Record<string, unknown> = {},
-): void {
-  if (typeof raw === 'string') return; // valid string form
-  if (typeof raw !== 'object' || raw === null) {
-    errors.push({
-      type: 'error',
-      code: 'SCREEN_INVALID_X_EVENT',
-      message: 'x-event must be a string, object with {name}, or {$ref}',
-      path,
-      location,
-    });
-    return;
-  }
-  const obj = raw as Record<string, unknown>;
-  if (!obj.$ref && !obj.name) {
-    errors.push({
-      type: 'error',
-      code: 'SCREEN_INVALID_X_EVENT',
-      message: 'x-event object must have either $ref or name',
-      path,
-      location,
-    });
-    return;
-  }
+/** 参照先は同一文書の定義が揃ってから照合する。 */
+function checkEventRef(raw: unknown, path: string, location: string, errors: LintError[], eventDefs: Record<string, unknown>) {
+  if (!raw || typeof raw !== 'object' || !('$ref' in raw)) return;
 
-  const parsed = typeof obj.$ref === 'string' ? parseComponentRef(obj.$ref) : null;
+  const parsed = typeof raw.$ref === 'string' ? parseComponentRef(raw.$ref) : null;
   if (parsed?.section === 'x-event-defs') {
     const defName = parsed.name;
     if (defName === undefined || !(defName in eventDefs)) {
@@ -467,7 +262,7 @@ function validateInlineEvent(
         type: 'error',
         code: 'SCREEN_UNKNOWN_EVENT_REF',
         message:
-          `x-event references '${obj.$ref}' but components.x-event-defs has no ` +
+          `x-event references '${raw.$ref}' but components.x-event-defs has no ` +
           `${defName === undefined ? 'entry by that reference' : `'${defName}'`} ` +
           `(defined: ${Object.keys(eventDefs).join(', ') || 'none'})`,
         path,
@@ -513,3 +308,65 @@ export function formatLintResults(result: LintResult): string {
   return lines.join('\n');
 }
 
+
+/** 契約に診断を宣言した項目だけを、従来の CLI の順序と位置で報告する。 */
+function lintExtensions(
+  op: OperationObject, path: string, location: string, errors: LintError[], warnings: LintError[],
+  definitions: Record<string, unknown>, screen: boolean | undefined, get?: ResolvedOperation,
+) {
+  function report(v: CheckViolation, at = path) {
+    if (!v.code || v.severity === 'info') return;
+    const target = v.severity === 'warning' ? warnings : errors;
+    target.push({ type: v.severity, code: v.code, message: v.reason, path: at, location });
+  }
+  if (!screen) {
+    const api = validateApi(op);
+    // required と pattern の評価順に依存せず、service を method より先に報告する。
+    if (api.length) {
+      for (const v of api) if (v.code?.endsWith('_SERVICE')) report(v);
+      for (const v of api) if (v.code?.endsWith('_METHOD')) report(v);
+    }
+  }
+
+  const links = get?.responses['200']?.links;
+  if (!op['x-screen-id'] && !op['x-events'] && op['x-event'] == null && !links && !(get && op['x-interactions'])) return;
+  const issues = validateScreen(op);
+  let conflict: CheckViolation | undefined;
+  let inline: CheckViolation | undefined;
+  const interactions: CheckViolation[] = [];
+  for (const issue of issues) {
+    if (!issue.code) continue;
+    if (!op['x-events'] && (issue.path === '/x-events' || issue.code === 'SCREEN_CONFLICTING_EVENT_DEFS')) continue;
+    if (issue.code === 'SCREEN_CONFLICTING_EVENT_DEFS') conflict = issue;
+    else if (issue.path === '/x-event') inline = issue;
+    else if (issue.path?.startsWith('/x-interactions')) interactions.push(issue);
+    else report(issue);
+  }
+  if (conflict) report(conflict);
+  if (inline) report(inline);
+  checkEventRef(op['x-event'], path, location, errors, definitions);
+  if (!get) return;
+
+  for (const [name, link] of Object.entries(links ?? {})) {
+    const raw = link['x-event'];
+    if (raw == null) continue;
+    const at = path + '.responses.200.links.' + name;
+    for (const issue of validateScreen({ 'x-event': raw })) report(issue, at);
+    checkEventRef(raw, at, location, errors, definitions);
+  }
+  const items = op['x-interactions'];
+  if (!items) return;
+  if (!Array.isArray(items)) {
+    for (const issue of interactions) report(issue);
+    return;
+  }
+  let next = 0;
+  for (const [index, item] of items.entries()) {
+    const at = path + '.x-interactions[' + index + ']';
+    while (interactions[next]?.path?.split('/')[2] === String(index)) {
+      const issue = interactions[next++];
+      report(issue, issue.path?.endsWith('/x-event') ? at : path);
+    }
+    checkEventRef(item?.['x-event'], at, location, errors, definitions);
+  }
+}

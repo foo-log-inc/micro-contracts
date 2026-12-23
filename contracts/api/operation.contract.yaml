@@ -1,0 +1,46 @@
+id: micro.operation
+version: 1.0.0
+typeName: ApiOperation
+authority: 解決した操作と overlay の適用記録から言語非依存の route を作る。
+schema:
+  type: object
+  additionalProperties: false
+  required: [fallback, service, method, path, verb, parameters, responses, overlays]
+  properties:
+    fallback: { type: string }
+    id: { type: string }
+    service: { type: string }
+    method: { type: string }
+    published: { type: boolean }
+    path: { type: string }
+    verb: { type: string }
+    parameters: { type: array, items: {} }
+    required: { type: boolean }
+    body: { type: array, items: {} }
+    responses:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [status, media]
+        properties:
+          status: { type: string }
+          media: { type: array, items: {} }
+    overlays: { type: array, items: { type: string } }
+behaviors:
+  project:
+    kind: operation
+    description: 操作名、公開指定、本文の必須と応答の対応を決める。
+    source: |
+      @behavior static project(self: Self): {
+        path: string; method: string; operationId: string; service: string; serviceMethod: string; published: boolean;
+        parameters: WireValue[]; body?: { required: boolean; content: WireValue[] };
+        responses: { status: string; content: WireValue[] }[]; overlays: string[];
+      } {
+        const id = self.id ?? "";
+        const body = self.body == null ? null : { required: self.required === true, content: self.body };
+        return { path: self.path, method: self.verb, operationId: id === "" ? self.fallback : id,
+          service: self.service, serviceMethod: self.method, published: self.published === true,
+          parameters: self.parameters, ...(body != null ? {body: body} : {}),
+          responses: self.responses.map(r => ({ status: r.status, content: r.media })), overlays: self.overlays };
+      }

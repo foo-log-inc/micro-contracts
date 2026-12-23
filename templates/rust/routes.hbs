@@ -1,0 +1,95 @@
+{{#*inline "parameter"}}
+            let raw = {{#if (eq in "path")}}path.get({{{json name}}}).cloned(){{else}}http::{{in}}(&req, {{{json name}}}){{/if}};
+            {{#if (and (eq in "query") (eq kind "array") (eq effectiveExplode false))}}
+            let raw = raw.map(http::split_query_array);
+            {{/if}}
+            if let Some(value) = raw {
+                {{target}}["{{in}}"][{{{json name}}}] =
+                    {{#if (and nullable (ne kind "string"))}}
+                    if value == "" { Value::Null } else {
+                        input::coerce("{{kind}}", "{{itemKind}}", true, value, false, Value::Null)
+                    };
+                    {{else}}
+                    input::coerce("{{kind}}", "{{itemKind}}", true, value, false, Value::Null);
+                    {{/if}}
+            {{#if hasDefault}}
+            } else {
+                {{target}}["{{in}}"][{{{json name}}}] =
+                    input::coerce("{{kind}}", "{{itemKind}}", false, Value::Null, true, json!({{{json defaultValue}}}));
+            {{/if}}
+            }
+{{/inline}}
+{{#with (planRoutes routes) as |planned|}}
+use super::{http, input, overlay::{self, Handlers}, validators};
+use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
+use serde_json::{json, Value};
+use std::sync::Arc;
+
+pub fn router(handlers: impl Handlers) -> Router {
+    let handlers = Arc::new(handlers);
+    {{#if (hasPathSuffix @root.routes)}}
+    use super::suffix::router as register;
+    {{else}}
+    use super::http::router as register;
+    {{/if}}
+    register(&[
+    {{#each planned}}
+        ({{{json route.method}}}, {{{json route.path}}}, {{priority}}),
+    {{/each}}
+    ], move |id, path, req| {
+        let handlers = handlers.clone();
+        async move {
+            dispatch(handlers.as_ref(), id, path, req).await.unwrap_or_else(|res| res)
+        }
+    })
+}
+
+async fn dispatch(handlers: &impl Handlers, id: usize, path: Value, req: Request)
+    -> Result<Response, Response>
+{
+    let mut params = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+    match id {
+    {{#each planned as |entry|}}
+        {{entry.priority}} => {
+            let op = {{{json entry.route.operationId}}};
+        {{#each entry.route.overlays as |key|}}
+        {{#each @root.overlays as |handler|}}
+        {{#if (eq handler.key key)}}
+            {
+                let {{#if handler.parameters}}mut {{/if}}injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+            {{#each handler.parameters}}
+                {{> parameter target="injected"}}
+            {{/each}}
+                overlay::apply_{{@index}}(handlers, op, &injected).await?;
+            {{#each handler.parameters}}
+                {{#unless (eq in "header")}}
+                if let Some(value) = injected["{{in}}"].get_mut({{{json name}}}) {
+                    params["{{in}}"][{{{json name}}}] = value.take();
+                }
+                {{/unless}}
+            {{/each}}
+            }
+        {{/if}}
+        {{/each}}
+        {{/each}}
+        {{#each (remainingParameters entry.route @root.overlays)}}
+            {{> parameter target="params"}}
+        {{/each}}
+        {{#if entry.route.body}}
+            let media = req.headers().get("content-type").and_then(|v| v.to_str().ok())
+                .and_then(|v| v.split(';').next()).map(|v| v.trim().to_ascii_lowercase());
+            let body = http::json_body(req).await.map_err(|status| status.into_response())?;
+        {{else}}
+            let (body, media): (Option<Value>, Option<String>) = (None, None);
+        {{/if}}
+            validators::validate_request(op, &params, body.as_ref(), media.as_deref())
+                .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
+            Ok(handlers.service(op, {{{json entry.route.service}}}, {{{json entry.route.serviceMethod}}}, params, body).await)
+        }
+    {{/each}}
+        _ => unreachable!(),
+    }
+}
+{{else}}
+pub fn router(_: impl super::overlay::Handlers) -> axum::Router { axum::Router::new() }
+{{/with}}

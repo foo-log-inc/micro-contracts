@@ -7,7 +7,7 @@ import { createProgram, type CommandHandlers } from './generated/program.js';
 import { generate, loadConfig, findConfigFile, findSpecModule, loadOpenAPISpec, lintSpec, formatLintResults } from './generator/index.js';
 import type { GeneratorConfig, MultiModuleConfig, OpenAPISpec } from './types.js';
 import { extractDependencies, parseComponentRef, selectModules } from './types.js';
-import { validateDependsOn } from './generator/dependencyGenerator.js';
+import { validateDependsOn } from './composition/api.js';
 import { parseYaml } from './generator/specLoader.js';
 import { getStarterTemplates, getScreenStarterTemplates, getLambdaStarterTemplates } from './cli/templates.js';
 import {

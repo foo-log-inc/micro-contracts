@@ -1,0 +1,38 @@
+id: micro.parameter
+version: 1.0.0
+typeName: ApiParameter
+authority: 操作と overlay の宣言引数の共通の投影。
+schema:
+  type: object
+  required: [name, in, schema, types, itemTypes, hasDefault, defaultValue]
+  properties:
+    name: { type: string }
+    in: { type: string }
+    required: { type: boolean }
+    explode: { type: boolean }
+    style: { type: string }
+    types: { type: array, items: { type: string } }
+    itemTypes: { type: array, items: { type: string } }
+    hasDefault: { type: boolean }
+    defaultValue: {}
+    schema: {}
+behaviors:
+  project:
+    kind: operation
+    description: 文字列を許す型では変換しない。明示した explode と実効値を分ける。
+    source: |
+      @behavior static project(self: Self): {
+        name: string; in: string; required: boolean; explode?: boolean; schema: WireValue;
+        kind: string; itemKind: string; nullable: boolean; style: string; effectiveExplode: boolean;
+        hasDefault: boolean; defaultValue: WireValue;
+      } {
+        const style = self.style ?? (self.in === "query" || self.in === "cookie" ? "form" : "simple");
+        const types = self.types.filter(t => t !== "null");
+        const items = self.itemTypes.filter(t => t !== "null");
+        const kind = types.includes("string") ? "string" : (types[0] ?? "");
+        return { name: self.name, in: self.in, required: self.in === "path" || self.required === true,
+          ...(self.explode != null ? {explode: self.explode} : {}), schema: self.schema,
+          kind, itemKind: kind === "array" ? (items.includes("string") ? "string" : (items[0] ?? "")) : "",
+          nullable: self.types.includes("null"), style, effectiveExplode: self.explode ?? (style === "form"),
+          hasDefault: self.hasDefault, defaultValue: self.defaultValue };
+      }

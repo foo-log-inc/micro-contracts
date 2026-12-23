@@ -18,6 +18,7 @@ import { commentText, generatedOperations } from './typeGenerator.js';
  */
 export function generateSchemas(spec: OpenAPISpec): string {
   const lines: string[] = [];
+  const registration: string[] = [];
   
   lines.push('/**');
   lines.push(' * Auto-generated JSON Schemas from OpenAPI specification');
@@ -30,6 +31,7 @@ export function generateSchemas(spec: OpenAPISpec): string {
   if (spec.components?.schemas) {
     for (const [name, schema] of Object.entries(spec.components.schemas)) {
       lines.push(generateSchemaExport(name, schema, spec));
+      registration.push(`  ${name},`);
       lines.push('');
     }
   }
@@ -38,8 +40,9 @@ export function generateSchemas(spec: OpenAPISpec): string {
   const opSchemas = operationSchemas(spec);
   if (opSchemas.length > 0) {
     lines.push('// Operation parameter, request body and response schemas');
-    for (const { name, schema } of opSchemas) {
+    for (const { name, schema, registered } of opSchemas) {
       lines.push(generateSchemaExport(name, schema, spec));
+      if (registered) registration.push(`  ${name},`);
       lines.push('');
     }
   }
@@ -48,17 +51,7 @@ export function generateSchemas(spec: OpenAPISpec): string {
   lines.push('');
   lines.push('// All schemas for registration');
   lines.push('export const allSchemas = [');
-  
-  if (spec.components?.schemas) {
-    for (const name of Object.keys(spec.components.schemas)) {
-      lines.push(`  ${name},`);
-    }
-  }
-
-  for (const { name, registered } of opSchemas) {
-    if (registered) lines.push(`  ${name},`);
-  }
-
+  if (registration.length) lines.push(registration.join('\n'));
   lines.push('] as const;');
 
   return lines.join('\n');

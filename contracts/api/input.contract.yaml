@@ -1,0 +1,29 @@
+id: micro.apiInput
+version: 1.0.0
+typeName: ApiExtensions
+authority: API の操作に付ける拡張。service と method の必須検査は画面モードを除いて適用する。
+schema:
+  type: object
+  properties:
+    x-micro-contracts-service:
+      minLength: 1
+      type: string
+      pattern: '^$|^[A-Za-z_$][A-Za-z0-9_$]*$'
+      x-ssot-violation:
+        - { keyword: pattern, code: INVALID_X_SERVICE, message: "x-micro-contracts-service '{value}' is not a valid TypeScript identifier (used verbatim in generated type and interface names)" }
+        - &missingService { code: MISSING_X_SERVICE, message: Missing x-micro-contracts-service extension (operation would be dropped from routes and services) }
+    x-micro-contracts-method:
+      minLength: 1
+      type: string
+      pattern: '^$|^[A-Za-z_$][A-Za-z0-9_$]*$'
+      x-ssot-violation:
+        - { keyword: pattern, code: INVALID_X_METHOD, message: "x-micro-contracts-method '{value}' is not a valid TypeScript identifier (used verbatim in generated method and type names)" }
+        - &missingMethod { code: MISSING_X_METHOD, message: Missing x-micro-contracts-method extension (operation would be dropped from routes and services) }
+    x-micro-contracts-published: { type: boolean }
+    x-micro-contracts-non-exportable: { type: boolean }
+    x-micro-contracts-depend-on: { type: array, items: { type: string } }
+  allOf:
+    - required: [x-micro-contracts-service]
+      x-ssot-violation: *missingService
+    - required: [x-micro-contracts-method]
+      x-ssot-violation: *missingMethod

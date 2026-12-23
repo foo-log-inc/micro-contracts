@@ -1,0 +1,34 @@
+import { readFileSync } from 'node:fs';
+import { load } from 'js-yaml';
+import { expect, it } from 'vitest';
+import { renderTemplate } from '../../src/generator/templateProcessor.js';
+import { presetHelpers } from '../../src/generator/presetHelpers.js';
+import type { ContextV1 } from '../../src/generated/composition/types.js';
+
+const context = load(readFileSync('tests/fixtures/context/api.expected.yaml', 'utf8')) as ContextV1;
+
+it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
+  const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
+  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', context, name, name, reserved);
+  const routes = render('routes');
+  expect(routes).toContain('activate');
+  expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
+  expect(render('overlay')).toContain('session');
+});
+
+it('overlay と同名で位置が異なる引数を残す', () => {
+  const route = context.routes.find(r => r.operationId === 'activate')!;
+  const query = { ...route.parameters.find(p => p.name === 'sid')!, in: 'query' as const };
+  const remaining = presetHelpers([]).remainingParameters({ ...route, parameters: [...route.parameters, query] }, context.overlays);
+  expect(remaining.map(p => p.name)).toEqual(['id', 'sid']);
+  expect(remaining).toContain(query);
+});
+
+it('既定値と複合パスを各言語のリテラルとして扱う', () => {
+  const h = presetHelpers([]);
+  for (const value of [null, false, 0, '']) expect(h.hasDefault({ default: value })).toBe(true);
+  expect(h.hasDefault({})).toBe(false);
+  expect(h.phpString("a'$b")).toBe("'a\\'$b'");
+  expect(h.goPattern('/v1.0/{id}:activate')).toBe('^/v1\\.0/([^/]+):activate$');
+  expect(h.goPathNames('/{org}/{id}:activate')).toEqual(['org', 'id']);
+});

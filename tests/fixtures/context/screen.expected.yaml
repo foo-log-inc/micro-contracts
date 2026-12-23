@@ -1,0 +1,46 @@
+contextVersion: 1
+moduleName: user
+schemas: { Detail: { type: object } }
+screens:
+  - route: /detail/{id}
+    screenConst: DETAIL
+    screenId: detail
+    screenName: 詳細
+    operationId: detail
+    supportsBack: false
+    viewModelSchema: Detail
+    pathParams: [id]
+    requiresAuth: true
+    events: []
+    screenEvent: { name: open_detail, type: screen_view, params: { id: string } }
+    links:
+      - name: next
+        targetRoute: /edit/{item}
+        targetOperationId: edit
+        event: { name: edit_detail, type: user_action, params: { item: string } }
+      - { name: missing, targetRoute: '', targetOperationId: absent }
+    actions:
+      - method: patch
+        operationId: save
+        summary: ''
+        schemaRef: ''
+        event: { name: save, type: user_action, params: { id: string } }
+    interactions:
+      - name: focus
+        description: ''
+        event: { name: focus_title, type: user_action }
+        extras: { field: title }
+  - route: /edit/{item}
+    screenConst: EDIT
+    screenId: edit
+    screenName: 編集
+    operationId: edit
+    supportsBack: false
+    viewModelSchema: Editor
+    pathParams: [item]
+    requiresAuth: false
+    events: []
+    screenEvent: { name: edit, type: screen_view, params: {} }
+    links: []
+    actions: []
+    interactions: []

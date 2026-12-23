@@ -1,0 +1,19 @@
+id: micro.identifier
+version: 1.0.0
+typeName: Identifier
+authority: 識別子の先頭の数字を避け、言語の予約語には末尾に下線を付ける。
+schema:
+  type: object
+  required: [name, reserved]
+  properties:
+    name: { type: string }
+    reserved: { type: array, items: { type: string } }
+behaviors:
+  escape:
+    kind: operation
+    description: 表記を変換した後で予約語を照合する。
+    source: |
+      @behavior static escape(self: Self): string {
+        const name = /^[0-9]/.test(self.name) || self.name === "" ? "_" + self.name : self.name;
+        return self.reserved.includes(name) ? name + "_" : name;
+      }

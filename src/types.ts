@@ -1,3 +1,6 @@
+import type { ApiExtensions, ScreenExtensions, InlineEventRaw } from "./generated/composition/types.js";
+export type { ScreenEventDefinition, InlineEventRaw, InteractionDefinitionRaw } from "./generated/composition/types.js";
+import { configKeys as CONFIG_KEYS } from "./generated/composition/tables.js";
 /**
  * OpenAPI specification types for code generation
  */
@@ -45,7 +48,7 @@ export interface PathItem {
 /** The keys of a path item that hold an operation. */
 export type HttpMethod = Exclude<keyof PathItem, 'parameters'>;
 
-export interface OperationObject {
+export interface OperationObject extends ApiExtensions, ScreenExtensions {
   operationId?: string;
   summary?: string;
   description?: string;
@@ -54,61 +57,13 @@ export interface OperationObject {
   requestBody?: RequestBodyObject | ReferenceObject;
   responses: Record<string, ResponseObject | ReferenceObject>;
   security?: Array<Record<string, string[]>>;
-  // Custom extensions (canonical names)
-  'x-micro-contracts-service'?: string;
-  'x-micro-contracts-method'?: string;
-  'x-micro-contracts-published'?: boolean;  // Include in contract-published (default: false)
-  'x-micro-contracts-non-exportable'?: boolean;  // Must not be reachable from a published endpoint
-  'x-micro-contracts-depend-on'?: string[];  // Operation-level dependencies
   // Security extensions
   'x-auth'?: 'required' | 'optional' | 'none';
   'x-authz'?: string[];
   'x-middleware'?: string[];
-  // Screen spec extensions
-  'x-screen-const'?: string;
-  'x-screen-id'?: string;
-  'x-screen-name'?: string;
-  'x-back-navigation'?: boolean;
-  /** @deprecated Use inline x-event instead. Will be removed in v0.15. */
-  'x-events'?: ScreenEventDefinition[];
-  'x-event'?: string | InlineEventRaw;
-  'x-interactions'?: InteractionDefinitionRaw[];
-  'x-view-model'?: string;
-  'x-view-props'?: string;
 }
 
-/**
- * The `x-micro-contracts-*` operation extensions above, as a runtime list.
- *
- * The namespace belongs to this tool, so a key in it that nothing reads is a
- * typo or an invented setting — see the overlay processor, which rejects one
- * rather than merging it into every operation and generating nothing.
- */
-export const MICRO_CONTRACTS_OPERATION_EXTENSIONS: readonly string[] = [
-  'x-micro-contracts-service',
-  'x-micro-contracts-method',
-  'x-micro-contracts-published',
-  'x-micro-contracts-non-exportable',
-  'x-micro-contracts-depend-on',
-];
-
-/**
- * Screen analytics event definition (used in x-events)
- * @deprecated Use InlineEventDefinition with inline x-event instead
- */
-export interface ScreenEventDefinition {
-  /** Event name (e.g., 'home_view') */
-  name: string;
-  /** Event type (e.g., 'screen_view', 'user_action') */
-  type: string;
-  /**
-   * Generated method name (e.g., 'trackView')
-   * @deprecated Will be removed in v0.15
-   */
-  method?: string;
-  /** Event parameters with their types */
-  params?: Record<string, string>;
-}
+export { operationExtensions as MICRO_CONTRACTS_OPERATION_EXTENSIONS } from "./generated/composition/tables.js";
 
 /**
  * Inline event declaration (placed on get, links, actions, interactions).
@@ -123,32 +78,13 @@ export interface InlineEventDefinition {
   params?: Record<string, string>;
 }
 
-/**
- * Raw x-event value as it appears in OpenAPI YAML ($ref not yet resolved).
- */
-export type InlineEventRaw =
-  | string
-  | { name: string; type?: string; params?: Record<string, string> }
-  | { $ref: string };
-
-/**
- * Raw x-interactions entry as it appears in OpenAPI YAML.
- * `name` is required. All other fields are optional.
- * Projects may add custom fields which are passed through to templates.
- */
-export interface InteractionDefinitionRaw {
-  name: string;
-  description?: string;
-  'x-event'?: string | InlineEventRaw;
-  [key: string]: unknown;
-}
-
 export interface ParameterObject {
   name: string;
   in: 'query' | 'path' | 'header' | 'cookie';
   description?: string;
   required?: boolean;
   /** Whether a list is sent as one entry per item (the default in a query) or as one value */
+  style?: string;
   explode?: boolean;
   schema?: SchemaObject | ReferenceObject;
 }
@@ -171,7 +107,7 @@ export interface ResponseObject {
 export interface LinkObject {
   operationId?: string;
   description?: string;
-  'x-event'?: string | InlineEventRaw;
+  'x-event'?: InlineEventRaw;
 }
 
 export interface MediaTypeObject {
@@ -327,10 +263,11 @@ export interface OverlayConfig {
  * Output configuration for flexible template-based generation
  */
 export interface OutputConfig {
+  preset?: Preset;
   /** Output file/directory path (supports {module} placeholder) */
   output: string;
   /** Template file path (relative to spec/) */
-  template: string;
+  template?: string;
   /** Don't overwrite if file exists */
   overwrite?: boolean;
   /** Condition for generating this output */
@@ -451,6 +388,8 @@ export interface FrontendConfig {
  * Resolved output configuration
  */
 export interface ResolvedOutputConfig {
+  preset?: Preset;
+  part?: "routes" | "overlay" | "validators";
   /** Output ID */
   id: string;
   /** Output file/directory path (placeholders expanded) */
@@ -617,37 +556,6 @@ export function selectModules(config: MultiModuleConfig, names?: string[] | null
  */
 type KeySpec = { [key: string]: KeySpec | null };
 
-const SERVER_KEYS: KeySpec = { output: null, template: null, servicesPath: null };
-const FRONTEND_KEYS: KeySpec = { output: null, template: null, client: null, service: null };
-const OUTPUT_KEYS: KeySpec = {
-  output: null, template: null, overwrite: null, condition: null, enabled: null, config: null,
-};
-const CONTRACT_KEYS: KeySpec = { output: null, serviceTemplate: null };
-
-const MODULE_KEYS: KeySpec = {
-  openapi: null,
-  screen: null,
-  contract: CONTRACT_KEYS,
-  contractPublic: { output: null },
-  server: { ...SERVER_KEYS, enabled: null },
-  frontend: { ...FRONTEND_KEYS, enabled: null },
-  overlays: null,
-  outputs: { '*': OUTPUT_KEYS },
-  dependsOn: null,
-};
-
-const CONFIG_KEYS: KeySpec = {
-  defaults: {
-    contract: CONTRACT_KEYS,
-    contractPublic: { output: null },
-    server: SERVER_KEYS,
-    frontend: FRONTEND_KEYS,
-    overlays: { shared: null, collision: null },
-    outputs: { '*': OUTPUT_KEYS },
-  },
-  modules: { '*': MODULE_KEYS },
-};
-
 /** Keys removed from the config format, with the replacement to use instead. */
 const REMOVED_KEYS: Record<string, string> = {
   'defaults.docs': 'documentation generation was removed; run @redocly/cli against the generated spec',
@@ -718,6 +626,9 @@ export function expandPlaceholders(template: string, moduleName: string): string
 /**
  * Resolve outputs configuration
  */
+type Preset = "go" | "python" | "php" | "rust" | "ts";
+const extensions = { go: "go", python: "py", php: "php", rust: "rs", ts: "ts" };
+
 function resolveOutputs(
   moduleName: string,
   moduleConfig: ModuleConfig,
@@ -735,7 +646,14 @@ function resolveOutputs(
     ...Object.keys(moduleOutputs),
   ]);
   
+  const children = new Set<string>();
   for (const id of allOutputIds) {
+    if (moduleOutputs[id]?.preset ?? defaultOutputs[id]?.preset) {
+      for (const part of ["routes", "overlay", "validators"]) children.add(id + "." + part);
+    }
+  }
+  for (const id of allOutputIds) {
+    if (children.has(id)) continue;
     const defaultConfig = defaultOutputs[id];
     const moduleOverride = moduleOutputs[id];
     
@@ -743,6 +661,25 @@ function resolveOutputs(
     if (moduleOverride?.enabled === false) continue;
 
     const output = expand(moduleOverride?.output ?? defaultConfig?.output ?? '');
+    const preset = moduleOverride?.preset ?? defaultConfig?.preset;
+    if (preset) {
+      if (!Object.hasOwn(extensions, preset) || !output) throw new Error("Invalid preset or output for " + id);
+      for (const part of ["routes", "overlay", "validators"] as const) {
+        const key = id + "." + part;
+        const base = { ...defaultConfig, ...moduleOverride };
+        const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
+        const name = preset === "php" && part === "validators" ? "Validators" : part;
+        resolvedOutputs.push({
+          id: key, preset, part, template: child.template ?? "",
+          output: child.output ? expand(child.output) : output + "/" + name + "." + extensions[preset],
+          overwrite: child.overwrite ?? base.overwrite ?? true,
+          condition: child.condition ?? base.condition ?? "always",
+          enabled: child.enabled ?? base.enabled ?? true,
+          config: { ...base.config, ...child.config },
+        });
+      }
+      continue;
+    }
     const template = moduleOverride?.template ?? defaultConfig?.template ?? '';
 
     // An output that resolves to no file or no template generates nothing:
@@ -1436,6 +1373,10 @@ function readBody(
 /** Statuses whose response carries no content (RFC 9110). */
 const NO_CONTENT_STATUSES = new Set([204, 205]);
 
+export function lowestSuccess(codes: string[]): string | undefined {
+  return codes.filter(code => /^2[0-9][0-9]$/.test(code)).sort()[0];
+}
+
 /**
  * The response a successful call returns: the lowest 2xx status code the
  * operation declares, or else its `2XX` range, or else `default` — which
@@ -1448,9 +1389,7 @@ function selectSuccessResponse(
   spec: OpenAPISpec,
   location: string
 ): SuccessResponse {
-  const [lowest] = Object.keys(responses)
-    .filter(code => /^2\d\d$/.test(code))
-    .sort((a, b) => Number(a) - Number(b));
+  const lowest = lowestSuccess(Object.keys(responses));
   const statusCode = lowest ?? ['2XX', 'default'].find(key => key in responses);
   if (statusCode === undefined) {
     throw new Error(

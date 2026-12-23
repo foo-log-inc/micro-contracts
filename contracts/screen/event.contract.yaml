@@ -1,0 +1,39 @@
+id: micro.event
+version: 1.0.0
+typeName: ScreenEvent
+authority: 画面と遷移、操作のイベントを正規化し、参照と引数の扱いを決める。
+schema:
+  type: object
+  additionalProperties: false
+  required: [screen, pathParams]
+  properties:
+    literal: { type: string }
+    ref: { type: string }
+    key: { type: string }
+    defined: { type: array, items: { type: string } }
+    name: { type: string }
+    type: { type: string }
+    params: { type: object, additionalProperties: { type: string } }
+    screen: { type: boolean }
+    pathParams: { type: array, items: { type: string } }
+behaviors:
+  project:
+    kind: operation
+    description: 参照先の名前を優先し、明示された空の params を保持する。
+    source: |
+      @behavior static project(self: Self): { name: string; type: string; params?: Record<string,string> } {
+        const name = self.literal ?? self.name ?? self.key ?? self.ref ?? "";
+        const type = self.type ?? (self.screen ? "screen_view" : "user_action");
+        const params = self.params ?? (self.pathParams.length === 0 ? null : Object.fromEntries(self.pathParams.map(p => [p, "string"])));
+        return { name, type, ...(params != null ? { params } : {}) };
+      }
+  unresolved:
+    kind: operation
+    description: 未解決のイベント参照を定義の一覧とともに報告する。
+    source: |
+      @behavior static unresolved(self: Self): string {
+        const key = self.key == null ? "entry by that reference" : "'" + self.key + "'";
+        const names = self.defined ?? ([] as string[]);
+        const known = names.length === 0 ? "(none)" : names.join(", ");
+        return "x-event references '" + (self.ref ?? "") + "' but components.x-event-defs has no " + key + ". Defined: " + known + ".";
+      }

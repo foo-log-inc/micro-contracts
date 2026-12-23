@@ -1,6 +1,6 @@
 # micro-contracts
 
-[![npm version](https://img.shields.io/npm/v/micro-contracts.svg)](https://www.npmjs.com/package/micro-contracts) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.x-6BA539?logo=openapiinitiative&logoColor=white)](https://www.openapis.org/)
+[![npm version](https://img.shields.io/npm/v/micro-contracts.svg)](https://www.npmjs.com/package/micro-contracts) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT) [![Node.js](https://img.shields.io/badge/Node.js-22.5.0%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/) [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.x-6BA539?logo=openapiinitiative&logoColor=white)](https://www.openapis.org/)
 
 **Contract-first vertical slices for TypeScript Web/API systems.**
 
@@ -47,11 +47,21 @@ The core architecture is organized along two axes:
 
 ## Quick Start
 
-> **Prerequisites**: Node.js 22.5.0+, TypeScript 5.0+, ESM (`"type": "module"`).
+> Node.js 22.5.0 以上が必要です。この例では TypeScript 5.0 以上と ESM（`"type": "module"`）を使います。
+
+micro-contracts は開発時のコード生成に使います。生成したアプリの実行に micro-contracts や ssot-contracts は不要です。Go・Python・PHP・Rust の検査を生成する場合は TypeScript を開発依存に追加してください（`npm install --save-dev typescript`）。Go の生成には gofmt も必要です。
+
+| 生成先 | 実行環境（試験版） | フレームワークと依存 |
+| --- | --- | --- |
+| TypeScript | Node.js 22.23.5（下限 22.5.0） | Fastify 5.12.8。従来の出力で Ajv と ajv-formats を import する場合は両方を追加 |
+| Go | Go 1.25 | 標準ライブラリと生成したパッケージ |
+| Python | Python 3.11.2（下限 3.11） | Starlette 1.11.2（HTTP 10件・競合経路4件合格） |
+| PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
+| Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
 ```bash
-# 1. Install
-npm install --save-dev micro-contracts
+# 1. この例の開発依存を追加
+npm install --save-dev micro-contracts typescript
 
 # 2. Initialize module structure
 npx micro-contracts init core --openapi path/to/your/spec.yaml
@@ -304,6 +314,33 @@ generation fails, since `contract-published` would not carry it.
 
 Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 
+### サーバーコードの生成（preset）
+
+`micro-contracts generate` で経路、overlay、入力検査をまとめて生成できます。
+`preset` は `ts`（Fastify）、`go`（net/http）、`python`（Starlette）、`php`（Slim）、`rust`（axum）から選びます。
+
+```yaml
+modules:
+  user:
+    openapi: api.yaml
+    overlays: [handlers.yaml]
+    outputs:
+      backend:
+        preset: ts
+        output: gen/{module}
+```
+
+この例では `gen/user/routes.ts` の `registerRoutes(app, services, handlers)` を呼びます。
+たとえば overlay 名が `session` と `tenant` なら、第3引数に `{ session, tenant }` を渡します。
+各 handler は `(request, reply, params)` を受け取り、応答を返すと後続の処理を終了します。必要な handler が欠けていると経路の登録時に例外になります。
+
+経路だけを差し替えるには、`backend` と同じ階層に `backend.routes: { template: templates/routes.hbs }` を追加します。
+`backend.overlay` と `backend.validators` も個別に指定できます。テンプレートの入力は [context v1](docs/context-v1.md) を参照してください。
+
+- Go・Python・PHP・Rust の preset で型を指定する枝を含む `allOf` を使えるのは、引数・本文・応答の最上位の schema にあり、要素が1つのスキーマオブジェクト（参照を含む）だけの場合です。外側に `$ref`、`type`、`enum`、`const`、`oneOf`、`anyOf` がある場合や、内外で同じキーワードを使う場合は展開しません。
+- プロパティや `components` 内にある型付きの `allOf`、複数要素のもの、上記の条件で展開できないものは、この4言語では未対応です。入力検査の生成時に `unmappable-schema` で停止します。TypeScript の preset では型付きの複数要素の `allOf` も検査できます。
+- query の配列は `style: form` のカンマ区切り（`explode: false`）と同名パラメーターの繰り返し（`explode: true`）に対応します。`spaceDelimited`、`pipeDelimited`、`deepObject` は未対応です。
+
 ### defaults
 
 | Key | Type | Required | Description |
@@ -311,8 +348,8 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 | `contract.output` | string | yes | Output directory for contract packages |
 | `contract.serviceTemplate` | string | no | Custom Handlebars template for service interface generation |
 | `contractPublic.output` | string | yes | Output directory for public contract packages |
-| `outputs.<id>.output` | string | yes | Output file path |
-| `outputs.<id>.template` | string | yes | Handlebars template file path, used as written (resolved from the working directory) |
+| `outputs.<id>.output` | string | yes | 通常は出力ファイル、preset では出力ディレクトリ |
+| `outputs.<id>.template` | string | preset 以外で必須 | 通常の出力では作業ディレクトリを基準に解決する Handlebars テンプレートのパス |
 | `outputs.<id>.overwrite` | boolean | no | Overwrite existing files (default: `true`) |
 | `outputs.<id>.condition` | string | no | `hasPublicEndpoints` \| `hasOverlays` \| `always` (default: `always`). An output under `hasPublicEndpoints` is generated for a module with published operations, and rendered over what `contract-published` carries: those operations and their schemas |
 | `outputs.<id>.enabled` | boolean | no | Enable/disable this output (default: `true`) |

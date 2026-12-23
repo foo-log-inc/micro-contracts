@@ -1,0 +1,32 @@
+from .checks import CONTRACTS
+
+
+def _check(key, value):
+    _, errors = CONTRACTS[key].validate(value)
+    if errors:
+        raise ValueError(errors)
+
+
+def validate_overlay(operation_id, overlay_key, params):
+{{#each handlers}}
+    if overlay_key == {{json key}}:
+        return _check({{json check}}, params)
+{{/each}}
+    raise ValueError(overlay_key)
+
+
+def validate_request(operation_id, params, body, media_type):
+{{#each requests}}
+    if operation_id == {{json op}}:
+        _check({{json check}}, params)
+{{#each bodies}}
+        if media_type == {{json media}}:
+            return _check({{json check}}, body)
+{{/each}}
+{{#unless required}}
+        if media_type is None:
+            return
+{{/unless}}
+        raise ValueError(media_type)
+{{/each}}
+    raise ValueError(operation_id)

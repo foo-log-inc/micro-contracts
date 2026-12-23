@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { build } from "esbuild";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 
 const minify = process.argv.includes("--minify");
 
@@ -15,6 +15,7 @@ const externalSdks = [
 const stripShebang = {
   name: "strip-shebang",
   setup(build) {
+    build.onResolve({ filter: /^ssot-contracts$/ }, args => args.kind === "dynamic-import" ? { path: args.path, external: true } : undefined);
     build.onLoad({ filter: /src[\\/]cli\.ts$/ }, async (args) => {
       const contents = readFileSync(args.path, "utf8").replace(/^#!.*\n/, "");
       return { contents, loader: "ts" };
@@ -25,6 +26,7 @@ const stripShebang = {
 const result = await build({
   entryPoints: ["src/cli.ts"],
   bundle: true,
+  metafile: true,
   format: "esm",
   platform: "node",
   target: "node22.5",
@@ -52,3 +54,21 @@ const stat = statSync("dist/micro-contracts.bundle.mjs");
 const sizeKB = (stat.size / 1024).toFixed(1);
 const sizeMB = (stat.size / 1024 / 1024).toFixed(2);
 console.log(`\n✓ dist/micro-contracts.bundle.mjs  ${sizeKB} KB (${sizeMB} MB)`);
+
+// 実際に出力へ寄与したパッケージを、入れ子の依存も含めて列挙する。
+const packages = new Set();
+for (const output of Object.values(result.metafile.outputs)) {
+  for (const [file, { bytesInOutput }] of Object.entries(output.inputs)) {
+    const dir = file.match(/^.*node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0];
+    if (dir && bytesInOutput) packages.add(dir);
+  }
+}
+// contracts/input/generate.mjs が単体化する TS の入力変換も npm に含む。
+packages.add("node_modules/behavior-contracts");
+const notices = new Map();
+for (const dir of [...packages].sort()) {
+  const { name, version } = JSON.parse(readFileSync(dir + "/package.json", "utf8"));
+  notices.set(name + "@" + version, readFileSync(dir + "/LICENSE", "utf8"));
+}
+writeFileSync("dist/THIRD_PARTY_NOTICES.txt",
+  [...notices].map(([name, text]) => name + "\n\n" + text).join("\n"));

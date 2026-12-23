@@ -1,5 +1,14 @@
 # 変更履歴
 
+## 0.21.0
+
+- `outputs` の `preset` で TypeScript、Go、Python、PHP、Rust の経路、overlay、入力検査を生成できます。
+- 例えば `backend` の preset で `backend.routes` の `template` を指定すると、経路のテンプレートだけを差し替えられます。
+- 契約を共通・API・画面の3群に分け、同じ npm パッケージで配布します。
+- 生成時に使用する `ssot-contracts` を dependencies に追加しました。依存先の `behavior-contracts` を含め、インストール容量が約10 MB増えます。
+- Go、Python、PHP、Rust の検査を生成するには、開発依存に `typescript` を追加してください。Go では `gofmt` も必要です。
+- 既存の設定をそのまま使う場合、設定変更は不要です。生成ファイルの内容は変わらず、manifest の生成器の版と更新日時が変わります。
+
 ## 0.20.11
 
 - CLI と生成した TypeScript アプリの Node.js 下限を 22.5.0 に統一しました。

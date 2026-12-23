@@ -5,6 +5,8 @@
 import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
+import { projectApi, validateDependsOn } from '../composition/api.js';
+import { renderPreset } from './preset.js';
 import type {
   OpenAPISpec,
   OperationObject,
@@ -28,18 +30,17 @@ import { generateSchemas } from './schemaGenerator.js';
 import { generateServiceInterfaces } from './serviceGenerator.js';
 import { lintSpec, formatLintResults } from './linter.js';
 import { 
-  processOverlays, 
+  applyOverlays,
   generateExtensionInterfaces,
   formatOverlayLog,
   type OverlayResult,
 } from './overlayProcessor.js';
-import { loadOpenAPISpec } from './specLoader.js';
+import { documentSource, readSpec } from './specLoader.js';
 import { splitDirections } from './directions.js';
 import {
   buildTemplateContext,
   renderTemplate,
 } from './templateProcessor.js';
-import { validateDependsOn } from './dependencyGenerator.js';
 import { matchGlob } from '../glob.js';
 import { extractDependencies, collectReachableComponents } from '../types.js';
 
@@ -243,12 +244,13 @@ async function generateMultiModule(
   }
 
   // Generate each module
+  const source = documentSource();
   for (const moduleName of targetModules) {
     console.log(`\n${'='.repeat(60)}`);
     console.log(`Module: ${moduleName}`);
     console.log(`${'='.repeat(60)}`);
 
-    await generateModule(resolvedModules.get(moduleName)!, options, resolvedModules);
+    await generateModule(resolvedModules.get(moduleName)!, options, resolvedModules, source);
   }
   
   console.log('\nGeneration complete!');
@@ -260,13 +262,14 @@ async function generateMultiModule(
 async function generateModule(
   config: ResolvedModuleConfig,
   options: GenerateOptions,
-  resolvedModules: Map<string, ResolvedModuleConfig>
+  resolvedModules: Map<string, ResolvedModuleConfig>,
+  source: ReturnType<typeof documentSource>
 ): Promise<void> {
   // Load OpenAPI spec
   const openapiPath = path.resolve(options.inputDir ?? process.cwd(), config.openapi);
   console.log(`Loading OpenAPI spec from: ${openapiPath}`);
   
-  let spec = loadOpenAPISpec(openapiPath);
+  let spec = readSpec(openapiPath, source);
   console.log(`  Title: ${spec.info.title}`);
   console.log(`  Version: ${spec.info.version}`);
 
@@ -285,13 +288,13 @@ async function generateModule(
   let overlayResult: OverlayResult | null = null;
   if (config.overlays.length > 0) {
     console.log('\nApplying overlays...');
-    overlayResult = processOverlays(
+    overlayResult = applyOverlays(
       spec,
       {
         collision: config.overlayCollision,
         files: config.overlays,
       },
-      options.inputDir ?? process.cwd()
+      options.inputDir ?? process.cwd(), source
     );
     spec = overlayResult.spec;
     console.log(formatOverlayLog(overlayResult));
@@ -332,7 +335,7 @@ async function generateModule(
     
     // Generate deps/ re-exports if module has dependencies
     if (dependencies.allDeps.length > 0) {
-      await generateDepsReExports(options, config, dependencies, resolvedModules);
+      await generateDepsReExports(options, config, dependencies, resolvedModules, source);
     }
   }
 
@@ -557,6 +560,7 @@ async function generateFromOutputs(
   const hasPublic = hasPublicEndpoints(spec);
   const formsSpec = splitDirections(spec);
   let selected = 0;
+  const projections = new Map<boolean, ReturnType<typeof projectApi>>();
 
   for (const output of config.outputs) {
     // Skip disabled outputs
@@ -597,6 +601,13 @@ async function generateFromOutputs(
     // An output under hasPublicEndpoints exists for the published contract, and
     // is rendered over what that contract carries: its operations and schemas.
     const renderedSpec = output.condition === 'hasPublicEndpoints' ? splitDirections(filterPublicSpec(spec)) : formsSpec;
+    if (output.preset) {
+      const published = output.condition === "hasPublicEndpoints";
+      const context = projections.get(published) ?? projectApi(renderedSpec, config.name, overlayResult?.extensionInfo);
+      projections.set(published, context);
+      await renderPreset(output, context, options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text));
+      continue;
+    }
     const templateContext = buildTemplateContext(renderedSpec, config.name, {
       servicesPath: expandPlaceholder(output.config?.servicesPath as string | undefined, `fastify.services.${config.name}`),
       contractPackage: expandPlaceholder(output.config?.contractPackage as string | undefined, `@project/contract/${config.name}`),
@@ -635,7 +646,8 @@ async function generateDepsReExports(
   options: GenerateOptions,
   config: ResolvedModuleConfig,
   dependencies: ReturnType<typeof extractDependencies>,
-  resolvedModules: Map<string, ResolvedModuleConfig>
+  resolvedModules: Map<string, ResolvedModuleConfig>,
+  source: ReturnType<typeof documentSource>
 ): Promise<void> {
   if (dependencies.allDeps.length === 0) {
     console.log(`\n  No dependencies declared, skipping deps/ generation`);
@@ -665,7 +677,7 @@ async function generateDepsReExports(
     }
 
     const importPrefix = relativeImportPath(depsDir, target.contractPublicOutput);
-    const exported = declaredDependencyTypes(config.name, targetModule, deps, target, options.inputDir);
+    const exported = declaredDependencyTypes(config.name, targetModule, deps, target, source, options.inputDir);
 
     const content = `/**
  * Auto-generated from x-micro-contracts-depend-on - DO NOT EDIT
@@ -704,9 +716,10 @@ function declaredDependencyTypes(
   targetModule: string,
   deps: DependencyRef[],
   target: ResolvedModuleConfig,
+  source: ReturnType<typeof documentSource>,
   inputDir = process.cwd()
 ): string[] {
-  const targetSpec = loadOpenAPISpec(path.resolve(inputDir, target.openapi));
+  const targetSpec = readSpec(path.resolve(inputDir, target.openapi), source);
   const formsSpec = splitDirections(targetSpec);
   const names = new Set<string>();
 
