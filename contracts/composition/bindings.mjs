@@ -29,11 +29,12 @@ function keys(schema) {
   return schema.additionalProperties ? { '*': keys(schema.additionalProperties) } : null;
 }
 
-export function compositionTables(methods, configSchema, apiSchema) {
+export function compositionTables(methods, configSchema, apiSchema, publicationSchema) {
   return [
     '// ssot-contracts で解決した契約から生成。',
     'export const methods = ' + JSON.stringify(methods) + ' as const;',
     "export const operationExtensions: readonly string[] = " + JSON.stringify(Object.keys(apiSchema.properties)) + ";",
+    "export const publicationMarkers: readonly string[] = " + JSON.stringify(Object.keys(publicationSchema.properties.request.properties)) + ";",
     'export const configKeys = ' + JSON.stringify(keys(configSchema), null, 2) + ';',
     '',
   ].join('\n');

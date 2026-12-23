@@ -1,0 +1,16 @@
+id: micro.pathItemInput
+version: 1.0.0
+typeName: PathItemInput
+authority: path item に置ける操作の lint の規則。値を持つキーだけを渡す。
+schema:
+  type: object
+  properties:
+    head:
+      not: {}
+      x-ssot-violation: { code: UNSUPPORTED_METHOD, message: 'No route, service method or type is generated for a HEAD operation. Remove it from the contract, and answer it in the server itself if it has to be answered.' }
+    options:
+      not: {}
+      x-ssot-violation: { code: UNSUPPORTED_METHOD, message: 'No route, service method or type is generated for a OPTIONS operation. Remove it from the contract, and answer it in the server itself if it has to be answered.' }
+    trace:
+      not: {}
+      x-ssot-violation: { code: UNSUPPORTED_METHOD, message: 'No route, service method or type is generated for a TRACE operation. Remove it from the contract, and answer it in the server itself if it has to be answered.' }

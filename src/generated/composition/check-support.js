@@ -221,6 +221,58 @@ export function violationsOf(result) {
   return found.some((v) => v.dropped) ? found.map(({ dropped, ...v }) => v) : found;
 }
 
+/** A violation of severity error is among the violations (the invariants do not run then). */
+export function failsSchema(violations) {
+  return violations.some((v) => v.severity === "error");
+}
+
+function invariantViolation(behavior, severity, code, path, reason) {
+  const violation = { kind: "invariant", severity };
+  if (code !== undefined) violation.code = code;
+  violation.behavior = behavior;
+  if (path !== undefined) violation.path = path;
+  violation.reason = reason;
+  return violation;
+}
+
+function itemsProblem(verdict) {
+  const items = verdict.items;
+  if (items === undefined || items === null) return undefined;
+  if (!Array.isArray(items)) return "returned a Verdict whose items is not an array";
+  if (verdict.valid && items.length > 0) return "returned a valid Verdict that has items";
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index];
+    if (typeof item !== "object" || item === null || Array.isArray(item) || typeof item.path !== "string" || typeof item.reason !== "string") return "returned a Verdict whose item " + index + " is not { path, reason }";
+    if (!item.path.startsWith("/") || /~(?![01])/.test(item.path)) return "returned a Verdict whose item " + index + " has the path " + JSON.stringify(item.path) + ", which is not a JSON Pointer to a position below the Instance";
+  }
+  return undefined;
+}
+
+/**
+ * The violations of the invariant behavior (its severity and code) for what it returned, added to found: none for a valid Verdict, one at each item of an invalid one that names items, else one
+ * at the value. A value that is not a Verdict, or a Verdict whose items are not usable, is one violation of severity error (the implementation failed, not the condition).
+ */
+export function invariantVerdict(found, behavior, severity, code, verdict) {
+  if (typeof verdict !== "object" || verdict === null || Array.isArray(verdict) || typeof verdict.valid !== "boolean" || typeof verdict.reason !== "string") {
+    found.push(invariantViolation(behavior, "error", code, undefined, behavior + " did not return a Verdict"));
+    return;
+  }
+  const problem = itemsProblem(verdict);
+  if (problem !== undefined) {
+    found.push(invariantViolation(behavior, "error", code, undefined, behavior + " " + problem));
+    return;
+  }
+  if (verdict.valid) return;
+  const items = verdict.items ?? [];
+  if (items.length === 0) found.push(invariantViolation(behavior, severity, code, undefined, verdict.reason));
+  else for (const item of items) found.push(invariantViolation(behavior, severity, code, item.path, item.reason));
+}
+
+/** The violation of the invariant behavior whose run threw e: severity error, whatever the severity of the invariant. */
+export function invariantThrew(found, behavior, code, e) {
+  found.push(invariantViolation(behavior, "error", code, undefined, behavior + " threw: " + (e instanceof Error ? e.message : String(e))));
+}
+
 export function schemaMembers(map, visit) {
     for (const name of Object.keys(map))
         visit(name, map[name]);

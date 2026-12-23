@@ -38,6 +38,17 @@ export interface CommonContextV1 {
   };
 }
 
+export interface ComponentSchema {
+  name: string;
+  required: string[];
+  properties: {
+    [key: string]: {
+      reference: boolean;
+      private: boolean;
+    };
+  };
+}
+
 export interface ConfigKeys {
   defaults?: {
     contract?: ContractOutput;
@@ -111,6 +122,13 @@ export interface ScreenEvent {
   pathParams: string[];
 }
 
+export interface ScreenEventRef {
+  ref: string;
+  key?: string;
+  found: boolean;
+  defined: string[];
+}
+
 export interface ApiOperation {
   fallback: string;
   id?: string;
@@ -140,6 +158,39 @@ export interface ApiParameter {
   hasDefault: boolean;
   defaultValue: unknown;
   schema: unknown;
+}
+
+export interface PathItemInput {
+  head?: unknown;
+  options?: unknown;
+  trace?: unknown;
+}
+
+export interface PublicationSubject {
+  operation?: {
+    "x-micro-contracts-non-exportable"?: unknown;
+  };
+  request?: {
+    "x-private"?: unknown;
+    "x-micro-contracts-non-exportable"?: unknown;
+  };
+  response?: {
+    "x-private"?: unknown;
+    "x-micro-contracts-non-exportable"?: unknown;
+  };
+  parameter?: {
+    "x-private"?: unknown;
+    "x-micro-contracts-non-exportable"?: unknown;
+  };
+  callback?: {
+    "x-private"?: unknown;
+    "x-micro-contracts-non-exportable"?: unknown;
+  };
+  webhook?: {
+    "x-private"?: unknown;
+    "x-micro-contracts-non-exportable"?: unknown;
+  };
+  component?: Record<string, unknown>;
 }
 
 export type ScreenContextV1 = {

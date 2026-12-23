@@ -1,0 +1,58 @@
+id: micro.publication
+version: 1.0.0
+typeName: PublicationSubject
+authority: >-
+  公開の契約に含めるものの lint の規則。operation は公開する操作の指定、request・response・parameter・callback・webhook は
+  公開する操作から到達する定義の指定、component は公開する操作が使う component の schema を、区分ごとに渡して判定する。
+  指定は値を持つキーだけを渡す。
+schema:
+  type: object
+  properties:
+    operation:
+      type: object
+      properties:
+        x-micro-contracts-non-exportable:
+          not: {}
+          x-ssot-violation: { code: PUBLIC_ENDPOINT_NON_EXPORTABLE, message: Operation is x-micro-contracts-published and x-micro-contracts-non-exportable }
+    # 指定は真偽の旗で、同じ名前の object は property の名前である。
+    request:
+      type: object
+      properties:
+        x-private:
+          not: &flag { anyOf: [{ const: true }, { type: string, minLength: 1 }] }
+          x-ssot-violation: { code: PUBLIC_ENDPOINT_PRIVATE_REQUEST, message: &private with x-private properties }
+        x-micro-contracts-non-exportable: &nonExportable
+          not: *flag
+          x-ssot-violation: { code: PUBLIC_ENDPOINT_NON_EXPORTABLE, message: marked x-micro-contracts-non-exportable }
+    response:
+      type: object
+      properties:
+        x-private:
+          not: *flag
+          x-ssot-violation: { code: PUBLIC_ENDPOINT_PRIVATE_RESPONSE, message: *private }
+        x-micro-contracts-non-exportable: *nonExportable
+    parameter:
+      type: object
+      properties:
+        x-private:
+          not: *flag
+          x-ssot-violation: { code: PUBLIC_ENDPOINT_PRIVATE_PARAMETER, message: *private }
+        x-micro-contracts-non-exportable: *nonExportable
+    callback:
+      type: object
+      properties:
+        x-private:
+          not: *flag
+          x-ssot-violation: { code: PUBLIC_ENDPOINT_PRIVATE_CALLBACK, message: *private }
+        x-micro-contracts-non-exportable: *nonExportable
+    webhook:
+      type: object
+      properties:
+        x-private:
+          not: *flag
+          x-ssot-violation: { code: PUBLIC_ENDPOINT_PRIVATE_WEBHOOK, message: *private }
+        x-micro-contracts-non-exportable: *nonExportable
+    component:
+      type: object
+      not: { anyOf: [{ required: [allOf] }, { required: [oneOf] }, { required: [anyOf] }] }
+      x-ssot-violation: { keyword: not, severity: warning, code: PUBLIC_ENDPOINT_COMPOSITION, message: with allOf/oneOf/anyOf (may complicate compatibility) }

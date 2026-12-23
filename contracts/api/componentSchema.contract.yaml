@@ -1,0 +1,35 @@
+id: micro.componentSchema
+version: 1.0.0
+typeName: ComponentSchema
+authority: component の schema の required と、property の非公開の指定の関係の lint の規則。
+schema:
+  type: object
+  additionalProperties: false
+  required: [name, required, properties]
+  properties:
+    name: { type: string }
+    required: { type: array, items: { type: string } }
+    properties:
+      type: object
+      additionalProperties:
+        type: object
+        additionalProperties: false
+        required: [reference, private]
+        properties:
+          reference: { type: boolean }
+          private: { type: boolean }
+behaviors:
+  privateInRequired:
+    kind: invariant
+    severity: warning
+    code: PRIVATE_IN_REQUIRED
+    description: required に x-private の property があると、その schema は公開の endpoint で使えない。
+    source: |
+      @behavior static privateInRequired(self: Self): VerdictWithItems {
+        const items: VerdictItem[] = self.required.filter(name => {
+          const property = self.properties[name];
+          return property != null && !property.reference && property.private;
+        }).map(name => ({ path: "/required",
+          reason: "Schema \"" + self.name + "\" has x-private property \"" + name + "\" in required array (cannot be used in public endpoints)" }));
+        return { valid: items.length === 0, reason: "", items };
+      }

@@ -1,0 +1,24 @@
+id: micro.eventRef
+version: 1.0.0
+typeName: ScreenEventRef
+authority: x-event の components.x-event-defs への参照の lint の規則。参照の解決の結果を渡して判定する。
+schema:
+  type: object
+  additionalProperties: false
+  required: [ref, found, defined]
+  properties:
+    ref: { type: string }
+    key: { type: string }
+    found: { type: boolean }
+    defined: { type: array, items: { type: string } }
+behaviors:
+  defined:
+    kind: invariant
+    code: SCREEN_UNKNOWN_EVENT_REF
+    description: x-event の参照先は components.x-event-defs に定義する。
+    source: |
+      @behavior static defined(self: Self): Verdict {
+        const key = self.key == null ? "entry by that reference" : "'" + self.key + "'";
+        const known = self.defined.join(", ");
+        return { valid: self.found, reason: "x-event references '" + self.ref + "' but components.x-event-defs has no " + key + " (defined: " + (known === "" ? "none" : known) + ")" };
+      }
