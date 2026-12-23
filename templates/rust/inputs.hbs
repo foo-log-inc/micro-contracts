@@ -185,6 +185,21 @@ impl<'de> serde::de::Visitor<'de> for {{> reader}} {
         Ok(None)
     }
     fn visit_map<M: serde::de::MapAccess<'de>>(self, mut map: M) -> std::result::Result<Self::Value, M::Error> {
+        {{#if (or (eq kind "integer") (eq kind "number"))}}
+        // serde_json の arbitrary_precision が有効な build は、数を 1 つのキーの map として渡す。
+        let Some(key) = map.next_key::<String>()? else { return Ok(None) };
+        if key == "$serde_json::private::Number" {
+            let text = map.next_value::<String>()?;
+            {{#if (eq kind "integer")}}
+            return Ok(text.parse::<i64>().ok().or_else(|| {
+                text.parse::<f64>().ok().filter(|v| v.fract() == 0.0 && v.abs() <= 9_007_199_254_740_991.0).map(|v| v as i64)
+            }));
+            {{else}}
+            return Ok(text.parse::<f64>().ok().filter(|v| v.is_finite()));
+            {{/if}}
+        }
+        map.next_value_seed(Self)?;
+        {{/if}}
         while map.next_key::<String>()?.is_some() { map.next_value_seed(Self)?; }
         Ok(None)
     }

@@ -355,6 +355,7 @@ modules:
 - OpenAPI 3.0 の `nullable: true` は、`$ref` や `allOf` などの外側に指定した場合も `null` を許可します。
 - 引数の型に文字列を含む場合は文字列を優先し、`integer` と `boolean` など文字列以外の型が複数ある場合は、`null` を除いて先頭の型に変換します。
 - query の配列は `style: form` のカンマ区切り（`explode: false`）と同名パラメーターの繰り返し（`explode: true`）に対応します。`spaceDelimited`、`pipeDelimited`、`deepObject` は未対応です。
+- 有限でない数を 400 とするのは、`integer`・`number` の型を書いた所の決めです。型を書いていない値（serde_json の `arbitrary_precision` を有効にした build で届く 1e400 など）は対象外です。
 
 ### defaults
 
