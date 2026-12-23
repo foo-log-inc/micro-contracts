@@ -8,6 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import Handlebars from 'handlebars';
+import { pythonPlan } from './pythonPlan.js';
 import { presetHelpers } from './presetHelpers.js';
 import { overlaySchema } from './schemaGenerator.js';
 import type { OpenAPISpec, ParameterObject, ScreenEventDefinition, InlineEventDefinition, StreamFormat } from '../types.js';
@@ -477,7 +478,7 @@ export function renderTemplate(
   }
 
   try {
-    return reserved ? template(context, { helpers: { ...presetHelpers(reserved), fastifyPath: toFastifyPath } }) : template(context);
+    return reserved ? template(context, { helpers: { ...presetHelpers(reserved), pythonPlan: (context: Parameters<typeof pythonPlan>[0]) => pythonPlan(context, reserved), fastifyPath: toFastifyPath } }) : template(context);
   } catch (error) {
     throw new Error(
       `Cannot render template '${templatePath}' for ${label}: ` +

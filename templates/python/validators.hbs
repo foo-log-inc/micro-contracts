@@ -1,52 +1,5 @@
-from .checks import CONTRACTS
+"""入力契約の合否判定。"""
 
-
-def _check(key, value):
-    _, errors = CONTRACTS[key].validate(value)
-    if errors:
-        raise ValueError(errors)
-
-
-_OVERLAYS = {
-{{#each handlers}}
-    {{json key}}: {{json check}},
+{{#each checks}}
+from .checks.{{name}} import valid as {{name}}
 {{/each}}
-}
-
-
-def validate_overlay(operation_id, overlay_key, params):
-    check = _OVERLAYS.get(overlay_key)
-    if check is None:
-        raise ValueError(overlay_key)
-    return _check(check, params)
-
-
-{{#each requests}}
-def _request_{{@index}}(params, body, media_type):
-{{#if hasParameters}}
-    _check({{json check}}, params)
-{{/if}}
-{{#each bodies}}
-    if media_type == {{json media}}:
-        return _check({{json check}}, body)
-{{/each}}
-{{#unless required}}
-    if media_type is None:
-        return
-{{/unless}}
-    raise ValueError(media_type)
-
-
-{{/each}}
-REQUESTS = {
-{{#each requests}}
-    {{json op}}: _request_{{@index}},
-{{/each}}
-}
-
-
-def validate_request(operation_id, params, body, media_type):
-    validate = REQUESTS.get(operation_id)
-    if validate is None:
-        raise ValueError(operation_id)
-    return validate(params, body, media_type)
