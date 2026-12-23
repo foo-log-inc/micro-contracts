@@ -47,24 +47,30 @@ function goParameter(p: Declaration) {
   const path = p.location === 'path';
   const scalar = (v: string) => p.conversion === 'number' ? 'CoerceNumber(' + v + ')'
     : p.conversion === 'boolean' ? 'CoerceBoolean(' + v + ')' : v;
-  const lines = ['func Param' + p.id + '(raw ' + (path ? 'string' : '[]string') + ') (any, bool) {'];
+  const numeric = p.conversion === 'number';
+  // 戻り値は変換結果、存在、数値の範囲外。配列は変換中に判定する。
+  const lines = ['func Param' + p.id + '(raw ' + (path ? 'string' : '[]string') + ') (any, bool, bool) {'];
   if (!path) {
     const missing = p.fallback === undefined ? 'nil, false' : goConstant(p.fallback) + ', true';
-    lines.push('\tif len(raw) == 0 { return ' + missing + ' }');
+    lines.push('\tif len(raw) == 0 { return ' + missing + ', false }');
   }
   if (p.emptyAsNull) {
-    lines.push('\tif ' + (path ? 'raw' : 'len(raw) == 1 && raw[0]') + ' == "" { return nil, true }');
+    lines.push('\tif ' + (path ? 'raw' : 'len(raw) == 1 && raw[0]') + ' == "" { return nil, true, false }');
   }
   if (path) {
-    const v = scalar('raw');
-    lines.push('\treturn ' + (p.array ? '[]any{' + v + '}' : v) + ', true');
+    const v = numeric ? 'n' : scalar('raw');
+    if (numeric) lines.push('\tn := CoerceNumber(raw)', '\tif overflow(n) { return nil, true, true }');
+    lines.push('\treturn ' + (p.array ? '[]any{' + v + '}' : v) + ', true, false');
   } else {
-    if (!p.array) lines.push('\tif len(raw) == 1 { return ' + scalar('raw[0]') + ', true }');
+    if (!p.array) lines.push(numeric
+      ? '\tif len(raw) == 1 { n := CoerceNumber(raw[0]); return n, true, overflow(n) }'
+      : '\tif len(raw) == 1 { return ' + scalar('raw[0]') + ', true, false }');
     if (p.split) lines.push('\traw = strings.Split(strings.Join(raw, ","), ",")');
     // 単一宣言に複数届いた値は文字列の配列のまま検査へ渡す。
     lines.push('\titems := make([]any, len(raw))',
-      '\tfor i, value := range raw { items[i] = ' + (p.array ? scalar('value') : 'value') + ' }',
-      '\treturn items, true');
+      '\tfor i, value := range raw { items[i] = ' + (p.array ? scalar('value') : 'value') +
+        (p.array && numeric ? '; if overflow(items[i]) { return nil, true, true }' : '') + ' }',
+      '\treturn items, true, false');
   }
   return lines.join('\n') + '\n}\n';
 }
@@ -72,7 +78,15 @@ function goParameter(p: Declaration) {
 export function goParameters(entries: Declaration[]) {
   if (!entries.length) return '';
   const imports = entries.some(p => p.split) ? '\nimport "strings"\n' : '';
-  return 'package input\n' + imports + '\n' + entries.map(goParameter).join('\n');
+  const numbers = entries.some(p => p.conversion === 'number') ? `
+import "math"
+
+func overflow(value any) bool {
+	n, ok := value.(float64)
+	return ok && math.IsInf(n, 0)
+}
+` : '';
+  return 'package input\n' + imports + numbers + '\n' + entries.map(goParameter).join('\n');
 }
 
 function pythonConstant(value: unknown): string {

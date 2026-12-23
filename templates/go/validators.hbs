@@ -3,51 +3,49 @@ package generated
 import (
     "errors"
     "{{modulePath}}/checks"
-    "{{modulePath}}/checks/ssotcheck"
 )
 
-// 検査用のJSON表現に変換し、サービスへ渡す値はそのまま保つ。
-func checkValue(value any) any {
-    switch x := value.(type) {
-    case map[string]any:
-        obj := ssotcheck.NewObject()
-        for k, v := range x { obj.Set(k, checkValue(v)) }
-        return obj
-    case []any:
-        items := make([]any, len(x))
-        for i, v := range x { items[i] = checkValue(v) }
-        return items
-    case int64:
-        return float64(x)
-    default:
-        return value
-    }
-}
-
-func checkInput(key string, value any) error {
-    result, err := checks.Contracts[key].Validate(checkValue(value))
+func checkInput(key string, value any, decoded bool) error {
+    valid, err := checks.Contracts[key].ValidRequest(value, decoded)
     if err != nil { return err }
-    if !result.Valid() { return errors.New(key) }
+    if !valid { return errors.New(key) }
     return nil
 }
 
 func ValidateOverlay(operationID, key string, params map[string]any) error {
+    return validateOverlay(key, params, false)
+}
+
+func validateOverlay(key string, params map[string]any, decoded bool) error {
     switch key {
 {{#each handlers}}
     case {{json key}}:
-        return checkInput({{json check}}, params)
+        return checkInput({{json check}}, params, decoded)
 {{/each}}
     }
     return errors.New(key)
 }
 
 func ValidateRequest(operationID string, params map[string]any, body any, mediaType string) error {
+    return validateRequest(operationID, params, body, mediaType, false, false)
+}
+
+func validateRequest(operationID string, params map[string]any, body any, mediaType string, decoded, shared bool) error {
     switch operationID {
 {{#each requests}}
     case {{json op}}:
-        if err := checkInput({{json check}}, params); err != nil { return err }
+{{#unless hasParameters}}
+        if !decoded || shared {
+{{/unless}}
+        if err := checkInput({{json check}}, params, decoded && !shared); err != nil { return err }
+{{#unless hasParameters}}
+        }
+{{/unless}}
 {{#each bodies}}
-        if mediaType == {{json media}} { return checkInput({{json check}}, body) }
+        if mediaType == {{json media}} {
+            _, binary := body.([]byte)
+            return checkInput({{json check}}, body, decoded && !binary)
+        }
 {{/each}}
 {{#unless required}}
         if mediaType == "" { return nil }

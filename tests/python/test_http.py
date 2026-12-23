@@ -105,6 +105,10 @@ async def check_routes(routes):
 async def check_preset(routes):
     fixture = FIXTURES / "preset"
     cases = json.loads((fixture / "http.json").read_text())
+    # 標準の json.loads が受け入れる非有限数も Schema 外で拒否する。
+    example = next(case for case in cases if case["name"] == "追加キーの非有限数")
+    for token in ("NaN", "Infinity", "-Infinity"):
+        cases.append({**example, "name": token, "body": example["body"].replace("1e999", token)})
     registrations = json.loads((fixture / "registration.json").read_text())
     calls = []
     overlays = {}

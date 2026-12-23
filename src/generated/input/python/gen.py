@@ -436,9 +436,10 @@ def coerce(self):
         x12 = (x10 and _bc_re_2(x9))
         x16 = 0
         x13 = []
-        for x14 in _bc_list((x9 if (x11 or x12) else "")):
-            x15 = _bc_code_point(x14)
-            x13.append(x15)
+        if (x11 or x12):
+            for x14 in x9:
+                x15 = _bc_code_point(x14)
+                x13.append(x15)
         for x17 in x13:
             if (x16 < 0):
                 x29 = x16
@@ -478,9 +479,10 @@ def coerce(self):
         x34 = x33
         x35 = _bc_wire_int(e_n0)
         x36 = []
-        for x37 in _bc_list((x9 if ((x10 and (not x11)) and _bc_re_1(x9)) else "")):
-            if (not _bc_re_3(x37)):
-                x36.append(x37)
+        if ((x10 and (not x11)) and _bc_re_1(x9)):
+            for x37 in x9:
+                if (not _bc_re_3(x37)):
+                    x36.append(x37)
         if x10:
             if ((x8 == "null") or (not (True if _bc_wire_bool(e_n0) is None else _bc_wire_bool(e_n0)))):
                 x42 = 0

@@ -11,6 +11,27 @@ use axum::{
 use serde_json::json;
 use tower::ServiceExt;
 
+#[test]
+fn query_preserves_missing_empty_and_repeated_values() {
+    let mut values = http::QueryValues::default();
+    let _ = values.convert(|raw| {
+        assert!(raw.is_none());
+        None
+    });
+    values.push("".into());
+    let _ = values.convert(|raw| {
+        assert_eq!(raw.unwrap(), [""]);
+        None
+    });
+    for (_, value) in form_urlencoded::parse(b"q=a+b&q=c%2Bd") {
+        values.push(value);
+    }
+    let _ = values.convert(|raw| {
+        assert_eq!(raw.unwrap(), ["", "a b", "c+d"]);
+        None
+    });
+}
+
 #[tokio::test]
 async fn axum_request_response() {
     let app = suffix::router(&[("post", "/items/{id}:activate", 0)],
