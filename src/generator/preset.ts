@@ -5,7 +5,7 @@ import { load } from 'js-yaml';
 import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import type { ResolvedOutputConfig } from '../types.js';
 import { mapSchema } from '../composition/schema.js';
-import { goParameters, inputDeclarations, phpParameters, pythonParameters, rustParameters, tsParameters } from './inputDeclarations.js';
+import { goParameters, inputDeclarations, phpParameters, pythonParameters, rustParameters, tsParameter } from './inputDeclarations.js';
 import { paramIndex, presetHelpers } from './presetHelpers.js';
 import { renderTemplate } from './templateProcessor.js';
 
@@ -135,7 +135,12 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const modulePath = String(output.config.modulePath ?? context.moduleName);
   if (output.part !== 'validators') {
     const render = (plan = {}) => renderTemplate(template, { ...context, ...plan, modulePath }, output.id, output.output, reserved);
-    write(output.output, lang === 'ts' ? await validationModule(context, output.part!, render) : render());
+    if (lang === 'ts' && output.part === 'routes') {
+      const inputs = inputDeclarations(context);
+      write(output.output, await validationModule(context, output.part, plan => render({
+        ...plan, convert: (id: number, local: string, raw: string) => tsParameter(inputs[id], local, raw),
+      })));
+    } else write(output.output, render());
     if (output.part === 'routes') {
       const names = [leaf[lang]];
       if (lang === 'rust' && helpers.hasPathSuffix(context.routes)) names.push('suffix.rs');
@@ -144,10 +149,12 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     return;
   }
   if (lang === 'ts') {
-    const declarations = inputDeclarations(context);
-    write(path.join(dir, 'input.js'), fs.readFileSync(path.join(inputs, lang, 'input.js'), 'utf8') + tsParameters(declarations));
-    write(path.join(dir, 'input.d.ts'), 'export declare function bodyMedia(present: boolean, contentType: string | undefined): { media: string | undefined };\n' +
-      declarations.map(({ id }) => `export declare function param${id}(raw: unknown): unknown;\n`).join(''));
+    write(path.join(dir, 'input.js'), fs.readFileSync(path.join(inputs, lang, 'input.js'), 'utf8'));
+    write(path.join(dir, 'input.d.ts'), [
+      'export declare function coerceNumber(text: string): number | string;',
+      'export declare function coerceBoolean(text: string): boolean | string;',
+      '',
+    ].join('\n'));
     write(output.output, 'export {};\n');
     return;
   }

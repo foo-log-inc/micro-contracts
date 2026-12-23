@@ -65,7 +65,11 @@ export function presetHelpers(reserved: readonly string[]) {
     hasPathParameter: (fields: ParameterV1[]) => fields.some(p => p.in === 'path'),
     forwardedLocations: (fields: ParameterV1[]) => [...new Set(fields.map(p => p.in).filter(loc => loc !== 'header'))],
     tsPlan: (context: TsContext) => tsPlan(context, reserved),
-    tsRaw,
+    tsHooks: (context: ParameterContext) => context.overlays.map(h => ({
+      ...h, fields: tsFields(context, reserved, h.parameters),
+    })),
+    tsRead: (field: { p: ParameterV1; id: number; local: string }, path: Parameters<typeof tsRaw>[1], context: TsContext) =>
+      context.convert(field.id, field.local, tsRaw(field.p, path)),
     hasDefault: (schema: object) => Object.hasOwn(schema, 'default'),
     hasPathSuffix: (routes: RouteV1[]) => routes.some(r => /}[^/]/.test(r.path)),
     goPathNames: (path: string) => Array.from(path.matchAll(variable), m => m[1]),
@@ -81,6 +85,7 @@ type TsCheck = { emit(value: string, invalid: string): string };
 const invalid = "throw Object.assign(new Error('Invalid input'), { statusCode: 400 });";
 
 type TsContext = ParameterContext & {
+  convert(id: number, name: string, raw: string): string;
   requests: { op: string; bodies: (TsCheck & { media: string })[] }[];
   fieldChecks: TsCheck[];
 };
@@ -94,25 +99,33 @@ function tsRaw(p: ParameterV1, path: { aliases?: { name: string; alias: string }
   return from + (isTsIdentifier(name) ? '.' + name : '[' + JSON.stringify(name) + ']');
 }
 
+function tsFields(context: ParameterContext, reserved: readonly string[], parameters: ParameterV1[], used = new Set<string>()) {
+  const blocked = [...reserved, 'req', 'reply', 'body', 'media', 'contentType', 'separator', 'services', 'handlers', 'input', 'http', 'result', 'converted', 'item', 'Object', 'Number', 'Array', 'Error', 'undefined', 'eval', 'arguments'];
+  return parameters.map(p => {
+    const id = paramIndex(p, context);
+    const base = isTsIdentifier(p.name) && !blocked.includes(p.name) ? p.name : identifier(p.name, 'camel', blocked);
+    let local = base;
+    if (/^(?:slot\d+$|routes_|field\d+_|body\d+_)/.test(local)) local = '_' + local;
+    while (used.has(local) || blocked.includes(local)) local += '_';
+    used.add(local);
+    const kind = p.kind === 'array' ? p.itemKind : p.kind;
+    const scalar = kind === 'integer' || kind === 'number' ? 'number'
+      : kind === 'boolean' || kind === 'string' ? kind : 'unknown';
+    const type = (p.kind === 'array' ? 'Array<' + scalar + '>' : scalar)
+      + (p.nullable ? ' | null' : '') + (p.required || p.hasDefault ? '' : ' | undefined');
+    return { p, id, local, type };
+  });
+}
+
 function tsPlan(context: TsContext, reserved: readonly string[]) {
   const requests = new Map(context.requests.map(r => [r.op, r]));
-  const blocked = [...reserved, 'req', 'reply', 'body', 'media', 'services', 'handlers', 'input', 'http', 'checks', 'undefined', 'eval', 'arguments'];
-  function fields(parameters: ParameterV1[], used = new Set<string>()) {
-    return parameters.map(p => {
-      const id = paramIndex(p, context);
-      const base = isTsIdentifier(p.name) && !blocked.includes(p.name) ? p.name : identifier(p.name, 'camel', blocked);
-      let local = base;
-      while (used.has(local)) local += '_';
-      used.add(local);
-      const kind = p.kind === 'array' ? p.itemKind : p.kind;
-      const scalar = kind === 'integer' || kind === 'number' ? 'number'
-        : kind === 'boolean' || kind === 'string' ? kind : 'unknown';
-      const type = (p.kind === 'array' ? 'Array<' + scalar + '>' : scalar)
-        + (p.nullable ? ' | null' : '') + (p.required || p.hasDefault ? '' : ' | undefined');
-      return { p, id, local, type, check: context.fieldChecks[id].emit(local, invalid) };
-    });
+  function fields(parameters: ParameterV1[], used: Set<string>) {
+    return tsFields(context, reserved, parameters, used).map(field => ({
+      ...field, check: context.fieldChecks[field.id].emit(field.local, invalid)
+        .replaceAll('\n', field.p.required ? '\n        ' : '\n          '),
+    }));
   }
-  const hooks = context.overlays.map(o => ({ ...o, fields: fields(o.parameters) }));
+  const hooks = context.overlays;
   const byKey = new Map(hooks.map(h => [h.key, h]));
   const groups = new Map<string, { method: string; signature: string }[]>();
   const routes = planRoutes(context.routes).map(({ route }) => {
@@ -128,15 +141,18 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
     const forwarded = [...injected.values()];
     const all = [...args, ...forwarded];
     const signature = all.map(f => f.local + ': ' + f.type);
-    const values = all.map(f => f.local);
+    const values = all.map(f => f.p.in === 'path' && !f.p.nullable && f.p.kind !== 'array' ? f.local : f.local + ' as ' + f.type);
     if (route.body) {
       signature.push('body: unknown');
-      values.push('req.body');
+      values.push('body');
     }
     const methods = groups.get(route.service) ?? [];
     methods.push({ method: route.serviceMethod, signature: signature.join(', ') });
     groups.set(route.service, methods);
-    return { route, args, overlays, forwarded, values: values.join(', '), bodies: requests.get(route.operationId)!.bodies.map(b => ({ media: b.media, check: b.emit("body", invalid) })) };
+    const bodies = requests.get(route.operationId)!.bodies.map(b => ({
+      media: b.media, check: b.emit('body', invalid).replaceAll('\n', '\n            '),
+    }));
+    return { route, args, overlays, forwarded, values: values.join(', '), bodies };
   });
   return { hooks, routes, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
 }

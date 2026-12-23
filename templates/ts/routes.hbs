@@ -4,16 +4,15 @@ import * as http from './http.js';
 import * as input from './input.js';
 
 {{#*inline "field"}}
-        const {{local}} = input.param{{id}}({{tsRaw p pathInfo}}) as {{type}};
+        {{{tsRead this pathInfo @root}}}
 {{#if p.required}}
         if ({{local}} === undefined) http.invalidInput();
+        {{{check}}}
 {{else}}
         if ({{local}} !== undefined) {
-{{/if}}
-        {{{check}}}
-{{#unless p.required}}
+          {{{check}}}
         }
-{{/unless}}
+{{/if}}
 {{/inline}}
 {{#with (tsPlan @root)}}
 export interface Services {
@@ -44,11 +43,11 @@ export function registerRoutes(app: FastifyInstance, services: Services, handler
 {{#each fields}}
 {{> field pathInfo=(fastifyPath ../../route.path)}}
 {{/each}}
-        await {{property "handlers" name}}(req, reply{{#each fields}}, {{local}}{{/each}});
+        await {{property "handlers" name}}(req, reply{{#each fields}}, {{local}} as {{type}}{{/each}});
         if (reply.sent) return reply;
 {{/each}}
 {{#each forwarded}}
-        (req as typeof req & { [slot{{id}}]: {{type}} })[slot{{id}}] = {{local}};
+        (req as typeof req & { [slot{{id}}]: {{type}} })[slot{{id}}] = {{local}} as {{type}};
 {{/each}}
       },
 {{/if}}
@@ -61,18 +60,20 @@ export function registerRoutes(app: FastifyInstance, services: Services, handler
 {{/each}}
 {{#if route.body}}
         const body = req.body;
-        if (body === undefined) {
 {{#if route.body.required}}
-          http.invalidInput();
+        if (body === undefined) http.invalidInput();
 {{/if}}
-        } else {
-          const media = input.bodyMedia(true, req.headers['content-type']).media;
+        if (body !== undefined) {
+          const contentType = req.headers['content-type'];
+          if (contentType === undefined) http.invalidInput();
+          const separator = contentType.indexOf(';');
+          const media = (separator < 0 ? contentType : contentType.slice(0, separator)).trim().toLowerCase();
 {{#each bodies}}
-          if (media === {{json media}}) {
+          {{#unless @first}}else {{/unless}}if (media === {{json media}}) {
             {{{check}}}
-          } else
+          }
 {{/each}}
-          http.invalidInput();
+          {{#if bodies.length}}else {{/if}}http.invalidInput();
         }
 {{else}}
         if (req.body !== undefined) http.invalidInput();

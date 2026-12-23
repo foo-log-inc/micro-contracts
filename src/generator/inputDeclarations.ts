@@ -145,23 +145,37 @@ export function phpParameters(entries: Declaration[], literal: (value: unknown) 
   }).join('');
 }
 
-export function tsParameters(entries: Declaration[]) {
-  return entries.map(p => {
-    const scalar = (v: string) => p.conversion === 'number' ? 'coerceNumber(' + v + ')'
-      : p.conversion === 'boolean' ? 'coerceBoolean(' + v + ')' : v;
-    const lines = ['', 'export function param' + p.id + '(raw) {',
-      '  if (raw === undefined) return ' + (p.fallback === undefined ? 'undefined' : JSON.stringify(p.fallback)) + ';'];
-    if (p.emptyAsNull && !p.split) lines.push("  if (raw === '') return null;");
-    if (p.split) lines.push("  if (typeof raw === 'string') raw = raw.split(',');");
-    if (p.array) {
-      lines.push('  const values = Array.isArray(raw) ? raw : [raw];');
-      lines.push('  return ' + (p.conversion === 'identity' ? 'values' : 'values.map(value => ' + scalar('value') + ')') + ';');
+// 引数ごとの変換を呼び出し位置に展開する。型の検査は SSOT が続けて出力する。
+export function tsParameter(p: Declaration, name: string, raw: string) {
+  const convert = p.conversion === 'number' ? 'input.coerceNumber' : 'input.coerceBoolean';
+  if (p.location === 'path' && !p.array && !p.emptyAsNull && p.fallback === undefined) {
+    return `const ${name} = ${p.conversion === 'identity' ? raw : convert + '(' + raw + ')'};`;
+  }
+  const lines = [`let ${name}: unknown = ${raw};`];
+  if (p.fallback !== undefined) lines.push(`if (${name} === undefined) ${name} = ${JSON.stringify(p.fallback)};`);
+  let branch = p.fallback !== undefined ? 'else ' : '';
+  if (p.emptyAsNull && !p.split) {
+    lines.push(`${branch}if (${name} === '') ${name} = null;`);
+    branch = 'else ';
+  }
+  if (p.array) {
+    lines.push(`${branch}if (${name} !== undefined && ${name} !== null) {`);
+    if (p.split) lines.push(`  if (typeof ${name} === 'string') ${name} = ${name}.split(',');`);
+    if (p.conversion === 'identity') {
+      lines.push(`  if (!Array.isArray(${name})) ${name} = [${name}];`);
     } else {
-      lines.push('  if (Array.isArray(raw) && raw.length === 1) raw = raw[0];');
-      lines.push('  return ' + (p.conversion === 'identity' ? 'raw' : "typeof raw === 'string' ? " + scalar('raw') + ' : raw') + ';');
+      lines.push(`  if (Array.isArray(${name})) {`,
+        `    const converted = [];`,
+        `    for (const item of ${name}) converted.push(${convert}(item));`,
+        `    ${name} = converted;`,
+        `  } else ${name} = [${convert}(${name} as string)];`);
     }
-    return lines.join('\n') + '\n}\n';
-  }).join('');
+    lines.push('}');
+  } else {
+    lines.push(`${branch}if (Array.isArray(${name}) && ${name}.length === 1) ${name} = ${name}[0];`);
+    if (p.conversion !== 'identity') lines.push(`if (typeof ${name} === 'string') ${name} = ${convert}(${name});`);
+  }
+  return lines.join('\n        ');
 }
 
 export function rustParameters(entries: Declaration[]) {

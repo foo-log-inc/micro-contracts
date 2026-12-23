@@ -1,7 +1,7 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 
 export interface Handlers {
-{{#each (lookup (tsPlan @root) "hooks")}}
+{{#each (tsHooks @root)}}
   {{json name}}(req: FastifyRequest, reply: FastifyReply{{#each fields}}, {{local}}: {{type}}{{/each}}): Promise<void> | void;
 {{/each}}
 }
