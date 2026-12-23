@@ -1,30 +1,6 @@
-{{#*inline "readParameter"}}
-if value, present, overflow := input.Param{{id}}({{#if (eq in "path")}}in.request.PathValue({{{json name}}}){{else}}in.values({{{json in}}}, {{{json name}}}){{/if}}); overflow {
-{{#if forward}}
-	return &Response{Status: http.StatusBadRequest}
-{{else}}
-	w.WriteHeader(http.StatusBadRequest)
-	return
-{{/if}}
-} else if present {
-	putParam(params, {{{json in}}}, {{{json name}}}, value)
-{{#if (and forward (ne in "header"))}}
-	switch value.(type) {
-	case []any, map[string]any:
-		in.shared = true
-	}
-	putParam(serviceParams, {{{json in}}}, {{{json name}}}, value)
-{{/if}}
-}
-{{/inline}}
 package generated
 
-import (
-	"net/http"
-	"encoding/json"
-	"io"
-	"{{#if modulePath}}{{modulePath}}{{else}}{{moduleName}}{{/if}}/input"
-)
+import "net/http"
 
 type Response struct {
 	Status int
@@ -32,112 +8,17 @@ type Response struct {
 	Body []byte
 }
 
+{{#with (goDirect @root)}}
 type Service interface {
-	Invoke(*http.Request, string, map[string]any, any) Response
-}
-
-// Overlay は処理を続ける場合だけ nil を返す。
-type Overlay func(*http.Request, map[string]any) *Response
-
-func NewHandler(service Service, handlers map[string]Overlay) http.Handler {
-	return NewRouter(func(id string, keys ...string) http.Handler {
-		steps := make([]func(*requestInput, map[string]any) *Response, 0, len(keys))
-		for _, key := range keys {
-			switch key {
-{{#each overlays}}
-			case {{{json key}}}:
-				handler := handlers[{{{json name}}}]
-				if handler == nil { panic({{{json name}}} + " が未登録です") }
-				steps = append(steps, func(in *requestInput, serviceParams map[string]any) *Response {
-					params := map[string]any{}
-{{#each parameters}}
-					{{> readParameter id=(paramIndex this @root) forward=true}}
-{{/each}}
-{{#if parameters.length}}
-					if validateOverlay({{{json key}}}, params, true) != nil {
-						return &Response{Status: http.StatusBadRequest}
-					}
-{{/if}}
-					return handler(in.request, params)
-				})
-{{/each}}
-			}
-		}
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			in := &requestInput{request: r}
-			params := map[string]any{}
-			for _, step := range steps {
-				if result := step(in, params); result != nil {
-					writeResponse(w, result.Status, result.MediaType, result.Body)
-					return
-				}
-			}
-			var body any
-			switch id {
 {{#each routes}}
-{{#if (or body (length (remainingParameters this @root.overlays)))}}
-			case {{{json operationId}}}:
-{{#if body}}
-				var mediaType string
-				var err error
-				body, mediaType, err = in.body()
-				if err != nil {
-					w.WriteHeader(http.StatusBadRequest)
-					return
-				}
-{{/if}}
-{{#each (remainingParameters this @root.overlays)}}
-				{{> readParameter id=(paramIndex this @root)}}
+	{{method}}(*http.Request{{#each args}}, {{{type}}}{{/each}}{{#if route.body}}, any{{/if}}) Response
 {{/each}}
-				if validateRequest(id, params, body, {{#if body}}mediaType{{else}}""{{/if}}, true, in.shared) != nil {
-					w.WriteHeader(http.StatusBadRequest)
-					return
-				}
-{{/if}}
+}
+
+type Hooks interface {
+{{#each hooks}}
+	// {{name}}
+	{{method}}(*http.Request{{#each parameters}}, {{{type}}}{{/each}}) *Response
 {{/each}}
-			default:
-				if in.shared && validateRequest(id, params, nil, "", true, true) != nil {
-					w.WriteHeader(http.StatusBadRequest)
-					return
-				}
-			}
-			result := service.Invoke(r, id, params, body)
-			writeResponse(w, result.Status, result.MediaType, result.Body)
-		})
-	})
 }
-
-
-func putParam(params map[string]any, location, name string, value any) {
-	group, ok := params[location].(map[string]any)
-	if !ok {
-		group = map[string]any{}
-		params[location] = group
-	}
-	group[name] = value
-}
-
-// overlay が続行した後にだけ読み、媒体種別は共通の振る舞いに委ねる。
-func (in *requestInput) body() (any, string, error) {
-	r := in.request
-	var data []byte
-	if r.Body != nil && r.Body != http.NoBody {
-		var err error
-		data, err = io.ReadAll(r.Body)
-		if err != nil { return nil, "", err }
-	}
-	media, decoder, err := input.BodyMedia(len(data) != 0, r.Header.Get("Content-Type"))
-	if err != nil { return nil, "", err }
-	switch decoder {
-	case "none":
-		return nil, media, nil
-	case "json":
-		var value any
-		err = json.Unmarshal(data, &value)
-		return value, media, err
-	case "text":
-		return string(data), media, nil
-	default:
-		return data, media, nil
-	}
-}
+{{/with}}

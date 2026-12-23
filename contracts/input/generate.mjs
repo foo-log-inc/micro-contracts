@@ -9,7 +9,7 @@ const out = process.argv[2] === '--out' ? process.argv[3] : 'src/generated/input
 const check = process.argv.includes('--check');
 const partials = {
   numeric: fs.readFileSync('contracts/input/numeric.hbs', 'utf8'),
-  signed: String.raw`/^\s*-/.test(text) ? -n : n`,
+  signed: "n",
   truth: 'text === "true"',
   falsity: 'text === "false"',
 };
@@ -60,5 +60,11 @@ for (const lang of ['javascript', ...Object.keys(modules)]) {
   // 検査ランタイムは利用者の型生成側の責務。入力変換が参照するモジュールだけを配置する。
   for (const [dest, src] of Object.entries(modules[lang])) emit(lang + '/' + dest, source.readText('out/' + src));
   const adapter = adapters[lang];
-  emit(lang + '/' + adapter, fs.readFileSync('contracts/input/adapters/' + adapter, 'utf8'));
+  if (lang === 'rust') {
+    // 単体の入力変換には全操作を含める。静的サーバーは同じテンプレートで必要分だけを出す。
+    const render = Handlebars.compile(fs.readFileSync('templates/rust/input.hbs', 'utf8'), { noEscape: true });
+    emit('rust/mod.rs', render({ full: true, text: true, number: true, boolean: true }));
+  } else {
+    emit(lang + '/' + adapter, fs.readFileSync('contracts/input/adapters/' + adapter, 'utf8'));
+  }
 }

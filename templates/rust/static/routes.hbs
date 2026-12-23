@@ -1,0 +1,144 @@
+use super::{http::{self, Request, Response, Outcome, Segment}, {{#if (or rust.text rust.body)}}input, {{/if}}overlay::*};
+use hyper::{header, StatusCode};
+{{#if (or direct.value valueBody)}}
+use serde_json::Value;
+{{/if}}
+
+{{> integers direct}}
+{{#if rust.validate}}
+fn invalid() -> Result<Response> { Ok(http::status(StatusCode::BAD_REQUEST)) }
+{{/if}}
+
+struct Hit {
+    id: usize,
+    captures: Vec<String>,
+}
+
+impl Hit {
+    fn new(id: usize) -> Self { Self { id, captures: Vec::new() } }
+}
+
+{{#each staticPlan.nodes}}
+fn node_{{id}}(parts: &[Segment<'_>]) -> Option<Hit> {
+    {{#if operation includeZero=true}}
+    if parts.is_empty() { return Some(Hit::new({{operation}})); }
+    {{/if}}
+    {{#if (or fixed.length params.length)}}
+    let (part, tail) = parts.split_first()?;
+    {{#if fixed}}
+    let fixed = match part.decoded.as_ref() {
+        {{#each fixed}}
+        {{json text}} => node_{{next}}(tail),
+        {{/each}}
+        _ => None,
+    };
+    if fixed.is_some() { return fixed; }
+    {{/if}}
+    {{#each (rustBranches params)}}
+    {{#if tied}}
+    let mut best: Option<Hit> = None;
+    {{/if}}
+    {{#each edges}}
+    if let Some(value) = part.capture({{json prefix}}, {{json suffix}}) {
+        if let Some(mut hit) = node_{{next}}(tail) {
+            {{#if ../tied}}
+            if best.as_ref().is_none_or(|b| hit.id < b.id) {
+                hit.captures.push(value.to_owned());
+                best = Some(hit);
+            }
+            {{else}}
+            hit.captures.push(value.to_owned());
+            return Some(hit);
+            {{/if}}
+        }
+    }
+    {{/each}}
+    {{#if tied}}
+    if best.is_some() { return best; }
+    {{/if}}
+    {{/each}}
+    {{/if}}
+    None
+}
+{{/each}}
+
+fn select(method: &str, path: &str) -> std::result::Result<Hit, Response> {
+    if !path.contains('%') {
+        match (method, path) {
+            {{#each staticPlan.methods as |verb|}}
+            {{#each exact}}
+            ({{json verb.method}}, {{json path}}) => return Ok(Hit::new({{operation}})),
+            {{/each}}
+            {{/each}}
+            _ => (),
+        }
+    }
+    let parts = http::segments(path).ok_or_else(|| http::status(StatusCode::BAD_REQUEST))?;
+    let selected = match method {
+        {{#each staticPlan.methods}}
+        {{json method}} => node_{{root}}(&parts),
+        {{/each}}
+        _ => None,
+    };
+    if let Some(mut hit) = selected {
+        hit.captures.reverse();
+        return Ok(hit);
+    }
+    let mut allow = Vec::new();
+    {{#each staticPlan.methods}}
+    if method != {{json method}} && node_{{root}}(&parts).is_some() {
+        allow.push({{json method}});
+        {{#if (eq method "GET")}}
+        allow.push("HEAD");
+        {{/if}}
+    }
+    {{/each}}
+    if allow.is_empty() { return Err(http::status(StatusCode::NOT_FOUND)); }
+    let mut response = http::status(StatusCode::METHOD_NOT_ALLOWED);
+    response.headers_mut().insert(header::ALLOW, allow.join(", ").parse().unwrap());
+    Err(response)
+}
+
+pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
+    let head = req.method() == hyper::Method::HEAD;
+    let method = if head { "GET" } else { req.method().as_str() };
+    let outcome = match select(method, req.uri().path()) {
+        Err(response) => Outcome::new(Ok(response)),
+        Ok(hit) => match hit.id {
+            {{#each staticPlan.operations}}
+            {{index}} => operation_{{index}}(app, hit.captures, &mut req).await,
+            {{/each}}
+            _ => unreachable!(),
+        },
+    };
+    let close = http::unread(&req) || outcome.response.status() == StatusCode::PAYLOAD_TOO_LARGE;
+    outcome.finish(head, close)
+}
+
+
+{{#each (rustOperations @root) as |op|}}
+{{#if args.object}}
+{{> objectDecoder args.object id=index}}
+{{/if}}
+async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/unless}}path: Vec<String>, req: &mut Request) -> Outcome {
+    {{#if afters}}
+    let mut completed = 0usize;
+    {{/if}}
+    let {{#if afters}}mut {{/if}}outcome = Outcome::new(http::invoke(async {
+        {{> typedCall static=true suffix=true}}
+    }).await);
+    {{#each afters}}
+    if completed > {{slot}} {
+        let mut status = outcome.response.status();
+        if let Err(error) = http::invoke(async {
+            app.after_{{fn}}(Call { request: req }, &mut status, outcome.response.headers_mut(), outcome.error.as_ref()).await
+        }).await {
+            outcome = Outcome::new(Err(error));
+        } else {
+            *outcome.response.status_mut() = status;
+        }
+    }
+    {{/each}}
+    outcome
+}
+{{/each}}

@@ -87,6 +87,8 @@ export interface ParameterObject {
   style?: string;
   explode?: boolean;
   schema?: SchemaObject | ReferenceObject;
+  /** A parameter declared by media type; generated code does not take one (see `resolveParameter`) */
+  content?: Record<string, MediaTypeObject>;
 }
 
 export interface RequestBodyObject {
@@ -259,11 +261,14 @@ export interface OverlayConfig {
   collision?: 'error' | 'warn' | 'last-wins';
 }
 
+type PresetServer =
+  | { preset?: Preset; server?: undefined }
+  | { preset?: "rust"; server: "static" };
+
 /**
  * Output configuration for flexible template-based generation
  */
-export interface OutputConfig {
-  preset?: Preset;
+export type OutputConfig = PresetServer & {
   /** Output file/directory path (supports {module} placeholder) */
   output: string;
   /** Template file path (relative to spec/) */
@@ -387,9 +392,10 @@ export interface FrontendConfig {
 /**
  * Resolved output configuration
  */
-export interface ResolvedOutputConfig {
-  preset?: Preset;
+export type ResolvedOutputConfig = PresetServer & {
   part?: "routes" | "overlay" | "validators";
+  /** 個別テンプレートを含む Rust preset では全出力で従来の入力 API を共有する。 */
+  fullRustInput?: boolean;
   /** Output ID */
   id: string;
   /** Output file/directory path (placeholders expanded) */
@@ -662,20 +668,44 @@ function resolveOutputs(
 
     const output = expand(moduleOverride?.output ?? defaultConfig?.output ?? '');
     const preset = moduleOverride?.preset ?? defaultConfig?.preset;
+    const server = moduleOverride?.server ?? defaultConfig?.server;
+    const config = { ...defaultConfig?.config, ...moduleOverride?.config };
+    function checkServer(key: string, variant: unknown, settings: Record<string, unknown>) {
+      if (variant !== undefined && (variant !== "static" || preset !== "rust")) {
+        throw new Error(`outputs.${key}.server requires static and a rust preset`);
+      }
+      if (Object.hasOwn(settings, 'handler') && preset && settings.handler !== 'typed' && settings.handler !== 'adapter') {
+        throw new Error(`outputs.${key}.config.handler must be typed or adapter`);
+      }
+      if (Object.hasOwn(settings, 'bodyLimit') && (!variant || !Number.isInteger(settings.bodyLimit) || Number(settings.bodyLimit) < 1)) {
+        throw new Error(`outputs.${key}.config.bodyLimit requires server: static and a positive integer`);
+      }
+    }
+    checkServer(id, server, config);
     if (preset) {
       if (!Object.hasOwn(extensions, preset) || !output) throw new Error("Invalid preset or output for " + id);
-      for (const part of ["routes", "overlay", "validators"] as const) {
+      const parts = ["routes", "overlay", "validators"] as const;
+      const fullRustInput = preset === "rust" && !server && parts.some(part => {
+        const key = id + "." + part;
+        return moduleOutputs[key]?.template ?? defaultOutputs[key]?.template;
+      });
+      for (const part of parts) {
         const key = id + "." + part;
         const base = { ...defaultConfig, ...moduleOverride };
         const child = { ...defaultOutputs[key], ...moduleOutputs[key] };
+        const variant = child.server ?? server;
+        const settings = { ...(variant ? { bodyLimit: 1048576, handler: 'typed', ...config } : base.config), ...child.config };
+        if (child.server !== undefined || child.config) checkServer(key, variant, settings);
         const name = preset === "php" && part === "validators" ? "Validators" : part;
         resolvedOutputs.push({
-          id: key, preset, part, template: child.template ?? "",
+          ...(fullRustInput && !variant ? { fullRustInput } : {}),
+          id: key, part, template: child.template ?? "",
           output: child.output ? expand(child.output) : output + "/" + name + "." + extensions[preset],
           overwrite: child.overwrite ?? base.overwrite ?? true,
           condition: child.condition ?? base.condition ?? "always",
           enabled: child.enabled ?? base.enabled ?? true,
-          config: { ...base.config, ...child.config },
+          ...(variant ? { preset: "rust" as const, server: variant } : { preset }),
+          config: settings,
         });
       }
       continue;
@@ -1069,13 +1099,25 @@ export function resolveComponent<T extends object>(
   return current as T;
 }
 
-/** A parameter, with its $ref resolved. */
+/**
+ * A parameter, with its $ref resolved. The one place a parameter is read from
+ * the contract, so a parameter declared by `content` (not by `schema`) is an
+ * error here for every artifact: generated code would pass its text through
+ * undecoded and unchecked.
+ */
 export function resolveParameter(
   param: ParameterObject | ReferenceObject,
   spec: OpenAPISpec,
   location: string
 ): ParameterObject {
-  return resolveComponent<ParameterObject>(param, 'parameters', spec, location);
+  const resolved = resolveComponent<ParameterObject>(param, 'parameters', spec, location);
+  if (resolved.content !== undefined) {
+    throw new Error(
+      `${location}: parameter '${resolved.name}' (in: ${resolved.in}) declares content, which is not supported. ` +
+      `Declare its type with schema instead.`
+    );
+  }
+  return resolved;
 }
 
 /** How a stream response frames its events: server-sent events, or one JSON value per line. */

@@ -2,9 +2,6 @@
 declare(strict_types=1);
 
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Server\MiddlewareInterface;
-use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Response;
@@ -21,37 +18,72 @@ require "$vendor/autoload.php";
 $register = require "$dir/routes.php";
 $app = AppFactory::create();
 $trace = new ArrayObject();
-
-final class Overlay implements MiddlewareInterface
+final class Overlay implements MicroContracts\Hooks
 {
-    public function __construct(private string $name, private ArrayObject $trace) {}
+    public function __construct(private ArrayObject $trace) {}
 
-    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+    public function session(string $sid): ?ResponseInterface
     {
-        $this->trace[] = $this->name;
-        $args = $request->getAttribute('micro.overlay');
-        if ($this->name === 'session') {
-            if ($args === ['cookie' => ['sid' => 'deny']]) return new Response(401);
-            if ($args !== ['cookie' => ['sid' => 'ok']]) throw new RuntimeException('session の引数が異なります');
-        } elseif ($args !== ['header' => ['x-tenant' => 2]]) {
-            throw new RuntimeException('tenant の引数が異なります');
-        }
-        return $handler->handle($request);
+        $this->trace[] = 'session';
+        if ($sid === 'deny') return new Response(401);
+        if ($sid === 'throw') throw new InvalidArgumentException('フック例外');
+        if ($sid !== 'ok') throw new RuntimeException('session の引数が異なります');
+        return null;
+    }
+
+    public function tenant(int|float $xTenant): ?ResponseInterface
+    {
+        $this->trace[] = 'tenant';
+        if ($xTenant !== 2) throw new RuntimeException('tenant の引数が異なります');
+        return null;
     }
 }
 
-$services = [];
-foreach (['User' => ['posts', 'myTab', 'adminPage', 'orgSettings'], 'Item' => ['activate']] as $service => $methods) {
-    foreach ($methods as $method) {
-        $services[$service][$method] = static function ($params, $body) use ($trace, $method, &$received) {
-            $trace[] = $method;
-            $received = $params;
-            if ($method === 'activate' && ($body->title ?? null) !== 'ok') throw new RuntimeException('本文が異なります');
-            return $method === 'posts' ? [] : null;
-        };
+final class Services implements MicroContracts\Services, MicroContracts\UserService, MicroContracts\ItemService
+{
+    public MicroContracts\UserService $user { get => $this; }
+    public MicroContracts\ItemService $item { get => $this; }
+    public array $received = [];
+
+    public function __construct(private ArrayObject $trace) {}
+
+    public function posts(string $id, int|float|null $limit): array
+    {
+        $this->trace[] = __FUNCTION__;
+        $this->received = compact('id', 'limit');
+        return [];
+    }
+
+    public function myTab(string $tab, string $sid): null
+    {
+        $this->trace[] = __FUNCTION__;
+        return null;
+    }
+
+    public function activate(string $id, string $sid, mixed $body): null
+    {
+        $this->trace[] = __FUNCTION__;
+        if (($body->title ?? null) !== 'ok') throw new RuntimeException('本文が異なります');
+        if ($id === 'throw') throw new JsonException('本体例外');
+        return null;
+    }
+
+    public function orgSettings(string $org): null
+    {
+        $this->trace[] = __FUNCTION__;
+        return null;
+    }
+
+    public function adminPage(string $page, string $sid): null
+    {
+        $this->trace[] = __FUNCTION__;
+        return null;
     }
 }
-$register($app, $services, ['session' => new Overlay('session', $trace), 'tenant' => new Overlay('tenant', $trace)]);
+
+$services = new Services($trace);
+$register($app, $services, new Overlay($trace));
+
 $app->add(static function ($request, $next) use (&$selected) {
     $selected = RouteContext::fromRequest($request)->getRoute()->getName();
     return $next->handle($request);
@@ -66,7 +98,7 @@ foreach (['/users/u1/posts' => 'posts', '/acme/settings' => 'orgSettings', '/adm
 }
 foreach ($cases as $i => $case) {
     $trace->exchangeArray([]);
-    $received = $selected = null;
+    $selected = null;
     $request = (new ServerRequestFactory())->createServerRequest($case['method'], $case['url'])
         ->withCookieParams($case['cookie'] ?? []);
     foreach ($case['headers'] ?? [] as $name => $value) $request = $request->withHeader($name, $value);
@@ -79,7 +111,7 @@ foreach ($cases as $i => $case) {
     if ($actual !== [$case['operationId'], $case['calls'], $case['status']]) {
         throw new RuntimeException("HTTP 例 $i が不一致 " . json_encode($actual));
     }
-    if (isset($case['params']) && array_merge(...array_values($received)) !== $case['params']) {
+    if (isset($case['params']) && $services->received !== $case['params']) {
         throw new RuntimeException("HTTP 例 $i の引数が異なります");
     }
     if ($case['status'] === 200 && ((string) $response->getBody() !== '[]' || $response->getHeaderLine('Content-Type') !== 'application/json')) {
@@ -87,3 +119,25 @@ foreach ($cases as $i => $case) {
     }
 }
 echo '生成先単体の Slim HTTP 試験 ' . count($cases) . " 件合格\n";
+
+// 利用者の例外は入力違反の 400 に変換せず、その時点で処理を終える。
+foreach ([
+    ['throw', '1', '{', InvalidArgumentException::class, 'フック例外', ['session']],
+    ['ok', 'throw', '{"title":"ok"}', JsonException::class, '本体例外', ['session', 'tenant', 'activate']],
+] as [$sid, $id, $body, $exception, $message, $calls]) {
+    $trace->exchangeArray([]);
+    $request = (new ServerRequestFactory())->createServerRequest('POST', "/items/$id:activate")
+        ->withCookieParams(['sid' => $sid])
+        ->withHeader('x-tenant', '2')
+        ->withHeader('Content-Type', 'application/json');
+    $request->getBody()->write($body);
+    try {
+        $app->handle($request);
+        throw new RuntimeException("$message が伝播しませんでした");
+    } catch (InvalidArgumentException|JsonException $error) {
+        if ($error::class !== $exception || $error->getMessage() !== $message || $trace->getArrayCopy() !== $calls) {
+            throw new RuntimeException("$message の型、内容または呼び出し順が異なります", 0, $error);
+        }
+    }
+}
+echo "例外伝播試験 2 件合格\n";

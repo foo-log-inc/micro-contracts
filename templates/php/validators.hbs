@@ -1,47 +1,4 @@
 <?php
 declare(strict_types=1);
 
-namespace MicroContracts;
-
-final class Validators
-{
-    private static function check(string $key, mixed $value): void
-    {
-        static $checks;
-        $checks ??= require __DIR__ . '/checks/autoload.php';
-        if (!$checks[$key]::validate($value)->valid()) {
-            throw new \InvalidArgumentException($key);
-        }
-    }
-
-    public static function validateOverlay(string $operation, string $key, array $params): void
-    {
-        $check = match ($key) {
-{{#each handlers}}
-            {{{phpString key}}} => {{{phpString check}}},
-{{/each}}
-            default => throw new \InvalidArgumentException($key),
-        };
-        self::check($check, (object)array_map(static fn($v) => (object)$v, $params));
-    }
-
-    public static function validateRequest(string $operation, array $params, mixed $body, ?string $mediaType): void
-    {
-        [$check, $required, $bodies] = match ($operation) {
-{{#each requests}}
-            {{{phpString op}}} => [{{#if hasParameters}}{{{phpString check}}}{{else}}null{{/if}}, {{#if required}}true{{else}}false{{/if}}, [
-{{#each bodies}}
-                {{{phpString media}}} => {{{phpString check}}},
-{{/each}}
-            ]],
-{{/each}}
-            default => throw new \InvalidArgumentException($operation),
-        };
-        if ($check !== null) {
-            self::check($check, (object)array_map(static fn($v) => (object)$v, $params));
-        }
-        if ($mediaType === null && !$required) return;
-        if ($mediaType === null || !isset($bodies[$mediaType])) throw new \InvalidArgumentException($operation);
-        self::check($bodies[$mediaType], $body);
-    }
-}
+// 入力の検査式は各操作の routes.php に展開する。

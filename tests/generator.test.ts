@@ -15,6 +15,7 @@ import {
   buildTemplateContext,
   lintSpec,
 } from '../src/generator/index.js';
+import { processOverlays } from '../src/generator/overlayProcessor.js';
 import { getStarterTemplates } from '../src/cli/templates.js';
 import type { MultiModuleConfig } from '../src/types.js';
 
@@ -1638,6 +1639,91 @@ paths:
 
       await expect(generate(config, { contractsOnly: true }))
         .rejects.toThrow(/#\/components\/parameters\/Missing/);
+    });
+
+    describe('a parameter declared by content', () => {
+      const spec = (parameter: string, extra = '') => `
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+      x-micro-contracts-service: Order
+      x-micro-contracts-method: getOrder
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+        - ${parameter}
+      responses:
+        '204': { description: ok }
+${extra}`;
+      const inline = (at: string) => `{ name: filter, in: ${at}, ${at === 'path' ? 'required: true, ' : ''}content: { application/json: { schema: { type: string } } } }`;
+      // 操作（METHOD path）、引数名、in、代わりの書き方（schema）が文に出る。
+      const message = (at: string) => new RegExp(`GET /orders/\\{orderId\\}.*'filter' \\(in: ${at}\\).*content.*schema`, 's');
+      const placed = ['query', 'header', 'cookie'] as const;
+
+      it.each(placed)('fails in lint and contract generation (in: %s)', async at => {
+        const { specPath, config } = setupSpec(spec(inline(at)));
+        expect(() => lintSpec(loadOpenAPISpec(specPath))).toThrow(message(at));
+        await expect(generate(config, { skipLint: true, contractsOnly: true })).rejects.toThrow(message(at));
+      });
+
+      it.each(placed)('fails in the template context of the TypeScript server and the lambda handler (in: %s)', at => {
+        const { specPath } = setupSpec(spec(inline(at)));
+        expect(() => buildTemplateContext(loadOpenAPISpec(specPath), 'core')).toThrow(message(at));
+      });
+
+      it('fails for a parameter of the path', async () => {
+        const { specPath } = setupSpec(spec(inline('path').replace('name: filter', 'name: other')));
+        expect(() => lintSpec(loadOpenAPISpec(specPath))).toThrow(/'other' \(in: path\).*content.*schema/s);
+      });
+
+      it('fails for a parameter held in components', async () => {
+        const { specPath, config } = setupSpec(spec(`{ $ref: '#/components/parameters/Filter' }`,
+          `components:\n  parameters:\n    Filter: ${inline('query')}\n`));
+        expect(() => lintSpec(loadOpenAPISpec(specPath))).toThrow(message('query'));
+        await expect(generate(config, { skipLint: true, contractsOnly: true })).rejects.toThrow(message('query'));
+      });
+
+      it.each(['ts', 'go', 'python', 'php', 'rust'] as const)('fails in the %s preset', async preset => {
+        const { config } = setupSpec(spec(inline('query')));
+        config.modules.core.outputs = { backend: { preset, output: path.join(tmpDir, 'out') } };
+        await expect(generate(config, { skipLint: true })).rejects.toThrow(message('query'));
+        expect(fs.existsSync(path.join(tmpDir, 'out'))).toBe(false);
+      });
+
+      it('fails for a parameter an overlay declares in place', async () => {
+        const { specPath, config } = setupSpec(spec(`{ name: kept, in: query, schema: { type: string } }`)
+          .replace('x-micro-contracts-method: getOrder', 'x-micro-contracts-method: getOrder\n      x-middleware: [tagged]'));
+        const overlayPath = path.join(tmpDir, 'overlay.yaml');
+        fs.writeFileSync(overlayPath, `
+overlay: 1.0.0
+info: { title: o, version: '1' }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'tagged')]"
+    update: { parameters: [ ${inline('query')} ] }
+`);
+        config.modules.core.overlays = [overlayPath];
+        expect(() => processOverlays(loadOpenAPISpec(specPath), { files: [overlayPath] }, tmpDir)).not.toThrow();
+        await expect(generate(config, { skipLint: true, contractsOnly: true })).rejects.toThrow(message('query'));
+      });
+
+      it('fails for a parameter an overlay takes from components', async () => {
+        const { specPath, config } = setupSpec(spec(`{ name: kept, in: query, schema: { type: string } }`,
+          `components:\n  parameters:\n    Filter: ${inline('query')}\n`)
+          .replace('x-micro-contracts-method: getOrder', 'x-micro-contracts-method: getOrder\n      x-middleware: [tagged]'));
+        const overlayPath = path.join(tmpDir, 'overlay.yaml');
+        fs.writeFileSync(overlayPath, `
+overlay: 1.0.0
+info: { title: o, version: '1' }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'tagged')]"
+    update: { parameters: [ { $ref: '#/components/parameters/Filter' } ] }
+`);
+        config.modules.core.overlays = [overlayPath];
+        expect(() => processOverlays(loadOpenAPISpec(specPath), { files: [overlayPath] }, tmpDir)).toThrow(message('query'));
+        await expect(generate(config, { skipLint: true, contractsOnly: true })).rejects.toThrow(message('query'));
+      });
     });
 
     it('resolves responses and request bodies held in components', async () => {

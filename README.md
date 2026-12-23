@@ -59,6 +59,15 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
 | Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
+整数の引数・本文の範囲は、生成した検査が言語ごとに次のとおり判定し、範囲外は 400 を返します。
+
+| 生成先 | 整数の範囲 |
+| --- | --- |
+| TypeScript | ±(2^53−1) まで（型は number）。引数も JSON の本文の `integer` も同じ範囲 |
+| Go・Python・PHP・Rust | 引数は 64 bit（−2^63〜2^63−1）まで |
+| Python・PHP | 本文の `integer` も 64 bit まで。`1.0` のように小数で書かれた値は float のまま渡る |
+| 全言語 | `number` の引数の、64 bit に入らない整数の表記（30 桁など）は、TypeScript だけ数として受け、ほかの言語は 400 を返す |
+
 ```bash
 # 1. この例の開発依存を追加
 npm install --save-dev micro-contracts typescript
@@ -317,7 +326,17 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 ### サーバーコードの生成（preset）
 
 `micro-contracts generate` で経路、overlay、入力検査をまとめて生成できます。
-`preset` は `ts`（Fastify）、`go`（net/http）、`python`（Starlette）、`php`（Slim）、`rust`（axum）から選びます。
+使用する HTTP サーバーは `preset` と `server` で選びます。
+
+| preset | server 省略時 | server: static |
+|---|---|---|
+| go | net/http | 非対応 |
+| ts | Fastify | 非対応 |
+| rust | axum | hyper 1 |
+| python | Starlette | 非対応 |
+| php | Slim | 非対応 |
+
+経路の優先順、本文の上限、前後のフックと運用上の注意は[静的 HTTP サーバー](docs/static-server.md)を参照してください。
 
 ```yaml
 modules:

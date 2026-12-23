@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import yaml from 'js-yaml';
 import { projectApi, validateDependsOn } from '../composition/api.js';
-import { renderPreset } from './preset.js';
+import { renderPreset, type PresetPlans } from './preset.js';
 import type {
   OpenAPISpec,
   OperationObject,
@@ -560,6 +560,7 @@ async function generateFromOutputs(
   const hasPublic = hasPublicEndpoints(spec);
   const formsSpec = splitDirections(spec);
   let selected = 0;
+  const plans = new Map<ReturnType<typeof projectApi>, PresetPlans>();
   const projections = new Map<boolean, ReturnType<typeof projectApi>>();
 
   for (const output of config.outputs) {
@@ -605,7 +606,7 @@ async function generateFromOutputs(
       const published = output.condition === "hasPublicEndpoints";
       const context = projections.get(published) ?? projectApi(renderedSpec, config.name, overlayResult?.extensionInfo);
       projections.set(published, context);
-      await renderPreset(output, context, options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text));
+      await renderPreset(output, context, options.inputDir ?? process.cwd(), (file, text) => writeAndLog(options, file, text), plans);
       continue;
     }
     const templateContext = buildTemplateContext(renderedSpec, config.name, {

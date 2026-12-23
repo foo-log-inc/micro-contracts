@@ -144,6 +144,53 @@ describe('starter templates', () => {
     return app;
   }
 
+  it('query の __proto__ を文字列のプロパティとして保持し、Fastify が起動する', async () => {
+    await generateProject(`
+openapi: 3.0.3
+info: { title: Query, version: '1' }
+paths:
+  /items:
+    get:
+      operationId: listItems
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: listItems
+      parameters:
+        - { in: query, name: __proto__, schema: { type: string } }
+      responses:
+        '204': { description: ok }
+`);
+    const { Item_listItemsQueryParams: query } = await import(path.join(tmpDir, 'contract/m/schemas/validators.ts'));
+    expect(Object.hasOwn(query.properties, '__proto__')).toBe(true);
+    expect(query.properties['__proto__'].type).toBe('string');
+    const app = await serve({ item: { listItems: async () => undefined } });
+    try {
+      await app.ready();
+      expect((await app.inject('/items?__proto__=ok')).statusCode).toBe(204);
+      expect((await app.inject('/items?__proto__=x&__proto__=y')).statusCode).toBe(400);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it.each(['query', 'header', 'cookie'])('fail on a parameter declared by content (in: %s), for the server and the lambda handler', async at => {
+    await expect(generateProject(`
+openapi: 3.0.3
+info: { title: T, version: 1.0.0 }
+paths:
+  /items:
+    get:
+      operationId: listItems
+      x-micro-contracts-service: Item
+      x-micro-contracts-method: listItems
+      parameters:
+        - { name: filter, in: ${at}, content: { application/json: { schema: { type: string } } } }
+      responses:
+        '204': { description: ok }
+`)).rejects.toThrow(new RegExp(`GET /items.*'filter' \\(in: ${at}\\).*content.*schema`, 's'));
+    expect(fs.existsSync(path.join(tmpDir, 'server/routes.generated.ts'))).toBe(false);
+    expect(fs.existsSync(path.join(tmpDir, 'server/lambda.generated.ts'))).toBe(false);
+  });
+
   it('are exactly the templates in examples/spec/default/templates', () => {
     // The example project is generated with what init --lambda writes, so the
     // code it type-checks is the code every new project starts from.

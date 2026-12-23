@@ -1,15 +1,23 @@
 import { TextInput } from './micro.text@1.0.0.js';
 import { InputValue } from './micro.input@1.0.0.js';
 
+// i64 の下限だけが bigint で返る。number に戻す。
+const plain = value => typeof value === 'bigint' ? Number(value) : value;
+// i64 に入らない整数の表記は、TypeScript では number として受ける。範囲は生成した検査が判定する。
+const WIDE = /^\s*([+-]?[0-9]+(\.0*)?|0[xX][0-9a-fA-F]+)\s*$/;
+
 export function coerce(kind, itemKind, present, value, hasDefault, defaultValue) {
   const result = InputValue.coerce({ kind, itemKind, present, value, hasDefault, defaultValue });
-  const values = result.items.map(x => x.decimal ? Number(x.decimal) : x.value);
+  const itemType = result.array ? itemKind : kind;
+  const numeric = itemType === 'integer' || itemType === 'number';
+  const values = result.items.map(x => x.decimal ? Number(x.decimal)
+    : numeric && typeof x.value === 'string' && WIDE.test(x.value) ? Number(x.value) : plain(x.value));
   return result.array ? values : values[0];
 }
 
 export function coerceNumber(text) {
   const { integer, decimal } = TextInput.parseNumber(text);
-  return integer ?? (decimal ? Number(decimal) : text);
+  return integer !== null && integer !== undefined ? plain(integer) : decimal ? Number(decimal) : WIDE.test(text) ? Number(text) : text;
 }
 
 export function coerceBoolean(text) {

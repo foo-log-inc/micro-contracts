@@ -49,6 +49,7 @@ schema:
         additionalProperties: false
         properties:
           preset: {}
+          server: { enum: [static] }
           output: {}
           template: {}
           overwrite: {}

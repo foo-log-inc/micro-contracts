@@ -22,6 +22,13 @@ components:
       properties:
         title: { type: string }
         n: { type: integer }
+        plain: { $ref: '#/components/schemas/Ten' }
+        negated: { not: { $ref: '#/components/schemas/Ten' } }
+        excluded: { not: { type: integer } }
+        either: { oneOf: [{ type: integer }, { type: string }] }
+        narrow: { type: integer, maximum: 100 }
+        open: { type: integer, exclusiveMaximum: 9007199254740992 }
+        conditional: { if: { type: object }, then: { properties: { inner: { type: integer } } } }
         alternative:
           anyOf:
             - { type: object, required: [ok] }
@@ -61,6 +68,7 @@ paths:
         - { name: user.name, in: query, schema: { type: integer } }
         - { name: s, in: query, schema: { type: string } }
         - { name: X-Num, in: header, schema: { type: integer } }
+        - { name: ratio, in: query, schema: { type: number } }
       responses: { '204': { description: none } }
   /secure/{id}:
     get:

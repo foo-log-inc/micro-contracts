@@ -2,18 +2,85 @@ import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 import { expect, it } from 'vitest';
 import { renderTemplate } from '../../src/generator/templateProcessor.js';
+import { resolveModuleConfig } from '../../src/types.js';
+import { planInputValidation, renderPreset } from '../../src/generator/preset.js';
+import { pythonHooks, pythonPlan } from '../../src/generator/pythonPlan.js';
 import { presetHelpers } from '../../src/generator/presetHelpers.js';
+import { inputDeclarations, tsParameter } from '../../src/generator/inputDeclarations.js';
 import type { ContextV1 } from '../../src/generated/composition/types.js';
 
 const context = load(readFileSync('tests/fixtures/context/api.expected.yaml', 'utf8')) as ContextV1;
 
+it.each([false, true])('Rust Axum で個別テンプレートの有無に応じて入力 API を揃える（個別=%s）', async custom => {
+  const { outputs } = resolveModuleConfig('user', {
+    openapi: 'api.yaml', outputs: {
+      backend: { preset: 'rust', output: 'gen' },
+      ...(custom ? { 'backend.overlay': { template: 'templates/rust/overlay.hbs' } } : {}),
+    },
+  });
+  const files = new Map<string, string>();
+  const plans = new Map();
+  for (const output of outputs) {
+    await renderPreset(output, context, '.', (file, code) => files.set(file, code), plans);
+  }
+  const input = files.get('gen/input/mod.rs')!;
+  const routes = files.get('gen/routes.rs')!;
+  expect(files.has('gen/suffix.rs')).toBe(true);
+  expect(files.has('gen/input/gen.rs')).toBe(custom);
+  if (custom) {
+    expect(input).toBe(readFileSync('src/generated/input/rust/mod.rs', 'utf8'));
+    expect(routes).toContain('input::body_media(true,');
+  } else {
+    expect(input).toContain('fn coerce_number(');
+    expect(input).not.toMatch(/fn (coerce|coerce_boolean|wire|json)\(|Decoder/);
+    expect(routes).toContain('input::body_media(req.headers()');
+  }
+});
+
+function tsContext(source: ContextV1) {
+  const inputs = inputDeclarations(source);
+  return {
+    ...source, ...planInputValidation(source, 'ts', () => ''),
+    convert: (id: number, local: string, raw: string) => tsParameter(inputs[id], local, raw),
+  };
+}
+
 it.each(['go', 'python', 'php', 'rust', 'ts'])('%s の標準テンプレートを context v1 から描画する', lang => {
   const reserved = load(readFileSync('tables/' + lang + '/reserved.yaml', 'utf8')) as string[];
-  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', context, name, name, reserved);
+  const data = lang === 'python' ? {
+    ...context, hooks: pythonHooks(context, reserved),
+    direct: pythonPlan({
+      ...context, ...planInputValidation(context, lang, () => ''), inputs: inputDeclarations(context),
+    }, reserved),
+  } : lang === "ts" ? tsContext(context) : context;
+  const render = (name: string) => renderTemplate('templates/' + lang + '/' + name + '.hbs', data, name, name, reserved,
+    undefined, lang === 'rust' && name === 'routes' ? readFileSync('templates/rust/inputs.hbs', 'utf8') : '');
   const routes = render('routes');
   expect(routes).toContain('activate');
-  expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
+  if (lang === 'rust') {
+    expect(routes).toMatch(/handlers\.my_tab\([\s\S]*handlers\.posts\(/);
+    expect(routes).not.toMatch(/operation_|QueryValues|param_\d+|\.cloned\(\)/);
+  } else if (lang === "go") {
+    expect(routes).toMatch(/svc\.MyTab\([\s\S]*svc\.Posts\(/);
+  } else expect(routes).toMatch(/['"]myTab['"][\s\S]*['"]posts['"]/);
   expect(render('overlay')).toContain('session');
+});
+
+it('ts の必須本文は一度だけ判定し、複数の単値 cookie は hook と handler で各一度だけ読む', () => {
+  const session = context.overlays.find(o => o.name === 'session')!;
+  const sid = session.parameters[0];
+  const hook = { ...session, parameters: [sid, { ...sid, name: 'other' }] };
+  const route = context.routes.find(r => r.operationId === 'activate')!;
+  const data = tsContext({ ...context, overlays: [hook], routes: [{
+    ...route, overlays: [hook.key], body: { required: true, content: [{ mediaType: 'application/json', schema: {} }] },
+    parameters: [...route.parameters.filter(p => p.in === 'path'), { ...sid, name: 'one' }, { ...sid, name: 'two' }],
+  }] });
+  const output = renderTemplate('templates/ts/routes.hbs', data, 'routes', 'routes', []);
+  expect(output).toContain('if (body === undefined) http.invalidInput();');
+  expect(output).not.toContain('if (body !== undefined)');
+  expect(output.match(/req\.headers\.cookie/g)).toHaveLength(2);
+  expect(output).not.toContain('http.cookie(');
+  expect(output).not.toContain('Array.isArray(');
 });
 
 it('overlay と同名で位置が異なる引数を残す', () => {

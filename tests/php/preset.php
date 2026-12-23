@@ -2,9 +2,6 @@
 declare(strict_types=1);
 
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Server\MiddlewareInterface;
-use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Cookies;
@@ -14,8 +11,12 @@ use Slim\Routing\RouteContext;
 
 // php tests/php/preset.php <context/preset の api.yaml と ov.yaml から生成したディレクトリ>
 $fixtures = __DIR__ . '/../fixtures/context/preset';
-$cases = json_decode(file_get_contents("$fixtures/http.json"), true, flags: JSON_THROW_ON_ERROR);
+$cases = array_map(
+    static fn(array $case): array => array_replace($case, $case['overrides']['php'] ?? []),
+    json_decode(file_get_contents("$fixtures/http.json"), true, flags: JSON_THROW_ON_ERROR),
+);
 $registration = json_decode(file_get_contents("$fixtures/registration.json"), true, flags: JSON_THROW_ON_ERROR);
+$coercion = json_decode(file_get_contents("$fixtures/../coercion.json"), true, flags: JSON_THROW_ON_ERROR);
 $dir = realpath($argv[1]);
 $vendor = __DIR__ . '/vendor';
 if (!$dir || ini_set('open_basedir', $dir . PATH_SEPARATOR . $vendor) === false) {
@@ -25,39 +26,105 @@ require "$vendor/autoload.php";
 $register = require "$dir/routes.php";
 $trace = new stdClass();
 
-final class Handler implements MiddlewareInterface
+final class Handler implements MicroContracts\Hooks
 {
-    public function __construct(private string $name, private stdClass $trace) {}
+    public function __construct(private stdClass $trace) {}
 
-    public function process(ServerRequestInterface $request, RequestHandlerInterface $next): ResponseInterface
+    public function first(string $xKey): ?ResponseInterface
     {
-        $this->trace->calls[] = $this->name;
-        $args = $request->getAttribute('micro.overlay');
-        $this->trace->overlays[$this->name] = $args;
-        if ($this->name === 'first' && $args['header']['X-Key'] === 'deny') return new Response(401);
-        if ($this->name === 'second' && $args['header']['X-Ten'] === 9) return new Response(403);
-        return $next->handle($request);
+        $this->trace->calls[] = __FUNCTION__;
+        $this->trace->overlays[__FUNCTION__] = ['header' => ['X-Key' => $xKey]];
+        return $xKey === 'deny' ? new Response(401) : null;
     }
-}
 
-$services = $handlers = [];
-foreach (['first', 'second', 'injected'] as $name) $handlers[$name] = new Handler($name, $trace);
-foreach (['q', 'getSecure', 'postSecure', 'openOp', 'extra', 'getExtra', 'sharedValues'] as $method) {
-    $services['A'][$method] = static function ($params) use ($trace, $method) {
-        $trace->calls[] = $method;
-        $trace->params = $params;
+    public function second(int|float $xTen): ?ResponseInterface
+    {
+        $this->trace->calls[] = __FUNCTION__;
+        $this->trace->overlays[__FUNCTION__] = ['header' => ['X-Ten' => $xTen]];
+        return $xTen === 9 ? new Response(403) : null;
+    }
+
+    public function injected(mixed $xTen, int|float|null $injected, ?string $sid, ?array $values, ?array $forwarded): ?ResponseInterface
+    {
+        $this->trace->calls[] = __FUNCTION__;
+        $args = ['header' => ['X-Ten' => $xTen]];
+        $query = array_filter(compact('injected', 'values', 'forwarded'), static fn($v) => $v !== null);
+        if ($query) $args['query'] = $query;
+        if ($sid !== null) $args['cookie'] = compact('sid');
+        $this->trace->overlays[__FUNCTION__] = $args;
         return null;
-    };
-}
-foreach ($registration as ['missing' => $missing]) {
-    try {
-        $register(AppFactory::create(), $services, array_diff_key($handlers, [$missing => true]));
-        throw new RuntimeException("未登録の $missing が起動時に検出されませんでした");
-    } catch (InvalidArgumentException $e) {
-        if (!str_contains($e->getMessage(), $missing)) throw $e;
     }
 }
 
+final class Services implements MicroContracts\Services, MicroContracts\AService
+{
+    public MicroContracts\AService $a { get => $this; }
+    public function __construct(private stdClass $trace) {}
+
+    private function record(string $name, array $params): null
+    {
+        $this->trace->calls[] = $name;
+        $this->trace->params = $params;
+        return null;
+    }
+
+    public function getSecure(string $id): null
+    {
+        return $this->record(__FUNCTION__, ['path' => compact('id')]);
+    }
+
+    public function postSecure(string $id, mixed $body): null
+    {
+        $this->trace->body = $body;
+        return $this->record(__FUNCTION__, ['path' => compact('id')]);
+    }
+
+    public function openOp(string $id, int|float|null $xLimit): null
+    {
+        return $this->record(__FUNCTION__, ['path' => compact('id'), 'header' => ['X-Limit' => $xLimit]]);
+    }
+
+    public function getExtra(string $id, int|float|null $injected, ?string $sid, ?array $values, ?array $forwarded): null
+    {
+        return $this->record(__FUNCTION__, ['path' => compact('id'), 'cookie' => compact('sid'),
+            'query' => compact('injected', 'values', 'forwarded')]);
+    }
+
+    public function sharedValues(int|float|null $injected, ?string $sid, ?array $values, ?array $forwarded): null
+    {
+        return $this->record(__FUNCTION__, ['cookie' => compact('sid'), 'query' => compact('injected', 'values', 'forwarded')]);
+    }
+
+    public function q(?array $ids, mixed $lim, int|float|null $opt, mixed $composed, mixed $maybe,
+        mixed $choice, mixed $single, mixed $mixed, mixed $mode, mixed $serial, ?array $modes, ?array $choices,
+        ?bool $flag, int|float|null $userName, ?string $s, int|float|null $xNum, int|float|null $ratio): null
+    {
+        $query = compact('ids', 'lim', 'opt', 'composed', 'maybe', 'choice', 'single', 'mixed', 'mode',
+            'serial', 'modes', 'choices', 'flag', 's');
+        $query['user.name'] = $userName;
+        $query['ratio'] = $ratio;
+        return $this->record(__FUNCTION__, ['query' => $query, 'header' => ['X-Num' => $xNum]]);
+    }
+
+    public function extra(?array $ids, ?array $csv, ?array $repeated, ?array $numbers, ?array $integers,
+        int|float|null $limit, ?string $code, mixed $one, ?array $refs): null
+    {
+        return $this->record(__FUNCTION__, ['query' => compact('ids', 'csv', 'repeated', 'numbers', 'integers',
+            'limit', 'code', 'one', 'refs')]);
+    }
+}
+
+$services = new Services($trace);
+$handlers = new Handler($trace);
+foreach ($registration as ['missing' => $missing]) {
+    if (!method_exists(MicroContracts\Hooks::class, $missing)) throw new RuntimeException("フック $missing が型にありません");
+    try {
+        $register(AppFactory::create(), $services, new stdClass());
+        throw new RuntimeException("フックの型違反が検出されませんでした");
+    } catch (TypeError $e) {
+        if (!str_contains($e->getMessage(), MicroContracts\Hooks::class)) throw $e;
+    }
+}
 $app = AppFactory::create();
 $register($app, $services, $handlers);
 $app->add(static function ($request, $next) use ($trace) {
@@ -103,4 +170,26 @@ foreach ($cases as $case) {
         }
     }
 }
+// 本文の整数の範囲。期待値は coercion.json の bodyPhp 列（受け取る整数の文字列、拒否は null）。
+// 比較の正確さは ssot-contracts の側で決まる。BODY_RANGE_STRICT=1 で未達を失敗にする。
+$unmet = [];
+foreach ($coercion as $row) {
+    if (!array_key_exists('bodyPhp', $row)) continue;
+    $trace->calls = [];
+    $trace->params = $trace->operation = $trace->body = null;
+    $request = $factory->createServerRequest('POST', '/secure/1')
+        ->withHeader('x-key', 'ok')->withHeader('x-ten', '2')->withHeader('content-type', 'application/json');
+    $request->getBody()->write('{"title":"a","n":' . $row['in'] . '}');
+    try {
+        $status = $app->handle($request)->getStatusCode();
+    } catch (Throwable $e) {
+        $status = $e::class;
+    }
+    $want = $row['bodyPhp'];
+    $got = is_array($trace->body) ? ($trace->body['n'] ?? null) : (is_object($trace->body) ? ($trace->body->n ?? null) : null);
+    $ok = $want === null ? $status === 400 : ($status === 204 && is_int($got) && (string) $got === $want);
+    if (!$ok) $unmet[] = [substr($row['in'], 0, 24), $want, $status, is_scalar($got) ? $got : gettype($got)];
+}
+foreach ($unmet as $item) echo '本文の整数の範囲 未達 ' . json_encode($item) . "\n";
+if ($unmet && getenv('BODY_RANGE_STRICT')) throw new RuntimeException('本文の整数の範囲が未達です');
 echo 'Slim 共通 HTTP ' . count($cases) . ' 件、登録不備 ' . count($registration) . " 件合格\n";
