@@ -4,7 +4,7 @@ var Pure$Direct = class {
     const text = self;
     const integer = /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
     const hex = /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
-    const floating = !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+    const floating = !integer && /^\s*[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
     const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
     const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > 9007199254740991 && (a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7)) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
@@ -106,7 +106,7 @@ var Pure$Direct2 = class {
     const numeric = kind === "integer" || kind === "number";
     const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
     const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
-    const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+    const floating = numeric && !integer && /^\s*[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
     const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
     const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > 9007199254740991 && (a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7)) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
@@ -140,7 +140,7 @@ var Pure$Direct2 = class {
     const numeric = kind === "integer" || kind === "number";
     const integer = numeric && /^\s*[+-]?[0-9]+(\.0*)?\s*$/.test(text);
     const hex = numeric && /^\s*0[xX][0-9a-fA-F]+\s*$/.test(text);
-    const floating = numeric && !integer && /^\s*[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
+    const floating = numeric && !integer && /^\s*[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?\s*$/.test(text);
     const decimal = Array.from(floating ? text : "").filter((c) => !/\s/.test(c)).join("");
     const digits = Array.from(integer || hex ? text : "").map((c) => c.codePointAt(0));
     const parsed = digits.reduce((a, c) => a < 0 ? a : c === 46 ? 0 - a : c < 48 || c >= 120 || c === 88 ? a : a > 9007199254740991 && (a > (hex ? 576460752303423487n : 922337203685477580n) || a === (hex ? 576460752303423487n : 922337203685477580n) && (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48) > (hex ? 15 : 7)) ? -9223372036854775808n : a * (hex ? 16 : 10) + (c >= 97 ? c - 87 : c >= 65 ? c - 55 : c - 48), 0);
@@ -154,7 +154,7 @@ var Pure$Direct2 = class {
   }
 };
 
-// contracts/input/adapters/input.js
+// ../microperf-fast/contracts/input/adapters/input.js
 var plain = (value) => typeof value === "bigint" ? Number(value) : value;
 var WIDE = /^\s*([+-]?[0-9]+(\.0*)?|0[xX][0-9a-fA-F]+)\s*$/;
 function coerce(kind, itemKind, present, value, hasDefault, defaultValue) {
