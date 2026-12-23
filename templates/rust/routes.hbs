@@ -1,5 +1,31 @@
+{{#*inline "extract"}}
+    {{#if (includes (forwardedLocations this) "query")}}
+    {{#each this}}
+    {{#if (eq in "query")}}
+    let mut query_{{@index}} = None;
+    {{/if}}
+    {{/each}}
+    if let Some(query) = req.uri().query() {
+        for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+            match key.as_ref() {
+                {{#each this}}
+                {{#if (eq in "query")}}
+                {{{json name}}} => http::push_query(&mut query_{{@index}}, value.into_owned()),
+                {{/if}}
+                {{/each}}
+                _ => (),
+            }
+        }
+    }
+    {{/if}}
+{{/inline}}
 {{#*inline "parameter"}}
-            let raw = {{#if (eq in "path")}}path.get({{{json name}}}).cloned(){{else}}http::{{in}}(&req, {{{json name}}}){{/if}};
+            {{#if (and (eq in "path") required (or (eq kind "integer") (eq kind "number")) (ne nullable true) (ne hasDefault true))}}
+            if let Some(text) = path.get({{{json name}}}).and_then(Value::as_str) {
+                {{target}}["path"][{{{json name}}}] = input::coerce_number(text);
+            }
+            {{else}}
+            let raw = {{#if (eq in "query")}}query_{{@index}}{{else if (eq in "path")}}path.get({{{json name}}}).cloned(){{else}}http::{{in}}(&req, {{{json name}}}){{/if}};
             {{#if (and (eq in "query") (eq kind "array") (eq effectiveExplode false))}}
             let raw = raw.map(http::split_query_array);
             {{/if}}
@@ -18,12 +44,20 @@
                     input::coerce("{{kind}}", "{{itemKind}}", false, Value::Null, true, json!({{{json defaultValue}}}));
             {{/if}}
             }
+            {{/if}}
 {{/inline}}
 {{#with (planRoutes routes) as |planned|}}
 use super::{http, input, overlay::{self, Handlers}, validators};
 use axum::{extract::Request, http::StatusCode, response::{IntoResponse, Response}, Router};
 use serde_json::{json, Value};
 use std::sync::Arc;
+{{#if @root.overlays}}
+
+// 先行フックが params に注入した値は、引数なしのフックには渡さない。
+#[allow(dead_code)]
+static EMPTY: std::sync::LazyLock<Value> = std::sync::LazyLock::new(||
+    json!({"path": {}, "query": {}, "header": {}, "cookie": {}}));
+{{/if}}
 
 pub fn router(handlers: impl Handlers) -> Router {
     let handlers = Arc::new(handlers);
@@ -66,7 +100,9 @@ async fn operation_{{entry.priority}}(handlers: &impl Handlers, path: Value, req
 {{#each @root.overlays as |handler|}}
 {{#if (eq handler.key key)}}
     {
-        let {{#if handler.parameters}}mut {{/if}}injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+    {{#if handler.parameters}}
+        let mut injected = json!({"path": {}, "query": {}, "header": {}, "cookie": {}});
+        {{> extract handler.parameters}}
     {{#each handler.parameters}}
         {{> parameter target="injected"}}
     {{/each}}
@@ -78,10 +114,14 @@ async fn operation_{{entry.priority}}(handlers: &impl Handlers, path: Value, req
         }
         {{/unless}}
     {{/each}}
+    {{else}}
+        overlay::apply_{{@index}}(handlers, op, &EMPTY).await?;
+    {{/if}}
     }
 {{/if}}
 {{/each}}
 {{/each}}
+    {{> extract (remainingParameters entry.route @root.overlays)}}
 {{#each (remainingParameters entry.route @root.overlays)}}
     {{> parameter target="params"}}
 {{/each}}
@@ -92,8 +132,10 @@ async fn operation_{{entry.priority}}(handlers: &impl Handlers, path: Value, req
 {{else}}
     let (body, media): (Option<Value>, Option<String>) = (None, None);
 {{/if}}
+    {{#if (or entry.route.body (length (remainingParameters entry.route @root.overlays)))}}
     validators::validate_request(op, &params, body.as_ref(), media.as_deref())
         .map_err(|_| StatusCode::BAD_REQUEST.into_response())?;
+    {{/if}}
     Ok(handlers.service(op, {{{json entry.route.service}}}, {{{json entry.route.serviceMethod}}}, params, body).await)
 }
 {{/each}}

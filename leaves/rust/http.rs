@@ -21,15 +21,23 @@ pub fn cookie(req: &Request, name: &str) -> Option<Value> {
         .map(|(_, value)| Value::String(value.into()))
 }
 
-pub fn query(req: &Request, name: &str) -> Option<Value> {
-    let mut values = form_urlencoded::parse(req.uri().query()?.as_bytes())
-        .filter(|(key, _)| key == name)
-        .map(|(_, value)| Value::String(value.into_owned()));
-    let first = values.next()?;
-    match values.next() {
-        None => Some(first),
-        Some(second) => Some(Value::Array([first, second].into_iter().chain(values).collect())),
+pub fn push_query(slot: &mut Option<Value>, value: String) {
+    let value = Value::String(value);
+    match slot {
+        None => *slot = Some(value),
+        Some(Value::Array(values)) => values.push(value),
+        Some(first) => *first = Value::Array(vec![first.take(), value]),
     }
+}
+
+pub fn query(req: &Request, name: &str) -> Option<Value> {
+    let mut slot = None;
+    for (key, value) in form_urlencoded::parse(req.uri().query()?.as_bytes()) {
+        if key == name {
+            push_query(&mut slot, value.into_owned());
+        }
+    }
+    slot
 }
 
 pub fn split_query_array(value: Value) -> Value {
