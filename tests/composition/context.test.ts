@@ -14,6 +14,22 @@ const spec = (name: string) => loadOpenAPISpec(join(root, name + '.yaml'));
 const expected = (name: string) => parseYaml(readFileSync(join(root, name + '.expected.yaml'), 'utf8'));
 
 describe('context v1', () => {
+  it('単一の allOf を引数・本文・応答で展開し、兄弟の制約を保持する', () => {
+    const doc = spec('api');
+    const op = doc.paths['/users/{id}/posts'].get!;
+    const schema = { allOf: [{ type: 'integer' as const }], minimum: 1 };
+    op.parameters = [{ name: 'one', in: 'query', schema }];
+    const content = { 'application/json': { schema } };
+    op.requestBody = { content };
+    op.responses = { '200': { description: '成功', content } };
+    const [route] = projectApi(doc, 'm').routes;
+    const expectedSchema = { type: 'integer', minimum: 1 };
+    expect(route.parameters.find(p => p.name === 'one')).toMatchObject({ kind: 'integer', schema: expectedSchema });
+    expect(route.body?.content[0].schema).toEqual(expectedSchema);
+    expect(route.responses[0].content[0].schema).toEqual(expectedSchema);
+    expect(schema.allOf).toHaveLength(1);
+  });
+
   it('操作と overlay の参照型を解決し、明示した explode と実効値を区別する', () => {
     const input = spec('api');
     const ref = { $ref: '#/components/schemas/Count' };
