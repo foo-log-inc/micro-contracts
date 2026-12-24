@@ -203,18 +203,16 @@ components:
     Route: { type: object, required: [v], properties: { v: { type: string } } }
     Protocol: { type: object, required: [v], properties: { v: { type: string } } }
     JSONResponse: { type: object, required: [v], properties: { v: { type: string } } }
-    Exception: { type: object, required: [v], properties: { v: { type: string } } }
     StatusCode: { type: object, required: [v], properties: { v: { type: string } } }
     HeaderMap: { type: object, required: [v], properties: { v: { type: string } } }
     Future: { type: object, required: [v], properties: { v: { type: string } } }
     InternalNames:
       type: object
-      required: [route, protocol, jsonResponse, exception, statusCode, headerMap, future]
+      required: [route, protocol, jsonResponse, statusCode, headerMap, future]
       properties:
         route: { $ref: '#/components/schemas/Route' }
         protocol: { $ref: '#/components/schemas/Protocol' }
         jsonResponse: { $ref: '#/components/schemas/JSONResponse' }
-        exception: { $ref: '#/components/schemas/Exception' }
         statusCode: { $ref: '#/components/schemas/StatusCode' }
         headerMap: { $ref: '#/components/schemas/HeaderMap' }
         future: { $ref: '#/components/schemas/Future' }
