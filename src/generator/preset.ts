@@ -110,6 +110,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
   const dir = path.dirname(output.output);
   const reserved = load(fs.readFileSync(path.join(root, 'tables', lang, 'reserved.yaml'), 'utf8')) as string[];
   const helpers = presetHelpers(reserved);
+  // @implements FR-708
   const variant = output.server ?? '';
   const modulePath = String(output.config.modulePath ?? context.moduleName);
   const shared: PresetPlans = plans.get(context) ?? {};

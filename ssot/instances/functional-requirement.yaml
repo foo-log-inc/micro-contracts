@@ -1560,3 +1560,34 @@ includesTargets: []
 tracesTargets: []
 relatedToTargets: []
 relationNotes: []
+---
+id: FR-708
+level: L1
+name: "サーバーの既定は言語ごとの標準のフレームワークで、素のサーバーは設定で選ぶ"
+description: "server を省いた時は、言語ごとの標準の preset（TypeScript は Fastify、Go は net/http、Python は Starlette、PHP は Slim、Rust は axum）を出す。静的サーバーは server: static と書いた時だけ出す（指定できる条件は FR-706）。どちらを選んでも、利用者が書く型付き Handler の入力の型は変わらない。静的サーバーの Handler は入力の前に要求を参照する引数 call を受け、応答の型は選んだサーバーの型になる。"
+type: functional
+priority: must
+category: config
+acceptanceCriteria:
+  - id: FR-708-01
+    description: "server を省いた生成物が、言語ごとの標準の preset になる"
+    verificationMethod: test
+  - id: FR-708-02
+    description: "静的サーバーの生成物は server: static を指定した時だけ出る"
+    verificationMethod: test
+  - id: FR-708-03
+    description: "型付き Handler の入力の型が、標準の preset と静的サーバーの両方の生成物で同じになる（静的サーバーの Handler は先頭に call を受ける）"
+    verificationMethod: review
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: [FR-706]
+relationNotes:
+  - type: relatedTo
+    target: FR-706

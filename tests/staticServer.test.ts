@@ -27,6 +27,7 @@ function withActions(actions: object[]) {
 }
 
 describe('静的サーバーの生成', () => {
+  // @verifies FR-708
   it('設定を3出力へ継承し、明示したテンプレートを維持する', () => {
     const { outputs } = resolveModuleConfig('example', {
       openapi: 'api.yaml', outputs: { 'backend.routes': { template: 'custom.hbs' } },

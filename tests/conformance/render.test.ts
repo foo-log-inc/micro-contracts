@@ -11,6 +11,7 @@ import type { ContextV1 } from '../../src/generated/composition/types.js';
 
 const context = load(readFileSync('tests/fixtures/context/api.expected.yaml', 'utf8')) as ContextV1;
 
+// @verifies FR-708
 it.each([false, true])('Rust Axum で個別テンプレートの有無に応じて入力 API を揃える（個別=%s）', async custom => {
   const { outputs } = resolveModuleConfig('user', {
     openapi: 'api.yaml', outputs: {
