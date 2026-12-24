@@ -87,9 +87,9 @@ func TestDirectBody(t *testing.T) {
 	}
 }
 
-func (s *mediaService) Edit(_ *http.Request, list []int64) *Response {
+func (s *mediaService) Edit(_ *http.Request, list []int64) (*Response, error) {
 	list[0] = -1
-	return nil
+	return nil, nil
 }
 
 func (s *mediaService) Save(_ *http.Request, list []int64) error {

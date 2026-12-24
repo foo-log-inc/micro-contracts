@@ -34,12 +34,12 @@ func (s *shapes) check(name string, values []ssotcheck.WireValue) {
 	}
 }
 
-func (s *shapes) Collect(_ *http.Request, list, tags, keys []ssotcheck.WireValue) *Response {
+func (s *shapes) Collect(_ *http.Request, list, tags, keys []ssotcheck.WireValue) (*Response, error) {
 	s.calls = append(s.calls, "collect")
 	s.check("X-List", list)
 	s.check("tags", tags)
 	s.check("keys", keys)
-	return nil
+	return nil, nil
 }
 
 func (s *shapes) Entries(_ *http.Request, ids, tags, keys []ssotcheck.WireValue, body EntriesBody) error {

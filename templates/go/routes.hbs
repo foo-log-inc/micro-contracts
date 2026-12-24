@@ -289,7 +289,11 @@ func NewHandler(svc Service, {{#if hooks.length}}hooks{{else}}_{{/if}} Hooks) ht
 {{#each parameters}}
 			{{> read}}
 {{/each}}
-			if result := hooks.{{method}}(r{{#each parameters}}, {{#if hookArg}}{{hookArg}}{{else}}{{variable}}{{/if}}{{/each}}); result != nil {
+			{{!-- @implements FR-104 --}}
+			if result, err := hooks.{{method}}(r{{#each parameters}}, {{#if hookArg}}{{hookArg}}{{else}}{{variable}}{{/if}}{{/each}}); err != nil {
+				writeFailure(w, err)
+				return
+			} else if result != nil {
 				{{> write}}
 				return
 			}

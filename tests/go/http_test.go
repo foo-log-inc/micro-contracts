@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -128,32 +129,38 @@ func (s *recordingService) hook(name string, p params) {
 	s.calls = append(s.calls, name)
 	s.overlays[name] = p
 }
-func (s *recordingService) First(_ *http.Request, key string) *Response {
+func (s *recordingService) First(_ *http.Request, key string) (*Response, error) {
 	s.hook("first", params{"header": params{"X-Key": key}})
 	if key == "deny" {
-		return &Response{Status: 401}
+		return &Response{Status: 401}, nil
 	}
-	return nil
+	return nil, nil
 }
-func (s *recordingService) Second(_ *http.Request, ten int64) *Response {
+func (s *recordingService) Second(_ *http.Request, ten int64) (*Response, error) {
 	s.hook("second", params{"header": params{"X-Ten": ten}})
 	if ten == 9 {
-		return &Response{Status: 403}
+		return &Response{Status: 403}, nil
 	}
-	return nil
+	return nil, nil
 }
-func (s *recordingService) Session(_ *http.Request, sid string) *Response {
+func (s *recordingService) Session(_ *http.Request, sid string) (*Response, error) {
 	s.hook("session", params{"cookie": params{"sid": sid}})
 	if sid == "deny" {
-		return &Response{Status: 401}
+		return &Response{Status: 401}, nil
 	}
-	return nil
+	switch sid {
+	case "fail":
+		return nil, errors.New("detail")
+	case "respond":
+		return nil, &Respond{Response: Response{Status: 409, MediaType: "text/plain", Body: []byte("r")}}
+	}
+	return nil, nil
 }
-func (s *recordingService) Tenant(_ *http.Request, id int64) *Response {
+func (s *recordingService) Tenant(_ *http.Request, id int64) (*Response, error) {
 	s.hook("tenant", params{"header": params{"x-tenant": id}})
-	return nil
+	return nil, nil
 }
-func (s *recordingService) Injected(_ *http.Request, ten int64, injected *int64, sid *string, values *[]int64, forwarded **[]string) *Response {
+func (s *recordingService) Injected(_ *http.Request, ten int64, injected *int64, sid *string, values *[]int64, forwarded **[]string) (*Response, error) {
 	p := forwardedParams(injected, sid, values, forwarded)
 	add(p, "header", "X-Ten", &ten)
 	s.hook("injected", p)
@@ -165,7 +172,7 @@ func (s *recordingService) Injected(_ *http.Request, ten int64, injected *int64,
 		(**forwarded)[0] = "変更"
 		**forwarded = []string{"置換", "追加"}
 	}
-	return nil
+	return nil, nil
 }
 
 func readCases(t *testing.T, name string, dst any) {
