@@ -83,4 +83,34 @@ describe('the TypeScript preset', () => {
     expect(source).toMatch(/"empty"\(\): void \| Promise<void>;/);
     expect(source).toContain('| { status: 406; body: http.Raw }');
   });
+
+  // @verifies FR-124
+  it('compiles strictly, and the type check rejects a status or a body the contract does not declare', () => {
+    fs.writeFileSync(path.join(dir, 'check.ts'), [
+      "import type { Services } from './server/routes.js';",
+      "type GetUser = Services['A']['getUser'];",
+      "export const declared: GetUser = id => id === 1",
+      "  ? { status: 200, body: { id, name: 'a', nickname: null, createdAt: '2026-01-01T00:00:00Z' } }",
+      "  : { status: 404, body: { code: 'not_found' } };",
+      '// @ts-expect-error 500 is not a declared status.',
+      "export const status: GetUser = () => ({ status: 500, body: { code: 'x' } });",
+      '// @ts-expect-error the 404 body is a NotFound.',
+      'export const body: GetUser = () => ({ status: 404, body: { code: 1 } });',
+      '// @ts-expect-error a value operation returns its body, not a status.',
+      "export const wrapped: Services['A']['users'] = () => ({ status: 200, body: [] });",
+    ].join('\n'));
+    fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify({
+      compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true,
+        skipLibCheck: true, allowImportingTsExtensions: true, types: ['node'] },
+      include: ['server', 'check.ts'],
+    }));
+    let diagnostics = '';
+    try {
+      execFileSync(process.execPath, [path.join(REPO_ROOT, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.json'],
+        { cwd: dir, encoding: 'utf8', stdio: 'pipe' });
+    } catch (error) {
+      diagnostics = (error as { stdout: string }).stdout;
+    }
+    expect(diagnostics).toBe('');
+  });
 });

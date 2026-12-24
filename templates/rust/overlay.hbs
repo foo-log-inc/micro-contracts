@@ -20,39 +20,75 @@ use std::future::Future;
 
 {{#*inline "fields"}}
     {{#each fields}}
-    pub {{field}}: {{type}},
+    pub {{field}}: {{{type}}},
     {{/each}}
 {{/inline}}
 
+// 利用者の名前の型。
+{{#each (rustAliases @root)}}
+{{{this}}}
+{{/each}}
+
+/// 契約に無い応答。Service と前処理が `Err(Respond::new(response).into())` で返す。
+// axum の Response は Sync でないため Mutex で包む。
+#[derive(Debug)]
+pub struct Respond(std::sync::Mutex<Response>);
+
+impl Respond {
+    pub fn new(response: Response) -> Self {
+        Self(std::sync::Mutex::new(response))
+    }
+
+    pub fn into_inner(self) -> Response {
+        self.0.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+}
+
+impl std::fmt::Display for Respond {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("respond")
+    }
+}
+
+impl std::error::Error for Respond {}
+
 {{#each (rustOperations @root) as |op|}}
-pub struct Input{{index}} {
+pub struct {{name}}Input {
     {{> fields}}
     {{#if route.body}}
-    pub body: {{bodyType}},
+    pub body: {{{bodyType}}},
     {{/if}}
     {{#if provided}}
-    pub provided: Provided{{index}},
+    pub provided: {{name}}Provided,
     {{/if}}
 }
 
 {{#if provided}}
-pub struct Provided{{index}} {
+pub struct {{name}}Provided {
     {{#each provided}}
-    pub {{field}}: {{result}},
+    pub {{field}}: {{{result}}},
     {{/each}}
 }
 {{/if}}
 {{#each hooks}}
-pub struct Hook{{op.index}}_{{slot}} {
+pub struct {{typeName}} {
     {{> fields}}
 }
 {{/each}}
+{{#if response.variants}}
+#[allow(clippy::large_enum_variant, clippy::upper_case_acronyms)]
+pub enum {{name}}Result {
+    {{#each response.variants}}
+    {{{this}}},
+    {{/each}}
+}
+{{/if}}
 {{/each}}
 
 {{#each (rustServices @root)}}
 pub trait {{name}}: Send + Sync {
     {{#each members}}
-    fn {{fn}}(&self, input: Input{{index}}) -> impl Future<Output = Result<Response>> + Send;
+    fn {{fn}}(&self, input: {{name}}Input) -> impl Future<Output = Result<{{{response.returns}}}>> + Send;
     {{/each}}
 }
 {{/each}}
@@ -60,8 +96,8 @@ pub trait {{name}}: Send + Sync {
 pub trait Handlers: Send + Sync + 'static{{#each (rustServices @root)}} + {{name}}{{/each}} {
     {{#each (rustOperations @root) as |op|}}
     {{#each hooks}}
-    fn before_{{fn}}(&self, params: Hook{{op.index}}_{{slot}}{{#each sources}}, source_{{this}}: {{rustBorrow (lookup (lookup op.hooks this) "result")}}{{/each}})
-        -> impl Future<Output = Result<std::result::Result<{{result}}, Response>>> + Send;
+    fn before_{{fn}}(&self, params: {{typeName}}{{#each sources}}, source_{{this}}: {{rustBorrow (lookup (lookup op.hooks this) "result")}}{{/each}})
+        -> impl Future<Output = Result<std::result::Result<{{{result}}}, Response>>> + Send;
     {{#if after}}
     fn after_{{fn}}(&self, call: Call<'_>, status: &mut StatusCode, headers: &mut HeaderMap, error: Option<&Error>)
         -> impl Future<Output = Result<()>> + Send;

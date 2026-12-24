@@ -27,9 +27,9 @@ it.each([false, true])('Rust Axum で個別テンプレートの有無に応じ�
   const routes = files.get('gen/routes.rs')!;
   expect(files.has('gen/suffix.rs')).toBe(true);
   expect(files.has('gen/input/gen.rs')).toBe(custom);
-  expect(routes).toMatch(/app\.my_tab_0\([\s\S]*app\.activate_1\([\s\S]*app\.posts_2\(/);
+  expect(routes).toMatch(/app\.my_tab\([\s\S]*app\.activate\([\s\S]*app\.posts\(/);
   expect(routes).not.toMatch(/operation_|QueryValues|param_\d+|\.cloned\(\)/);
-  expect(files.get('gen/overlay.rs')).toContain('before_session_0_0');
+  expect(files.get('gen/overlay.rs')).toContain('fn before_my_tab_session(');
   if (custom) {
     expect(input).toBe(readFileSync('src/generated/input/rust/mod.rs', 'utf8').replace('mod ssotcheck;', 'pub(crate) mod ssotcheck;').trimEnd() + '\npub mod json;\n');
     expect(routes).toContain('input::body_media(true,');
