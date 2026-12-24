@@ -11,10 +11,13 @@ fn invalid() -> Result<Response> { Ok(StatusCode::BAD_REQUEST.into_response()) }
 
 {{!-- @implements FR-104 --}}
 // Respond だけを応答にする。ほかの失敗は、本文も詳細も無い 500。
-fn failure(error: Error) -> Response {
+fn failure(operation: &str, error: Error) -> Response {
     match error.downcast::<Respond>() {
         Ok(respond) => respond.into_inner(),
-        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        Err(error) => {
+            eprintln!("{operation}: {error:?}");
+            StatusCode::INTERNAL_SERVER_ERROR.into_response()
+        }
     }
 }
 
@@ -36,7 +39,7 @@ pub fn router(app: impl Handlers) -> Router {
                 {{/if}}
                 async move {
                     {{> typedCall static=false suffix=@root.direct.suffix}}
-                }.await.unwrap_or_else(failure)
+                }.await.unwrap_or_else(|error| failure({{{json route.operationId}}}, error))
             }
         });
         {{#if @root.direct.suffix}}
