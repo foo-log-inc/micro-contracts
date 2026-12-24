@@ -48,6 +48,7 @@ const argumentsOf = {
   q: [...'ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s'.split(' ').map(k => 'query.' + k), 'header.X-Num', 'query.ratio'],
   getSecure: ['path.id'], postSecure: ['path.id'],
   openOp: ['path.id', 'header.X-Limit'],
+  nullDefaults: [...'int num flag text ints texts'.split(' ').map(k => 'query.' + k), 'header.X-Count', 'cookie.session'],
   extra: 'ids csv repeated numbers integers limit code one refs'.split(' ').map(k => 'query.' + k),
   getExtra: ['path.id', ...injected], sharedValues: injected,
   first: ['header.X-Key'], second: ['header.X-Ten'], injected: ['header.X-Ten', ...injected],

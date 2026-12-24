@@ -162,3 +162,18 @@ paths:
         - { name: kind, in: path, required: true, schema: { type: string } }
       responses:
         '200': { description: 成功, content: { application/json: { schema: {} } } }
+  /null-defaults:
+    get:
+      operationId: nullDefaults
+      x-micro-contracts-service: A
+      x-micro-contracts-method: nullDefaults
+      parameters:
+        - { name: int, in: query, schema: { type: [integer, 'null'], default: null } }
+        - { name: num, in: query, schema: { type: number, nullable: true, default: null } }
+        - { name: flag, in: query, schema: { type: [boolean, 'null'], default: null } }
+        - { name: text, in: query, schema: { type: [string, 'null'], default: null } }
+        - { name: ints, in: query, schema: { type: [array, 'null'], items: { type: integer }, default: null } }
+        - { name: texts, in: query, schema: { type: [array, 'null'], items: { type: string }, default: null } }
+        - { name: X-Count, in: header, schema: { type: [integer, 'null'], default: null } }
+        - { name: session, in: cookie, schema: { type: [string, 'null'], default: null } }
+      responses: { '204': { description: none } }

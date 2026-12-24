@@ -149,6 +149,7 @@ async def check_preset(routes):
         "q": "ids lim opt composed maybe choice single mixed mode serial modes choices flag user.name s X-Num ratio",
         "extra": "ids csv repeated numbers integers limit code one refs",
         "getSecure": "id", "postSecure": "id body", "openOp": "id X-Limit",
+        "nullDefaults": "int num flag text ints texts X-Count session",
         "getExtra": "id " + forwarded, "sharedValues": forwarded, "created": "kind", "found": "kind",
     }
 

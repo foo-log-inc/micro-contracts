@@ -79,6 +79,7 @@
 ### Fixed
 
 - `check` と `pipeline` の `-g`（`--guardrails`）で指定したファイルがない場合の扱いを `audit-guardrails` とそろえ、`guardrails.yaml not found: <指定したパス>` を表示して終了コード 3 で終了するようにしました。パスを指定しない場合の動作は変わりません。
+- Go・Python・PHP・Rust の生成物で、null を許し既定値が null の query・header・cookie が欠けた時に、型の零値でなく null を渡すようにしました。
 
 ## 0.21.4
 

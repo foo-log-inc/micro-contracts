@@ -78,6 +78,13 @@ final class Services implements MicroContracts\Services, MicroContracts\AService
         return $this->record(__FUNCTION__, ['path' => compact('id')]);
     }
 
+    public function nullDefaults(int|float|null $int, int|float|null $num, ?bool $flag, ?string $text, ?array $ints,
+        ?array $texts, int|float|null $xCount, ?string $session): null
+    {
+        return $this->record(__FUNCTION__, ['query' => compact('int', 'num', 'flag', 'text', 'ints', 'texts'),
+            'header' => ['X-Count' => $xCount], 'cookie' => compact('session')]);
+    }
+
     public function openOp(string $id, int|float|null $xLimit): null
     {
         return $this->record(__FUNCTION__, ['path' => compact('id'), 'header' => ['X-Limit' => $xLimit]]);

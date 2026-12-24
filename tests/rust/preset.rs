@@ -213,6 +213,12 @@ impl ServiceA0 for App {
         Ok(http::response(StatusCode::from_u16(p.path_kind.parse().unwrap()).unwrap(), Some(Value::Null)))
     }
 
+    async fn null_defaults_9(&self, p: Input9) -> Result<Response> {
+        Ok(self.service("nullDefaults", json!({"query":{"int":p.query_int,"num":p.query_num,"flag":p.query_flag,
+            "text":p.query_text,"ints":p.query_ints,"texts":p.query_texts},"header":{"X-Count":p.header_x_count},
+            "cookie":{"session":p.cookie_session}})))
+    }
+
     async fn open_op_2(&self, p: Input2) -> Result<Response> {
         Ok(self.service("openOp", json!({"path":{"id":p.path_id},"header":{"X-Limit":p.header_x_limit}})))
     }
