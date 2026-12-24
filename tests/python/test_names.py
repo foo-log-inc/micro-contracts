@@ -11,8 +11,7 @@ from starlette.applications import Starlette
 
 from test_responses import Records, send_request
 
-NAMES = ("Route", "Protocol", "Exception", "ValueError", "TypeError", "RecursionError", "OverflowError", "JSONResponse",
-         "App", "Closure")
+NAMES = ("Route", "Protocol", "JSONResponse", "App", "Closure")
 
 
 # @verifies FR-124

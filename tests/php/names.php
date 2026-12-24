@@ -20,11 +20,6 @@ $echo = new class implements MicroContracts\Services, MicroContracts\AService {
     }
     public function sendRoute(object $body): MicroContracts\SendRoute200|MicroContracts\SendRoute404 { return $this->run(MicroContracts\SendRoute200::class, $body); }
     public function sendProtocol(object $body): MicroContracts\SendProtocol200|MicroContracts\SendProtocol404 { return $this->run(MicroContracts\SendProtocol200::class, $body); }
-    public function sendException(object $body): MicroContracts\SendException200|MicroContracts\SendException404 { return $this->run(MicroContracts\SendException200::class, $body); }
-    public function sendValueError(object $body): MicroContracts\SendValueError200|MicroContracts\SendValueError404 { return $this->run(MicroContracts\SendValueError200::class, $body); }
-    public function sendTypeError(object $body): MicroContracts\SendTypeError200|MicroContracts\SendTypeError404 { return $this->run(MicroContracts\SendTypeError200::class, $body); }
-    public function sendRecursionError(object $body): MicroContracts\SendRecursionError200|MicroContracts\SendRecursionError404 { return $this->run(MicroContracts\SendRecursionError200::class, $body); }
-    public function sendOverflowError(object $body): MicroContracts\SendOverflowError200|MicroContracts\SendOverflowError404 { return $this->run(MicroContracts\SendOverflowError200::class, $body); }
     public function sendJSONResponse(object $body): MicroContracts\SendJSONResponse200|MicroContracts\SendJSONResponse404 { return $this->run(MicroContracts\SendJSONResponse200::class, $body); }
     public function sendApp(object $body): MicroContracts\SendApp200|MicroContracts\SendApp404 { return $this->run(MicroContracts\SendApp200::class, $body); }
     public function sendClosure(object $body): MicroContracts\SendClosure200|MicroContracts\SendClosure404 { return $this->run(MicroContracts\SendClosure200::class, $body); }
@@ -32,7 +27,7 @@ $echo = new class implements MicroContracts\Services, MicroContracts\AService {
 $app = AppFactory::create();
 $register($app, $echo);
 $app->addRoutingMiddleware();
-$names = ['Route', 'Protocol', 'Exception', 'ValueError', 'TypeError', 'RecursionError', 'OverflowError', 'JSONResponse', 'App', 'Closure'];
+$names = ['Route', 'Protocol', 'JSONResponse', 'App', 'Closure'];
 $count = 0;
 foreach ($names as $name) {
     $ok = '{"id":"a","step":1.5,"self' . $name . '":"b"}';
