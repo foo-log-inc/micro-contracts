@@ -11,6 +11,7 @@ use Slim\Psr7\Response;
 // 要求と期待は同じフォルダの cases.json で、TypeScript・Go・Rust・Python の試験と同じ物を使う。
 require __DIR__ . '/vendor/autoload.php';
 $register = require realpath($argv[1]) . '/routes.php';
+$logged = require __DIR__ . '/log.php';
 $diagnostics = [];
 set_error_handler(static function (int $level, string $message) use (&$diagnostics): bool {
     $diagnostics[] = $message;
@@ -70,7 +71,7 @@ $send = static function (array $run, string $method, string $url, ?string $body 
     $app = AppFactory::create();
     $register($app, new Operations($run));
     $app->addRoutingMiddleware();
-    $request = (new ServerRequestFactory())->createServerRequest($method, $url);
+    $request = (new ServerRequestFactory())->createServerRequest($method, $url)->withHeader('X-Mark', 'MARK-header');
     if ($body !== null) {
         $request = $request->withHeader('Content-Type', 'application/json');
         $request->getBody()->write($body);
@@ -91,6 +92,9 @@ foreach ($cases as $case) {
     $response = $send($run, $case['method'], $case['url'], $case['body'] ?? null);
     $body = (string) $response->getBody();
     $expect($case['id'] . ' の status', $response->getStatusCode(), $case['status']);
+    $records = $logged();
+    $expect($case['id'] . ' の記録', count($records), $case['status'] === 500 ? 1 : 0);
+    if ($case['id'] === 'error') $expect('記録の頭', str_starts_with($records[0], "error failed\nRuntimeException: x in "), true);
     if (!isset($case['response'])) continue;
     if ($case['decimal'] ?? false) {
         $expect($case['id'] . ' の本文', json_decode($body, true, flags: JSON_THROW_ON_ERROR), json_decode($case['response'], true));
@@ -123,8 +127,28 @@ foreach ($undeclared as $name => [$url, $values]) {
         $returns = $value instanceof Closure ? $value : static fn() => $value;
         $response = $send([...$run, $name => $returns], 'GET', $url);
         $expect("$name の $i 件目", [$response->getStatusCode(), $type($response), (string) $response->getBody()], [500, null, '']);
+        $records = $logged();
+        $expect("$name の $i 件目の記録", [count($records), str_starts_with($records[0] ?? '', "$name failed\n")], [1, true]);
         ++$count;
     }
 }
 echo "宣言に無い型の値 $count 件合格\n";
+
+// 記録に、要求の値を書かない。
+$fails = static fn(mixed $value) => throw new RuntimeException('x', previous: new LogicException('y'));
+$count = 0;
+foreach ([
+    ['POST', '/user', json_encode(['name' => 'MARK-body'] + (array) $user), 'user', $fails, "\nLogicException: y in "],
+    ['GET', '/user/7654321', null, 'getUser', $fails, "\nLogicException: y in "],
+    ['POST', '/user', json_encode(['name' => 'MARK-body'] + (array) $user), 'user', static fn($body) => $body->name, "\nTypeError: "],
+    ['GET', '/user/7654321', null, 'getUser', static fn($id) => $id, "\nTypeError: "],
+] as [$method, $url, $body, $name, $returns, $text]) {
+    $status = $send([...$run, $name => $returns], $method, $url, $body)->getStatusCode();
+    $records = $logged();
+    $expect("$name の記録", [$status, count($records)], [500, 1]);
+    $expect("$name の記録の字", [str_starts_with($records[0], "$name failed\n"), str_contains($records[0], $text),
+        str_contains($records[0], 'MARK'), str_contains($records[0], '7654321')], [true, true, false, false]);
+    ++$count;
+}
+echo "記録 $count 件合格\n";
 $expect('PHP の警告', $diagnostics, []);

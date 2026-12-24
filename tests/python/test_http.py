@@ -13,6 +13,8 @@ from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
 from starlette.responses import Response
 
+from test_responses import Records
+
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "context"
 
@@ -148,6 +150,7 @@ async def check_preset(routes):
     calls = []
     overlays = {}
     inputs = []
+    records = Records(routes)
     # 共通 fixture の期待値を、サービスが受け取る宣言順に並べる。
     forwarded = "injected sid values forwarded"
     fields = {
@@ -240,13 +243,16 @@ async def check_preset(routes):
     m = sys.modules[routes.__module__]
     valid = next(c for c in cases if c.get("operationId") == "postSecure" and c.get("status") == 204)
     original = (services.A.postSecure, handlers.second)
+    assert records.take() == []
+    valid = {**valid, "url": "/secure/MARK-id", "headers": {**valid["headers"], "x-mark": "MARK-header", "x-ten": "7654321"},
+             "body": '{"title":"MARK-body"}'}
     count = 0
-    for error, status, content in (
-        (ValueError("x"), 500, b""),
-        (HTTPException(418, "x"), 500, b""),
-        (m.Respond(Response("r", status_code=409)), 409, b"r"),
-        (m.Respond(Response("r", status_code=1000)), 500, b""),
-        (m.Respond("r"), 500, b""),
+    for error, status, content, text in (
+        (ValueError("x"), 500, b"", "ValueError: x"),
+        (HTTPException(418, "x"), 500, b"", "HTTPException: 418: x"),
+        (m.Respond(Response("r", status_code=409)), 409, b"r", None),
+        (m.Respond(Response("r", status_code=1000)), 500, b"", "TypeError: Response "),
+        (m.Respond("r"), 500, b"", "TypeError: str "),
     ):
         async def fail(*args):
             raise error
@@ -257,6 +263,11 @@ async def check_preset(routes):
             _, *actual = await send_request(app, valid)
             assert actual == [status, content], (target, error, actual)
             assert calls == (["first", "second"] if target == "postSecure" else ["first"]), (target, calls)
+            logged = records.take()
+            assert len(logged) == (0 if text is None else 1), (target, logged)
+            for line in logged:
+                assert line.startswith("postSecure failed\n") and text in line, (target, line)
+                assert "MARK" not in line and "7654321" not in line, (target, line)
             count += 1
     services.A.postSecure, handlers.second = original
     print(f"追加 HTTP {len(cases)} 件・失敗の応答 {count} 件合格")

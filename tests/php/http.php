@@ -10,6 +10,7 @@ use Slim\Routing\RouteContext;
 // php http.php <共通の API 例から生成した PHP フォルダ>
 $cases = json_decode(file_get_contents(__DIR__ . '/../fixtures/context/http.json'), true, flags: JSON_THROW_ON_ERROR);
 $dir = realpath($argv[1]);
+$logged = require __DIR__ . '/log.php';
 if (!$dir || !is_file("$dir/routes.php")) throw new RuntimeException('PHP の生成先を指定してください');
 $vendor = __DIR__ . '/vendor';
 // 利用者の依存と生成物だけをアプリから読めるようにする。
@@ -139,7 +140,7 @@ foreach ([
     $request->getBody()->write('{"title":"ok"}');
     $response = $app->handle($request);
     $actual = [$response->getStatusCode(), $response->hasHeader('Content-Type'), (string) $response->getBody(), $trace->getArrayCopy()];
-    if ($actual !== [$status, false, '', $calls]) {
+    if ($actual !== [$status, false, '', $calls] || count($logged()) !== ($status === 409 ? 0 : 1)) {
         throw new RuntimeException("失敗の応答 $sid $id が一致しません " . json_encode($actual));
     }
 }

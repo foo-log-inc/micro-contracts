@@ -6,6 +6,7 @@ PYTHONPATH=<生成先>:tests/python python3 -c 'import asyncio,test_responses,us
 
 import asyncio
 import json
+import logging
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,6 +16,24 @@ from starlette.responses import Response
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "responses"
 USER = {"id": 1, "name": "a", "nickname": None, "createdAt": "2026-01-01T00:00:00Z"}
+
+
+class Records(logging.Handler):
+    """生成した module の記録を、書き出す字のまま集める。"""
+
+    def __init__(self, routes):
+        super().__init__()
+        self.lines = []
+        logger = logging.getLogger(routes.__module__)
+        logger.addHandler(self)
+        logger.propagate = False
+
+    def emit(self, record):
+        self.lines.append(self.format(record))
+
+    def take(self):
+        lines, self.lines = self.lines, []
+        return lines
 
 
 async def send_request(app, method, url, body=None):
@@ -29,7 +48,7 @@ async def send_request(app, method, url, body=None):
     path, _, query = url.partition("?")
     scope = {"type": "http", "method": method, "path": path, "server": ("test", 80), "scheme": "http",
              "query_string": query.encode(),
-             "headers": [] if body is None else [(b"content-type", b"application/json")]}
+             "headers": [(b"x-mark", b"MARK-header")] + ([] if body is None else [(b"content-type", b"application/json")])}
     await app(scope, receive, send)
     headers = {k.decode(): v.decode() for k, v in messages[0]["headers"]}
     return messages[0]["status"], headers, b"".join(m.get("body", b"") for m in messages[1:])
@@ -71,15 +90,24 @@ def operations(m):
                 raw=raw, respond=respond, error=error, range=in_range, shapes=echo, nulls=echo, input=nothing)
 
 
+async def nothing_declared(value):
+    return [value]
+
+
 # @verifies FR-104, FR-106, FR-107, FR-124
 async def check(routes):
     m = sys.modules[routes.__module__]
     handlers = operations(m)
+    records = Records(routes)
     app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**handlers))))
     cases = [c for c in json.loads((FIXTURE / "cases.json").read_text()) if "python" not in c.get("except", [])]
     for case in cases:
         status, headers, body = await send_request(app, case["method"], case["url"], case.get("body"))
         assert status == case["status"], (case["id"], status, body)
+        logged = records.take()
+        assert len(logged) == (1 if status == 500 else 0), (case["id"], logged)
+        if case["id"] == "error":
+            assert logged[0].startswith("error failed\n") and logged[0].endswith("RuntimeError: x"), logged
         if "response" not in case:
             continue
         if case.get("decimal"):
@@ -115,8 +143,30 @@ async def check(routes):
             app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**{**handlers, name: returns}))))
             status, headers, body = await send_request(app, "GET", url)
             assert (status, headers.get("content-type"), body) == (500, None, b""), (name, value, status, headers, body)
+            logged = records.take()
+            assert len(logged) == 1 and logged[0].startswith(name + " failed\n"), (name, value, logged)
             count += 1
     print(f"宣言に無い型の値 {count} 件合格")
+
+    # 記録に、要求の値を書かない。
+    async def fails(value):
+        raise RuntimeError("x") from LookupError("y")
+
+    async def unsendable(value):
+        raise m.Respond(value)
+
+    count = 0
+    marked = json.dumps({**USER, "name": "MARK-body"})
+    for run, text in ((fails, "LookupError: y"), (unsendable, "TypeError: "), (nothing_declared, "Error: ")):
+        app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**{**handlers, "user": run, "getUser": run}))))
+        for method, url, body, name in (("POST", "/user", marked, "user"), ("GET", "/user/7654321", None, "getUser")):
+            status, _, _ = await send_request(app, method, url, body)
+            logged = records.take()
+            assert status == 500 and len(logged) == 1, (name, status, logged)
+            assert logged[0].startswith(name + " failed\n") and text in logged[0], logged
+            assert "MARK" not in logged[0] and "7654321" not in logged[0], logged
+            count += 1
+    print(f"記録 {count} 件合格")
 
     # asyncio の取り消し。
     async def cancelled():

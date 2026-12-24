@@ -77,7 +77,7 @@ export function phpPreset(root: PhpContext, reserved: readonly string[],
   const hooks = new Map<string, Method>();
   const operations = new Map(root.handlerPlan!.operations.map(op => [op.route, op]));
   const routes = planRoutes(root.routes).map(({ route }) => {
-    const used = new Set(['request', 'response', 'args', 'services', 'hooks', 'result', 'body', 'media', 'raw', 'query', 'i', 'item', 'respond', 'this', 'GLOBALS']);
+    const used = new Set(['request', 'response', 'args', 'services', 'hooks', 'result', 'body', 'media', 'raw', 'query', 'i', 'item', 'this', 'GLOBALS']);
     const taken = new Map<string, string>();
     let readQuery = false;
     const fields = (params: Field[]) => params.map(({ parameter: p, type, optional, nullable }) => {

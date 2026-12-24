@@ -17,6 +17,7 @@ $registration = json_decode(file_get_contents("$fixtures/registration.json"), tr
 $responses = json_decode(file_get_contents("$fixtures/responses.json"), true, flags: JSON_THROW_ON_ERROR);
 $coercion = json_decode(file_get_contents("$fixtures/../coercion.json"), true, flags: JSON_THROW_ON_ERROR);
 $dir = realpath($argv[1]);
+$logged = require __DIR__ . '/log.php';
 $vendor = __DIR__ . '/vendor';
 if (!$dir || ini_set('open_basedir', $dir . PATH_SEPARATOR . $vendor) === false) {
     throw new RuntimeException('生成先と依存の読み取り範囲を設定できません');
@@ -40,6 +41,7 @@ final class Handler implements MicroContracts\Hooks
     {
         $this->trace->calls[] = __FUNCTION__;
         $this->trace->overlays[__FUNCTION__] = ['header' => ['X-Ten' => $xTen]];
+        if (isset($this->trace->failures[__FUNCTION__])) throw $this->trace->failures[__FUNCTION__]();
         return $xTen === 9 ? new Response(403) : null;
     }
 
@@ -74,6 +76,7 @@ final class Services implements MicroContracts\Services, MicroContracts\AService
     public function postSecure(string $id, mixed $body): void
     {
         $this->trace->body = $body;
+        if (isset($this->trace->failures[__FUNCTION__])) throw $this->trace->failures[__FUNCTION__]();
         $this->record(__FUNCTION__, ['path' => compact('id')]);
     }
 
@@ -269,3 +272,26 @@ foreach ($responses as $row) {
 if ($failures) throw new RuntimeException("応答が不一致\n" . implode("\n", $failures));
 echo 'Slim 応答 ' . count($responses) . " 件合格\n";
 echo 'Slim 共通 HTTP ' . count($cases) . ' 件、登録不備 ' . count($registration) . " 件合格\n";
+// 想定外の失敗だけを、1 回ずつ記録する。記録に要求の値を書かない。
+if ($logged() !== []) throw new RuntimeException('想定外の失敗が無い要求で記録がありました');
+$count = 0;
+foreach (['second', 'postSecure'] as $target) {
+    foreach ([
+        ['RuntimeException: x in ', static fn() => new RuntimeException('x', previous: new LogicException('y'))],
+        [null, static fn() => new MicroContracts\Respond(new Response(409))],
+    ] as [$text, $failure]) {
+        $trace->calls = $trace->overlays = [];
+        $trace->failures = [$target => $failure];
+        $request = $factory->createServerRequest('POST', '/secure/MARK-id')->withHeader('x-key', 'ok')
+            ->withHeader('x-ten', '7654321')->withHeader('x-mark', 'MARK-header')->withHeader('content-type', 'application/json');
+        $request->getBody()->write('{"title":"MARK-body"}');
+        $status = $app->handle($request)->getStatusCode();
+        $records = $logged();
+        $ok = $text === null ? $status === 409 && $records === [] : $status === 500 && count($records) === 1
+            && str_starts_with($records[0], "postSecure failed\n$text") && str_contains($records[0], "\nLogicException: y in ")
+            && !str_contains($records[0], 'MARK') && !str_contains($records[0], '7654321');
+        if (!$ok) throw new RuntimeException("$target の記録が一致しません $status " . implode("\n", $records));
+        ++$count;
+    }
+}
+echo "記録 $count 件合格\n";

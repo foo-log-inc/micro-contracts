@@ -64,10 +64,8 @@ require_once __DIR__ . '/overlay.php';
 {{/inline}}
 {{!-- @implements FR-104 --}}
 {{#*inline "failed"}}
-        } catch (Respond $respond) {
-            return $respond->response;
-        } catch (\Throwable) {
-            return $response->withStatus(500);
+        } catch (\Throwable $error) {
+            return Http::failed($response, {{{phpString operationId}}}, $error);
         }
 {{/inline}}
 {{#*inline "routes"}}
@@ -132,7 +130,7 @@ return static function (App $app, Services $services{{#if hooks.length}}, Hooks 
         try {
             $result = $hooks->{{method}}({{{call}}});
             if ($result !== null) return $result;
-{{> failed}}
+{{> failed operationId=../operationId}}
 {{/each}}
 {{> fields}}
 {{#if body}}

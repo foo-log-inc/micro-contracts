@@ -59,7 +59,8 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
   let hasJson = false, usesInput = false;
   const writer = pythonWriter();
   const variants: string[][] = [];
-  const failed = ['except Exception as error:', '    return _failed(error)'];
+  const failed = (route: ContextV1['routes'][number]) =>
+    ['except Exception as error:', '    return _failed(' + JSON.stringify(route.operationId) + ', error)'];
 
   // @implements FR-104, FR-106, FR-107, FR-124
   // plan の変種を、Python の型と応答を書く文にする。
@@ -77,7 +78,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       const type = bodyType(v);
       const [first, ...rest] = call;
       return { returns: type ?? 'None', lines: ['try:',
-        ...[(type ? 'result = ' : '') + first, ...rest, ...write(v, 'result', String(v.status), 12)].map(line => '    ' + line), ...failed] };
+        ...[(type ? 'result = ' : '') + first, ...rest, ...write(v, 'result', String(v.status), 12)].map(line => '    ' + line), ...failed(op.route)] };
     }
     const lines = ['try:', '    result = ' + call[0], ...call.slice(1).map(line => '    ' + line)];
     for (const v of declared) {
@@ -91,14 +92,14 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     const names = declared.map(v => op.name + v.suffix);
     const alias = op.name + 'Result = ' + names.join(' | ');
     variants.push(alias.length <= 100 ? [alias] : [op.name + 'Result = (', ...names.map((name, i) => '    ' + (i ? '| ' : '') + name), ')']);
-    return { returns: op.name + 'Result', lines: [...lines, ...failed, 'return Response(status_code=500)'] };
+    return { returns: op.name + 'Result', lines: [...lines, '    raise _unsendable(result)', ...failed(op.route)] };
   }
   const endpoints = planRoutes(context.routes).map(({ route }) => {
     const steps: string[] = [];
     const names = new Set(['request', 'handlers', 'services', 'body', 'media', 'raw', 'refusal', 'result',
       'self', 'input', 'json', '_JsonNumber', '_finite', '_number', 'float', 'int', 'type', 'bool', 'str',
       'range', 'enumerate', 'dict', 'list', 're', 'Response', 'Exception', 'len', 'isinstance', 'ValueError', 'RecursionError', 'OverflowError',
-      '_json', '_send', '_raw', '_failed']);
+      '_json', '_send', '_raw', '_failed', '_unsendable']);
     const operation = operations.get(route)!;
     for (const v of operation.responses.variants) names.add(operation.name + v.suffix);
     const values = new Map<Field['parameter'], string>();
@@ -150,7 +151,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       // @implements FR-104
       steps.push('try:',
         ...pythonWrap('refusal = await handlers.' + symbol(hook.name) + '(', ['request', ...fields], ')', 12).map(line => '    ' + line),
-        '    if refusal is not None:', '        return _send(refusal)', ...failed);
+        '    if refusal is not None:', '        return _send(refusal)', ...failed(route));
     }
     const args = operation.parameters.map(field => ({
       name: read(field), type: types.annotation(field.type, field.optional || field.nullable),
