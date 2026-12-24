@@ -116,13 +116,13 @@ export function goDirect(context: ContextV1, reserved: readonly string[],
   const body = routes.some(r => r.route.body);
   const routeTypes = [...fields.map(f => f.type), ...routes.map(r => r.bodyType)];
   const allTypes = [...routeTypes, ...[...overlays.values()].flatMap(h => h.parameters.map(f => f.type))];
-  const modules = [...new Set(allTypes.flatMap(name => name.match(/field\d+(?=\.)/g) ?? []))];
+  const modules = [...new Set(allTypes.flatMap(name => name.match(/\btypes(?=\.)/g) ?? []))];
   const wire = allTypes.some(t => t.includes('ssotcheck.'));
   const usesWire = routeTypes.some(t => t.includes('ssotcheck.'));
   const results = routes.flatMap(r => r.response?.declarations ?? []);
   const writers = [...writer.declarations(), ...[...tops.values()].map(t => t.code)];
   const aliases = (plan.handlerPlan?.types ?? []).filter(t => t.internal).map(t => ({ name: t.public!, type: t.internal! }));
-  const named = (texts: string[]) => texts.join('\n').match(/field\d+(?=\.)/g) ?? [];
+  const named = (texts: string[]) => texts.join('\n').match(/\btypes(?=\.)/g) ?? [];
   const routeModules = [...new Set([...modules, ...named(writers),
     ...named(routes.flatMap(r => [r.decode?.generic ?? '', r.decode?.fast ?? '']))])];
   const overlayModules = [...new Set([...modules, ...named(results), ...named(aliases.map(a => a.type)),

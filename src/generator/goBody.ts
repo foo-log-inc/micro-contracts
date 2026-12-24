@@ -1,12 +1,16 @@
 import type { planInputValidation } from './preset.js';
 import type { SchemaV1 } from '../generated/composition/types.js';
-import { member, type TypeRef } from './handlerPlan.js';
+import { dereference, member, type TypeRef } from './handlerPlan.js';
 import type { directObject } from './staticRustHelpers.js';
 
 // 生成された Go の型名と欄名をそのまま使う。欠落と null の扱いは共通の shape が決める。
 export function goType(text: string, id: string, root: string, schema: SchemaV1, location: string): TypeRef {
   const structs = new Map([...text.matchAll(/^type (\w+) struct \{\n([^]*?)^\}/gm)].map(m => [m[1], m[2]]));
-  function resolve(raw: string, shape: SchemaV1, path: string): TypeRef {
+  // 単位の型が構造体でない時（一覧・スカラー）は、型の別名（type X = ...）で宣言される。
+  const aliases = new Map([...text.matchAll(/^type (\w+) = (.+)$/gm)].map(m => [m[1], m[2]]));
+  function resolve(raw: string, given: SchemaV1, path: string): TypeRef {
+    // component の位置は、その component の形で解く。
+    const shape = (dereference(given)?.schema ?? given) as SchemaV1;
     if (raw.startsWith('*')) {
       const inner = resolve(raw.slice(1), shape, path);
       return { name: '*' + inner.name, json: false, inner };
@@ -18,6 +22,7 @@ export function goType(text: string, id: string, root: string, schema: SchemaV1,
     if (raw === 'ssotcheck.WireValue') return { name: raw, json: false, wire: true };
     if (['string', 'bool', 'int64', 'float64'].includes(raw)) return { name: raw, json: false };
     const block = structs.get(raw);
+    if (block === undefined && aliases.has(raw)) return resolve(aliases.get(raw)!, given, path);
     if (block === undefined) throw new Error(path + ': Go の型が見つかりません ' + raw);
     const members: NonNullable<TypeRef['members']> = [];
     const ref: TypeRef = { name: id + '.' + raw, json: false, members };

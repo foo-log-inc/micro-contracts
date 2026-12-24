@@ -24,7 +24,9 @@ it.each(['python', 'php'] as const)('%s の本文とフックの型を標準の�
     const body = /def postSecure\(self, id: str, body: (\w+) \| None\)/.exec(routes)?.[1];
     expect(body).toBeDefined();
     const module = new RegExp('from \\.types\\.(\\w+)\\.gen import Self as ' + body + '\\b').exec(routes)?.[1];
-    const types = files.get('gen/types/' + module + '/gen.py')!;
+    // 単位の module は、全部の型を宣言する 1 つの module（types）から取り込む。
+    expect(files.get('gen/types/' + module + '/gen.py')).toBe('from ..types.gen import ' + body + ' as Self\n');
+    const types = files.get('gen/types/types/gen.py')!;
     expect(types).toContain('TypedDict');
     expect(types).not.toMatch(/BehaviorError|EXPECTED_SPEC_VERSIONS|COMPONENT_NAMES_NATIVE|def /);
     expect(routes).not.toMatch(/isinstance\((?:id|x_key), str\)/);

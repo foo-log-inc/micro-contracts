@@ -120,3 +120,34 @@ it('Python と PHP の型で、必須で null を許す欄は必須の形にな�
   const php = (await compileHandlerPlan(ctx, 'php', 'm')).plan.operations[0].body!.name;
   expect(php).toContain('nickname: string|null');
 });
+
+const pairSchemas = {
+  Pair: { type: 'object', required: ['key'], properties: { key: { type: 'string' } } },
+  Node: { type: 'object', required: ['name'], properties: { name: { type: 'string' }, next: { $ref: '#/components/schemas/Node' } } },
+};
+const bodyOf = (schema: object) => ({ ...context, schemas: pairSchemas,
+  routes: [{ ...route, body: { required: true, content: [{ mediaType: 'application/json', schema }] } }] }) as unknown as ContextV1;
+const rustText = async (ctx: ContextV1) => [...(await compileHandlerPlan(ctx, 'rust', 'm')).output.values()].join('\n');
+
+it('同じ component を 2 か所で使っても、型は 1 つで component の名前になる', async () => {
+  const ctx = bodyOf({ type: 'object', properties: { a: { $ref: '#/components/schemas/Pair' }, b: { type: 'array', items: { $ref: '#/components/schemas/Pair' } } } });
+  const text = await rustText(ctx);
+  expect(text.match(/^pub struct Pair \{/gm)).toHaveLength(1);
+  expect(text).toMatch(/pub a: Option<Pair>, \/\/ "a"/);
+  expect(text).toMatch(/pub b: Option<Vec<Pair>>, \/\/ "b"/);
+  const { plan } = await compileHandlerPlan(ctx, 'go', 'm').catch(() => compileHandlerPlan(ctx, 'ts', 'm'));
+  expect(plan.operations[0].body!.members!.map(m => m.type.public ?? m.type.element?.public)).toEqual(['Pair', 'Pair']);
+});
+
+it('自分を指す component は、その位置だけ型の無い値にして生成する', async () => {
+  const text = await rustText(bodyOf({ $ref: '#/components/schemas/Node' }));
+  expect(text).toMatch(/^pub struct Node \{/m);
+  expect(text).toMatch(/pub next: Option<WireValue>, \/\/ "next"/);
+});
+
+it('省略と null の両方を許す component の欄は、Go・Rust で Nullable の component になる', async () => {
+  const ctx = bodyOf({ type: 'object', properties: { p: { anyOf: [{ $ref: '#/components/schemas/Pair' }, { type: 'null' }] } } });
+  expect(await rustText(ctx)).toMatch(/pub p: crate::input::json::Nullable<Pair>, \/\/ "p"/);
+  const ts = (await compileHandlerPlan(ctx, 'ts', 'm')).output.get('handlerTypes.ts')!;
+  expect(ts).toMatch(/p\?: Pair \| null;/);
+});

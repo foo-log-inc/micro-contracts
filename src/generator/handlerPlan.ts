@@ -101,3 +101,24 @@ export function member(name: string, field: string, type: TypeRef): Member {
  * 型の宣言では欄の型を Nullable にし、JSON を読む所と書く所だけがこの印を見る。
  */
 export const presenceShapes = new WeakSet<object>();
+
+/** 入れ子の位置の component を名指す注記（ssot-contracts の x-ssot-type）。名指した契約の型を、その名前で使う。 */
+export const TYPE_REFERENCE = 'x-ssot-type';
+
+/** shape が置いた x-ssot-type の位置と、名指した component の形と名前。 */
+export const references = new WeakMap<object, { schema: Record<string, unknown>; name: string }>();
+
+/** null を許す component の位置（x-ssot-type と null の anyOf）の、中の x-ssot-type。 */
+export function nullableReference(schema: Record<string, unknown>): Record<string, unknown> | undefined {
+  const branches = schema.anyOf;
+  if (!Array.isArray(branches) || branches.length !== 2) return undefined;
+  const reference = branches.find(b => typeof b?.[TYPE_REFERENCE] === 'string');
+  return reference && branches.some(b => b?.type === 'null') ? reference : undefined;
+}
+
+/** component の位置なら、名指した component の形と名前（null を許すかを添えて）。 */
+export function dereference(schema: Record<string, unknown>) {
+  const reference = typeof schema[TYPE_REFERENCE] === 'string' ? schema : nullableReference(schema);
+  const found = reference && references.get(reference);
+  return found ? { ...found, nullable: reference !== schema } : undefined;
+}
