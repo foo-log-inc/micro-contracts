@@ -116,8 +116,9 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     if (route.body) {
       const request = requests.get(route.operationId)!;
       args.push({ name: 'body', type: types.annotation(operation.body!, !route.body.required) });
+      // @implements FR-112
       steps.push('raw = await request.body()', 'if not raw:', request.required ? '    ' + invalid : '    body = None',
-        'else:', '    media = request.headers.get("content-type")', '    if not media:', '        ' + invalid);
+        'else:', '    media = request.headers.get("content-type", "")');
       const exact = request.bodies.filter(b => canonicalMedia(b.media));
       if (exact.length) steps.push('    if ' + exact.map(b => 'media != ' + JSON.stringify(b.media)).join(' and ') + ':');
       steps.push((exact.length ? '        ' : '    ') + 'media = media.partition(";")[0].strip().lower()');

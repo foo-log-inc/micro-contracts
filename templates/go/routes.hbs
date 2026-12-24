@@ -303,12 +303,11 @@ func NewHandler(svc Service, {{#if hooks.length}}hooks{{else}}_{{/if}} Hooks) ht
 			}
 {{/each}}
 {{#if route.body}}
+{{! @implements FR-112 }}
 			contentType := r.Header.Get("Content-Type")
 			media, {{#if decode}}_{{else}}decoder{{/if}}, err := input.BodyMedia(contentType != "", contentType{{#each exactMedia}}, {{{json this}}}{{/each}})
 			status := 0
-			if contentType == "" {
-				status = http.StatusBadRequest
-			} else if err != nil || ({{#each route.body.content}}{{#unless @first}} && {{/unless}}media != {{{json mediaType}}}{{/each}}) {
+			if contentType == "" || err != nil || ({{#each route.body.content}}{{#unless @first}} && {{/unless}}media != {{{json mediaType}}}{{/each}}) {
 				status = http.StatusUnsupportedMediaType
 			}
 			data, status := readRequestBody(r, status)

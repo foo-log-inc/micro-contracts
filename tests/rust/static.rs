@@ -530,11 +530,12 @@ async fn signed_integer_with_padding() {
     }
 }
 
+// @verifies FR-112
 #[tokio::test]
 async fn body_media_before_json() {
     for (media, body, status) in [
-        (None, "{", 400),
-        (Some(""), "{", 400),
+        (None, "{", 415),
+        (Some(""), "{", 415),
         (Some("text/plain"), "", 400),
         (Some("text/plain"), "{", 415),
         (Some("application/example+json"), "{}", 415),
