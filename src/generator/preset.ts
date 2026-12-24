@@ -183,7 +183,10 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       const valueBody = lang === "rust" && context.routes.some(r => r.body && !objects.has(r.operationId));
       const args = { ...data, modulePath, ...plan, inputs: inputDeclarations(context), objects, visitors: [...visitors], valueBody, fullRustInput };
       const direct = lang === "go" ? helpers.goDirect(args) : lang === 'python' ? pythonPlan(args, reserved) : helpers.rustPlan(args);
-      const routes = renderTemplate(template, { ...args, direct }, output.id, output.output, reserved, extraHelpers,
+      const routes = renderTemplate(template, { ...args, direct,
+        ...(staticPlan && { headerTimeoutSeconds: output.config.headerTimeoutSeconds ?? 30,
+          headerLimit: output.config.headerLimit ?? 65536 }),
+      }, output.id, output.output, reserved, extraHelpers,
         output.template || lang !== 'rust' ? '' : fs.readFileSync(path.join(templates, 'inputs.hbs'), 'utf8'));
       const support = emitter.finish();
       if (lang === "go") {

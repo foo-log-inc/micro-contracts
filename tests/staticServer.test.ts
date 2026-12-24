@@ -45,6 +45,35 @@ describe('静的サーバーの生成', () => {
     expect(outputs[0]).toMatchObject({ preset: 'rust', server: 'static' });
   });
 
+  // @verifies FR-707
+  it.each([
+    ['headerTimeoutSeconds', 0], ['headerTimeoutSeconds', 1.5],
+    ['headerLimit', 8191], ['headerLimit', '65536'],
+  ] as const)('静的サーバーの %s に %j を指定すると拒否する', (key, value) => {
+    expect(() => resolveModuleConfig('m', { openapi: 'api.yaml', outputs: {
+      backend: { preset: 'rust', server: 'static', output: 'out', config: { [key]: value } },
+    } })).toThrow(key);
+  });
+
+  // @verifies FR-707
+  it('経路木を共有しても接続設定は出力ごとに反映する', async () => {
+    const plans = new Map();
+    for (const [config, seconds, limit] of [
+      [{}, 30, 65536],
+      [{ headerTimeoutSeconds: 1, headerLimit: 8192 }, 1, 8192],
+    ] as const) {
+      const { outputs } = resolveModuleConfig('example', { openapi: 'api.yaml', outputs: {
+        backend: { preset: 'rust', server: 'static', output: 'gen', config },
+      } });
+      const files = new Map<string, string>();
+      await renderPreset(outputs[0], context, root, (file, code) => files.set(file, code), plans);
+      const routes = files.get('gen/routes.rs')!;
+      expect(routes).toContain(`.header_read_timeout(Duration::from_secs(${seconds}))`);
+      expect(routes).toContain(`.max_buf_size(${limit})`);
+      expect(routes).toContain('socket.set_nodelay(true)');
+    }
+  });
+
   // @verifies FR-706
   it.each([0, -1, 1.5, '1', null, false])('上限 %j を拒否する', bodyLimit => {
     expect(() => resolveModuleConfig('m', { openapi: 'api.yaml' }, { outputs: {

@@ -31,12 +31,10 @@ server!(routes, "RUST_STATIC_DIR"); // bodyLimit = 16
 server!(integer_routes, "RUST_STATIC_INTEGER_DIR"); // bodyLimit = 32
 
 use http::{Error, Response};
-use hyper::{server::conn::http1, service::service_fn, HeaderMap, StatusCode};
-use hyper_util::rt::TokioIo;
+use hyper::{HeaderMap, StatusCode};
 use overlay::*;
 use serde_json::{json, Value};
 use std::{
-    convert::Infallible,
     io::{Read, Write},
     net::{SocketAddr, TcpStream},
     sync::{Arc, Mutex},
@@ -296,12 +294,11 @@ async fn run_with_limit<const LIMIT: usize>(case: Value) {
         exchange(addr, &case);
         case
     });
-    let (socket, _) = listener.accept().await.unwrap();
     let app = App(Arc::new(Mutex::new(
         json!({"params":{}, "calls":[], "after":[], "provided":{}}),
     )));
     let trace = app.0.clone();
-    let serve = service_fn(move |req| {
+    let handler = move |req| {
         let app = app.clone();
         async move {
             let names = [
@@ -316,18 +313,20 @@ async fn run_with_limit<const LIMIT: usize>(case: Value) {
             ];
             let selected = if LIMIT == 32 { integer_routes::selected } else { routes::selected };
             app.0.lock().unwrap()["operationId"] = json!(selected(&req).map(|i| names[i]));
-            Ok::<_, Infallible>(if LIMIT == 32 {
+            if LIMIT == 32 {
                 integer_routes::serve(&app, req).await
             } else {
                 routes::serve(&app, req).await
-            })
+            }
         }
-    });
-    http1::Builder::new()
-        .serve_connection(TokioIo::new(socket), serve)
-        .await
-        .unwrap();
+    };
+    let server = if LIMIT == 32 {
+        tokio::spawn(integer_routes::listen(listener, handler))
+    } else {
+        tokio::spawn(routes::listen(listener, handler))
+    };
     let case = client.await.unwrap();
+    server.abort();
     let actual = trace.lock().unwrap();
     for field in ["operationId", "params", "calls", "provided", "after", "receivedN"] {
         if let Some(expected) = case["expect"].get(field) {

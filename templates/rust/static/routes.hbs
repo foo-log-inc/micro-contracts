@@ -101,6 +101,40 @@ fn select(method: &str, path: &str) -> std::result::Result<Hit, Response> {
     Err(response)
 }
 
+{{!-- @implements FR-707 --}}
+pub async fn listen<H, F>(listener: tokio::net::TcpListener, handler: H)
+where
+    H: Fn(Request) -> F + Clone + Send + Sync + 'static,
+    F: std::future::Future<Output = Response> + Send + 'static,
+{
+    use hyper_util::rt::{TokioIo, TokioTimer};
+    use std::{io::ErrorKind, time::Duration};
+
+    let mut builder = hyper::server::conn::http1::Builder::new();
+    builder.timer(TokioTimer::new())
+        .header_read_timeout(Duration::from_secs({{headerTimeoutSeconds}}))
+        .max_buf_size({{headerLimit}});
+    loop {
+        let socket = match listener.accept().await {
+            Ok((socket, _)) => socket,
+            Err(e) if matches!(e.kind(), ErrorKind::ConnectionAborted | ErrorKind::ConnectionReset
+                | ErrorKind::ConnectionRefused | ErrorKind::Interrupted) => continue,
+            Err(_) => {
+                tokio::time::sleep(Duration::from_secs(1)).await;
+                continue;
+            }
+        };
+        let _ = socket.set_nodelay(true);
+        let handle = handler.clone();
+        let service = hyper::service::service_fn(move |req| {
+            let response = handle(req);
+            async move { Ok::<_, std::convert::Infallible>(response.await) }
+        });
+        let connection = builder.serve_connection(TokioIo::new(socket), service);
+        tokio::spawn(async move { let _ = connection.await; });
+    }
+}
+
 pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
     let head = req.method() == hyper::Method::HEAD;
     let method = if head { "GET" } else { req.method().as_str() };
