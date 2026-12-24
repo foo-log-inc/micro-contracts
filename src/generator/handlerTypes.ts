@@ -158,9 +158,9 @@ function rustType(text: string, id: string, root: string, schema: SchemaV1, loca
         // additionalProperties に schema を書いた欄の値は、その型で読み書きする（Go の goType と同じ）。
         const value = /^std::collections::BTreeMap<String, (.+)>$/.exec(match[2])?.[1] ?? '';
         ref.optionalRest = value.startsWith('Option<');
-        const inner = value.replace(/^Option<(.+)>$/, '$1');
         const extra = shape.additionalProperties;
-        if (inner && inner !== 'WireValue' && extra && typeof extra === 'object') ref.restType = resolve(inner, extra as SchemaV1, path + '.*');
+        // null を許す値は Option<T> のまま解く（読み取りと書き出しは Option の型で扱う）。
+        if (value && !value.includes('WireValue') && extra && typeof extra === 'object') ref.restType = resolve(value, extra as SchemaV1, path + '.*');
         continue;
       }
       const child = properties[key];
@@ -507,6 +507,10 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
         for (const v of op.responses.variants) claim(op.name + v.suffix, op.route.operationId);
       }
       for (const hook of op.hooks) claim(hook.name, op.route.operationId);
+      // Rust が宣言する入力の型と、前処理が値を渡す型。Service の trait は Service の名前（pascal）。
+      claim(op.name + 'Input', op.route.operationId);
+      if (op.route.overlays.some(key => plan.hooks.find(h => h.key === key)?.provides)) claim(op.name + 'Provided', op.route.operationId);
+      claim(identifier(op.route.service, 'pascal'), 'the service ' + op.route.service);
     }
     for (const hook of plan.hooks) claim(hook.typeName, hook.key);
     for (const { ref, id } of units.values()) {

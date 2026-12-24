@@ -55,3 +55,10 @@ it.each([
   const clash = { ...context, routes: [{ ...route, body }] } as unknown as ContextV1;
   await expect(compileHandlerPlan(clash, 'ts', 'm')).rejects.toThrow(new RegExp(`both name the type '${name}'`));
 });
+
+it('Rust が宣言する入力の型・Service の trait の名前と、利用者の型の名前の重なりは生成エラーにする', async () => {
+  const typed = (name: string) => ({ ...context, schemas: { [name]: { type: 'object', properties: { a: { type: 'string' } } } },
+    routes: [{ ...route, body: undefined, responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/' + name } }] }] }] }) as unknown as ContextV1;
+  await expect(compileHandlerPlan(typed('PairsInput'), 'ts', 'm')).rejects.toThrow(/both name the type 'PairsInput'/);
+  await expect(compileHandlerPlan(typed('A'), 'ts', 'm')).rejects.toThrow(/both name the type 'A'/);
+});
