@@ -19,8 +19,7 @@ function scalar(kind: string) {
 export function rustPlan(context: ContextV1, reserved: readonly string[],
   index: (p: ParameterV1, c: ContextV1) => number,
   remaining: (r: RouteV1, o: ContextV1['overlays']) => ParameterV1[]) {
-  const names = new Set<string>();
-  function method(name: string, used = names) {
+  function method(name: string, used: Set<string>) {
     const stem = identifier(name, 'snake', reserved);
     let unique = stem;
     for (let n = 2; used.has(unique); n++) unique = stem + '_' + n;
@@ -38,7 +37,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
   const hooks = context.overlays.map(o => {
     const used = new Set<string>();
     return {
-      key: o.key, fn: method('before_' + o.name), fields: o.parameters.map(p => ({ ...field(p), local: method(p.name, used) })),
+      key: o.key, fields: o.parameters.map(p => ({ ...field(p), local: method(p.name, used) })),
     };
   });
   const byKey = new Map(hooks.map(h => [h.key, h]));
@@ -72,7 +71,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
     for (const h of chain) for (const f of h.fields) {
       if (f.in !== 'header') forwarded.set(f.in + ':' + f.name, f);
     }
-    return { route, fn: method(route.operationId), chain, own, fields,
+    return { route, chain, own, fields,
       args: [...own, ...forwarded.values()], object: plan.objects?.get(route.operationId),
       exactMedia: [...new Set(checks.get(route.operationId)?.map(b => b.media.toLowerCase())
         .filter(media => media === media.trim() && !media.includes(';')))],
@@ -86,7 +85,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
   const fields = operations.flatMap(op => op.fields);
   function hasInteger(type?: TypeRef): boolean {
     if (!type) return false;
-    return type.name === 'i64' || hasInteger(type.inner) || hasInteger(type.element) || !!type.members?.some(m => hasInteger(m.type));
+    return type.name === 'i64' || hasInteger(type.inner) || hasInteger(type.element) || hasInteger(type.restType) || !!type.members?.some(m => hasInteger(m.type));
   }
   const integer = fields.some(f => f.raw === 'i64' || f.raw === 'Vec<i64>') ||
     plan.handlerPlan?.operations.some(op => !plan.objects?.has(op.route.operationId) && hasInteger(op.body));
