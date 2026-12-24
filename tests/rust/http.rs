@@ -101,7 +101,7 @@ async fn unknown_path_and_wrong_method() {
 fn test_router<F, Fut>(suffix: bool, routes: &[(&str, &'static str, usize)], call: F) -> axum::Router
 where
     F: Fn(usize, serde_json::Value, Request) -> Fut + Clone + Send + Sync + 'static,
-    Fut: std::future::Future<Output = axum::response::Response> + Send,
+    Fut: std::future::Future<Output = http::Response> + Send,
 {
     let mut app = axum::Router::new();
     let mut methods = Vec::new();

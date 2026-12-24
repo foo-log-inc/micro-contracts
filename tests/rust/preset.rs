@@ -5,7 +5,7 @@ pub mod http { include!(concat!(env!("RUST_PRESET_DIR"), "/http.rs")); }
 mod input { include!(concat!(env!("RUST_PRESET_DIR"), "/input/mod.rs")); }
 mod validators { include!(concat!(env!("RUST_PRESET_DIR"), "/validators.rs")); }
 
-use axum::{body::Body, extract::Request, http::{HeaderValue, StatusCode}, response::Response};
+use axum::{body::Body, extract::Request, http::{HeaderValue, StatusCode}};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use tower::ServiceExt;

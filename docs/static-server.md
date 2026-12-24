@@ -36,7 +36,7 @@ modules:
 - `outputs.<key>.config.headerTimeoutSeconds` は header の読み取り時間を秒で指定する。1 以上の整数で、既定は 30 秒。keep-alive で次の要求を待つ時間にも適用する。前段のプロキシやロードバランサーが接続を再利用する場合は、その接続の待ち時間（idle timeout）より長く設定する。短いと、閉じた接続に要求が送られて失敗することがある。
 - `outputs.<key>.config.headerLimit` は要求行と header を読む hyper のバッファ上限をバイト単位で指定する。8192 以上の整数で、既定は 65536（64 KiB）。まとめて届いた場合は設定値を超えて受け取ることがある。hyper が上限超過と判定すると 431 を返す。
 
-Rust の静的出力では hyper 1、hyper-util、tokio、http-body-util、serde、serde_json、form_urlencoded、percent-encoding、regex を使用する。試験で使う依存版は `tests/rust/Cargo.lock` にある。生成した `http`、`routes`、`overlay`、`input`、`validators` をクレートのルートに置き、`routes::listen` に渡した handler から `routes::serve(&app, request)` を呼ぶ。接続を自分で管理する場合は、hyper のサービスから `routes::serve` を直接呼ぶ。フックとサービスの実装例は `tests/rust/static.rs` を参照する。
+Rust の静的出力では hyper 1、hyper-util、tokio、http-body-util、serde、serde_json、form_urlencoded、percent-encoding、regex を使用する。試験で使う依存版は `tests/rust/Cargo.lock` にある。生成した `http`、`routes`、`overlay`、`input`、`validators` をクレートのルートに置き、`routes::listen` に渡した handler から `routes::serve(&app, request)` を呼ぶ。接続を自分で管理する場合は、hyper のサービスから `routes::serve` を直接呼ぶ。サービスと前処理は axum の preset と同じ形で、要求を受け取らない。要求そのものは後処理の `Call` の `request` で参照する。フックとサービスの実装例は `tests/rust/static.rs` を参照する。
 
 型付きハンドラでは、必須のスカラー欄だけで表現できる JSON オブジェクトを、生成した serde Visitor で構造体に直接復号する。重複キーは最後の値で確定し、追加のプロパティは契約に従って保持する。それ以外の本文では、入れ子のオブジェクトや配列の要素も、JSON 値から取り出すときに検査して型付きの値を組み立てる。複合制約などで部分木全体が必要な場合は、その部分木を先に検査する。
 

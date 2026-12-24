@@ -281,7 +281,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         {{field}}: {{arg.local}}{{#if clone}}.clone(){{/if}},
         {{/each}}
     };
-    let {{#if provides}}provided_{{slot}}{{else}}_{{/if}} = match app.before_{{fn}}({{#if ../static}}Call { request: req }, {{/if}}hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
+    let {{#if provides}}provided_{{slot}}{{else}}_{{/if}} = match app.before_{{fn}}(hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
         Ok(value) => value,
         Err(response) => return Ok(response),
     };
@@ -311,7 +311,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{#unless static}}
     let bytes = match <axum::body::Bytes as axum::extract::FromRequest<()>>::from_request(req, &()).await {
         Ok(bytes) => (!bytes.is_empty()).then_some(bytes),
-        Err(error) => return Ok(error.into_response()),
+        Err(error) => return Ok(http::status(error.status())),
     };
     {{/unless}}
     let body = match bytes {
@@ -339,7 +339,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
             {{/if}}
             }
             {{/each}}
-            _ => return Ok({{#if static}}http::status(StatusCode::UNSUPPORTED_MEDIA_TYPE){{else}}StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response(){{/if}}),
+            _ => return Ok(http::status(StatusCode::UNSUPPORTED_MEDIA_TYPE)),
             }{{#unless route.body.required}}){{/unless}}
         }
     };
@@ -359,5 +359,5 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         },
         {{/if}}
     };
-    app.{{fn}}({{#if static}}Call { request: req }, {{/if}}input).await
+    app.{{fn}}(input).await
 {{/inline}}

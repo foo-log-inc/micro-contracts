@@ -7,7 +7,7 @@ mod validators { include!(concat!(env!("RUST_PRESET_DIR"), "/validators.rs")); }
 #[cfg(feature = "suffix")]
 mod suffix { include!(concat!(env!("RUST_PRESET_DIR"), "/suffix.rs")); }
 
-use axum::{body::Body, extract::Request, http::StatusCode, response::Response};
+use axum::{body::Body, extract::Request, http::StatusCode};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use tower::ServiceExt;

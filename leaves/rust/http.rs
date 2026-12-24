@@ -1,12 +1,21 @@
 // axum と生成コードの境界。欠落と明示的な null の区別は変換まで保つ。
 use axum::{
+    body::Bytes,
     extract::{FromRequest, Request},
-    http::{header::COOKIE, StatusCode},
-    response::{IntoResponse, Response},
-    Json,
+    http::{header::{CONTENT_TYPE, COOKIE}, HeaderValue, StatusCode},
 };
+use http_body_util::Full;
 use serde_json::Value;
 use std::borrow::Cow;
+
+// 静的サーバーの Response と同じ型。経路の出口で 1 回だけ axum の Response にする。
+pub type Response = axum::http::Response<Full<Bytes>>;
+
+pub fn status(code: StatusCode) -> Response {
+    let mut response = Response::new(Full::default());
+    *response.status_mut() = code;
+    response
+}
 
 pub fn header_text<'a>(req: &'a Request, name: &str) -> Option<Cow<'a, str>> {
     let raw = req.headers().get(name)?;
@@ -49,7 +58,7 @@ pub fn split_query_array(value: Value) -> Value {
 
 // overlay の完了まで Request を消費しない。
 pub async fn json_body(req: Request) -> Result<Option<Value>, StatusCode> {
-    let bytes = axum::body::Bytes::from_request(req, &()).await
+    let bytes = Bytes::from_request(req, &()).await
         .map_err(|error| error.status())?;
     if bytes.is_empty() {
         return Ok(None);
@@ -57,11 +66,13 @@ pub async fn json_body(req: Request) -> Result<Option<Value>, StatusCode> {
     serde_json::from_slice(&bytes).map(Some).map_err(|_| StatusCode::BAD_REQUEST)
 }
 
-pub fn response(status: StatusCode, body: Option<Value>) -> Response {
-    match body {
-        Some(value) => (status, Json(value)).into_response(),
-        None => status.into_response(),
+pub fn response(code: StatusCode, body: Option<Value>) -> Response {
+    let mut response = status(code);
+    if let Some(value) = body {
+        *response.body_mut() = Full::from(value.to_string());
+        response.headers_mut().insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
     }
+    response
 }
 
 pub fn method(name: &str) -> axum::routing::MethodFilter {

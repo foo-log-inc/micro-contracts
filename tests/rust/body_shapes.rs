@@ -36,8 +36,8 @@ impl App {
 }
 
 impl ServiceShapes0 for App {
-    async fn scalars_0(&self, _: Call<'_>, _: Input0) -> http::Result<Response> { self.done("scalars") }
-    async fn nullable_1(&self, _: Call<'_>, input: Input1) -> http::Result<Response> {
+    async fn scalars_0(&self, _: Input0) -> http::Result<Response> { self.done("scalars") }
+    async fn nullable_1(&self, input: Input1) -> http::Result<Response> {
         use input::ssotcheck::WireValue;
         assert_eq!(input.body.a.as_deref(), self.1["a"].as_str());
         match (self.1.get("b"), input.body.b) {
@@ -48,12 +48,12 @@ impl ServiceShapes0 for App {
         }
         self.done("nullable")
     }
-    async fn nested_2(&self, _: Call<'_>, _: Input2) -> http::Result<Response> { self.done("nested") }
-    async fn reference_3(&self, _: Call<'_>, _: Input3) -> http::Result<Response> { self.done("reference") }
-    async fn lists_4(&self, _: Call<'_>, _: Input4) -> http::Result<Response> { self.done("lists") }
-    async fn extras_5(&self, _: Call<'_>, _: Input5) -> http::Result<Response> { self.done("extras") }
-    async fn whole_list_6(&self, _: Call<'_>, _: Input6) -> http::Result<Response> { self.done("whole_list") }
-    async fn whole_nullable_7(&self, _: Call<'_>, _: Input7) -> http::Result<Response> { self.done("whole_nullable") }
+    async fn nested_2(&self, _: Input2) -> http::Result<Response> { self.done("nested") }
+    async fn reference_3(&self, _: Input3) -> http::Result<Response> { self.done("reference") }
+    async fn lists_4(&self, _: Input4) -> http::Result<Response> { self.done("lists") }
+    async fn extras_5(&self, _: Input5) -> http::Result<Response> { self.done("extras") }
+    async fn whole_list_6(&self, _: Input6) -> http::Result<Response> { self.done("whole_list") }
+    async fn whole_nullable_7(&self, _: Input7) -> http::Result<Response> { self.done("whole_nullable") }
 }
 
 impl Handlers for App {}

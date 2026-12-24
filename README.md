@@ -57,7 +57,7 @@ micro-contracts は開発時のコード生成に使います。生成したア�
 | Go | Go 1.27 | 標準ライブラリと生成したパッケージ |
 | Python | Python 3.11.2（下限 3.11） | Starlette 1.11.2（HTTP 10件・競合経路4件合格） |
 | PHP | PHP 8.4 | Slim 4.16.3 と PSR-7 実装 |
-| Rust | Rust 1.90.0 | axum 0.8.9、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
+| Rust | Rust 1.90.0 | axum 0.8.9、http-body-util 0.1、serde_json 1、regex 1、form_urlencoded 1。パス引数に固定の接尾辞が付く場合は matchit 0.9、percent-encoding 2、tower 0.5 の util 機能も必要 |
 
 Go の生成サーバーは本文の大きさに上限を設けません。上限は前段のプロキシか利用者の middleware で設定してください。例えば `handler := http.MaxBytesHandler(generated.NewHandler(svc, hooks), maxBytes)` とすると、上限を超えたときに 413 を返します。
 
@@ -355,7 +355,7 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 Rust の `routes::listen(listener, handler)` は TCP_NODELAY を設定します。接続を自分で管理する場合や TCP_NODELAY を使わない場合は、`routes::serve(app, req)` を使い、header の読み取り時間を自分で制限してください。
 
 経路の優先順、本文の上限、前後のフックと運用上の注意は[静的 HTTP サーバー](docs/static-server.md)を参照してください。
-Rust のサービスとフックには、操作ごとの `Input` と `Hook` を渡します。型が未指定の配列要素は `WireValue`、本文で省略と `null` の両方を許す欄は `Option<WireValue>` で表します。
+Rust のサービスとフックには、操作ごとの `Input` と `Hook` を渡します。サービスと前処理（`before_*`）の形は axum と静的サーバーで同じで、応答は `overlay::Response`（`Response<Full<Bytes>>`。http-body-util の `Full`）で返します。応答は `http::status(code)` で作成できます。axum の生成した経路は、返した応答を axum の `Response` に変換して返します。要求そのものは後処理（`after_*`。静的サーバーのみ）の `Call` で参照できます。型が未指定の配列要素は `WireValue`、本文で省略と `null` の両方を許す欄は `Option<WireValue>` で表します。
 Rust で小数の最終桁まで正確な読み取りが必要な場合は、serde_json の `float_roundtrip` を有効にしてください。整数表記の値は i64 の範囲内で正確に読み取れます。
 本文の `default` は値を補いません。省略した項目は、Rust では `Option` の `None` として届きます（引数の `default` は従来どおり値が入ります）。
 

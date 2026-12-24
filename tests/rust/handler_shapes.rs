@@ -4,7 +4,7 @@ pub mod http { include!(concat!(env!("RUST_PRESET_DIR"), "/http.rs")); }
 mod input { include!(concat!(env!("RUST_PRESET_DIR"), "/input/mod.rs")); }
 mod validators { include!(concat!(env!("RUST_PRESET_DIR"), "/validators.rs")); }
 
-use axum::{body::Body, extract::Request, http::StatusCode, response::Response};
+use axum::{body::Body, extract::Request, http::StatusCode};
 use input::ssotcheck::WireValue as Wire;
 use overlay::*;
 use serde_json::{json, Value};
