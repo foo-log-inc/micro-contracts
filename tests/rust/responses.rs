@@ -87,6 +87,9 @@ impl A for App {
     async fn internal_names(&self, input: InternalNamesInput) -> Result<InternalNames> {
         Ok(input.body)
     }
+    async fn arrays(&self, input: ArraysInput) -> Result<Arrays> {
+        Ok(input.body)
+    }
 }
 
 impl Handlers for App {
