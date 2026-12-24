@@ -62,3 +62,10 @@ it('Rust が宣言する入力の型・Service の trait の名前と、利用�
   await expect(compileHandlerPlan(typed('PairsInput'), 'ts', 'm')).rejects.toThrow(/both name the type 'PairsInput'/);
   await expect(compileHandlerPlan(typed('A'), 'ts', 'm')).rejects.toThrow(/both name the type 'A'/);
 });
+
+it('欄の名前 __proto__ を宣言した契約は生成エラーにする', async () => {
+  const body = { required: true, content: [{ mediaType: 'application/json', schema: { type: 'object', properties: { inner: {
+    type: 'object', properties: JSON.parse('{"__proto__": {"type": "string"}}') } } } }] };
+  const proto = { ...context, routes: [{ ...route, body }] } as unknown as ContextV1;
+  await expect(compileHandlerPlan(proto, 'ts', 'm')).rejects.toThrow(/'__proto__'/);
+});
