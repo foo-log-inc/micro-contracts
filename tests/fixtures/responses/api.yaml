@@ -133,6 +133,14 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/InternalNames' } } } }
       responses:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/InternalNames' } } } }
+  /arrays:
+    post:
+      operationId: arrays
+      x-micro-contracts-service: A
+      x-micro-contracts-method: arrays
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Arrays' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Arrays' } } } }
 components:
   schemas:
     User:
@@ -210,3 +218,9 @@ components:
         statusCode: { $ref: '#/components/schemas/StatusCode' }
         headerMap: { $ref: '#/components/schemas/HeaderMap' }
         future: { $ref: '#/components/schemas/Future' }
+    Arrays:
+      type: object
+      required: [ints, items]
+      properties:
+        ints: { type: array, items: { type: integer } }
+        items: { type: array, items: { $ref: '#/components/schemas/NotFound' } }
