@@ -47,8 +47,10 @@ function rustWriter(): Writer & { uses: { wire: boolean; value: boolean } } {
         else lines.push('    ' + sep + ' ' + key + ' ' + scalar(m.type, access) + ';' + flag);
       }
       if (type.restDeclared && type.rest) {
-        uses.wire = true;
-        const read = type.optionalRest ? 'match item { None => w.raw(b"null"), Some(item) => write_wire(w, item) }' : 'write_wire(w, item)';
+        // 値の型が決まる追加の欄は型のまま書く。決まらない値は WireValue のまま書く。
+        const typed = type.restType?.name ? type.restType : undefined;
+        if (!typed) uses.wire = true;
+        const read = typed ? value(typed, 'item') : type.optionalRest ? 'match item { None => w.raw(b"null"), Some(item) => write_wire(w, item) }' : 'write_wire(w, item)';
         lines.push('    for (key, item) in &v.' + type.rest + ' { ' + (type.firstFlag ? "if !first { w.byte(b','); } first = false;" : "w.byte(b',');") +
           " w.string(key); w.byte(b':'); " + read + '; }');
       }
@@ -60,14 +62,14 @@ function rustWriter(): Writer & { uses: { wire: boolean; value: boolean } } {
 }
 
 type Operation = HandlerPlan['operations'][number];
-export type RustResponse = { returns: string; variants: string[]; body: string };
+type RustResponse = { returns: string; variants: string[]; body: string };
 
 // @implements FR-124
 // plan の変種を、Service の返りの型と、経路が応答を書く文にする。
 export function rustResponses(operations: Operation[], rustName: (type: TypeRef) => string, fn: (name: string) => string) {
   const writer = rustWriter();
   const byRoute = new Map<RouteV1, RustResponse>(operations.map(op => [op.route, response(op)]));
-  function response({ route, name, responses: { form, variants } }: Operation): RustResponse {
+  function response({ name, responses: { form, variants } }: Operation): RustResponse {
     const call = 'app.' + fn(name) + '(input).await?';
     const statusCode = (code: number | string) => 'StatusCode::from_u16(' + code + ')?';
     const answer = (value: string) => 'Ok::<Response, Error>(' + value + ')';

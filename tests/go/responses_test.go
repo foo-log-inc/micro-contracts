@@ -1,4 +1,4 @@
-// tests/fixtures/responses/api.yaml を Go の preset（module user）で生成した先に置き、FIXTURES に同じフォルダを指定する。
+// tests/fixtures/responses/api.yaml と ov.yaml を Go の preset（module user）で生成した先に置き、FIXTURES に同じフォルダを指定する。
 // 要求と期待は cases.json で、TypeScript・Python・PHP・Rust の試験と同じ物を使う。
 package generated
 
@@ -59,6 +59,11 @@ func (responses) Range(_ *http.Request, s int64) (RangeResult, error) {
 func (responses) Shapes(_ *http.Request, body Shapes) (Shapes, error) { return body, nil }
 func (responses) Nulls(_ *http.Request, body Nulls) (Nulls, error)    { return body, nil }
 func (responses) Input(*http.Request, int64) error                    { return nil }
+func (responses) Hooked(*http.Request) (NotFound, error)              { return NotFound{Code: "h"}, nil }
+func (responses) Names(_ *http.Request, body Names) (Names, error)    { return body, nil }
+
+// Fail は前処理の失敗を返す。
+func (responses) Fail(*http.Request) (*Response, error) { return nil, errors.New("hook") }
 
 // @verifies FR-104, FR-106, FR-107, FR-124
 func TestResponses(t *testing.T) {
@@ -79,7 +84,7 @@ func TestResponses(t *testing.T) {
 	if err := json.Unmarshal(data, &cases); err != nil {
 		t.Fatal(err)
 	}
-	handler := NewHandler(responses{}, nil)
+	handler := NewHandler(responses{}, responses{})
 	for _, c := range cases {
 		if slices.Contains(c.Except, "go") {
 			continue

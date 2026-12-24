@@ -155,7 +155,12 @@ function rustType(text: string, id: string, root: string, schema: SchemaV1, loca
       const key = JSON.parse(match[3]);
       if (key === '*' && !Object.hasOwn(properties, key)) {
         ref.rest = match[1];
-        ref.optionalRest = match[2].endsWith(', Option<WireValue>>');
+        // additionalProperties に schema を書いた欄の値は、その型で読み書きする（Go の goType と同じ）。
+        const value = /^std::collections::BTreeMap<String, (.+)>$/.exec(match[2])?.[1] ?? '';
+        ref.optionalRest = value.startsWith('Option<');
+        const extra = shape.additionalProperties;
+        // null を許す値は Option<T> のまま解く（読み取りと書き出しは Option の型で扱う）。
+        if (value && !value.includes('WireValue') && extra && typeof extra === 'object') ref.restType = resolve(value, extra as SchemaV1, path + '.*');
         continue;
       }
       const child = properties[key];
@@ -223,11 +228,12 @@ function walk(ref: TypeRef): TypeRef[] {
   return visit(ref);
 }
 
-/** structure が付けた利用者の名前を、ssot の構造体の名前との対応にする（Go・Rust）。 */
+/** structure が付けた利用者の名前を、ssot の構造体の名前との対応にする（Go・Rust・Python）。 */
 function structNames(ref: TypeRef, prefix: string) {
   const names = new Map<string, string>();
   for (const t of walk(ref)) {
-    if (t.members && t.public && t.name.startsWith(prefix) && !names.has(t.name.slice(prefix.length))) names.set(t.name.slice(prefix.length), t.public);
+    const raw = t.name.startsWith(prefix) ? t.name.slice(prefix.length) : '';
+    if (t.members && t.public && raw && !names.has(raw)) names.set(raw, t.public);
   }
   return names;
 }
@@ -242,24 +248,23 @@ function nullableFields(ref: TypeRef, prefix: string) {
   return fields;
 }
 
-/** Python の TypedDict の名前を、shape の位置から structure と同じ規則の名前にする。 */
-function pythonNames(text: string, schema: SchemaV1, root: string) {
+/** Python の ssot の出力の TypedDict を、shape の位置ごとの型の木にする（名前は付けない。名前は structure が付ける）。 */
+function pythonType(text: string, schema: SchemaV1): TypeRef {
   const dicts = new Map([...text.matchAll(/^(\w+) = _bc_typing\.TypedDict\("\w+", \{(.*)\}\)$/gm)].map(m => [m[1], m[2]]));
-  const names = new Map<string, string>();
-  const visit = (type: string, node: SchemaV1, name: string) => {
+  const resolve = (type: string, node: SchemaV1): TypeRef => {
     const kinds = Array.isArray(node.type) ? node.type : [node.type];
-    if (kinds.includes('array')) return visit(type, (node.items ?? {}) as SchemaV1, name + 'Item');
-    if (!kinds.includes('object') || !node.properties) return;
+    if (kinds.includes('array')) return { name: '', json: false, element: resolve(type, (node.items ?? {}) as SchemaV1) };
     const raw = [...type.matchAll(/\b\w+\b/g)].map(m => m[0]).find(word => dicts.has(word));
-    if (!raw || names.has(raw)) return;
-    names.set(raw, name);
-    const entries = new Map([...dicts.get(raw)!.matchAll(/"((?:[^"\\]|\\.)*)": (.*?)(?=, "(?:[^"\\]|\\.)*": |$)/g)].map(m => [JSON.parse('"' + m[1] + '"'), m[2]]));
-    for (const [key, child] of Object.entries(node.properties as Record<string, SchemaV1>)) {
-      visit(entries.get(key) ?? '', child, name + identifier(key, 'pascal'));
-    }
+    if (!kinds.includes('object') || !node.properties || !raw) return { name: '', json: false };
+    const entries = new Map([...dicts.get(raw)!.matchAll(/"((?:[^"\\]|\\.)*)": (.*?)(?=, "(?:[^"\\]|\\.)*": |$)/g)]
+      .map(m => [JSON.parse('"' + m[1] + '"'), m[2]]));
+    const properties = node.properties as Record<string, SchemaV1>;
+    const extra = node.additionalProperties;
+    return { name: raw, json: false,
+      members: Object.entries(properties).map(([key, child]) => member(key, key, resolve(entries.get(key) ?? '', child))),
+      ...(extra && typeof extra === 'object' ? { restType: resolve(dicts.get(raw)!, extra as SchemaV1) } : {}) };
   };
-  visit(/^Self = (.+)$/m.exec(text)?.[1] ?? '', schema, root);
-  return names;
+  return resolve(/^Self = (.+)$/m.exec(text)?.[1] ?? '', schema);
 }
 // 欄の並び・省略・null・区切りと値の種類と、入れ子の型の利用者の名前を、shape から一度だけ決める。
 // 入れ子の object は親の名前＋欄の名前（pascal）、一覧の要素は親の名前＋Item、additionalProperties の値は親の名前＋Value。
@@ -502,9 +507,17 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
         for (const v of op.responses.variants) claim(op.name + v.suffix, op.route.operationId);
       }
       for (const hook of op.hooks) claim(hook.name, op.route.operationId);
+      // Rust が宣言する入力の型と、前処理が値を渡す型。Service の trait は Service の名前（pascal）。
+      claim(op.name + 'Input', op.route.operationId);
+      if (op.route.overlays.some(key => plan.hooks.find(h => h.key === key)?.provides)) claim(op.name + 'Provided', op.route.operationId);
+      claim(identifier(op.route.service, 'pascal'), 'the service ' + op.route.service);
     }
     for (const hook of plan.hooks) claim(hook.typeName, hook.key);
     for (const { ref, id } of units.values()) {
+      // 欄の名前 __proto__ は、5 言語で同じ JSON にできない（JavaScript の object の特別な名前）。予約語と同じく生成エラーにする。
+      for (const t of walk(ref)) {
+        if (t.members?.some(m => m.name === '__proto__')) throw new Error(`${ref.public ?? id} declares the property '__proto__', which generated code cannot carry in every language. Rename it.`);
+      }
       // null を許す本文の単位は、中の構造体が利用者の名前を持つ（publish）。
       const root = ref.public ?? ref.inner?.public;
       if (!root) continue;
@@ -556,7 +569,11 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     if ((lang === 'rust' || lang === 'go' || lang === 'python') && ref.public) {
       // 構造体の名前を、structure が shape から付けた利用者の名前にする（ssot の番号の名前を出さない）。
       let names: Map<string, string>;
-      if (lang === 'python') names = pythonNames(text, schema, ref.public);
+      if (lang === 'python') {
+        const first = pythonType(text, schema);
+        structure(schema, first, ref.public);
+        names = structNames(first, '');
+      }
       else {
         const first = (lang === 'go' ? goType : rustType)(text, id, type, schema, location);
         structure(schema, first, ref.public);
@@ -583,7 +600,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     }
     ref.module = id;
     if (lang === 'python') {
-      const declarations = text.split('\n').filter(line => /^\w+ = _bc_typing\.TypedDict\(/.test(line) || line.startsWith('Self = '));
+      const declarations = reachableDicts(text.split('\n').filter(line => /^\w+ = _bc_typing\.TypedDict\(/.test(line) || line.startsWith('Self = ')));
       output.set(file, ['import typing as _bc_typing', '', ...declarations, ''].join('\n'));
     } else {
       structure(schema, ref, ref.public);
@@ -609,4 +626,17 @@ function reservedWords() {
   reserved ??= new Set((['go', 'rust', 'php', 'python', 'ts'] as const).flatMap(lang =>
     (load(fs.readFileSync(path.join(tables, lang, "reserved.yaml"), "utf8")) as unknown[]).map(word => String(word).toLowerCase())));
   return reserved;
+}
+
+/** Self から届く TypedDict の宣言だけを残す（Python の TypedDict は additionalProperties の値の型を持てず、その値の宣言はどこからも使われない）。 */
+function reachableDicts(lines: string[]) {
+  const byName = new Map(lines.map(line => [/^(\w+) = /.exec(line)![1], line]));
+  const kept = new Set<string>();
+  const visit = (name: string) => {
+    if (kept.has(name) || !byName.has(name)) return;
+    kept.add(name);
+    for (const word of byName.get(name)!.slice(name.length + 3).match(/\b\w+\b/g) ?? []) visit(word);
+  };
+  visit('Self');
+  return lines.filter(line => kept.has(/^(\w+) = /.exec(line)![1]));
 }

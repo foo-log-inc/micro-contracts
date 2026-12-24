@@ -102,6 +102,21 @@ paths:
       x-micro-contracts-method: input
       parameters: [ { name: n, in: query, required: true, schema: { type: integer } } ]
       responses: { '204': { description: none } }
+  /hooked:
+    get:
+      operationId: hooked
+      x-micro-contracts-service: A
+      x-micro-contracts-method: hooked
+      x-middleware: [fail]
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/NotFound' } } } } }
+  /names:
+    post:
+      operationId: names
+      x-micro-contracts-service: A
+      x-micro-contracts-method: names
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Names' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Names' } } } }
 components:
   schemas:
     User:
@@ -143,3 +158,8 @@ components:
         o: { type: [object, 'null'], required: [code], properties: { code: { type: string } } }
         l: { type: [array, 'null'], items: { type: integer } }
         pair: { $ref: '#/components/schemas/Pair' }
+    Names:
+      type: object
+      properties:
+        constructor: { type: string }
+        toString: { type: string }
