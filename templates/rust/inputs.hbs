@@ -311,7 +311,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{#unless static}}
     let bytes = match <axum::body::Bytes as axum::extract::FromRequest<()>>::from_request(req, &()).await {
         Ok(bytes) => (!bytes.is_empty()).then_some(bytes),
-        Err(error) => return Ok(error.into_response()),
+        Err(error) => return Ok(error.status().into_response()),
     };
     {{/unless}}
     let body = match bytes {
