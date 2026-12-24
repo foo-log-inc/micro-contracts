@@ -36,12 +36,12 @@ impl App {
 impl Shapes for App {
     async fn scalars(&self, _: ScalarsInput) -> http::Result<Value> { self.done("scalars") }
     async fn nullable(&self, input: NullableInput) -> http::Result<Value> {
-        use input::ssotcheck::WireValue;
+        use input::json::Nullable;
         assert_eq!(input.body.a.as_deref(), self.1["a"].as_str());
+        // 省略と null の両方を許す欄は、欠け・null・値を分けて受ける。
         match (self.1.get("b"), input.body.b) {
-            (None, None) | (Some(Value::Null), Some(WireValue::Null)) => {}
-            (Some(v), Some(WireValue::Int(n))) => assert_eq!(v.as_i64(), Some(n)),
-            (Some(v), Some(WireValue::Float(n))) => assert_eq!(v.as_f64(), Some(n)),
+            (None, Nullable::Missing) | (Some(Value::Null), Nullable::Null) => {}
+            (Some(v), Nullable::Value(n)) => assert_eq!(v.as_i64(), Some(n)),
             _ => panic!("任意欄の受信値が一致しません"),
         }
         self.done("nullable")

@@ -38,10 +38,10 @@ impl Shapes for App {
         assert_eq!(strings(&p.query_tags), self.0["tags"]);
         assert_eq!(strings(&p.cookie_keys), self.0["keys"]);
         let rows = p.body.rows;
-        assert!(matches!(rows[0][0].score, Some(Wire::Null)));
+        assert!(matches!(rows[0][0].score, input::json::Nullable::Null));
         assert!(matches!(rows[0][0].extra, Some(Wire::Row(_))));
         assert!(rows[0][1].label.is_none());
-        assert!(rows[0][1].score.is_none());
+        assert!(matches!(rows[0][1].score, input::json::Nullable::Missing));
         assert!(rows[1].is_empty());
         Ok(())
     }
