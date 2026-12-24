@@ -31,7 +31,7 @@ it.each([false, true])('Rust Axum で個別テンプレートの有無に応じ�
   expect(routes).not.toMatch(/operation_|QueryValues|param_\d+|\.cloned\(\)/);
   expect(files.get('gen/overlay.rs')).toContain('before_session_0_0');
   if (custom) {
-    expect(input).toBe(readFileSync('src/generated/input/rust/mod.rs', 'utf8').replace('mod ssotcheck;', 'pub(crate) mod ssotcheck;'));
+    expect(input).toBe(readFileSync('src/generated/input/rust/mod.rs', 'utf8').replace('mod ssotcheck;', 'pub(crate) mod ssotcheck;').trimEnd() + '\npub mod json;\n');
     expect(routes).toContain('input::body_media(true,');
   } else {
     expect(input).toContain('fn coerce_number(');

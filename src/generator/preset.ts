@@ -223,7 +223,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     const base = path.join(inputs, lang);
     if (rust) {
       const wire = rust.text || !!compiled.output.size;
-      write(path.join(dir, 'input/mod.rs'), renderTemplate(path.join(templates, 'input.hbs'), { ...rust, wire }, output.id));
+      write(path.join(dir, 'input/mod.rs'), rustJson(renderTemplate(path.join(templates, 'input.hbs'), { ...rust, wire }, output.id)));
       for (const name of [rust.text && 'text.rs', wire && 'ssotcheck.rs']) {
         if (name) write(path.join(dir, 'input', name), fs.readFileSync(path.join(base, name), 'utf8'));
       }
@@ -235,11 +235,14 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
         let source = fs.readFileSync(file, "utf8");
         if (lang === "go") source = source.replace(/"input\//g, "\"" + modulePath + "/input/");
         if (compiled.output.size && name === "mod.rs") source = source.replace("mod ssotcheck;", "pub(crate) mod ssotcheck;");
+        if (lang === "rust" && name === "mod.rs") source = rustJson(source);
         write(lang === "php" || lang === "python" ? path.join(dir, name) : path.join(dir, "input", name), source);
       }
       // 省略と null の両方を許す欄の型（Nullable）は、型の宣言と同じ input の package に置く。
       if (lang === "go") write(path.join(dir, "input", "nullable.go"), fs.readFileSync(path.join(root, "leaves/go/nullable.go"), "utf8"));
     }
+    // 応答の書き出しと Nullable（leaves/rust/json.rs）は、axum と静的サーバーで同じ 1 つの元から input に置く。
+    if (lang === "rust") write(path.join(dir, "input", "json.rs"), fs.readFileSync(path.join(root, "leaves/rust/json.rs"), "utf8"));
     write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
     return;
   }
@@ -250,4 +253,9 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
     '',
   ].join('\n'));
   write(output.output, 'export {};\n');
+}
+
+/** Rust の input の module に、leaves/rust/json.rs の module を足す。 */
+function rustJson(mod: string) {
+  return mod.trimEnd() + '\npub mod json;\n';
 }
