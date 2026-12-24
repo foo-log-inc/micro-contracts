@@ -1,38 +1,73 @@
 import { goDeclarations, goType } from "./goBody.js";
-import type { ContextV1, ParameterV1, SchemaV1 } from '../generated/composition/types.js';
-import type { HandlerPlan, TypeRef } from './handlerPlan.js';
+import type { ContextV1, ParameterV1, RouteV1, SchemaV1 } from '../generated/composition/types.js';
+import { member, presenceShapes, type HandlerPlan, type Member, type OperationResponses, type ResponseVariant, type TypeRef } from './handlerPlan.js';
 import { presetHelpers } from './presetHelpers.js';
+import { bodyMedia } from '../generated/input/ts/input.js';
+import { identifier } from '../generated/routing/index.js';
+import { lowestSuccess } from '../types.js';
 
 type Language = 'go' | 'rust' | 'php' | 'python' | 'ts';
 const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: 'object', ts: 'unknown' };
 const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
+/**
+ * 省略と null の両方を許す欄を、言語の型（省略できて null も入る型）で書ける言語。
+ * Go と Rust は、その欄を leaf の Nullable（欠け・null・値）で表す。additionalProperties の値の型も、この区別に合わせる。
+ */
+export function typedAmbiguousFields(lang: Language) {
+  return lang === 'ts' || lang === 'python' || lang === 'php';
+}
+
+interface ShapeOptions {
+  /** 省略と null の両方を許す欄と additionalProperties の値に型を付ける */
+  typed?: boolean;
+  /** 型を決められずに型の無い値にした所 */
+  warn?: (reason: string) => void;
+}
 
 // 型を共有するため、検査制約はplanInputValidation に残し、型を決める部分だけを集める。
 // 本文に default は補わない。整数の変換では、省略・null をともに許す欄でも元の型を使う。
-function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>(), mode: 'parameter' | 'body' | 'integers' = 'parameter'): SchemaV1 {
-  if (parents.has(schema)) return {};
+function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Set<SchemaV1>(),
+  mode: 'parameter' | 'body' | 'integers' = 'parameter', options: ShapeOptions = {}): SchemaV1 {
+  if (parents.has(schema)) {
+    options.warn?.('recursive schema');
+    return {};
+  }
   const seen = new Set(parents).add(schema);
   if (typeof schema.$ref === 'string' && schema.$ref.startsWith('#/components/schemas/')) {
     const name = schema.$ref.slice(21).replaceAll('~1', '/').replaceAll('~0', '~');
-    return shape(schemas[name] ?? {}, schemas, seen, mode);
+    return shape(schemas[name] ?? {}, schemas, seen, mode, options);
   }
-  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return shape(schema.allOf[0], schemas, seen, mode);
+  if (Array.isArray(schema.allOf) && schema.allOf.length === 1) return shape(schema.allOf[0], schemas, seen, mode, options);
   const type = Array.isArray(schema.type) ? schema.type.filter(t => t !== 'null') : [schema.type];
   if (type.length !== 1) return {};
   const declared = mode !== 'parameter' && Array.isArray(schema.type) && schema.type.includes('null') ? [type[0], 'null'] : type[0];
   // 位置ごとに型が違う一覧は、要素の型を決めない。
-  if (type[0] === 'array') return { type: declared, items: Array.isArray(schema.prefixItems) ? {} : shape((schema.items ?? {}) as SchemaV1, schemas, seen, mode) };
+  if (type[0] === 'array') {
+    if (Array.isArray(schema.prefixItems)) options.warn?.('prefixItems');
+    return { type: declared, items: Array.isArray(schema.prefixItems) ? {} : shape((schema.items ?? {}) as SchemaV1, schemas, seen, mode, options) };
+  }
   if (type[0] === 'object' && schema.properties) {
     const properties: SchemaV1 = {};
     const required = new Set(schema.required as string[] | undefined);
     for (const [key, child] of Object.entries(schema.properties as Record<string, SchemaV1>)) {
-      const field = shape(child, schemas, seen, mode);
+      const field = shape(child, schemas, seen, mode, options);
       const nullable = Array.isArray(field.type) || (Array.isArray(child.type) && child.type.includes('null'));
       if (child.default !== undefined && mode === 'parameter') required.add(key);
-      Object.defineProperty(properties, key, { enumerable: true,
-        value: mode !== 'integers' && nullable && !required.has(key) ? {} : nullable && typeof field.type === 'string' ? { ...field, type: [field.type, 'null'] } : field });
+      const value = nullable && typeof field.type === 'string' ? { ...field, type: [field.type, 'null'] } : field;
+      if (mode !== 'integers' && !options.typed && nullable && !required.has(key)) {
+        // Go と Rust は、必須で null を許す値として型を作り、欄の型を Nullable に替える（goDeclarations・rustDeclarations）。
+        presenceShapes.add(value);
+        required.add(key);
+      }
+      Object.defineProperty(properties, key, { enumerable: true, value });
     }
-    return { type: declared, properties, required: [...required], ...(schema.additionalProperties === false && { additionalProperties: false }) };
+    // 宣言した additionalProperties は、応答で rest の欄を書く印として残す。
+    const additional = schema.additionalProperties;
+    const rest = additional === false ? { additionalProperties: false }
+      : additional === undefined || mode === 'integers' ? {}
+      : typeof additional === 'object' && options.typed ? { additionalProperties: shape(additional as SchemaV1, schemas, seen, mode, options) }
+      : { additionalProperties: true };
+    return { type: declared, properties, required: [...required], ...rest };
   }
   return ['string', 'integer', 'number', 'boolean'].includes(type[0] as string) ? { type: declared } : {};
 }
@@ -92,8 +127,9 @@ function alias(lang: Exclude<Language, 'ts'>, text: string) {
   return value;
 }
 
-// SSOT の出力に現れる型名と欄の対応を、生成時に同じモジュールの中で解決する。
-function rustType(text: string, id: string, root: string, schema: SchemaV1, location: string): TypeRef {
+// SSOT の出力に現れる型名と欄の対応を、生成時に同じモジュールの中で解決する。欄の省略・null・区切りは structure が決める。
+function rustType(text: string, id: string, root: string, schema: SchemaV1, location: string,
+  nullable = new Map<string, Set<string>>()): TypeRef {
   const structs = new Map([...text.matchAll(/^pub struct (\w+) \{\n([^]*?)^\}/gm)].map(m => [m[1], m[2]]));
   const resolve = (raw: string, shape: SchemaV1, path: string): TypeRef => {
     const option = /^Option<(.+)>$/.exec(raw);
@@ -110,9 +146,8 @@ function rustType(text: string, id: string, root: string, schema: SchemaV1, loca
     if (['String', 'bool', 'i64', 'f64'].includes(raw)) return { name: raw, json: false };
     const block = structs.get(raw);
     if (block === undefined) throw new Error(path + ': SSOT の構造体を解決できません: ' + raw);
-    const members: NonNullable<TypeRef['members']> = [];
+    const members: Member[] = [];
     const ref: TypeRef = { name: 'crate::validators::types::' + id + '::' + raw, json: false, members };
-    const required = new Set(shape.required as string[] | undefined);
     const properties = (shape.properties ?? {}) as Record<string, SchemaV1>;
     for (const match of block.matchAll(/^\s*pub (\S+): (.+), \/\/ (".*")$/gm)) {
       const key = JSON.parse(match[3]);
@@ -124,8 +159,8 @@ function rustType(text: string, id: string, root: string, schema: SchemaV1, loca
       const child = properties[key];
       if (!child) throw new Error(path + '.' + key + ': SSOT の欄に対応する宣言がありません');
       const inner = match[2].replace(/^Option<(.+)>$/, '$1');
-      members.push({ name: key, field: match[1], optional: !required.has(key), nullable: Array.isArray(child.type),
-        type: resolve(inner, child, path + '.' + key) });
+      if (presenceShapes.has(child)) nullable.set(raw, (nullable.get(raw) ?? new Set()).add(key));
+      members.push(member(key, match[1], resolve(inner, child, path + '.' + key)));
     }
     if (members.length !== Object.keys(properties).length) throw new Error(path + ': SSOT の欄と宣言が一致しません');
     return ref;
@@ -133,22 +168,189 @@ function rustType(text: string, id: string, root: string, schema: SchemaV1, loca
   return resolve(root, schema, location);
 }
 
+
+
+// rustType が記録した欄（省略と null の両方を許す欄）の型を、Option<T> から Nullable<T> に替える。
+function rustDeclarations(text: string, nullable: Map<string, Set<string>>) {
+  if (!nullable.size) return text;
+  return text.replace(/^pub struct (\w+) \{\n([^]*?)^\}/gm, (block, name: string) => {
+    const keys = nullable.get(name);
+    if (!keys) return block;
+    return block.replace(/^(\s*pub \S+: )Option<(.+)>(, \/\/ (".*"))$/gm, (line, head, type, tail, key) =>
+      keys.has(JSON.parse(key)) ? head + 'crate::input::json::Nullable<' + type + '>' + tail : line);
+  });
+}
+// 欄の並び・省略・null・区切りと値の種類を、shape から一度だけ決める。Go と Rust の欄名と型は SSOT の出力から入っている。
+function structure(schema: SchemaV1, ref: TypeRef) {
+  if (ref.json) return;
+  const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+  const kind = types.find(t => t !== 'null') as TypeRef['kind'] | undefined;
+  const target = ref.inner ?? ref;
+  if (!kind) return;
+  target.kind = kind;
+  ref.kind = kind;
+  if (types.includes('null')) ref.nullable = true;
+  if (kind === 'array') {
+    target.element ??= { name: '', json: false };
+    structure((schema.items ?? {}) as SchemaV1, target.element);
+    return;
+  }
+  if (kind !== 'object' || !schema.properties) return;
+  const properties = schema.properties as Record<string, SchemaV1>;
+  const required = new Set(schema.required as string[] | undefined);
+  const known = new Map((target.members ?? []).map(m => [m.name, m]));
+  const names = Object.keys(properties);
+  const optional = (name: string) => presenceShapes.has(properties[name]) || !required.has(name);
+  const first = names.findIndex(name => !optional(name));
+  target.members = names.map((name, i) => {
+    const child = properties[name];
+    const m = known.get(name) ?? member(name, name, Object.keys(child).length ? { name: '', json: false } : { name: '', json: true });
+    m.key = JSON.stringify(name) + ':';
+    m.optional = optional(name);
+    m.nullable = presenceShapes.has(child) || Array.isArray(child.type);
+    if (presenceShapes.has(child)) m.presence = true;
+    m.comma = first < 0 || i < first ? 'written' : i === 0 ? 'none' : i === first ? 'written' : 'always';
+    structure(child, m.type);
+    return m;
+  });
+  if (first !== 0) target.firstFlag = true;
+  const additional = schema.additionalProperties;
+  if (additional === true || (additional !== null && typeof additional === 'object')) target.restDeclared = true;
+  if (additional !== null && typeof additional === 'object' && Object.keys(additional).length) {
+    target.restType = { name: '', json: false };
+    structure(additional as SchemaV1, target.restType);
+  }
+}
+
+const NO_CONTENT = new Set([204, 205, 304]);
+
+// @implements FR-124
+// 応答の宣言から、返りの形と変種を決める。言語の書き手はこの結果だけを読む。
+function planResponses(route: RouteV1, base: string, add: (schema: SchemaV1, name: string) => TypeRef,
+  schemas: ContextV1['schemas']): OperationResponses {
+  const keys = route.responses.map(r => r.status);
+  const success = lowestSuccess(keys) ?? ['2XX', 'default'].find(key => keys.includes(key));
+  const fixed = keys.filter(key => /^[1-5][0-9]{2}$/.test(key)).map(Number);
+  const variants = route.responses.map(({ status: key, content }): ResponseVariant => {
+    const location = `${route.operationId} response ${key}`;
+    let variant: Pick<ResponseVariant, 'status' | 'range' | 'suffix'>;
+    if (/^[1-5][0-9]{2}$/.test(key)) variant = { status: Number(key), suffix: key };
+    else if (/^[1-5]XX$/.test(key)) {
+      const min = Number(key[0]) * 100;
+      variant = { range: { min, max: min + 99, except: fixed.filter(code => code >= min && code <= min + 99) }, suffix: key };
+    } else if (key === 'default') variant = { suffix: 'Default' };
+    else throw new Error(`${location}: '${key}' is not a status code, a range (such as 4XX) or default.`);
+    if (content.length && variant.status !== undefined && (variant.status < 200 || NO_CONTENT.has(variant.status))) {
+      throw new Error(`${location} declares content, which a ${variant.status} response cannot carry. Remove the content.`);
+    }
+    if (!content.length) return { key, ...variant, body: { kind: 'none' } };
+    const single = content.length === 1 ? content[0].mediaType : undefined;
+    if (content.some(c => c.streamEvent)) {
+      console.warn(`Warning: ${location}: preset does not write a stream; the service returns the framework response.`);
+      return { key, ...variant, body: { kind: 'raw', stream: true, ...(single && { mediaType: single }) } };
+    }
+    const json = content.filter(c => bodyMedia(true, c.mediaType).decoder === 'json');
+    if (!json.length) {
+      console.warn(`Warning: ${location}: preset does not write ${content.map(c => `'${c.mediaType}'`).join(', ')}; ` +
+        'the service returns the framework response.');
+      return { key, ...variant, body: { kind: 'raw', stream: false, ...(single && { mediaType: single }) } };
+    }
+    if (json.some(c => JSON.stringify(c.schema ?? {}) !== JSON.stringify(json[0].schema ?? {}))) {
+      console.warn(`Warning: ${location}: preset writes the body as '${json[0].mediaType}', the first of its JSON media types.`);
+    }
+    const name = base + (key === success ? '' : variant.suffix) + 'Response';
+    const type = add(json[0].schema ?? {}, name);
+    if (type.json && combines(json[0].schema ?? {}, schemas)) {
+      console.warn(`Warning: ${location}: preset cannot type the body; it writes the value as it is.`);
+    }
+    // Fastify が JSON の media type に charset を足すため、5 言語とも同じ字にする。
+    const contentType = /;\s*charset=/i.test(json[0].mediaType) ? json[0].mediaType : json[0].mediaType + '; charset=utf-8';
+    return { key, ...variant, body: { kind: 'json', mediaType: json[0].mediaType, contentType, type } };
+  });
+  if (variants.length === 1) {
+    const [only] = variants;
+    return { form: 'value', variants: [{ ...only, status: only.status ?? 200, range: undefined }] };
+  }
+  return { form: 'union', variants };
+}
+
+/** 操作の名前。Service をまたいで重なる時だけ Service の名前を前に付け、番号は使わない。 */
+function operationNames(routes: RouteV1[]) {
+  const pascal = (name: string) => identifier(name, 'pascal');
+  const count = new Map<string, number>();
+  for (const route of routes) count.set(pascal(route.serviceMethod), (count.get(pascal(route.serviceMethod)) ?? 0) + 1);
+  const names = new Map<RouteV1, string>();
+  const used = new Map<string, string>();
+  for (const route of routes) {
+    const own = pascal(route.serviceMethod);
+    const name = count.get(own)! > 1 ? pascal(route.service) + own : own;
+    const other = used.get(name);
+    if (other) throw new Error(`${route.operationId} and ${other} both name the type '${name}'. Rename one of the services or methods.`);
+    used.set(name, route.operationId);
+    names.set(route, name);
+  }
+  return names;
+}
+
+/** 生成コードが使う名前。型の名前に使えない */
+const FIXED_NAMES = new Set(['Response', 'Respond', 'Raw', 'Services', 'Service', 'Hooks', 'Handlers', 'Http', 'Error',
+  'Result', 'Request', 'Call', 'Outcome', 'Value', 'WireValue']);
+
+const COMPONENT = '#/components/schemas/';
+function componentName(schema: SchemaV1): string | undefined {
+  const ref = typeof schema.$ref === 'string' ? schema.$ref : undefined;
+  if (!ref?.startsWith(COMPONENT) || ref.slice(COMPONENT.length).includes('/')) return undefined;
+  return ref.slice(COMPONENT.length).replaceAll('~1', '/').replaceAll('~0', '~');
+}
+
+
+/** 型を 1 つに決められない宣言（oneOf・anyOf・2 つ以上の allOf・複数の型）。自由な object は含めない。 */
+function combines(schema: SchemaV1, schemas: ContextV1['schemas']): boolean {
+  const name = componentName(schema);
+  if (name !== undefined) return combines(schemas[name] ?? {}, schemas);
+  const types = Array.isArray(schema.type) ? schema.type.filter(t => t !== 'null') : [];
+  return Array.isArray(schema.oneOf) || Array.isArray(schema.anyOf) || types.length > 1 ||
+    (Array.isArray(schema.allOf) && schema.allOf.length > 1);
+}
+function hasObject(schema: SchemaV1): boolean {
+  const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+  if (types.includes('object')) return true;
+  return types.includes('array') && hasObject((schema.items ?? {}) as SchemaV1);
+}
+
 export async function compileHandlerPlan(context: ContextV1, lang: Language, modulePath: string) {
   const files: Record<string, string> = {};
   const units = new Map<string, { ref: TypeRef; schema: SchemaV1; id: string; name: string }>();
+  const named = new Map<string, string>();
   const opaque = { name: jsonName[lang], json: true };
-  function add(schema: SchemaV1, body = false): TypeRef {
-    const value = shape(schema, context.schemas, new Set(), body ? 'body' : 'parameter');
+  const typed = typedAmbiguousFields(lang);
+  // 名前は、外から書く型（object を含む型）だけに付ける。スカラーとその一覧は形だけで寄せる。
+  function add(schema: SchemaV1, body = false, given?: string): TypeRef {
+    const value = shape(schema, context.schemas, new Set(), body ? 'body' : 'parameter', {
+      typed, warn: reason => console.warn(`Warning: ${given ?? 'parameter'}: preset cannot type a ${reason}; it carries the value as it is.`),
+    });
     if (!value.type) return opaque;
-    const key = JSON.stringify(value);
+    const public_ = hasObject(value) ? componentName(schema) ?? given : undefined;
+    // Nullable にする欄は、同じ JSON の形でも別の型にする。
+    const key = (public_ ?? '') + '\0' + JSON.stringify(value, (_, v) => v && typeof v === 'object' && presenceShapes.has(v) ? { nullable: true, ...v } : v);
     const known = units.get(key);
     if (known) return known.ref;
+    const pascal = public_ && identifier(public_, 'pascal');
+    if (pascal && FIXED_NAMES.has(pascal)) {
+      throw new Error(`The type '${public_}' would be named '${pascal}', which generated code uses. Rename the schema.`);
+    }
+    if (pascal) {
+      const other = named.get(pascal);
+      if (other !== undefined) throw new Error(`The types '${other}' and '${public_}' both name the type '${pascal}' with different shapes. Rename one of them.`);
+      named.set(pascal, public_!);
+    }
     const id = 'field' + units.size;
+    // ssot の型名と出力の場所は番号のまま持ち、利用者が書く名前（public）は別名で公開する。
     const name = 'Field' + units.size;
-    const ref: TypeRef = { name, json: false };
+    const ref: TypeRef = { name, json: false, ...(pascal && { public: pascal }) };
     units.set(key, { ref, schema: value, id, name });
     files['contracts/' + id + '.contract.yaml'] = JSON.stringify({
-      id, version: '1.0.0', typeName: name, authority: 'HTTP 入力の型', schema: value,
+      id, version: '1.0.0', typeName: name, authority: 'HTTP の入力と応答の型', schema: value,
     });
     return ref;
   }
@@ -173,24 +375,34 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     }
     return [...remainingParameters(route, context.overlays), ...forwarded.values()].map(field);
   }
+  const names = operationNames(context.routes);
   const plan: HandlerPlan = {
-    operations: context.routes.map(route => ({
-      route, parameters: serviceParameters(route),
-      ...(route.body && { body: route.body.content.length === 1 ? add(route.body.content[0].schema ?? {}, true) : opaque }),
-    })),
+    operations: context.routes.map(route => {
+      const base = names.get(route)!;
+      return {
+        route, name: base, parameters: serviceParameters(route),
+        ...(route.body && { body: route.body.content.length === 1 ? add(route.body.content[0].schema ?? {}, true, base + 'Body') : opaque }),
+        responses: planResponses(route, base, (schema, name) => add(schema, true, name), context.schemas),
+      };
+    }),
     hooks: context.overlays.map(o => ({
       key: o.key, name: o.name, parameters: o.parameters.map(field),
-      ...(o.provides && { provides: add(o.provides) }),
+      ...(o.provides && { provides: add(o.provides, false, identifier(o.name, 'pascal') + 'Provided') }),
     })),
   };
   const output = new Map<string, string>();
-  if (!units.size) return { plan, output };
+  const finish = () => {
+    for (const { ref, schema } of units.values()) structure(schema, ref);
+    return { plan, output };
+  };
+  if (!units.size) return finish();
   const { compileBehaviors, contractTypes, memorySource } = await import('ssot-contracts');
   const source = memorySource({ files, config: { contracts: ['contracts'], instances: [] } });
   if (lang === 'ts') {
-    output.set('handlerTypes.ts', contractTypes(source));
-    for (const { ref, name } of units.values()) ref.name = "import('./handlerTypes.js')." + name;
-    return { plan, output };
+    const aliases = [...units.values()].flatMap(({ ref, name }) => ref.public ? ['export type ' + ref.public + ' = ' + name + ';'] : []);
+    output.set('handlerTypes.ts', contractTypes(source) + (aliases.length ? '\n' + aliases.join('\n') + '\n' : ''));
+    for (const { ref, name } of units.values()) ref.name = "import('./handlerTypes.js')." + (ref.public ?? name);
+    return finish();
   }
   const packages = { go: modulePath + '/input', rust: 'crate::input', php: 'Checks', python: undefined };
   await compileBehaviors(source, { out: 'types', lang, package: packages[lang] });
@@ -205,9 +417,10 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   for (const { ref, schema, id, name } of units.values()) {
     const file = `types/${lang === 'php' ? name : id}/gen.${suffix[lang]}`;
     const text = source.readText(file);
+    const nullable = new Map<string, Set<string>>();
     const type = alias(lang, text);
     if (lang === 'rust') {
-      Object.assign(ref, rustType(text, id, type, schema, locations.get(ref) ?? id));
+      Object.assign(ref, rustType(text, id, type, schema, locations.get(ref) ?? id, nullable));
       if (!ref.members && !type.includes('WireValue') && !text.includes('pub struct ')) continue;
     } else if (lang === 'php') {
       const names = new Map([...text.matchAll(/^\s*"(\w+)" => "(.+)",$/gm)].map(m => [m[1], m[2]]));
@@ -216,7 +429,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       ref.name = expand(type);
       continue;
     } else if (lang === 'go') {
-      Object.assign(ref, goType(text, id, type, schema, locations.get(ref) ?? id));
+      Object.assign(ref, goType(text, id, type, schema, locations.get(ref) ?? id, nullable));
       if (!ref.name.includes(id + '.')) continue;
     } else if (type !== name && !(lang === 'python' && text.includes('_bc_typing.TypedDict('))) {
       ref.name = type;
@@ -226,16 +439,16 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     if (lang === 'python') {
       const declarations = text.split('\n').filter(line => /^\w+ = _bc_typing\.TypedDict\(/.test(line) || line.startsWith('Self = '));
       output.set(file, ['import typing as _bc_typing', '', ...declarations, ''].join('\n'));
-    } else output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath) : text);
+    } else output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath, nullable) : rustDeclarations(text, nullable));
     if (lang === 'go') {
       if (ref.members) ref.name = id + '.Self';
     } else if (lang === 'python') {
-      ref.name = name;
+      ref.name = ref.public ?? name;
     } else {
       modules.push(`#[path = "${id}/gen.rs"] pub mod ${id};`);
       if (ref.members) ref.name = 'crate::validators::types::' + id + '::Self_';
     }
   }
   if (modules.length) output.set('types/mod.rs', modules.join('\n') + '\n');
-  return { plan, output };
+  return finish();
 }

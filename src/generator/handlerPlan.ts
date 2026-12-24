@@ -1,20 +1,45 @@
 import type { ParameterV1, RouteV1 } from '../generated/composition/types.js';
 
+/** 欄の区切り。none は前に欄が無い、always は前に必ず欄がある、written は前に書いた欄があるかで決まる。 */
+export type Comma = 'none' | 'always' | 'written';
+
+export interface Member {
+  /** JSON の欄名 */
+  name: string;
+  /** 欄名の JSON の字（例 `"id":`） */
+  key: string;
+  comma: Comma;
+  /** 言語の欄名。TypeScript・Python・PHP は JSON の欄名と同じ */
+  field: string;
+  type: TypeRef;
+  optional: boolean;
+  nullable: boolean;
+  /** Go・Rust で、省略と null の両方を許す欄。欄の型は leaf の Nullable（欠け・null・値） */
+  presence?: boolean;
+}
+
 /** 型名は ssot の生成結果。引数の欠落と明示的な null は別々に表す。 */
 export interface TypeRef {
   name: string;
+  /** 型の無い値。言語の JSON 化で書く */
   json: boolean;
+  /** 書き出しに使う値の種類。json の時は持たない */
+  kind?: 'string' | 'integer' | 'number' | 'boolean' | 'object' | 'array';
   module?: string;
   decoder?: string;
-  members?: {
-    name: string;
-    field: string;
-    type: TypeRef;
-    optional: boolean;
-    nullable: boolean;
-  }[];
+  members?: Member[];
+  /** 全部の欄が省略できる object。書き出しで「最初の欄か」を持つ */
+  firstFlag?: boolean;
   rest?: string;
   optionalRest?: boolean;
+  /** 契約が additionalProperties を宣言した object。応答で rest の欄を書く */
+  restDeclared?: boolean;
+  /** rest の欄の値の型（TypeScript・Python・PHP の書き出しで使う） */
+  restType?: TypeRef;
+  /** 利用者が書く型の名前（component の名前など）。Go・Rust・TypeScript は別名で、Python は取り込みの名前で公開する */
+  public?: string;
+  /** 値に null を許す（object の欄では Member.nullable を使う） */
+  nullable?: boolean;
   element?: TypeRef;
   inner?: TypeRef;
   wire?: boolean;
@@ -27,7 +52,42 @@ export interface Field {
   nullable: boolean;
 }
 
+export type ResponseBody =
+  | { kind: 'none' }
+  /** contentType は送る Content-Type の字。5 言語で同じにする */
+  | { kind: 'json'; mediaType: string; contentType: string; type: TypeRef }
+  /** stream・JSON 以外の宣言。中身は枠組みの Response。mediaType は宣言が 1 つの時だけ持つ */
+  | { kind: 'raw'; stream: boolean; mediaType?: string };
+
+export interface ResponseVariant {
+  /** responses の key: '200'・'2XX'・'default' */
+  key: string;
+  /** 型名の接尾辞: '200'・'2XX'・'Default' */
+  suffix: string;
+  /** 固定の status。範囲と default では無い（Service が status を入れる） */
+  status?: number;
+  range?: { min: number; max: number; except: number[] };
+  body: ResponseBody;
+}
+
+export interface OperationResponses {
+  /** value は宣言が 1 つ、union は宣言が 2 つ以上 */
+  form: 'value' | 'union';
+  variants: ResponseVariant[];
+}
+
 export interface HandlerPlan {
-  operations: { route: RouteV1; parameters: Field[]; body?: TypeRef }[];
+  operations: { route: RouteV1; parameters: Field[]; body?: TypeRef; responses: OperationResponses; name: string }[];
   hooks: { key: string; name: string; parameters: Field[]; provides?: TypeRef }[];
 }
+
+/** 言語の欄名と型だけを持つ欄。省略・null・区切りは handlerTypes の structure が shape から入れる。 */
+export function member(name: string, field: string, type: TypeRef): Member {
+  return { name, field, type, key: '', comma: 'none', optional: false, nullable: false };
+}
+
+/**
+ * Go と Rust で、省略と null の両方を許す欄の値の schema（shape が付けた位置）。
+ * 型の宣言では欄の型を Nullable にし、JSON を読む所と書く所だけがこの印を見る。
+ */
+export const presenceShapes = new WeakSet<object>();

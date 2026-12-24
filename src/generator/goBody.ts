@@ -1,10 +1,11 @@
 import type { planInputValidation } from './preset.js';
 import type { SchemaV1 } from '../generated/composition/types.js';
-import type { TypeRef } from './handlerPlan.js';
+import { member, presenceShapes, type TypeRef } from './handlerPlan.js';
 import type { directObject } from './staticRustHelpers.js';
 
 // 生成された Go の型名と欄名をそのまま使う。欠落と null の扱いは共通の shape が決める。
-export function goType(text: string, id: string, root: string, schema: SchemaV1, location: string): TypeRef {
+export function goType(text: string, id: string, root: string, schema: SchemaV1, location: string,
+  nullable = new Map<string, Set<string>>()): TypeRef {
   const structs = new Map([...text.matchAll(/^type (\w+) struct \{\n([^]*?)^\}/gm)].map(m => [m[1], m[2]]));
   function resolve(raw: string, shape: SchemaV1, path: string): TypeRef {
     if (raw.startsWith('*')) {
@@ -22,7 +23,6 @@ export function goType(text: string, id: string, root: string, schema: SchemaV1,
     const members: NonNullable<TypeRef['members']> = [];
     const ref: TypeRef = { name: id + '.' + raw, json: false, members };
     const props = (shape.properties ?? {}) as Record<string, SchemaV1>;
-    const required = new Set(shape.required as string[] | undefined);
     for (const [,field,type,key] of block.matchAll(/^\s*(\w+)\s+(\S+)\s+\/\/ (".*")$/gm)) {
       const name = JSON.parse(key);
       if (name === '*' && type.startsWith('map[')) {
@@ -31,8 +31,8 @@ export function goType(text: string, id: string, root: string, schema: SchemaV1,
         continue;
       }
       if (!Object.hasOwn(props, name)) throw new Error(path + ': Go の欄に対応する宣言がありません ' + name);
-      members.push({ field, name, optional: !required.has(name), nullable: Array.isArray(props[name].type),
-        type: resolve(type.replace(/^\*/, ''), props[name], path + '.' + name) });
+      if (presenceShapes.has(props[name])) nullable.set(raw, (nullable.get(raw) ?? new Set()).add(name));
+      members.push(member(name, field, resolve(type.replace(/^\*/, ''), props[name], path + '.' + name)));
     }
     if (members.length !== Object.keys(props).length) throw new Error(path + ': Go の欄と宣言が一致しません');
     return ref;
@@ -43,10 +43,17 @@ export function goType(text: string, id: string, root: string, schema: SchemaV1,
 const invalid = 'return result, http.StatusBadRequest';
 
 // このパッケージから使うのは SSOT が決めた構造体と公開別名だけ。
-export function goDeclarations(text: string, id: string, modulePath: string) {
-  const types = text.match(/^type \w+ struct \{\n[^]*?^\}|^type Self = .+$/gm)!.join('\n\n');
-  const wire = types.includes('ssotcheck.') ? 'import ' + JSON.stringify(modulePath + '/input/ssotcheck') + '\n\n' : '';
-  return 'package ' + id + '\n\n' + wire + types + '\n';
+// goType が記録した欄（省略と null の両方を許す欄）の型を、必須で null を許す型 *T から input.Nullable[T] に替える。
+export function goDeclarations(text: string, id: string, modulePath: string, nullable = new Map<string, Set<string>>()) {
+  const types = text.match(/^type \w+ struct \{\n[^]*?^\}|^type Self = .+$/gm)!.map(block => {
+    const keys = nullable.get(/^type (\w+) struct/.exec(block)?.[1] ?? '');
+    if (!keys) return block;
+    return block.replace(/^(\s*\w+\s+)(\S+)(\s+\/\/ (".*"))$/gm, (line, head, type, tail, key) =>
+      keys.has(JSON.parse(key)) ? head + 'input.Nullable[' + type.replace(/^\*/, '') + ']' + tail : line);
+  }).join('\n\n');
+  const imports = [types.includes('ssotcheck.') && modulePath + '/input/ssotcheck', nullable.size > 0 && modulePath + '/input']
+    .filter(Boolean).map(path => 'import ' + JSON.stringify(path) + '\n').join('');
+  return 'package ' + id + '\n\n' + (imports ? imports + '\n' : '') + types + '\n';
 }
 
 type Validation = ReturnType<typeof planInputValidation>['requests'][number]['bodies'][number]['emit'];
