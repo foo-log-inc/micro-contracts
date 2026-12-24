@@ -61,6 +61,8 @@ beforeAll(async () => {
     hooked: () => ({ code: 'h' }),
     names: (body: unknown) => body,
     extras: (body: unknown) => body,
+    internalNames: (body: unknown) => body,
+    arrays: (body: unknown) => body,
   } }, { fail: () => { throw new Error('hook'); } });
 });
 

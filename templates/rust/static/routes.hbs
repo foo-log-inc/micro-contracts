@@ -1,5 +1,4 @@
-use super::{http::{self, Request, Response, Outcome, Segment}, {{#if (or rust.text rust.body)}}input, {{/if}}overlay::*};
-use hyper::{header, StatusCode};
+use super::{http::{self, Request, Response}, {{#if (or rust.text rust.body)}}input, {{/if}}overlay::*};
 {{#if (or direct.value valueBody)}}
 use serde_json::Value;
 {{/if}}
@@ -8,7 +7,7 @@ use serde_json::Value;
 {{> writers}}
 {{#if rust.validate}}
 {{!-- @implements FR-102 --}}
-fn invalid() -> Result<Response> { Ok(http::status(StatusCode::BAD_REQUEST)) }
+fn invalid() -> Result<Response> { Ok(http::status(hyper::StatusCode::BAD_REQUEST)) }
 {{/if}}
 
 struct Hit {
@@ -21,7 +20,7 @@ impl Hit {
 }
 
 {{#each staticPlan.nodes}}
-fn node_{{id}}(parts: &[Segment<'_>]) -> Option<Hit> {
+fn node_{{id}}(parts: &[http::Segment<'_>]) -> Option<Hit> {
     {{#if operation includeZero=true}}
     if parts.is_empty() { return Some(Hit::new({{operation}})); }
     {{/if}}
@@ -75,7 +74,7 @@ fn select(method: &str, path: &str) -> std::result::Result<Hit, Response> {
             _ => (),
         }
     }
-    let parts = http::segments(path).ok_or_else(|| http::status(StatusCode::BAD_REQUEST))?;
+    let parts = http::segments(path).ok_or_else(|| http::status(hyper::StatusCode::BAD_REQUEST))?;
     let selected = match method {
         {{#each staticPlan.methods}}
         {{json method}} => node_{{root}}(&parts),
@@ -95,10 +94,10 @@ fn select(method: &str, path: &str) -> std::result::Result<Hit, Response> {
         {{/if}}
     }
     {{/each}}
-    if allow.is_empty() { return Err(http::status(StatusCode::NOT_FOUND)); }
+    if allow.is_empty() { return Err(http::status(hyper::StatusCode::NOT_FOUND)); }
     {{!-- @implements FR-703 --}}
-    let mut response = http::status(StatusCode::METHOD_NOT_ALLOWED);
-    response.headers_mut().insert(header::ALLOW, allow.join(", ").parse().unwrap());
+    let mut response = http::status(hyper::StatusCode::METHOD_NOT_ALLOWED);
+    response.headers_mut().insert(hyper::header::ALLOW, allow.join(", ").parse().unwrap());
     Err(response)
 }
 
@@ -141,7 +140,7 @@ pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
     let head = req.method() == hyper::Method::HEAD;
     let method = if head { "GET" } else { req.method().as_str() };
     let outcome = match select(method, req.uri().path()) {
-        Err(response) => Outcome::new(Ok(response)),
+        Err(response) => http::Outcome::response(response),
         Ok(hit) => match hit.id {
             {{#each staticPlan.operations}}
             {{index}} => operation_{{index}}(app, hit.captures, &mut req{{#if route.body}}, &mut close{{/if}}).await,
@@ -149,7 +148,7 @@ pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
             _ => unreachable!(),
         },
     };
-    let close = close || outcome.response.status() == StatusCode::PAYLOAD_TOO_LARGE;
+    let close = close || outcome.response.status() == hyper::StatusCode::PAYLOAD_TOO_LARGE;
     outcome.finish(head, close)
 }
 
@@ -158,13 +157,13 @@ pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
 {{#if args.object}}
 {{> objectDecoder args.object id=index}}
 {{/if}}
-async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/unless}}path: Vec<String>, req: &mut Request{{#if route.body}}, close: &mut bool{{/if}}) -> Outcome {
+async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/unless}}path: Vec<String>, req: &mut Request{{#if route.body}}, close: &mut bool{{/if}}) -> http::Outcome {
     {{#if afters}}
     let mut completed = 0usize;
     {{/if}}
-    let {{#if afters}}mut {{/if}}outcome = Outcome::new(http::invoke(async {
+    let {{#if afters}}mut {{/if}}outcome = http::Outcome::new(http::invoke(async {
         {{> typedCall static=true suffix=true}}
-    }).await);
+    }).await, {{json op.route.operationId}});
     {{!-- @implements FR-103 --}}
     {{#each afters}}
     if completed > {{slot}} {
@@ -172,7 +171,7 @@ async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/un
         if let Err(error) = http::invoke(async {
             app.after_{{fn}}(Call { request: req }, &mut status, outcome.response.headers_mut(), outcome.error.as_ref()).await
         }).await {
-            outcome = Outcome::new(Err(error));
+            outcome = http::Outcome::new(Err(error), {{json op.route.operationId}});
         } else {
             *outcome.response.status_mut() = status;
         }
