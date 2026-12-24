@@ -92,10 +92,10 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
     app.route({
       method: {{json (uppercase route.method)}},
       url: {{json (lookup (fastifyPath route.path) "path")}},
+      {{!-- @implements FR-104 --}}
+      errorHandler: (error, req, reply) => http.unhandled(error, reply, {{json route.operationId}}),
 {{#if onRequest}}
       async onRequest(req, reply) {
-        {{!-- @implements FR-104 --}}
-        try {
 {{#each overlays}}
 {{#each fields}}
 {{> field pathInfo=(fastifyPath ../../route.path)}}
@@ -105,7 +105,7 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
           const routes_result{{@index}} = {{property "handlers" name}}(req, reply{{#each fields}}, {{local}} as {{type}}{{/each}});
           if (routes_result{{@index}}) await routes_result{{@index}};
         } catch (error) {
-          return http.failed(reply, error);
+          return http.failed(reply, error, {{json ../route.operationId}});
         }
         if (reply.sent) return reply;
 {{/each}}
@@ -123,13 +123,9 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
 {{#each forwarded}}
         (req as typeof req & { [slot{{id}}]: {{type}} })[slot{{id}}] = {{local}} as {{type}};
 {{/each}}
-        } catch (error) {
-          return http.rejected(reply, error);
-        }
       },
 {{/if}}
       async handler(req, reply) {
-        try {
 {{#each args}}
 {{> field pathInfo=(fastifyPath ../route.path)}}
 {{/each}}
@@ -156,10 +152,7 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
           {{{this}}}
 {{/each}}
         } catch (error) {
-          return http.failed(reply, error);
-        }
-        } catch (error) {
-          return http.rejected(reply, error);
+          return http.failed(reply, error, {{json route.operationId}});
         }
       },
     });

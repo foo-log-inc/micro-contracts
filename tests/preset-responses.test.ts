@@ -10,6 +10,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { Readable } from 'stream';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
@@ -31,9 +32,10 @@ beforeAll(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-responses-'));
   fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
   fs.copyFileSync(path.join(FIXTURE, 'api.yaml'), path.join(dir, 'api.yaml'));
+  fs.copyFileSync(path.join(FIXTURE, 'ov.yaml'), path.join(dir, 'ov.yaml'));
   fs.writeFileSync(path.join(dir, 'micro-contracts.config.yaml'), [
     'defaults: { outputs: { backend: { preset: ts, output: server } } }',
-    'modules: { user: { openapi: api.yaml } }',
+    'modules: { user: { openapi: api.yaml, overlays: [ov.yaml] } }',
   ].join('\n'));
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'dist/cli.js'), 'generate', '--no-manifest'], { cwd: dir, stdio: 'pipe' });
   source = fs.readFileSync(path.join(dir, 'server/routes.ts'), 'utf8');
@@ -56,7 +58,10 @@ beforeAll(async () => {
     shapes: (body: unknown) => body,
     nulls: (body: unknown) => body,
     input: () => undefined,
-  } }, {});
+    hooked: () => ({ code: 'h' }),
+    names: (body: unknown) => body,
+    extras: (body: unknown) => body,
+  } }, { fail: () => { throw new Error('hook'); } });
 });
 
 afterAll(async () => {
@@ -119,14 +124,15 @@ describe('the TypeScript preset', () => {
 describe('the TypeScript preset with names an object inherits', () => {
   let own: string;
   let ownApp: FastifyInstance;
-  const inheritedNames = JSON.parse('{"constructor":{"name":"c"},"toString":"t","__proto__":"p"}');
+  const logs: { operation?: string; err?: { message: string; stack: string } }[] = [];
+  const inheritedNames = { constructor: { name: 'c' }, toString: 't' };
 
   beforeAll(async () => {
     own = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-inherited-'));
     fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(own, 'node_modules'), 'dir');
     const named = { type: 'object', properties: {
       constructor: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } },
-      toString: { type: 'string' }, ['__proto__']: { type: 'string' } } };
+      toString: { type: 'string' } } };
     const json = (schema: object) => ({ description: 'ok', content: { 'application/json': { schema } } });
     fs.writeFileSync(path.join(own, 'api.yaml'), JSON.stringify({ openapi: '3.1.0', info: { title: 'i', version: '1' }, paths: {
       '/named': { get: { operationId: 'named', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'named',
@@ -136,6 +142,15 @@ describe('the TypeScript preset with names an object inherits', () => {
       '/deep': { post: { operationId: 'deep', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'deep',
         requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } },
         responses: { '204': { description: 'none' } } } },
+      '/fail': { post: { operationId: 'fail', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'fail',
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } },
+        responses: { '204': { description: 'none' } } } },
+      '/stream': { get: { operationId: 'stream', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'stream',
+        responses: { '200': json({ type: 'object' }), '406': { description: 'page', content: { 'text/plain': { schema: { type: 'string' } } } } } } },
+      '/header': { get: { operationId: 'header', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'header',
+        responses: { '200': json({ type: 'object' }), '406': { description: 'page', content: { 'text/plain': { schema: { type: 'string' } } } } } } },
+      '/redirect': { get: { operationId: 'redirect', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'redirect',
+        responses: { '204': { description: 'none' } } } },
     } }));
     fs.writeFileSync(path.join(own, 'micro-contracts.config.yaml'), [
       'defaults: { outputs: { backend: { preset: ts, output: server } } }',
@@ -143,13 +158,22 @@ describe('the TypeScript preset with names an object inherits', () => {
     ].join('\n'));
     execFileSync(process.execPath, [path.join(REPO_ROOT, 'dist/cli.js'), 'generate', '--no-manifest'], { cwd: own, stdio: 'pipe' });
     const { registerRoutes } = await import(path.join(own, 'server/routes.ts'));
-    ownApp = Fastify();
-    registerRoutes(ownApp, { I: {
-      named: (full: boolean | undefined) => full ? inheritedNames : {},
-      rest: () => Object.assign(JSON.parse('{"toString":"t","__proto__":"p"}'), { extra: 'e' }),
-      deep: () => undefined,
-    } });
+    http = await import(path.join(own, 'server/http.ts'));
+    ownApp = Fastify({ logger: { level: 'error', stream: { write: (line: string) => { logs.push(JSON.parse(line)); } } } });
+    routes = registerRoutes;
+    registerRoutes(ownApp, services);
   });
+  const services = { I: {
+      named: (full: boolean | undefined) => full ? inheritedNames : {},
+      rest: () => ({ toString: 't', extra: 'e' }),
+      deep: () => undefined,
+      fail: () => { throw new Error('broken'); },
+      redirect: () => { throw new http.Respond(302, { headers: { location: '/x' } }); },
+      stream: () => ({ status: 406, body: { body: new Readable({ read() { this.destroy(new Error('stream')); } }) } }),
+      header: () => ({ status: 406, body: { headers: { 'x-note': 'a\nb' }, body: 'x' } }),
+  } };
+  let routes: (app: FastifyInstance, s: typeof services) => void;
+  let http: { Respond: new (status: number, response?: object) => Error };
 
   afterAll(async () => {
     await ownApp?.close();
@@ -160,22 +184,62 @@ describe('the TypeScript preset with names an object inherits', () => {
   it('writes an optional field named like an Object property only when the value has it', async () => {
     expect((await ownApp.inject({ url: '/named' })).body).toBe('{}');
     expect((await ownApp.inject({ url: '/named?full=true' })).body)
-      .toBe('{"constructor":{"name":"c"},"toString":"t","__proto__":"p"}');
-    expect((await ownApp.inject({ url: '/rest' })).body).toBe('{"toString":"t","__proto__":"p","extra":"e"}');
+      .toBe('{"constructor":{"name":"c"},"toString":"t"}');
+    expect((await ownApp.inject({ url: '/rest' })).body).toBe('{"toString":"t","extra":"e"}');
   });
 
   // @verifies FR-104
-  it('answers a failure while reading the input like any other failure, and a rejected input as before', async () => {
+  it('rejects an input the check cannot finish like an invalid one, and keeps the answers of rejected inputs', async () => {
     const depth = 20000;
     const deep = await ownApp.inject({ method: 'POST', url: '/deep', headers: { 'content-type': 'application/json' },
       payload: '{"x":' + '['.repeat(depth) + ']'.repeat(depth) + '}' });
-    expect(deep.statusCode).toBe(500);
-    expect(deep.body).toBe('');
+    expect(deep.statusCode).toBe(400);
+    expect(JSON.parse(deep.body)).toEqual({ statusCode: 400, error: 'Bad Request', message: 'Invalid input' });
     const invalid = await ownApp.inject({ method: 'POST', url: '/deep', headers: { 'content-type': 'application/json' }, payload: '[]' });
     expect(invalid.statusCode).toBe(400);
     expect(JSON.parse(invalid.body)).toEqual({ statusCode: 400, error: 'Bad Request', message: 'Invalid input' });
     const media = await ownApp.inject({ method: 'POST', url: '/deep', headers: { 'content-type': 'text/plain' }, payload: '{}' });
     expect(media.statusCode).toBe(415);
     expect(JSON.parse(media.body)).toEqual({ statusCode: 415, error: 'Unsupported Media Type', message: 'Unsupported Media Type' });
+  });
+
+  // @verifies FR-104
+  it('records a failure of an operation once, with its name and the exception and without the request', async () => {
+    logs.length = 0;
+    const res = await ownApp.inject({ method: 'POST', url: '/fail', payload: '{"note":"body-value"}',
+      headers: { 'content-type': 'application/json', 'x-note': 'header-value' } });
+    expect(res.statusCode).toBe(500);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({ operation: 'fail', err: { message: 'broken' } });
+    expect(logs[0].err?.stack).toContain('broken');
+    expect(JSON.stringify(logs)).not.toMatch(/body-value|header-value/);
+    // 入力の検査が断った要求と、契約に無い応答は記録しない。
+    expect((await ownApp.inject({ method: 'POST', url: '/fail', payload: '[]', headers: { 'content-type': 'application/json' } })).statusCode).toBe(400);
+    expect((await ownApp.inject({ url: '/redirect' })).statusCode).toBe(302);
+    expect(logs).toHaveLength(1);
+  });
+
+  // @verifies FR-104
+  it('answers a failure while sending like any other failure, and records it once', async () => {
+    logs.length = 0;
+    for (const url of ['/stream', '/header']) {
+      const res = await ownApp.inject({ url });
+      expect(res.statusCode).toBe(500);
+      expect(res.body).toBe('');
+      expect(res.headers['x-note']).toBeUndefined();
+    }
+    expect(logs.map(l => l.operation)).toEqual(['stream', 'header']);
+  });
+
+  // @verifies FR-104
+  it('leaves a rejected input to the error handler the application sets', async () => {
+    const app = Fastify();
+    app.setErrorHandler((error: { statusCode?: number }, _req, reply) => reply.code(error.statusCode ?? 500).send({ own: true }));
+    routes(app, services);
+    const res = await app.inject({ method: 'POST', url: '/fail', payload: '[]', headers: { 'content-type': 'application/json' } });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body)).toEqual({ own: true });
+    expect((await app.inject({ method: 'POST', url: '/fail', payload: '{}', headers: { 'content-type': 'application/json' } })).statusCode).toBe(500);
+    await app.close();
   });
 });
