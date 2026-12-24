@@ -77,10 +77,10 @@ it('PHP の型の字は、ssot の二重引用符の文字列の逃がしを戻�
   expect(plan.operations[0].body!.name).not.toContain('\\');
 });
 
-it('Python と Rust の生成コードの名前と重なる型の名前は生成エラーにする', async () => {
-  for (const name of ['Route', 'Protocol', 'Exception', 'Router']) {
-    const typed = { ...context, schemas: { [name]: { type: 'object', properties: { a: { type: 'string' } } } },
-      routes: [{ ...route, body: undefined, responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/' + name } }] }] }] } as unknown as ContextV1;
-    await expect(compileHandlerPlan(typed, 'ts', 'm')).rejects.toThrow(/generated code uses/);
-  }
+it('生成コードが公開する名前と重なる型の名前は生成エラーにし、操作の名前から作る入力の型は断らない', async () => {
+  const typed = (name: string) => ({ ...context, schemas: { [name]: { type: 'object', properties: { a: { type: 'string' } } } },
+    routes: [{ ...route, body: undefined, responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/' + name } }] }] }] }) as unknown as ContextV1;
+  await expect(compileHandlerPlan(typed('NewHandler'), 'ts', 'm')).rejects.toThrow(/generated code uses/);
+  const text = { ...route, operationId: 'text', serviceMethod: 'text', body: undefined } as RouteV1;
+  await expect(compileHandlerPlan({ ...context, routes: [text] } as unknown as ContextV1, 'ts', 'm')).resolves.toBeDefined();
 });
