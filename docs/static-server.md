@@ -29,7 +29,7 @@ modules:
 
 接続ごとに TCP_NODELAY を設定し、設定に失敗しても処理を続ける。接続の受け付けに失敗した場合や個々の接続が時間切れになった場合も、`listen` は次の接続を受け付ける。
 
-`listen` の future を止める（task の abort など）と、新しい接続は受け付けなくなる。受け付け済みの接続は別の task で動き続け、処理中の要求と同じ接続の続く要求に応答する。Tokio runtime を終了すると、処理中の要求は応答されずに接続が閉じる。処理中の要求の完了を待って停止する場合は、hyper の接続の `graceful_shutdown`（hyper-util の `server-graceful` の `GracefulShutdown` で複数の接続をまとめて扱える）を使う自分の accept の処理から `routes::serve` を呼ぶ。
+`listen` の future を止める（task の abort など）と、新しい接続は受け付けなくなる。受け付け済みの接続は別の task で動き続け、処理中の要求と同じ接続の続く要求に応答する。Tokio runtime を終了すると、処理中の要求は応答されずに接続が閉じる。処理中の要求の完了を待って停止する場合は、hyper の接続の `graceful_shutdown`（hyper-util の `server-graceful` と `http1` の `GracefulShutdown` で複数の接続をまとめて扱える）を使う自分の accept の処理から `routes::serve` を呼ぶ。
 
 - `outputs.<key>.config.headerTimeoutSeconds` は header の読み取り時間を秒で指定する。1 以上の整数で、既定は 30 秒。keep-alive で次の要求を待つ時間にも適用する。前段のプロキシやロードバランサーが接続を再利用する場合は、その接続の待ち時間（idle timeout）より長く設定する。短いと、閉じた接続に要求が送られて失敗することがある。
 - `outputs.<key>.config.headerLimit` は要求行と header を読む hyper のバッファ上限をバイト単位で指定する。8192 以上の整数で、既定は 65536（64 KiB）。まとめて届いた場合は設定値を超えて受け取ることがある。hyper が上限超過と判定すると 431 を返す。
