@@ -55,12 +55,10 @@ impl App {
     fn success(&self, name: &str, params: Value) -> http::Result<Response> {
         self.record(name);
         self.0.lock().unwrap()["params"] = params;
-        Ok(hyper::Response::builder()
-            .status(200)
-            .header("content-type", "application/json")
-            .body(http_body_util::Full::new(hyper::body::Bytes::from_static(
-                b"{}",
-            )))?)
+        // preset.rs の created_4 と同じ文で応答を作る。
+        let mut response = Response::new("{}".into());
+        response.headers_mut().insert("content-type", "application/json".parse()?);
+        Ok(response)
     }
 
     fn after(&self, name: &str, status: StatusCode, error: Option<&Error>) {

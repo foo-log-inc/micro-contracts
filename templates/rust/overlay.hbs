@@ -9,7 +9,7 @@ pub struct Call<'a> {
 use hyper::{HeaderMap, StatusCode};
 {{/if}}
 {{else}}
-pub use super::http::Response;
+pub use axum::response::Response;
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 pub type Result<T> = std::result::Result<T, Error>;
 {{/if}}

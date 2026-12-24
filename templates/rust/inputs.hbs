@@ -283,7 +283,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     };
     let {{#if provides}}provided_{{slot}}{{else}}_{{/if}} = match app.before_{{fn}}(hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
         Ok(value) => value,
-        Err(response) => return Ok(response{{#unless ../static}}.into_response(){{/unless}}),
+        Err(response) => return Ok(response),
     };
     {{#if after}}
     completed = {{slot}} + 1;
@@ -359,5 +359,5 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         },
         {{/if}}
     };
-    app.{{fn}}(input).await{{#unless static}}.map(IntoResponse::into_response){{/unless}}
+    app.{{fn}}(input).await
 {{/inline}}
