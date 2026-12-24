@@ -42,7 +42,7 @@ async def check(routes):
         return Response(b"direct", status_code=201)
 
     services = SimpleNamespace(A=SimpleNamespace(empty=nothing, none=nothing, text=text, nan=nan, direct=direct, input=nothing))
-    app = Starlette(routes=routes(services, SimpleNamespace()))
+    app = Starlette(routes=routes(services))
 
     status, _, body = await get(app, "/empty")
     assert (status, body) == (204, b""), (status, body)

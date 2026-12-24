@@ -35,10 +35,10 @@ require_once __DIR__ . '/overlay.php';
         } else {
 {{/if}}
 {{#if input.array}}
-        if (is_string({{variable}})) {{variable}} = {{#if input.split}}explode(',', {{variable}}){{else}}[{{variable}}]{{/if}};
+        {{#unless (eq in "header")}}if (is_string({{variable}})) {{/unless}}{{variable}} = {{#if input.split}}explode(',', {{variable}}){{else}}[{{variable}}]{{/if}};
 {{#unless (eq input.conversion "identity")}}
         foreach ({{variable}} as $i => $item) {
-            {{variable}}[$i] = Input::{{#if (eq input.conversion "number")}}coerceNumber{{else}}coerceBoolean{{/if}}($item);
+            {{variable}}[$i] = Input::{{#if (eq input.conversion "number")}}{{#if input.integer}}coerceInteger{{else}}coerceNumber{{/if}}{{else}}coerceBoolean{{/if}}($item);
         }
 {{/unless}}
 {{else}}
@@ -46,7 +46,7 @@ require_once __DIR__ . '/overlay.php';
         if (is_array({{variable}})) return $response->withStatus(400);
 {{/if}}
 {{#unless (eq input.conversion "identity")}}
-        {{variable}} = Input::{{#if (eq input.conversion "number")}}coerceNumber{{else}}coerceBoolean{{/if}}({{variable}});
+        {{variable}} = Input::{{#if (eq input.conversion "number")}}{{#if input.integer}}coerceInteger{{else}}coerceNumber{{/if}}{{else}}coerceBoolean{{/if}}({{variable}});
 {{/unless}}
 {{/if}}
 {{#if input.emptyAsNull}}
@@ -67,6 +67,9 @@ require_once __DIR__ . '/overlay.php';
 interface {{type}}
 {
 {{#each methods}}
+{{#if bodyDoc}}
+    /** @param {{{bodyDoc}}} $body */
+{{/if}}
     public function {{name}}({{{args}}}): mixed;
 {{/each}}
 }
@@ -96,18 +99,23 @@ return static function (App $app, Services $services{{#if hooks.length}}, Hooks 
             $body = null;
 {{/if}}
         } else {
-            try {
-                $body = json_decode($raw, flags: JSON_THROW_ON_ERROR);
-            } catch (\JsonException) {
-                return $response->withStatus(400);
-            }
-            $media = strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'), 2)[0]));
+            $media = $request->getHeaderLine('Content-Type');
+            if ($media === '') return $response->withStatus(400);
+            {{#if normalize}}if ({{{normalize}}}) {{/if}}$media = strtolower(trim(explode(';', $media, 2)[0]));
 {{#each bodies}}
             {{#unless @first}}else {{/unless}}if ($media === {{{phpString media}}}) {
+                try {
+                    $body = json_decode($raw, flags: JSON_THROW_ON_ERROR);
+                } catch (\JsonException) {
+                    return $response->withStatus(400);
+                }
                 {{{check}}}
+{{#each integers}}
+                {{{this}}}
+{{/each}}
             }
 {{/each}}
-            {{#if bodies.length}}else {{/if}}{ return $response->withStatus(400); }
+            {{#if bodies.length}}else {{/if}}{ return $response->withStatus(415); }
         }
 {{/if}}
         $result = $services->{{service}}->{{methodName}}({{{call}}});

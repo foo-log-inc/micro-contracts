@@ -1,4 +1,4 @@
-{{#*inline "convert"}}{{#if (eq input.conversion "identity")}}Value::from(raw){{else}}input::coerce_{{input.conversion}}(raw){{/if}}{{/inline}}
+{{#*inline "convert"}}{{#if (eq input.conversion "identity")}}Value::from(raw){{else}}input::coerce_{{#if input.integer}}integer{{else}}{{input.conversion}}{{/if}}(raw){{/if}}{{/inline}}
 {{#*inline "field"}}
     {{#if (and (and directPath (ne suffix true)) (and native (eq raw "String")))}}
     {{#if check}}
@@ -67,7 +67,7 @@
             let Some(values) = items.into_iter().map(integer).collect::<Option<Vec<_>>>() else { return invalid(); };
             values
         }
-        {{else if (and (eq raw "Vec<Value>") (eq @root.handlerMode "typed"))}}
+        {{else if (eq raw "Vec<Value>")}}
         {
             let Value::Array(items) = v else { return invalid(); };
             let Some(values) = items.into_iter().map(wire_value).collect::<Option<Vec<_>>>() else { return invalid(); };
@@ -128,7 +128,7 @@ fn integer(value: Value) -> Option<i64> {
 {{#if textInteger}}
 // 共通変換で絶対値の累積があふれた整数だけ、符号込みで読む。
 fn text_integer(raw: &str) -> Option<i64> {
-    let value = input::coerce_number(raw);
+    let value = input::coerce_integer(raw);
     if !value.is_null() { return integer(value); }
     let s = raw.trim_matches(|c: char| (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}');
     let whole = s.split_once('.').filter(|(_, tail)| tail.bytes().all(|b| b == b'0'))
@@ -252,49 +252,34 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
 }
 {{/inline}}
 
-{{#*inline "adapterField"}}
-    {{#if arg.required}}
-    {{target}}["{{in}}"][{{{json name}}}] = serde_json::json!({{arg.local}});
-    {{else}}
-    if let Some(value) = &{{arg.local}} { {{target}}["{{in}}"][{{{json name}}}] = serde_json::json!(value); }
-    {{/if}}
-{{/inline}}
-
 {{#*inline "media"}}
-    {{#if @root.fullRustInput}}
-    let media = input::body_media(true, req.headers().get("content-type").and_then(|h| h.to_str().ok())).media;
-    {{else}}
-    let media = input::body_media(req.headers().get("content-type").and_then(|h| h.to_str().ok()));
-    {{/if}}
+    let normalized;
+    let media = match req.headers().get("content-type").map(|h| h.to_str()) {
+        None | Some(Ok("")) => None,
+        Some(Err(_)) => Some(""),
+        {{#each args.exactMedia}}
+        Some(Ok({{{json this}}})) => Some({{{json this}}}),
+        {{/each}}
+        Some(Ok(other)) => {
+            {{#if @root.fullRustInput}}
+            normalized = input::body_media(true, Some(other)).media;
+            {{else}}
+            normalized = input::body_media(Some(other));
+            {{/if}}
+            normalized.as_deref()
+        }
+    };
 {{/inline}}
 {{#*inline "typedCall"}}
     {{> collect args}}
-    {{#if (eq @root.handlerMode "adapter")}}
-    let mut params = serde_json::json!({"path":{},"query":{},"header":{},"cookie":{}});
-    {{/if}}
     {{#each hooks}}
-    {{#if (and (eq @root.handlerMode "adapter") (ne ../static true))}}
-    let mut injected = serde_json::json!({"path":{},"query":{},"header":{},"cookie":{}});
-    {{/if}}
     {{#each fields}}
     {{> field arg suffix=../../suffix}}
-    {{#if (eq @root.handlerMode "adapter")}}
-    {{#unless ../../static}}
-    {{> adapterField target="injected"}}
-    {{/unless}}
-    {{#unless (eq in "header")}}
-    {{> adapterField target="params"}}
-    {{/unless}}
-    {{/if}}
     {{/each}}
     let hook = Hook{{../index}}_{{slot}} {
-        {{#if (and (eq @root.handlerMode "adapter") (ne ../static true))}}
-        original: injected,
-        {{else}}
         {{#each fields}}
-        {{field}}: {{arg.local}},
+        {{field}}: {{arg.local}}{{#if clone}}.clone(){{/if}},
         {{/each}}
-        {{/if}}
     };
     let {{#if provides}}provided_{{slot}}{{else}}_{{/if}} = match app.before_{{fn}}({{#if ../static}}Call { request: req }, {{/if}}hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
         Ok(value) => value,
@@ -311,29 +296,29 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     };
     {{> collect args.afterBody}}
     {{/if}}
-    {{#each fields}}
-    {{> field arg suffix=../suffix}}
-    {{#if (eq @root.handlerMode "adapter")}}
-    {{> adapterField target="params"}}
-    {{/if}}
+    {{#each args.own}}
+    {{> field this suffix=../suffix}}
     {{/each}}
     {{#if route.body}}
     {{> media}}
     {{#unless static}}
-    let bytes = match http::json_body(req).await {
-        Ok(body) => body,
-        Err(status) => return Ok(status.into_response()),
+    let bytes = match <axum::body::Bytes as axum::extract::FromRequest<()>>::from_request(req, &()).await {
+        Ok(bytes) => (!bytes.is_empty()).then_some(bytes),
+        Err(error) => return Ok(error.into_response()),
     };
     {{/unless}}
     let body = match bytes {
         None => {{#if route.body.required}}return invalid(){{else}}None{{/if}},
         Some(bytes) => {
-            {{#if args.object}}
-            if media.as_deref() != Some({{{json (lowercase args.bodies.0.media)}}}) { return invalid(); }
+            let Some(media) = media else { return invalid(); };
+            {{#unless route.body.required}}Some({{/unless}}match media {
+            {{#each args.bodies}}
+            {{{json (lowercase media)}}} => {
+            {{#if ../args.object}}
             let mut de = serde_json::Deserializer::from_slice(&bytes);
-            let Ok(body) = serde::Deserializer::deserialize_map(&mut de, Decode{{index}}) else { return invalid(); };
+            let Ok(body) = serde::Deserializer::deserialize_map(&mut de, Decode{{../index}}) else { return invalid(); };
             if de.end().is_err() { return invalid(); }
-            {{#each args.object.fields}}
+            {{#each ../args.object.fields}}
             {{#if check}}
             {
                 let v = body.{{field}}{{#if (eq kind "string")}}.as_str(){{/if}};
@@ -341,44 +326,24 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
             }
             {{/if}}
             {{/each}}
-            {{#if route.body.required}}body{{else}}Some(body){{/if}}
+            body
             {{else}}
-            {{#if static}}
-            let Ok(value) = serde_json::from_slice::<Value>(&bytes) else { return invalid(); };
-            {{else}}
-            let value = bytes;
+            let Ok(item) = serde_json::from_slice::<Value>(&bytes) else { return invalid(); };
+            {{{decode}}}
             {{/if}}
-            let v = &value;
-            match media.as_deref() {
-                {{#each args.bodies}}
-                Some({{{json (lowercase media)}}}) => { {{{check}}} }
-                {{/each}}
-                _ => return invalid(),
             }
-            {{#if (eq @root.handlerMode "adapter")}}
-            Some(value)
-            {{else if route.body.required}}
-            {{rustBody bodyRef "value"}}
-            {{else}}
-            Some({{rustBody bodyRef "value"}})
-            {{/if}}
-            {{/if}}
+            {{/each}}
+            _ => return Ok({{#if static}}http::status(StatusCode::UNSUPPORTED_MEDIA_TYPE){{else}}StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response(){{/if}}),
+            }{{#unless route.body.required}}){{/unless}}
         }
     };
     {{/if}}
     let input = Input{{index}} {
-        {{#if (eq @root.handlerMode "adapter")}}
-        original: params,
-        {{#if route.body}}
-        original_body: body,
-        {{/if}}
-        {{else}}
         {{#each fields}}
         {{field}}: {{arg.local}},
         {{/each}}
         {{#if route.body}}
         body,
-        {{/if}}
         {{/if}}
         {{#if provided}}
         provided: Provided{{index}} {

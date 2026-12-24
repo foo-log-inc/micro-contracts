@@ -1,9 +1,11 @@
 package generated
 
 import (
+	"encoding/json"
 	"math"
 	"net/http"
 	"regexp"
+	"strings"
 )
 
 // 競合群と複合 segment だけを共通の優先順で照合する。
@@ -47,4 +49,29 @@ func numberInput(v any) (float64, bool) {
 	}
 	n, ok := v.(float64)
 	return n, ok && !nonFinite(n)
+}
+
+func bodyNumber(v any) (float64, bool) {
+	n, ok := v.(json.Number)
+	if !ok {
+		return 0, false
+	}
+	f, err := n.Float64()
+	return f, err == nil
+}
+
+func bodyInteger(v any) (int64, bool) {
+	n, ok := v.(json.Number)
+	if !ok {
+		return 0, false
+	}
+	if !strings.ContainsAny(string(n), ".eE") {
+		i, err := n.Int64()
+		return i, err == nil
+	}
+	f, err := n.Float64()
+	if err != nil || math.Abs(f) > 1<<53-1 {
+		return 0, false
+	}
+	return integerInput(f)
 }

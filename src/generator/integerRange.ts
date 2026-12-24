@@ -8,8 +8,8 @@
 import { mapSchema } from '../composition/schema.js';
 
 type Bound = 'minimum' | 'maximum' | 'exclusiveMinimum' | 'exclusiveMaximum';
-export type IntegerRange = Partial<Record<Bound, number>>;
-export type RangeLanguage = 'ts' | 'go' | 'python' | 'php' | 'rust';
+type IntegerRange = Partial<Record<Bound, number>>;
+type RangeLanguage = 'ts' | 'go' | 'python' | 'php' | 'rust';
 
 // 値の判定が正確にできる整数の範囲を、生成時に schema へ足す。実行時の検査は足さない。
 // TypeScript の整数は number なので ±(2^53−1) までで、引数も本文も同じ範囲にする。

@@ -2,48 +2,64 @@ package input
 
 import (
 	"context"
+	"encoding/json"
 	"input/inputvalue"
 	w "input/ssotcheck"
 	"input/textinput"
+	"math"
 	"mime"
 	"strconv"
 )
 
-func wire(value any) w.WireValue {
+func Wire(value any) (w.WireValue, bool) {
 	switch v := value.(type) {
 	case string:
-		return w.WireStr(v)
+		return w.WireStr(v), true
 	case bool:
-		return w.WireBool(v)
+		return w.WireBool(v), true
 	case int:
-		return w.WireInt(int64(v))
+		return w.WireInt(int64(v)), true
 	case int64:
-		return w.WireInt(v)
+		return w.WireInt(v), true
+	case json.Number:
+		if i, err := v.Int64(); err == nil {
+			return w.WireInt(i), true
+		}
+		n, err := v.Float64()
+		return w.WireFloat(n), err == nil
 	case float64:
-		return w.WireFloat(v)
+		return w.WireFloat(v), true
 	case []string:
 		items := make([]w.WireValue, len(v))
 		for i, s := range v {
 			items[i] = w.WireStr(s)
 		}
-		return w.WireListOf(items)
+		return w.WireListOf(items), true
 	case []any:
 		items := make([]w.WireValue, len(v))
 		for i, x := range v {
-			items[i] = wire(x)
+			item, ok := Wire(x)
+			if !ok {
+				return w.WireNull(), false
+			}
+			items[i] = item
 		}
-		return w.WireListOf(items)
+		return w.WireListOf(items), true
 	case map[string]any:
 		fields := make([]w.WireField, 0, len(v))
 		for k, x := range v {
-			fields = append(fields, w.WireField{Key: k, Val: wire(x)})
+			item, ok := Wire(x)
+			if !ok {
+				return w.WireNull(), false
+			}
+			fields = append(fields, w.WireField{Key: k, Val: item})
 		}
-		return w.WireRowOf(fields)
+		return w.WireRowOf(fields), true
 	}
-	return w.WireNull()
+	return w.WireNull(), true
 }
 
-func unwrap(v w.WireValue) any {
+func Unwrap(v w.WireValue) any {
 	switch v.WireType() {
 	case "string":
 		return *v.StringOrNil()
@@ -57,13 +73,13 @@ func unwrap(v w.WireValue) any {
 	case "array":
 		a := make([]any, len(v.Items))
 		for i, x := range v.Items {
-			a[i] = unwrap(x)
+			a[i] = Unwrap(x)
 		}
 		return a
 	case "object":
 		o := make(map[string]any, len(v.Entries))
 		for _, x := range v.Entries {
-			o[x.Key] = unwrap(x.Val)
+			o[x.Key] = Unwrap(x.Val)
 		}
 		return o
 	}
@@ -76,8 +92,10 @@ func Coerce(kind, itemKind string, present bool, value any, hasDefault bool, def
 			return n
 		}
 	}
+	input, _ := Wire(value)
+	fallback, _ := Wire(defaultValue)
 	r, err := inputvalue.Coerce(context.Background(), inputvalue.InputValue{
-		Kind: kind, ItemKind: itemKind, Present: present, Value: wire(value), HasDefault: hasDefault, DefaultValue: wire(defaultValue),
+		Kind: kind, ItemKind: itemKind, Present: present, Value: input, HasDefault: hasDefault, DefaultValue: fallback,
 	})
 	if err != nil {
 		return value
@@ -87,7 +105,7 @@ func Coerce(kind, itemKind string, present bool, value any, hasDefault bool, def
 		if x.Decimal != "" {
 			values[i], _ = strconv.ParseFloat(x.Decimal, 64)
 		} else {
-			values[i] = unwrap(x.Value)
+			values[i] = Unwrap(x.Value)
 		}
 	}
 	if r.Array {
@@ -121,11 +139,37 @@ func CoerceNumber(text string) any {
 	if r.Integer != nil {
 		return *r.Integer
 	}
-	if r.Decimal != "" {
-		n, _ := strconv.ParseFloat(r.Decimal, 64)
+	return decimal(text, r.Decimal)
+}
+
+func decimal(text, digits string) any {
+	if digits != "" {
+		n, _ := strconv.ParseFloat(digits, 64)
 		return n
 	}
 	return text
+}
+
+func CoerceInteger(text string) any {
+	if n, ok := fastInteger(text); ok {
+		return n
+	}
+	r, err := textinput.ParseNumber(context.Background(), text)
+	if err != nil {
+		return text
+	}
+	if r.Integer != nil {
+		return *r.Integer
+	}
+	// 指数の形の整数は ±(2^53−1) 以内なら整数で渡す。整数値でも範囲の外なら変換せず、型の検査で拒否させる。
+	value := decimal(text, r.Decimal)
+	if n, ok := value.(float64); ok && n == math.Trunc(n) {
+		if math.Abs(n) <= 9007199254740991 {
+			return int64(n)
+		}
+		return text
+	}
+	return value
 }
 
 func CoerceBoolean(text string) any {
@@ -136,12 +180,19 @@ func CoerceBoolean(text string) any {
 	return *b
 }
 
-func BodyMedia(present bool, contentType string) (string, string, error) {
+func BodyMedia(present bool, contentType string, declared ...string) (string, string, error) {
 	if !present {
 		return "", "none", nil
 	}
 	if contentType == "" {
 		contentType = "application/octet-stream"
+	} else {
+		for _, media := range declared {
+			if contentType == media {
+				decoder, err := textinput.Decoder(context.Background(), media)
+				return media, decoder, err
+			}
+		}
 	}
 	media, _, err := mime.ParseMediaType(contentType)
 	if err != nil {

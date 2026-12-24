@@ -2,9 +2,11 @@
 
 ## 未リリース
 
+- Go（net/http）の `Service` と `Hooks` で引数と JSON 本文に生成した型を使います。浅いオブジェクトの復号に `encoding/json/v2` を使うため、生成コードには Go 1.27 以上が必要です。
 - Python（Starlette）では、通常の戻り値に、契約に明示された 2xx のうち最小のステータスコードを使うようになりました。該当するコードがなければ 200 を使います。204 は本文なしで返し、それ以外では `None` を JSON の `null` として返します。
 - PHP（Slim）では、通常の戻り値に、契約に明示された 2xx のうち最小のステータスコードを使うようになりました。該当するコードがなければ 200 を使います。204 は本文なしで返し、それ以外では `null` を JSON の `null` として返します。
 - Rust の型付きハンドラでは、指数表記で指定された整数引数も、変換可能な場合は `i64` として渡すようになりました。
+- TypeScript（Fastify）、Python（Starlette）、PHP（Slim）の経路では、入力の解析や検査が実行環境の上限に達した場合を、入力の検査の失敗（400）として扱うようになりました。反映するには、対応する版の `ssot-contracts` での再生成が必要です。
 - TypeScript（Fastify）の生成コードでは、成功時の応答を `reply.send` を介さず戻り値で返すようになり、応答の処理が速くなりました。応答の内容は変わりません。
 - TypeScript（Fastify）の生成コードでは、リクエストの `content-type` が契約の media type と完全に一致する場合に、正規化の処理を省くようになりました。受け入れる値と断る値は変わりません。
 - 前からの経路の TypeScript（Fastify）の生成でも、成功時の応答を戻り値で返すようになりました。応答の内容は変わりません。生成し直すと応答の処理が速くなります。
@@ -15,7 +17,32 @@
 - TypeScript（Fastify）の生成コードでは、空の必須の path の引数（例: `/items` と `/items/{id}` を持つ契約での `GET /items/`）に 400 を返すようになりました。以前は service を空文字で呼んでいました。
 - 従来の出力（Fastify と Lambda の雛形）でも、空の path の引数（文字列）は service に届かず 400 になります（今までは空文字が届きました）。整数の引数と JSON の本文は ±(2^53−1) の外を 400 にします。生成し直すと、path の引数の schema に `minLength: 1` が、整数を含む要求の schema に `minimum`・`maximum` が加わります。雛形（`fastify-routes.hbs`・`lambda-routes.hbs`）は、本文の検査に `requestBody.validatorName` を使うよう更新してください。
 - Lambda の雛形では、空の path の引数は経路に一致せず 404 になります（service に届きません）。
+- 整数の引数に指数の形の整数（`1e3` など）を書いた場合の扱いを、5 言語でそろえました。±(2^53−1) 以内の整数値なら整数で渡し、外なら 400 にします。`1.0` のような小数点付きの形は、文字から正確に読んで、言語の整数の範囲に入れば受けます（TypeScript は ±(2^53−1)）。`number` の引数の有限でない数（`1e999` など）も 400 にします。
 - 本文に `anyOf` で整数と文字列の両方を許す項目では、±(2^53−1) の外の整数は文字列として届きます（Ajv の型の変換による）。
+
+### 利用者のコードの変更
+
+- 型付き Handler の JSON 本文で省略と `null` の両方を許す欄には、検査済みの値が汎用の型（Go は `*ssotcheck.WireValue`、Rust は `Option<WireValue>`、TypeScript は `unknown`、Python は `Any`、PHP は `mixed`）で届き、次の版で契約に対応する型に変わる予定です。Python と PHP では型表記が許していても、必須欄の欠落や `null` を許さない欄への `null` は入力検査で 400 になります。
+- 5 言語の preset の経路は、サービスとフックを、契約の引数ごとの型付きの引数で呼ぶようになりました。引数を 1 つの map・dict・配列にまとめて渡す形は廃止しました。再生成した場合は、次の項目のとおりサービスとフックの実装を替えてください。
+- 本文がある場合、契約にない媒体や不正な `Content-Type` には 415、指定がない場合や空文字の場合には 400 を返します。フック、引数の検査、媒体の判定、本文の解析の順で処理します。Fastify は chunked の要求を、内容が空でも本文ありとして扱います。
+- Go では `http.MaxBytesHandler` で指定した上限を本文が超えると 413 を返します。
+- Python と PHP では、型付き本文の `integer` 欄を `1.0` のように書いても、検査後は整数で渡します。入れ子の欄や配列の要素も対象です。
+- TypeScript（Fastify）では、フックがない場合は `registerRoutes(app, services)`、ある場合は `registerRoutes(app, services, handlers)` を呼びます。`services` は生成した `Services` 型に従い、各メソッドは宣言した引数を順に受け取り、本文がある操作では最後に `body` を受け取ります。各 handler は `(req, reply, <引数>...)` を受け取ります（以前は service が `(params, body, req)`、handler が `(req, reply, params)`）。本文の引数の型は、`unknown` から契約に基づく型（生成する `handlerTypes.ts` の型。本文が必須でない操作では `| undefined` 付き）に変わります。生成し直すと、型の合わない実装で型検査のエラーが出る場合があり、修正が要ることがあります。
+- Go: `NewHandler(svc Service, hooks Hooks)` を使います。`Service` は操作ごとのメソッド（`*http.Request`・型付きの引数・型付きの本文。型が決まらない本文は `any`）を、`Hooks` はフックごとのメソッドを持つ interface です（以前は `NewHandler(service, map[string]Overlay)` と `NewRouter`）。
+- Python（Starlette）では、フックがない場合は `routes(services)`、ある場合は `routes(services, handlers)` を呼びます。`services` はサービス名の属性に操作の関数を持つオブジェクト、`handlers` はフック名の属性に関数を持つオブジェクトです。各関数は型付きの引数を受け取り、本文は契約に基づく型です（以前は dict と `(request, params)`）。
+- PHP（Slim）: 登録の関数は `(App $app, Services $services, Hooks $hooks)` を受け取ります。`Services` はサービスごとの property を持つ interface、各サービスと `Hooks` は操作・フックごとのメソッドを持つ interface です（以前は配列と PSR-15 の middleware）。サービスの本文の引数は契約に基づく型です。フックは、`null` を返すと続行し、`Response` を返すとそこで応答を終えます。
+- Rust（Axum）の標準の生成で、サービスとフックが操作ごとの型付きの引数を受け取るようになりました。0.21.4 用の `Handlers` の実装は、再生成の後はそのままではコンパイルできません。生成された `overlay.rs` のサービス別の trait と `Handlers` を実装してください。
+
+  例えば、サービス `A` の操作 `getSecure` とフック `first` では、次のように引数の読み取りを変更します。関数名と型名の番号は生成結果に従ってください。
+
+  | 対象 | 0.21.4 | 再生成の後 |
+  | --- | --- | --- |
+  | サービス | `Handlers::service` で操作名を判別し `params["path"]["id"]` を読む | `ServiceA0::get_secure_0` で `input: Input0` の `input.path_id` を読む |
+  | フック | `Handlers::overlay_first_0` で `params["header"]["X-Key"]` を読む | `Handlers::before_first_0_0` で `params: Hook0_0` の `params.header_x_key` を読む |
+
+  サービスの応答は `Ok(response)`、フックの続行は `Ok(Ok(()))`、フックで応答を返す場合は `Ok(Err(response))` を返します。型が未指定の配列の要素は `WireValue`、本文で省略と `null` の両方を許す項目は `Option<WireValue>` で届きます。本文の `default` は値を補いません。
+
+- 生成した PHP は PHP 8.4 以上が必要になります（生成するサービスの interface が property を宣言するため）。
 
 ### 雛形の写しを持つ人が替える所
 
@@ -48,6 +75,10 @@
   +    reply.code({{successStatus}});
   +    return;
   ```
+
+### Fixed
+
+- `check` と `pipeline` の `-g`（`--guardrails`）で指定したファイルがない場合の扱いを `audit-guardrails` とそろえ、`guardrails.yaml not found: <指定したパス>` を表示して終了コード 3 で終了するようにしました。パスを指定しない場合の動作は変わりません。
 
 ## 0.21.4
 

@@ -1,0 +1,9 @@
+overlay: 1.0.0
+info: { title: 引数, version: '1' }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'collect')]"
+    update:
+      parameters:
+        - { name: X-List, in: header, required: true, schema: { type: array, items: {} } }
+        - { name: tags, in: query, required: true, schema: { type: array, items: {} } }
+        - { name: keys, in: cookie, required: true, explode: false, schema: { type: array, items: {} } }

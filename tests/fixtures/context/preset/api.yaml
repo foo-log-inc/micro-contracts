@@ -25,6 +25,20 @@ components:
         plain: { $ref: '#/components/schemas/Ten' }
         negated: { not: { $ref: '#/components/schemas/Ten' } }
         excluded: { not: { type: integer } }
+        wholeEnum: { type: integer, enum: [1, 2] }
+        realEnum: { type: number, enum: [0.5, 1.5] }
+        wordEnum: { type: string, enum: [red, blue] }
+        wholeConst: { type: integer, const: 2 }
+        realConst: { type: number, const: 1.5 }
+        wordConst: { type: string, const: red }
+        wholeStep: { type: integer, multipleOf: 3 }
+        realStep: { type: number, multipleOf: 0.5 }
+        withNull: { type: [integer, 'null'], enum: [1, null] }
+        withoutNull: { type: [integer, 'null'], enum: [1, 2] }
+        wholeNot: { type: integer, not: { type: integer, const: 3 } }
+        realNot: { type: number, not: { type: number, const: 0.5 } }
+        wholeAny: { type: integer, anyOf: [{ type: integer, maximum: 1 }, { type: integer, minimum: 3 }] }
+        realAny: { type: number, anyOf: [{ type: number, maximum: 0.5 }, { type: number, minimum: 1.5 }] }
         either: { oneOf: [{ type: integer }, { type: string }] }
         narrow: { type: integer, maximum: 100 }
         open: { type: integer, exclusiveMaximum: 9007199254740992 }
@@ -129,3 +143,22 @@ paths:
       x-micro-contracts-method: sharedValues
       x-middleware: [injected]
       responses: { '204': { description: none } }
+  /created/{kind}:
+    get:
+      operationId: created
+      x-micro-contracts-service: A
+      x-micro-contracts-method: created
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+      responses:
+        '202': { description: 成功, content: { application/json: { schema: {} } } }
+        '201': { description: 成功, content: { application/json: { schema: {} } } }
+  /found/{kind}:
+    get:
+      operationId: found
+      x-micro-contracts-service: A
+      x-micro-contracts-method: found
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 成功, content: { application/json: { schema: {} } } }
