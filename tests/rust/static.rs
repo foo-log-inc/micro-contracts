@@ -55,12 +55,10 @@ impl App {
     fn success(&self, name: &str, params: Value) -> http::Result<Response> {
         self.record(name);
         self.0.lock().unwrap()["params"] = params;
-        Ok(hyper::Response::builder()
-            .status(200)
-            .header("content-type", "application/json")
-            .body(http_body_util::Full::new(hyper::body::Bytes::from_static(
-                b"{}",
-            )))?)
+        // preset.rs の created_4 と同じ文で応答を作る。
+        let mut response = Response::new("{}".into());
+        response.headers_mut().insert("content-type", "application/json".parse()?);
+        Ok(response)
     }
 
     fn after(&self, name: &str, status: StatusCode, error: Option<&Error>) {
@@ -73,19 +71,19 @@ impl App {
 }
 
 impl ServiceExample0 for App {
-    async fn me_0(&self, _: Call<'_>, _: Input0) -> http::Result<Response> {
+    async fn me_0(&self, _: Input0) -> http::Result<Response> {
         self.success("me", json!({}))
     }
-    async fn activate_1(&self, _: Call<'_>, input: Input1) -> http::Result<Response> {
+    async fn activate_1(&self, input: Input1) -> http::Result<Response> {
         self.success("activate", json!({"path":{"id":input.path_id}}))
     }
-    async fn user_2(&self, _: Call<'_>, input: Input2) -> http::Result<Response> {
+    async fn user_2(&self, input: Input2) -> http::Result<Response> {
         self.success("user", json!({"path":{"id":input.path_id}}))
     }
-    async fn item_3(&self, _: Call<'_>, input: Input3) -> http::Result<Response> {
+    async fn item_3(&self, input: Input3) -> http::Result<Response> {
         self.success("item", json!({"path":{"id":input.path_id}}))
     }
-    async fn output_value_4(&self, _: Call<'_>, input: Input4) -> http::Result<Response> {
+    async fn output_value_4(&self, input: Input4) -> http::Result<Response> {
         let mut res = self.success("outputValue", json!({"path":{"id":input.path_id}}))?;
         match input.path_id.as_str() {
             "forbidden" => {
@@ -101,10 +99,10 @@ impl ServiceExample0 for App {
         }
         Ok(res)
     }
-    async fn abc_5(&self, _: Call<'_>, _: Input5) -> http::Result<Response> {
+    async fn abc_5(&self, _: Input5) -> http::Result<Response> {
         self.success("abc", json!({}))
     }
-    async fn input_values_6(&self, _: Call<'_>, input: Input6) -> http::Result<Response> {
+    async fn input_values_6(&self, input: Input6) -> http::Result<Response> {
         let mut p = json!({"query":{"limit":input.query_limit}});
         if let Some(tag) = input.query_tag {
             p["query"]["tag"] = json!(tag);
@@ -117,7 +115,7 @@ impl ServiceExample0 for App {
         }
         self.success("inputValues", p)
     }
-    async fn submit_7(&self, _: Call<'_>, input: Input7) -> http::Result<Response> {
+    async fn submit_7(&self, input: Input7) -> http::Result<Response> {
         assert_eq!(input.cookie_sid, input.provided.session);
         let r = self.success("submit", json!({}))?;
         self.0.lock().unwrap()["receivedN"] = json!(input.body.n);
@@ -131,14 +129,12 @@ impl ServiceExample0 for App {
 }
 
 impl Handlers for App {
-    async fn before_session_7_0(&self, call: Call<'_>, p: Hook7_0) -> http::Result<std::result::Result<String, Response>> {
-        assert_eq!(call.request.uri().path(), "/submit");
+    async fn before_session_7_0(&self, p: Hook7_0) -> http::Result<std::result::Result<String, Response>> {
         self.record("session");
         Ok(Ok(p.cookie_sid))
     }
     async fn before_tenant_7_1(
         &self,
-        _: Call<'_>,
         _: Hook7_1,
         sid: &str,
     ) -> http::Result<std::result::Result<String, Response>> {
@@ -170,11 +166,12 @@ impl Handlers for App {
     }
     async fn after_session_7_0(
         &self,
-        _: Call<'_>,
+        call: Call<'_>,
         status: &mut StatusCode,
         _: &mut HeaderMap,
         error: Option<&Error>,
     ) -> http::Result<()> {
+        assert_eq!(call.request.uri().path(), "/submit");
         self.after("session", *status, error);
         Ok(())
     }

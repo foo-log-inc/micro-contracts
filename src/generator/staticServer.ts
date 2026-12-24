@@ -65,6 +65,9 @@ export function planStaticServer(context: ContextV1, bodyLimit: number): StaticP
     if (route.responses.some(r => r.content.some(c => c.streamEvent)) || route.body?.content.some(c => c.streamEvent)) {
       throw new Error(`${route.operationId}: static server does not support streamEvent`);
     }
+    if (route.body?.content.some(c => c.mediaType === 'multipart/form-data')) {
+      throw new Error(`${route.operationId}: static server does not support multipart/form-data`);
+    }
     const method = route.method.toUpperCase();
     let tree = methods.get(method);
     if (!tree) {

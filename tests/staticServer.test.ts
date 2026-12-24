@@ -3,7 +3,7 @@ import { applyOverlays } from '../src/generator/overlayProcessor.js';
 import { documentSource } from '../src/generator/specLoader.js';
 import { renderPreset } from '../src/generator/preset.js';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { loadOpenAPISpec, processOverlays } from '../src/index.js';
 import { resolveModuleConfig, type OutputConfig } from '../src/types.js';
 import { projectApi } from '../src/composition/api.js';
@@ -157,6 +157,24 @@ describe('静的サーバーの生成', () => {
     expect(() => planStaticServer({ ...context, routes: [{ ...route, responses: [
       { status: '200', content: [{ mediaType: 'text/event-stream', streamEvent: {} }] },
     ] }] }, 16)).toThrow(/streamEvent/);
+  });
+
+  it('multipart/form-data の本文は preset で警告を 1 回出し、静的サーバーでは生成を断る', async () => {
+    const route = { ...context.routes.find(r => r.operationId === 'submit')!, overlays: [], body: { required: true,
+      content: [{ mediaType: 'multipart/form-data', schema: { type: 'object', properties: { a: { type: 'string' } } } }] } };
+    const api = { ...context, routes: [route], overlays: [] };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { outputs } = resolveModuleConfig('example', { openapi: 'api.yaml', outputs: {
+        backend: { preset: 'rust', output: 'gen' },
+      } });
+      for (const output of outputs) await renderPreset(output, api, root, () => {}, new Map());
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0][0])).toMatch(/^Warning: submit: preset does not read a multipart\/form-data body/);
+    } finally {
+      warn.mockRestore();
+    }
+    expect(() => planStaticServer(api, 16)).toThrow('submit: static server does not support multipart/form-data');
   });
 
   it('乱数で生成した経路木の最初の一致と全候補の最小優先順位が一致する', () => {

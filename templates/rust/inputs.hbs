@@ -281,7 +281,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         {{field}}: {{arg.local}}{{#if clone}}.clone(){{/if}},
         {{/each}}
     };
-    let {{#if provides}}provided_{{slot}}{{else}}_{{/if}} = match app.before_{{fn}}({{#if ../static}}Call { request: req }, {{/if}}hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
+    let {{#if provides}}provided_{{slot}}{{else}}_{{/if}} = match app.before_{{fn}}(hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
         Ok(value) => value,
         Err(response) => return Ok(response),
     };
@@ -359,5 +359,5 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         },
         {{/if}}
     };
-    app.{{fn}}({{#if static}}Call { request: req }, {{/if}}input).await
+    app.{{fn}}(input).await
 {{/inline}}

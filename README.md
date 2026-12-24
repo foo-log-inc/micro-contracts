@@ -350,12 +350,12 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 | python | Starlette | 非対応 |
 | php | Slim | 非対応 |
 
-既定は各言語の標準のフレームワーク（表の「server 省略時」）です。素のサーバーは `server: static` を指定した場合だけ生成し、選べるのは Rust の静的サーバー（hyper 1）だけです。静的サーバーが受け持つのは経路の選択、入力の検査、前後のフック、本文と header の上限、header の読み取り時間までです。圧縮、CORS の事前確認、TLS、接続数の上限は扱わないため、必要な場合は標準のフレームワークか前段で扱ってください。ファイル受信（`multipart/form-data`）は、`server` の指定によらず preset では扱いません（本文は JSON として復号します）。必要な場合は従来の出力（[Form Bodies](#form-bodies)）か、自分で書いた経路で受け取ってください。
+既定は各言語の標準のフレームワーク（表の「server 省略時」）です。素のサーバーは `server: static` を指定した場合だけ生成し、選べるのは Rust の静的サーバー（hyper 1）だけです。静的サーバーが受け持つのは経路の選択、入力の検査、前後のフック、本文と header の上限、header の読み取り時間までです。圧縮、CORS の事前確認、TLS、接続数の上限は扱わないため、必要な場合は標準のフレームワークか前段で扱ってください。ファイル受信（`multipart/form-data`）は、`server` の指定によらず preset では扱いません。preset は生成時に warning を出し、本文をフォームとしては読みません。`server: static` は生成時に断ります。必要な場合は従来の出力（[Form Bodies](#form-bodies)）か、自分で書いた経路で受け取ってください。
 
 Rust の `routes::listen(listener, handler)` は TCP_NODELAY を設定します。接続を自分で管理する場合や TCP_NODELAY を使わない場合は、`routes::serve(app, req)` を使い、header の読み取り時間を自分で制限してください。
 
 経路の優先順、本文の上限、前後のフックと運用上の注意は[静的 HTTP サーバー](docs/static-server.md)を参照してください。
-Rust のサービスとフックには、操作ごとの `Input` と `Hook` を渡します。型が未指定の配列要素は `WireValue`、本文で省略と `null` の両方を許す欄は `Option<WireValue>` で表します。
+Rust のサービスとフックには、操作ごとの `Input` と `Hook` を渡します。サービスと前処理（`before_*`）の引数は axum と静的サーバーで同じです。応答は `overlay::Response` で返し、`http::status(code)` か `Response::new(本文.into())` で作成します。要求そのものは後処理（`after_*`。静的サーバーのみ）の `Call` で参照できます。型が未指定の配列要素は `WireValue`、本文で省略と `null` の両方を許す欄は `Option<WireValue>` で表します。
 Rust で小数の最終桁まで正確な読み取りが必要な場合は、serde_json の `float_roundtrip` を有効にしてください。整数表記の値は i64 の範囲内で正確に読み取れます。
 本文の `default` は値を補いません。省略した項目は、Rust では `Option` の `None` として届きます（引数の `default` は従来どおり値が入ります）。
 

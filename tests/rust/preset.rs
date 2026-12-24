@@ -153,7 +153,7 @@ impl App {
         let mut trace = self.0.lock().unwrap();
         trace.calls.push(op.into());
         trace.service = Some(params);
-        http::response(StatusCode::NO_CONTENT, None)
+        http::status(StatusCode::NO_CONTENT)
     }
 }
 
@@ -206,7 +206,11 @@ impl ServiceA0 for App {
     }
 
     async fn created_4(&self, p: Input4) -> Result<Response> {
-        Ok(http::response(StatusCode::from_u16(p.path_kind.parse().unwrap()).unwrap(), Some(Value::Null)))
+        // static.rs の success と同じ文で応答を作る。
+        let mut response = Response::new("null".into());
+        *response.status_mut() = StatusCode::from_u16(p.path_kind.parse().unwrap()).unwrap();
+        response.headers_mut().insert("content-type", "application/json".parse()?);
+        Ok(response)
     }
 
     async fn found_5(&self, p: Input5) -> Result<Response> {

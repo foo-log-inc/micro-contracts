@@ -57,6 +57,10 @@ pub async fn json_body(req: Request) -> Result<Option<Value>, StatusCode> {
     serde_json::from_slice(&bytes).map(Some).map_err(|_| StatusCode::BAD_REQUEST)
 }
 
+pub fn status(code: StatusCode) -> Response {
+    code.into_response()
+}
+
 pub fn response(status: StatusCode, body: Option<Value>) -> Response {
     match body {
         Some(value) => (status, Json(value)).into_response(),
