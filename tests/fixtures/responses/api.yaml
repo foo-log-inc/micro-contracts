@@ -117,6 +117,14 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Names' } } } }
       responses:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Names' } } } }
+  /extras:
+    post:
+      operationId: extras
+      x-micro-contracts-service: A
+      x-micro-contracts-method: extras
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Extras' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Extras' } } } }
 components:
   schemas:
     User:
@@ -163,3 +171,16 @@ components:
       properties:
         constructor: { type: string }
         toString: { type: string }
+    IntRest:
+      type: object
+      required: [id]
+      properties: { id: { type: integer } }
+      additionalProperties: { type: integer }
+    ObjectRest:
+      type: object
+      properties: { name: { type: string } }
+      additionalProperties: { $ref: '#/components/schemas/NotFound' }
+    Extras:
+      type: object
+      required: [ints, objects]
+      properties: { ints: { $ref: '#/components/schemas/IntRest' }, objects: { $ref: '#/components/schemas/ObjectRest' } }

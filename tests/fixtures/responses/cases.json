@@ -31,5 +31,7 @@
   {"id":"hooked","method":"GET","url":"/hooked","status":500,"type":null,"response":""},
   {"id":"reserved-names-missing","method":"POST","url":"/names","body":"{}","status":200,"type":"application/json; charset=utf-8","response":"{}"},
   {"id":"reserved-names-some","method":"POST","url":"/names","body":"{\"toString\":\"t\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"toString\":\"t\"}"},
-  {"id":"reserved-names-all","method":"POST","url":"/names","body":"{\"toString\":\"t\",\"constructor\":\"c\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"constructor\":\"c\",\"toString\":\"t\"}"}
+  {"id":"reserved-names-all","method":"POST","url":"/names","body":"{\"toString\":\"t\",\"constructor\":\"c\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"constructor\":\"c\",\"toString\":\"t\"}"},
+  {"id":"extras","method":"POST","url":"/extras","body":"{\"objects\":{\"y\":{\"code\":\"c\"},\"name\":\"n\"},\"ints\":{\"x\":2,\"id\":1}}","status":200,"type":"application/json; charset=utf-8","response":"{\"ints\":{\"id\":1,\"x\":2},\"objects\":{\"name\":\"n\",\"y\":{\"code\":\"c\"}}}"},
+  {"id":"extras-undeclared-only","method":"POST","url":"/extras","body":"{\"ints\":{\"id\":1,\"x\":2},\"objects\":{\"y\":{\"code\":\"c\"}}}","status":200,"type":"application/json; charset=utf-8","response":"{\"ints\":{\"id\":1,\"x\":2},\"objects\":{\"y\":{\"code\":\"c\"}}}"}
 ]
