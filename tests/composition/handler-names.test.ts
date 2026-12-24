@@ -84,3 +84,23 @@ it('生成コードが公開する名前と重なる型の名前は生成エラ�
   const text = { ...route, operationId: 'text', serviceMethod: 'text', body: undefined } as RouteV1;
   await expect(compileHandlerPlan({ ...context, routes: [text] } as unknown as ContextV1, 'ts', 'm')).resolves.toBeDefined();
 });
+
+it('Rust の型の宣言が経路を付けずに使う Option・Vec と重なる型の名前は生成エラーにする', async () => {
+  for (const name of ['Option', 'Vec']) {
+    const typed = { ...context, schemas: { [name]: { type: 'object', properties: { a: { type: 'string' } } } },
+      routes: [{ ...route, body: undefined, responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/' + name } }] }] }] } as unknown as ContextV1;
+    await expect(compileHandlerPlan(typed, 'ts', 'm')).rejects.toThrow(/generated code uses/);
+  }
+});
+
+// 設計 3.4・3.5: 必須で null を許す欄は、Python・PHP の型でも必須の形にする。
+it('Python と PHP の型で、必須で null を許す欄は必須の形になる', async () => {
+  const body = { required: true, content: [{ mediaType: 'application/json', schema: {
+    type: 'object', required: ['nickname'], properties: { nickname: { type: ['string', 'null'] } } } }] };
+  const ctx = { ...context, routes: [{ ...route, body }] } as unknown as ContextV1;
+  const python = [...(await compileHandlerPlan(ctx, 'python', 'm')).output.values()].join('\n');
+  expect(python).toContain('"nickname": _bc_typing.Optional[str]');
+  expect(python).not.toContain('"nickname": _bc_typing.NotRequired');
+  const php = (await compileHandlerPlan(ctx, 'php', 'm')).plan.operations[0].body!.name;
+  expect(php).toContain('nickname: string|null');
+});
