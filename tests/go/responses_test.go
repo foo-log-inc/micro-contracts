@@ -37,7 +37,7 @@ func (responses) Users(_ *http.Request, body UsersBody) (UsersResponse, error) {
 }
 func (responses) Empty(*http.Request) error                       { return nil }
 func (responses) None(*http.Request) error                        { return nil }
-func (responses) Nullable(*http.Request) (NullableResponse, error) { return nil, nil }
+func (responses) Nullable(*http.Request) (*NullableResponse, error) { return nil, nil }
 func (responses) Text(*http.Request) (string, error)              { return "s", nil }
 func (responses) Nan(*http.Request) (NanResponse, error)          { return NanResponse{X: math.NaN()}, nil }
 func (responses) Raw(*http.Request) (RawResult, error) {

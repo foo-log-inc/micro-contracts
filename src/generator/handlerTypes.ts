@@ -129,23 +129,24 @@ function alias(lang: Exclude<Language, 'ts'>, text: string) {
 
 // SSOT の出力に現れる型名と欄の対応を、生成時に同じモジュールの中で解決する。欄の省略・null・区切りは structure が決める。
 function rustType(text: string, id: string, root: string, schema: SchemaV1, location: string,
-  nullable = new Map<string, Set<string>>()): TypeRef {
+  nullable = new Map<string, Set<string>>(), names = new Map<string, string>(), typeName?: string): TypeRef {
   const structs = new Map([...text.matchAll(/^pub struct (\w+) \{\n([^]*?)^\}/gm)].map(m => [m[1], m[2]]));
-  const resolve = (raw: string, shape: SchemaV1, path: string): TypeRef => {
+  const resolve = (raw: string, shape: SchemaV1, path: string, typeName?: string): TypeRef => {
     const option = /^Option<(.+)>$/.exec(raw);
     if (option) {
-      const inner = resolve(option[1], shape, path);
+      const inner = resolve(option[1], shape, path, typeName);
       return { name: 'Option<' + inner.name + '>', json: false, inner };
     }
     const vector = /^Vec<(.+)>$/.exec(raw);
     if (vector) {
-      const element = resolve(vector[1], (shape.items ?? {}) as SchemaV1, path + '[]');
+      const element = resolve(vector[1], (shape.items ?? {}) as SchemaV1, path + '[]', typeName && typeName + 'Item');
       return { name: 'Vec<' + element.name + '>', json: false, element };
     }
     if (raw === 'WireValue') return { name: 'crate::input::ssotcheck::WireValue', json: false, wire: true };
     if (['String', 'bool', 'i64', 'f64'].includes(raw)) return { name: raw, json: false };
     const block = structs.get(raw);
     if (block === undefined) throw new Error(path + ': SSOT の構造体を解決できません: ' + raw);
+    if (typeName && !names.has(raw)) names.set(raw, typeName);
     const members: Member[] = [];
     const ref: TypeRef = { name: 'crate::validators::types::' + id + '::' + raw, json: false, members };
     const properties = (shape.properties ?? {}) as Record<string, SchemaV1>;
@@ -160,12 +161,12 @@ function rustType(text: string, id: string, root: string, schema: SchemaV1, loca
       if (!child) throw new Error(path + '.' + key + ': SSOT の欄に対応する宣言がありません');
       const inner = match[2].replace(/^Option<(.+)>$/, '$1');
       if (presenceShapes.has(child)) nullable.set(raw, (nullable.get(raw) ?? new Set()).add(key));
-      members.push(member(key, match[1], resolve(inner, child, path + '.' + key)));
+      members.push(member(key, match[1], resolve(inner, child, path + '.' + key, typeName && typeName + identifier(key, 'pascal'))));
     }
     if (members.length !== Object.keys(properties).length) throw new Error(path + ': SSOT の欄と宣言が一致しません');
     return ref;
   };
-  return resolve(root, schema, location);
+  return resolve(root, schema, location, typeName);
 }
 
 
@@ -179,6 +180,43 @@ function rustDeclarations(text: string, nullable: Map<string, Set<string>>) {
     return block.replace(/^(\s*pub \S+: )Option<(.+)>(, \/\/ (".*"))$/gm, (line, head, type, tail, key) =>
       keys.has(JSON.parse(key)) ? head + 'crate::input::json::Nullable<' + type + '>' + tail : line);
   });
+}
+
+// 構造体の宣言の中の型の名前だけを付け直す。欄名の注記（// "key"）は変えない。
+function renameTypes(text: string, names: Map<string, string>) {
+  if (!names.size) return text;
+  const pattern = new RegExp('\\b(' + [...names.keys()].join('|') + ')\\b', 'g');
+  return text.split('\n').map(line => {
+    const at = line.indexOf('//');
+    const code = at < 0 ? line : line.slice(0, at);
+    return code.replace(pattern, raw => names.get(raw)!) + (at < 0 ? '' : line.slice(at));
+  }).join('\n');
+}
+
+// Go と Rust の構造体に、利用者の名前（public）と ssot の型の名前（internal）を入れる。
+// Go は package generated の別名を使うため、型の名前を public にし、入れ子の型の名前からも package を外す。
+function publish(ref: TypeRef, lang: 'go' | 'rust', id: string, nested: TypeRef[]) {
+  const prefix = lang === 'go' ? id + '.' : 'crate::validators::types::' + id + '::';
+  const seen = new Set<TypeRef>();
+  const visit = (t: TypeRef | undefined, root: boolean) => {
+    if (!t || seen.has(t)) return;
+    seen.add(t);
+    if (t.members && t.name.startsWith(prefix) && !root) {
+      t.public = t.name.slice(prefix.length);
+      t.internal = t.name;
+      nested.push(t);
+    }
+    for (const m of t.members ?? []) visit(m.type, false);
+    visit(t.element, false);
+    visit(t.inner, false);
+    if (lang === 'go') t.name = t.name.replaceAll(prefix, '');
+  };
+  // null を許す本文は、中の構造体に利用者の名前を付け、本文の型はその null を許す形（*T・Option<T>）にする。
+  const pointer = !!ref.inner?.members;
+  if (pointer) delete ref.public;
+  if (ref.public) ref.internal = lang === 'go' && ref.members ? prefix + 'Self' : ref.name;
+  visit(ref, true);
+  if (lang === 'go' && ref.public) ref.name = ref.public;
 }
 // 欄の並び・省略・null・区切りと値の種類を、shape から一度だけ決める。Go と Rust の欄名と型は SSOT の出力から入っている。
 function structure(schema: SchemaV1, ref: TypeRef) {
@@ -392,9 +430,11 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     types: [],
   };
   const output = new Map<string, string>();
+  // 入れ子の構造体のうち、利用者の名前を持つ物（Go と Rust）
+  const nested: TypeRef[] = [];
   const finish = () => {
     for (const { ref, schema } of units.values()) structure(schema, ref);
-    plan.types = [...units.values()].map(u => u.ref).filter(ref => ref.public);
+    plan.types = [...[...units.values()].map(u => u.ref).filter(ref => ref.public), ...nested];
     return { plan, output };
   };
   if (!units.size) return finish();
@@ -418,11 +458,27 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   const modules: string[] = [];
   for (const { ref, schema, id, name } of units.values()) {
     const file = `types/${lang === 'php' ? name : id}/gen.${suffix[lang]}`;
-    const text = source.readText(file);
+    let text = source.readText(file);
     const nullable = new Map<string, Set<string>>();
-    const type = alias(lang, text);
+    let type = alias(lang, text);
+    const location = locations.get(ref) ?? id;
+    if ((lang === 'rust' || lang === 'go') && ref.public) {
+      // 構造体の名前を、利用者の名前と欄の名前から付け直す（ssot の番号の名前を出さない）。
+      const names = new Map<string, string>();
+      (lang === 'go' ? goType : rustType)(text, id, type, schema, location, new Map(), names, ref.public);
+      for (const derived of names.values()) {
+        if (derived === ref.public) continue;
+        const other = named.get(derived);
+        if (other !== undefined || FIXED_NAMES.has(derived)) {
+          throw new Error(`${location}: the nested type '${derived}' is named like ${other ? `'${other}'` : 'a name generated code uses'}. Rename a schema or a property.`);
+        }
+        named.set(derived, location);
+      }
+      text = renameTypes(text, names);
+      type = alias(lang, text);
+    }
     if (lang === 'rust') {
-      Object.assign(ref, rustType(text, id, type, schema, locations.get(ref) ?? id, nullable));
+      Object.assign(ref, rustType(text, id, type, schema, location, nullable));
       if (!ref.members && !type.includes('WireValue') && !text.includes('pub struct ')) continue;
     } else if (lang === 'php') {
       const names = new Map([...text.matchAll(/^\s*"(\w+)" => "(.+)",$/gm)].map(m => [m[1], m[2]]));
@@ -431,7 +487,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       ref.name = expand(type);
       continue;
     } else if (lang === 'go') {
-      Object.assign(ref, goType(text, id, type, schema, locations.get(ref) ?? id, nullable));
+      Object.assign(ref, goType(text, id, type, schema, location, nullable));
       if (!ref.name.includes(id + '.')) continue;
     } else if (type !== name && !(lang === 'python' && text.includes('_bc_typing.TypedDict('))) {
       ref.name = type;
@@ -442,19 +498,13 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       const declarations = text.split('\n').filter(line => /^\w+ = _bc_typing\.TypedDict\(/.test(line) || line.startsWith('Self = '));
       output.set(file, ['import typing as _bc_typing', '', ...declarations, ''].join('\n'));
     } else output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath, nullable) : rustDeclarations(text, nullable));
-    if (lang === 'go') {
-      if (ref.members) ref.name = id + '.Self';
-      // Go は、利用者の名前を package generated の別名にし、Service の型にもその名前を使う。
-      if (ref.public) {
-        ref.internal = ref.name;
-        ref.name = ref.public;
-      }
-    } else if (lang === 'python') {
+    if (lang === 'python') {
       ref.name = ref.public ?? name;
-    } else {
-      modules.push(`#[path = "${id}/gen.rs"] pub mod ${id};`);
-      if (ref.members) ref.name = 'crate::validators::types::' + id + '::Self_';
+      continue;
     }
+    if (lang === 'rust') modules.push(`#[path = "${id}/gen.rs"] pub mod ${id};`);
+    publish(ref, lang, id, nested);
+    if (lang === 'rust' && ref.members) ref.name = 'crate::validators::types::' + id + '::Self_';
   }
   if (modules.length) output.set('types/mod.rs', modules.join('\n') + '\n');
   return finish();

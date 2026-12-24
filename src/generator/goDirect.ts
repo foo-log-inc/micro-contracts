@@ -1,6 +1,6 @@
 import { bodyMedia } from '../generated/input/ts/input.js';
 import type { HandlerPlan, ResponseVariant, TypeRef } from './handlerPlan.js';
-import { goWriter } from './responseWriters.js';
+import { goWriter } from './responseWriters/go.js';
 import type { directObject } from './staticRustHelpers.js';
 import { goBody } from './goBody.js';
 import type { planInputValidation } from "./preset.js";
