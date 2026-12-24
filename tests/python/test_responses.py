@@ -91,7 +91,7 @@ def operations(m):
 
     return dict(user=echo, getUser=get_user, users=echo, empty=nothing, none=nothing, nullable=nothing, text=text, nan=nan,
                 raw=raw, respond=respond, error=error, range=in_range, shapes=echo, nulls=echo, input=nothing,
-                hooked=hooked, names=echo, extras=echo)
+                hooked=hooked, names=echo, extras=echo, internalNames=echo)
 
 
 async def fail(request):
