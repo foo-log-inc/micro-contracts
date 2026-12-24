@@ -2,7 +2,7 @@
 
 OpenAPI と overlay から、経路の選択、入力の検査、前後のフック、ハンドラの呼び出しを行う関数を生成する。HTTP の解析と通信は Rust の hyper 1 が担う。起動、TLS、接続数の制限、圧縮、送信結果の記録はアプリケーション側で設定する。
 
-既定の preset は各言語の標準のフレームワーク（Rust は axum）で、静的サーバーは `server: static` を指定した場合だけ生成する。CORS の事前確認は扱わないため、必要な場合は標準のフレームワークか前段で扱う。ファイル受信（`multipart/form-data`）は、`server` の指定によらず preset では扱わない。既定の preset は生成時に warning を出して本文を JSON として復号し、静的サーバーは生成時に断る。必要な場合は従来の出力（README の Form Bodies）か、自分で書いた経路で受け取る。
+既定の preset は各言語の標準のフレームワーク（Rust は axum）で、静的サーバーは `server: static` を指定した場合だけ生成する。CORS の事前確認は扱わないため、必要な場合は標準のフレームワークか前段で扱う。ファイル受信（`multipart/form-data`）は、`server` の指定によらず preset では扱わない。既定の preset は生成時に warning を出し、本文をフォームとしては読まない。静的サーバーは生成時に断る。必要な場合は従来の出力（README の Form Bodies）か、自分で書いた経路で受け取る。
 
 ## 設定
 
