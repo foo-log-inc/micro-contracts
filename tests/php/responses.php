@@ -2,12 +2,13 @@
 declare(strict_types=1);
 
 use MicroContracts\{AService, GetUser200, GetUser404, Range200, Range2XX, RangeDefault, Raw200, Raw406, Respond};
+use Psr\Http\Message\ResponseInterface;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Response;
 
 // Service の返り値への応答。
-// php tests/php/responses.php <tests/fixtures/responses/api.yaml から php preset で生成したディレクトリ>
+// php tests/php/responses.php <tests/fixtures/responses/api.yaml と ov.yaml から php preset で生成したディレクトリ>
 // 要求と期待は同じフォルダの cases.json で、TypeScript・Go・Rust・Python の試験と同じ物を使う。
 require __DIR__ . '/vendor/autoload.php';
 $register = require realpath($argv[1]) . '/routes.php';
@@ -19,7 +20,7 @@ set_error_handler(static function (int $level, string $message) use (&$diagnosti
 });
 
 // 操作ごとの処理を $run から差し替える。
-final class Operations implements MicroContracts\Services, AService
+final class Operations implements MicroContracts\Services, MicroContracts\Hooks, AService
 {
     public AService $a { get => $this; }
     /** @param array<string, Closure> $run */
@@ -39,6 +40,10 @@ final class Operations implements MicroContracts\Services, AService
     public function shapes(object $body): object { return $this->run['shapes']($body); }
     public function nulls(object $body): object { return $this->run['nulls']($body); }
     public function input(int|float $n): void {}
+    public function hooked(): object { return (object) ['code' => 'h']; }
+    public function names(object $body): object { return $this->run['names']($body); }
+    public function extras(object $body): object { return $this->run['extras']($body); }
+    public function fail(): ?ResponseInterface { throw new RuntimeException('hook'); }
 }
 
 function response(int $status, string $body, array $headers = []): Response
@@ -53,7 +58,7 @@ $echo = static fn(mixed $body) => $body;
 $user = (object) ['id' => 1, 'name' => 'a', 'nickname' => null, 'createdAt' => '2026-01-01T00:00:00Z'];
 $code = static fn(string $value) => (object) ['code' => $value];
 $run = [
-    'user' => $echo, 'users' => $echo, 'shapes' => $echo, 'nulls' => $echo,
+    'user' => $echo, 'users' => $echo, 'shapes' => $echo, 'nulls' => $echo, 'names' => $echo, 'extras' => $echo,
     'getUser' => static fn($id) => $id === 1 ? new GetUser200($user) : new GetUser404($code('not_found')),
     'nullable' => static fn() => null,
     'text' => static fn() => 's',
@@ -69,7 +74,8 @@ $run = [
 ];
 $send = static function (array $run, string $method, string $url, ?string $body = null) use ($register) {
     $app = AppFactory::create();
-    $register($app, new Operations($run));
+    $operations = new Operations($run);
+    $register($app, $operations, $operations);
     $app->addRoutingMiddleware();
     $request = (new ServerRequestFactory())->createServerRequest($method, $url)->withHeader('X-Mark', 'MARK-header');
     if ($body !== null) {

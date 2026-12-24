@@ -1,4 +1,4 @@
-"""Service の返り値への応答。tests/fixtures/responses/api.yaml から python preset で生成したパッケージを使う。
+"""Service の返り値への応答。tests/fixtures/responses/api.yaml と ov.yaml から python preset で生成したパッケージを使う。
 
 要求と期待は同じフォルダの cases.json で、TypeScript・Go・Rust・PHP の試験と同じ物を使う。
 PYTHONPATH=<生成先>:tests/python python3 -c 'import asyncio,test_responses,user.routes; asyncio.run(test_responses.check(user.routes.routes))'
@@ -86,8 +86,16 @@ def operations(m):
             return m.Range2XX(s, {"code": "r"})
         return m.RangeDefault(s, {"code": "d"})
 
+    async def hooked():
+        return {"code": "h"}
+
     return dict(user=echo, getUser=get_user, users=echo, empty=nothing, none=nothing, nullable=nothing, text=text, nan=nan,
-                raw=raw, respond=respond, error=error, range=in_range, shapes=echo, nulls=echo, input=nothing)
+                raw=raw, respond=respond, error=error, range=in_range, shapes=echo, nulls=echo, input=nothing,
+                hooked=hooked, names=echo, extras=echo)
+
+
+async def fail(request):
+    raise RuntimeError("hook")
 
 
 async def nothing_declared(value):
@@ -98,8 +106,9 @@ async def nothing_declared(value):
 async def check(routes):
     m = sys.modules[routes.__module__]
     handlers = operations(m)
+    hooks = SimpleNamespace(fail=fail)
     records = Records(routes)
-    app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**handlers))))
+    app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**handlers)), hooks))
     cases = [c for c in json.loads((FIXTURE / "cases.json").read_text()) if "python" not in c.get("except", [])]
     for case in cases:
         status, headers, body = await send_request(app, case["method"], case["url"], case.get("body"))
@@ -140,7 +149,7 @@ async def check(routes):
             async def returns(*args):
                 return value
 
-            app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**{**handlers, name: returns}))))
+            app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**{**handlers, name: returns})), hooks))
             status, headers, body = await send_request(app, "GET", url)
             assert (status, headers.get("content-type"), body) == (500, None, b""), (name, value, status, headers, body)
             logged = records.take()
@@ -158,7 +167,7 @@ async def check(routes):
     count = 0
     marked = json.dumps({**USER, "name": "MARK-body"})
     for run, text in ((fails, "LookupError: y"), (unsendable, "TypeError: "), (nothing_declared, "Error: ")):
-        app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**{**handlers, "user": run, "getUser": run}))))
+        app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**{**handlers, "user": run, "getUser": run})), hooks))
         for method, url, body, name in (("POST", "/user", marked, "user"), ("GET", "/user/7654321", None, "getUser")):
             status, _, _ = await send_request(app, method, url, body)
             logged = records.take()
@@ -172,7 +181,7 @@ async def check(routes):
     async def cancelled():
         raise asyncio.CancelledError
 
-    app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**{**handlers, "text": cancelled}))))
+    app = Starlette(routes=routes(SimpleNamespace(A=SimpleNamespace(**{**handlers, "text": cancelled})), hooks))
     try:
         await send_request(app, "GET", "/text")
     except asyncio.CancelledError:
