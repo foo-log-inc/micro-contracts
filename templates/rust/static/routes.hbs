@@ -136,18 +136,19 @@ where
 }
 
 pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
+    let {{#if rust.body}}mut {{/if}}close = http::unread(&req);
     let head = req.method() == hyper::Method::HEAD;
     let method = if head { "GET" } else { req.method().as_str() };
     let outcome = match select(method, req.uri().path()) {
         Err(response) => Outcome::new(Ok(response)),
         Ok(hit) => match hit.id {
             {{#each staticPlan.operations}}
-            {{index}} => operation_{{index}}(app, hit.captures, &mut req).await,
+            {{index}} => operation_{{index}}(app, hit.captures, &mut req{{#if route.body}}, &mut close{{/if}}).await,
             {{/each}}
             _ => unreachable!(),
         },
     };
-    let close = http::unread(&req) || outcome.response.status() == StatusCode::PAYLOAD_TOO_LARGE;
+    let close = close || outcome.response.status() == StatusCode::PAYLOAD_TOO_LARGE;
     outcome.finish(head, close)
 }
 
@@ -156,7 +157,7 @@ pub async fn serve(app: &impl Handlers, mut req: Request) -> Response {
 {{#if args.object}}
 {{> objectDecoder args.object id=index}}
 {{/if}}
-async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/unless}}path: Vec<String>, req: &mut Request) -> Outcome {
+async fn operation_{{index}}(app: &impl Handlers, {{#unless args.hasPath}}_{{/unless}}path: Vec<String>, req: &mut Request{{#if route.body}}, close: &mut bool{{/if}}) -> Outcome {
     {{#if afters}}
     let mut completed = 0usize;
     {{/if}}

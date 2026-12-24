@@ -331,6 +331,34 @@ async fn listen_continues_after_connection_errors() {
         status(&format!("{post}Content-Length: 8\r\n\r\n{{\"n\":1}}"), true, 400);
         status(&format!("{post}Transfer-Encoding: chunked\r\n\r\nZ\r\n"), false, 400);
         status(&format!("{get}\r\n"), false, 200);
+
+        // @verifies FR-707
+        // 同じ接続で二つの本文を読み切り、次の本文の途中終了で接続を閉じる。
+        let mut client = BufReader::new(connect());
+        let header = format!("{post}Transfer-Encoding: chunked\r\n\r\n");
+        for n in [1, 2] {
+            write!(client.get_mut(), "{header}7\r\n{{\"n\":{n}}}\r\n0\r\n\r\n").unwrap();
+            let mut line = String::new();
+            client.read_line(&mut line).unwrap();
+            assert!(line.starts_with("HTTP/1.1 200 "), "{line:?}");
+            loop {
+                line.clear();
+                assert_ne!(client.read_line(&mut line).unwrap(), 0);
+                if line == "\r\n" {
+                    break;
+                }
+                assert!(!line.to_ascii_lowercase().starts_with("connection: close"));
+            }
+            let mut body = [0; 2];
+            client.read_exact(&mut body).unwrap();
+            assert_eq!(&body, b"{}");
+        }
+        write!(client.get_mut(), "{header}7\r\n{{").unwrap();
+        client.get_mut().shutdown(std::net::Shutdown::Write).unwrap();
+        let mut response = String::new();
+        client.read_to_string(&mut response).unwrap();
+        assert!(response.starts_with("HTTP/1.1 400 "), "{response:?}");
+        assert!(response.to_ascii_lowercase().contains("\r\nconnection: close\r\n"));
     }).await.unwrap();
     server.abort();
 }
