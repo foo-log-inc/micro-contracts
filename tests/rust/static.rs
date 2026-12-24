@@ -52,13 +52,10 @@ impl App {
             .push(json!(name));
     }
 
-    fn success(&self, name: &str, params: Value) -> http::Result<Response> {
+    fn success(&self, name: &str, params: Value) -> http::Result<Value> {
         self.record(name);
         self.0.lock().unwrap()["params"] = params;
-        // preset.rs の created_4 と同じ文で応答を作る。
-        let mut response = Response::new("{}".into());
-        response.headers_mut().insert("content-type", "application/json".parse()?);
-        Ok(response)
+        Ok(json!({}))
     }
 
     fn after(&self, name: &str, status: StatusCode, error: Option<&Error>) {
@@ -70,21 +67,23 @@ impl App {
     }
 }
 
-impl ServiceExample0 for App {
-    async fn me_0(&self, _: Input0) -> http::Result<Response> {
+impl Example for App {
+    async fn me(&self, _: MeInput) -> http::Result<Value> {
         self.success("me", json!({}))
     }
-    async fn activate_1(&self, input: Input1) -> http::Result<Response> {
+    async fn activate(&self, input: ActivateInput) -> http::Result<Value> {
         self.success("activate", json!({"path":{"id":input.path_id}}))
     }
-    async fn user_2(&self, input: Input2) -> http::Result<Response> {
+    async fn user(&self, input: UserInput) -> http::Result<Value> {
         self.success("user", json!({"path":{"id":input.path_id}}))
     }
-    async fn item_3(&self, input: Input3) -> http::Result<Response> {
+    async fn item(&self, input: ItemInput) -> http::Result<Value> {
         self.success("item", json!({"path":{"id":input.path_id}}))
     }
-    async fn output_value_4(&self, input: Input4) -> http::Result<Response> {
-        let mut res = self.success("outputValue", json!({"path":{"id":input.path_id}}))?;
+    // 書き出し側が決める header は、契約に無い応答（Respond）で渡しても応答に出ない。
+    async fn output_value(&self, input: OutputValueInput) -> http::Result<Value> {
+        let body = self.success("outputValue", json!({"path":{"id":input.path_id}}))?;
+        let mut res = Response::new(body.to_string().into());
         match input.path_id.as_str() {
             "forbidden" => {
                 res.headers_mut().insert("content-length", "99".parse()?);
@@ -95,14 +94,14 @@ impl ServiceExample0 for App {
             "newline" => {
                 res.headers_mut().insert("x-test", "bad\nvalue".parse()?);
             }
-            _ => {}
+            _ => return Ok(body),
         }
-        Ok(res)
+        Err(Respond::new(res).into())
     }
-    async fn abc_5(&self, _: Input5) -> http::Result<Response> {
+    async fn abc(&self, _: AbcInput) -> http::Result<Value> {
         self.success("abc", json!({}))
     }
-    async fn input_values_6(&self, input: Input6) -> http::Result<Response> {
+    async fn input_values(&self, input: InputValuesInput) -> http::Result<Value> {
         let mut p = json!({"query":{"limit":input.query_limit}});
         if let Some(tag) = input.query_tag {
             p["query"]["tag"] = json!(tag);
@@ -115,7 +114,7 @@ impl ServiceExample0 for App {
         }
         self.success("inputValues", p)
     }
-    async fn submit_7(&self, input: Input7) -> http::Result<Response> {
+    async fn submit(&self, input: SubmitInput) -> http::Result<Value> {
         assert_eq!(input.cookie_sid, input.provided.session);
         let r = self.success("submit", json!({}))?;
         self.0.lock().unwrap()["receivedN"] = json!(input.body.n);
@@ -129,13 +128,13 @@ impl ServiceExample0 for App {
 }
 
 impl Handlers for App {
-    async fn before_session_7_0(&self, p: Hook7_0) -> http::Result<std::result::Result<String, Response>> {
+    async fn before_submit_session(&self, p: SubmitSessionHook) -> http::Result<std::result::Result<String, Response>> {
         self.record("session");
         Ok(Ok(p.cookie_sid))
     }
-    async fn before_tenant_7_1(
+    async fn before_submit_tenant(
         &self,
-        _: Hook7_1,
+        _: SubmitTenantHook,
         sid: &str,
     ) -> http::Result<std::result::Result<String, Response>> {
         self.record("tenant");
@@ -146,7 +145,7 @@ impl Handlers for App {
             _ => Ok(Ok(sid.to_owned())),
         }
     }
-    async fn after_tenant_7_1(
+    async fn after_submit_tenant(
         &self,
         _: Call<'_>,
         status: &mut StatusCode,
@@ -164,7 +163,7 @@ impl Handlers for App {
         }
         Ok(())
     }
-    async fn after_session_7_0(
+    async fn after_submit_session(
         &self,
         call: Call<'_>,
         status: &mut StatusCode,
