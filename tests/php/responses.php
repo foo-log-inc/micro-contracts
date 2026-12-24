@@ -44,6 +44,7 @@ final class Operations implements MicroContracts\Services, MicroContracts\Hooks,
     public function names(object $body): object { return $this->run['names']($body); }
     public function extras(object $body): object { return $this->run['extras']($body); }
     public function internalNames(object $body): object { return $this->run['internalNames']($body); }
+    public function arrays(object $body): object { return $this->run['arrays']($body); }
     public function fail(): ?ResponseInterface { throw new RuntimeException('hook'); }
 }
 
@@ -60,7 +61,7 @@ $user = (object) ['id' => 1, 'name' => 'a', 'nickname' => null, 'createdAt' => '
 $code = static fn(string $value) => (object) ['code' => $value];
 $run = [
     'user' => $echo, 'users' => $echo, 'shapes' => $echo, 'nulls' => $echo, 'names' => $echo, 'extras' => $echo,
-    'internalNames' => $echo,
+    'internalNames' => $echo, 'arrays' => $echo,
     'getUser' => static fn($id) => $id === 1 ? new GetUser200($user) : new GetUser404($code('not_found')),
     'nullable' => static fn() => null,
     'text' => static fn() => 's',
