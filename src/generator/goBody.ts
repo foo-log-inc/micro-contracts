@@ -31,6 +31,10 @@ export function goType(text: string, id: string, root: string, schema: SchemaV1,
       if (name === '*' && type.startsWith('map[')) {
         ref.rest = field;
         ref.optionalRest = type.startsWith('map[string]*');
+        // additionalProperties に schema を書いた欄の値は、その型で読み書きする。
+        const value = type.slice('map[string]'.length).replace(/^\*/, '');
+        const extra = shape.additionalProperties;
+        if (value !== 'ssotcheck.WireValue' && extra && typeof extra === 'object') ref.restType = resolve(value, extra as SchemaV1, path + '.*');
         continue;
       }
       if (!Object.hasOwn(props, name)) throw new Error(path + ': Go の欄に対応する宣言がありません ' + name);
@@ -142,7 +146,15 @@ function assemble(type: TypeRef, validation: Validation) {
     });
     const init = [start, check(rest, local, 'object')];
     if (needed) init.push(`seen${n} := 0`);
-    if (t.rest) {
+    if (t.rest && t.restType) {
+      // additionalProperties の schema の型で読む。null を許す値は *T にする。
+      const value = t.optionalRest ? { name: '*' + t.restType.name, json: false, inner: t.restType } : t.restType;
+      init.push(`${dst}.${t.rest} = make(map[string]${value.name})`);
+      fields.push(`default:
+        var member${n} ${value.name}
+        ${assign(value, additionalProperties as SchemaV1, item, 'member' + n)}
+        ${dst}.${t.rest}[key] = member${n}`);
+    } else if (t.rest) {
       init.push(`${dst}.${t.rest} = make(map[string]${t.optionalRest ? '*' : ''}ssotcheck.WireValue)`);
       const extra = !dynamicKeys && typeof additionalProperties === 'object' ? check(additionalProperties as SchemaV1, item) : '';
       fields.push(`default:

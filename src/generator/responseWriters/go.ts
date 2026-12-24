@@ -45,9 +45,11 @@ export function goWriter(): Writer & { uses: { wire: boolean; sort: boolean } } 
       }
       if (type.restDeclared && type.rest) {
         uses.sort = true;
-        uses.wire = true;
-        const read = type.optionalRest ? 'if item := v.' + type.rest + '[key]; item == nil { w.Raw("null") } else { w.Any(input.Unwrap(*item)) }'
+        const typed = type.restType && !type.restType.wire ? type.restType : undefined;
+        const read = typed ? 'item := v.' + type.rest + '[key]; ' + value(typed, 'item', !!type.optionalRest)
+          : type.optionalRest ? 'if item := v.' + type.rest + '[key]; item == nil { w.Raw("null") } else { w.Any(input.Unwrap(*item)) }'
           : 'w.Any(input.Unwrap(v.' + type.rest + '[key]))';
+        if (!typed) uses.wire = true;
         lines.push('\tkeys := make([]string, 0, len(v.' + type.rest + '))',
           '\tfor key := range v.' + type.rest + ' { keys = append(keys, key) }',
           '\tsort.Strings(keys)',

@@ -10,15 +10,15 @@ type Language = 'go' | 'rust' | 'php' | 'python' | 'ts';
 const jsonName = { go: 'any', rust: 'serde_json::Value', php: 'mixed', python: 'object', ts: 'unknown' };
 const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
 /**
- * 省略と null の両方を許す欄を、言語の型（省略できて null も入る型）で書ける言語。
- * Go と Rust は、その欄を leaf の Nullable（欠け・null・値）で表す。additionalProperties の値の型も、この区別に合わせる。
+ * 省略と null の両方を許す欄は、どの言語でも型を付ける。言語の型で欠けと null を分けられる言語（TypeScript・Python・PHP）は
+ * その型（省略できて null も入る型）で表し、分けられない Go と Rust は leaf の Nullable（欠け・null・値）で表す。
  */
-function typedAmbiguousFields(lang: Language) {
+function nativeOptionalNull(lang: Language) {
   return lang === 'ts' || lang === 'python' || lang === 'php';
 }
 
 interface ShapeOptions {
-  /** 省略と null の両方を許す欄と additionalProperties の値に型を付ける */
+  /** 省略と null の両方を許す欄を言語の型で表す（偽なら Nullable の印を付ける） */
   typed?: boolean;
   /** 型を決められずに型の無い値にした所 */
   warn?: (reason: string) => void;
@@ -65,7 +65,7 @@ function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Se
     const additional = schema.additionalProperties;
     const rest = additional === false ? { additionalProperties: false }
       : additional === undefined || mode === 'integers' ? {}
-      : typeof additional === 'object' && options.typed ? { additionalProperties: shape(additional as SchemaV1, schemas, seen, mode, options) }
+      : typeof additional === 'object' ? { additionalProperties: shape(additional as SchemaV1, schemas, seen, mode, options) }
       : { additionalProperties: true };
     return { type: declared, properties, required: [...required], ...rest };
   }
@@ -255,7 +255,7 @@ function structure(schema: SchemaV1, ref: TypeRef) {
   const additional = schema.additionalProperties;
   if (additional === true || (additional !== null && typeof additional === 'object')) target.restDeclared = true;
   if (additional !== null && typeof additional === 'object' && Object.keys(additional).length) {
-    target.restType = { name: '', json: false };
+    target.restType ??= { name: '', json: false };
     structure(additional as SchemaV1, target.restType);
   }
 }
@@ -361,7 +361,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   const units = new Map<string, { ref: TypeRef; schema: SchemaV1; id: string; name: string }>();
   const named = new Map<string, string>();
   const opaque = { name: jsonName[lang], json: true };
-  const typed = typedAmbiguousFields(lang);
+  const typed = nativeOptionalNull(lang);
   // 名前は、外から書く型（object を含む型）だけに付ける。スカラーとその一覧は形だけで寄せる。
   function add(schema: SchemaV1, body = false, given?: string): TypeRef {
     const value = shape(schema, context.schemas, new Set(), body ? 'body' : 'parameter', {
