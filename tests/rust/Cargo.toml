@@ -54,3 +54,8 @@ required-features = ["static-server"]
 name = "handler_shapes"
 path = "handler_shapes.rs"
 required-features = ["handler-shapes"]
+
+[[test]]
+name = "responses"
+path = "responses.rs"
+required-features = ["preset"]
