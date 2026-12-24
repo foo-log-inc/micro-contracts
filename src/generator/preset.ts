@@ -73,13 +73,19 @@ export function planInputValidation(context: ContextV1, lang: NonNullable<Resolv
       }
     }
   }
-  const requests = context.routes.map(route => ({
-    op: route.operationId,
-    required: route.body?.required ?? false,
-    bodies: route.body?.content.map((content, i) => ({
-      media: content.mediaType, emit: bind(content.schema ?? {}, 'body' + i, 'body'),
-    })) ?? [],
-  }));
+  const requests = context.routes.map(route => {
+    if (route.body?.content.some(content => content.mediaType === 'multipart/form-data')) {
+      console.warn(`Warning: ${route.operationId}: preset does not read a multipart/form-data body; ` +
+        `receive it with the Form Bodies output or your own route.`);
+    }
+    return {
+      op: route.operationId,
+      required: route.body?.required ?? false,
+      bodies: route.body?.content.map((content, i) => ({
+        media: content.mediaType, emit: bind(content.schema ?? {}, 'body' + i, 'body'),
+      })) ?? [],
+    };
+  });
   return { fieldChecks, requests };
 }
 
