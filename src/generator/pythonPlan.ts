@@ -13,13 +13,17 @@ type Plan = TypedContext & ReturnType<typeof planInputValidation> & { inputs: Re
 
 const invalid = 'return Response(status_code=400)';
 const sources = { query: 'query_params.getlist', header: 'headers.get', cookie: 'cookies.get' };
+// 生成コードと検査の文が使う組み込みの例外。同じ名前の利用者の型は、末尾に _ を付けて取り込む（PEP 8 の書き方）。
+const BUILTINS = new Set(['Exception', 'ValueError', 'TypeError', 'RecursionError', 'OverflowError']);
+
 function annotations() {
   let typing = false;
   const imports = new Map<string, string>();
   const annotation = (type: TypeRef, optional: boolean) => {
     if (type.name.includes('_bc_typing.')) typing = true;
-    if (type.module) imports.set(type.module, type.name);
-    return type.name + (optional ? ' | None' : '');
+    const name = BUILTINS.has(type.name) ? type.name + '_' : type.name;
+    if (type.module) imports.set(type.module, name);
+    return name + (optional ? ' | None' : '');
   };
   return {
     annotation, typing: () => typing,

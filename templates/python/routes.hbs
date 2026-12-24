@@ -16,11 +16,11 @@ from dataclasses import dataclass
 {{#if hasJson}}
 from math import isfinite
 {{/if}}
-from typing import Protocol
+from typing import Protocol as _Protocol
 
 from starlette.requests import Request
 from starlette.responses import Response
-from starlette.routing import Route
+from starlette.routing import Route as _Route
 
 {{#if usesInput}}
 from . import input
@@ -77,7 +77,7 @@ class Respond(Exception):
 {{#each services}}
 
 
-class _{{name}}Service(Protocol):
+class _{{name}}Service(_Protocol):
 {{#each methods}}
 {{#each signature}}
     {{this}}
@@ -86,7 +86,7 @@ class _{{name}}Service(Protocol):
 {{/each}}
 
 
-class Services(Protocol):
+class Services(_Protocol):
 {{#each services}}
     {{name}}: _{{name}}Service
 {{else}}
@@ -157,7 +157,7 @@ def routes(services: Services{{#if hasHooks}}, handlers: Handlers{{/if}}):
 {{/each}}
     return [
 {{#each endpoints}}
-        Route({{json route.path}}, endpoint_{{@index}}, methods=[{{json route.method}}], name={{json route.operationId}}),
+        _Route({{json route.path}}, endpoint_{{@index}}, methods=[{{json route.method}}], name={{json route.operationId}}),
 {{/each}}
     ]
 {{/with}}

@@ -1,0 +1,106 @@
+# 生成コードが内部で使う名前と同じ名前の component。tests/python/test_names.py と tests/php/names.php が使う。
+openapi: 3.1.0
+info: { title: names, version: 1.0.0 }
+paths:
+  /Route:
+    post:
+      operationId: sendRoute
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendRoute
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Route' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Route' } } } }
+        '404': { description: none }
+  /Protocol:
+    post:
+      operationId: sendProtocol
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendProtocol
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Protocol' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Protocol' } } } }
+        '404': { description: none }
+  /Exception:
+    post:
+      operationId: sendException
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendException
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Exception' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Exception' } } } }
+        '404': { description: none }
+  /ValueError:
+    post:
+      operationId: sendValueError
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendValueError
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ValueError' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/ValueError' } } } }
+        '404': { description: none }
+  /TypeError:
+    post:
+      operationId: sendTypeError
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendTypeError
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TypeError' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/TypeError' } } } }
+        '404': { description: none }
+  /RecursionError:
+    post:
+      operationId: sendRecursionError
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendRecursionError
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RecursionError' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/RecursionError' } } } }
+        '404': { description: none }
+  /OverflowError:
+    post:
+      operationId: sendOverflowError
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendOverflowError
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/OverflowError' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/OverflowError' } } } }
+        '404': { description: none }
+  /JSONResponse:
+    post:
+      operationId: sendJSONResponse
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendJSONResponse
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/JSONResponse' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/JSONResponse' } } } }
+        '404': { description: none }
+  /App:
+    post:
+      operationId: sendApp
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendApp
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/App' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/App' } } } }
+        '404': { description: none }
+  /Closure:
+    post:
+      operationId: sendClosure
+      x-micro-contracts-service: A
+      x-micro-contracts-method: sendClosure
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Closure' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Closure' } } } }
+        '404': { description: none }
+components:
+  schemas:
+    Route: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfRoute: { type: string } } }
+    Protocol: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfProtocol: { type: string } } }
+    Exception: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfException: { type: string } } }
+    ValueError: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfValueError: { type: string } } }
+    TypeError: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfTypeError: { type: string } } }
+    RecursionError: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfRecursionError: { type: string } } }
+    OverflowError: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfOverflowError: { type: string } } }
+    JSONResponse: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfJSONResponse: { type: string } } }
+    App: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfApp: { type: string } } }
+    Closure: { type: object, required: [id], properties: { id: { type: string }, step: { type: number, multipleOf: 0.5 }, selfClosure: { type: string } } }
