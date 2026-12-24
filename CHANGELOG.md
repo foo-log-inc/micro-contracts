@@ -24,7 +24,7 @@
 
 - 型付き Handler の JSON 本文で省略と `null` の両方を許す欄には、検査済みの値が汎用の型（Go は `*ssotcheck.WireValue`、Rust は `Option<WireValue>`、TypeScript は `unknown`、Python は `Any`、PHP は `mixed`）で届き、次の版で契約に対応する型に変わる予定です。Python と PHP では型表記が許していても、必須欄の欠落や `null` を許さない欄への `null` は入力検査で 400 になります。
 - 5 言語の preset の経路は、サービスとフックを、契約の引数ごとの型付きの引数で呼ぶようになりました。引数を 1 つの map・dict・配列にまとめて渡す形は廃止しました。再生成した場合は、次の項目のとおりサービスとフックの実装を替えてください。
-- 本文がある場合、契約にない媒体や不正な `Content-Type` には 415、指定がない場合や空文字の場合には 400 を返します。フック、引数の検査、媒体の判定、本文の解析の順で処理します。Fastify は chunked の要求を、内容が空でも本文ありとして扱います。
+- 本文がある場合、`Content-Type` が未指定、空文字、契約にない媒体、または不正な形式なら 415 を返します。フック、引数の検査、媒体の判定、本文の解析の順で処理します。Fastify は chunked の要求を、内容が空でも本文ありとして扱います。
 - Go では `http.MaxBytesHandler` で指定した上限を本文が超えると 413 を返します。
 - Python と PHP では、型付き本文の `integer` 欄を `1.0` のように書いても、検査後は整数で渡します。入れ子の欄や配列の要素も対象です。
 - TypeScript（Fastify）では、フックがない場合は `registerRoutes(app, services)`、ある場合は `registerRoutes(app, services, handlers)` を呼びます。`services` は生成した `Services` 型に従い、各メソッドは宣言した引数を順に受け取り、本文がある操作では最後に `body` を受け取ります。各 handler は `(req, reply, <引数>...)` を受け取ります（以前は service が `(params, body, req)`、handler が `(req, reply, params)`）。本文の引数の型は、`unknown` から契約に基づく型（生成する `handlerTypes.ts` の型。本文が必須でない操作では `| undefined` 付き）に変わります。生成し直すと、型の合わない実装で型検査のエラーが出る場合があり、修正が要ることがあります。

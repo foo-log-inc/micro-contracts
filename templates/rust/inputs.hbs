@@ -253,12 +253,12 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
 {{/inline}}
 
 {{#*inline "media"}}
+{{! @implements FR-112 }}
     let normalized;
     let media = match req.headers().get("content-type").map(|h| h.to_str()) {
-        None | Some(Ok("")) => None,
-        Some(Err(_)) => Some(""),
+        None | Some(Err(_)) | Some(Ok("")) => "",
         {{#each args.exactMedia}}
-        Some(Ok({{{json this}}})) => Some({{{json this}}}),
+        Some(Ok({{{json this}}})) => {{{json this}}},
         {{/each}}
         Some(Ok(other)) => {
             {{#if @root.fullRustInput}}
@@ -266,7 +266,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
             {{else}}
             normalized = input::body_media(Some(other));
             {{/if}}
-            normalized.as_deref()
+            normalized.as_deref().unwrap_or_default()
         }
     };
 {{/inline}}
@@ -317,7 +317,6 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     let body = match bytes {
         None => {{#if route.body.required}}return invalid(){{else}}None{{/if}},
         Some(bytes) => {
-            let Some(media) = media else { return invalid(); };
             {{#unless route.body.required}}Some({{/unless}}match media {
             {{#each args.bodies}}
             {{{json (lowercase media)}}} => {

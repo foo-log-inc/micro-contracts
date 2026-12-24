@@ -248,10 +248,11 @@ impl ServiceA0 for App {
     }
 }
 
+// @verifies FR-112
 #[tokio::test]
 async fn body_media_variants() {
     for (media, status) in [("application/json", 204), ("application/json; charset=utf-8", 204),
-        ("Application/JSON", 204), ("", 400), ("text/plain", 415)] {
+        ("Application/JSON", 204), ("", 415), ("text/plain", 415)] {
         let app = App::default();
         let req = Request::post("/secure/1").header("X-Key", "ok").header("X-Ten", "2")
             .header("Content-Type", media).body(Body::from(r#"{"title":"a"}"#)).unwrap();

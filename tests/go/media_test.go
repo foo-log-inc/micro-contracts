@@ -42,9 +42,6 @@ func TestBodyMediaType(t *testing.T) {
 			expected := http.StatusNoContent
 			if tc.want == nil {
 				expected = http.StatusUnsupportedMediaType
-				if tc.header == "" {
-					expected = http.StatusBadRequest
-				}
 			}
 			if w.Code != expected || !reflect.DeepEqual(s.body, tc.want) {
 				t.Fatalf("%q: %d %T(%v)、期待 %T(%v)", tc.header, w.Code, s.body, s.body, tc.want, tc.want)

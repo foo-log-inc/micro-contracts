@@ -99,8 +99,8 @@ return static function (App $app, Services $services{{#if hooks.length}}, Hooks 
             $body = null;
 {{/if}}
         } else {
+{{! @implements FR-112 }}
             $media = $request->getHeaderLine('Content-Type');
-            if ($media === '') return $response->withStatus(400);
             {{#if normalize}}if ({{{normalize}}}) {{/if}}$media = strtolower(trim(explode(';', $media, 2)[0]));
 {{#each bodies}}
             {{#unless @first}}else {{/unless}}if ($media === {{{phpString media}}}) {

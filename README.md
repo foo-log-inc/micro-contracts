@@ -65,6 +65,8 @@ Go の `Service` と `Hooks` は型付きの引数を受け取ります。省略
 
 型付き Handler の JSON 本文で省略と `null` の両方を許す欄には、検査済みの値が汎用の型（Go は `*ssotcheck.WireValue`、Rust は `Option<WireValue>`、TypeScript は `unknown`、Python は `Any`、PHP は `mixed`）で届き、次の版で契約に対応する型に変わる予定です。Python と PHP では型表記が許していても、必須欄の欠落や `null` を許さない欄への `null` は入力検査で 400 になります。
 
+型付き Handler の path 引数が空の区間に当たる場合、TypeScript は空の値を許さない場合に 400 を返し、null を許す場合はサービスに `null` を渡します。Go・Python・PHP・Rust は 404 を返します。区間内の `%2F` は TypeScript・Go・Rust では引数の一部として復号されます。Python・PHP は復号後に経路を選ぶため、経路に一致しない場合は 404 になります。Python では末尾のスラッシュの有無によって 307 でリダイレクトされる場合があります。
+
 整数の引数・本文の範囲は、生成した検査が言語ごとに次のとおり判定し、範囲外は 400 を返します。
 
 | 生成先 | 整数の範囲 |
@@ -75,6 +77,8 @@ Go の `Service` と `Hooks` は型付きの引数を受け取ります。省略
 | Go | 型付き本文の `integer` は符号付き 64 bit。小数点または指数を含む整数表記は ±(2^53−1) まで |
 | 従来の出力（Fastify と Lambda の雛形） | 整数の引数と JSON の本文は TypeScript と同じ ±(2^53−1) まで。空の path の引数（文字列）は 400 |
 | 全言語 | `number` の引数の、64 bit に入らない整数の表記（30 桁など）は、TypeScript だけ数として受け、ほかの言語は 400 を返す |
+
+Python では、JSON 本文の `number` に絶対値が 2^53 を超える整数が整数表記で指定された場合、精度を保つため、`float` と型指定された引数にも `int` のまま渡します。
 
 Go で本文全体を型の無い値（`any`）として受ける操作と、TypeScript では、JSON の数は ±(2^53−1) まで正確です。Go では、`properties` に `type: integer` の欄として書くと 64 bit まで正確です。TypeScript では、`type: integer` の欄の ±(2^53−1) の外は 400 になります。型付きの本文の、型を一意に決められない欄は、Go でも整数を正確に受けます。
 
