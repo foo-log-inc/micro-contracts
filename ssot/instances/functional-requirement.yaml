@@ -263,13 +263,16 @@ relationNotes: []
 id: FR-112
 level: L1
 name: "本文が必須でない操作は本文の無い要求を受ける"
-description: "requestBody の required が true でない操作は、本文の無い要求を受け、service の入力に data を持たせない。TypeScript の starter の Fastify と Lambda が対象。"
+description: "requestBody の required が true でない操作は、本文の無い要求を受け、service の入力に data を持たせない。TypeScript の starter の Fastify と Lambda が対象。本文があって Content-Type が無い要求は、JSON でない Content-Type と同じく 415 にする（型付き Handler の 5 言語と Rust の静的サーバー）。本文の無い要求と空の本文は変えない。"
 type: functional
 priority: must
 category: request
 acceptanceCriteria:
   - id: FR-112-01
     description: "本文の無い要求で service が呼ばれ、data が無い"
+    verificationMethod: test
+  - id: FR-112-02
+    description: "本文があって Content-Type が無い要求は 415 になる"
     verificationMethod: test
 implementsTargets: []
 satisfiesTargets: []
