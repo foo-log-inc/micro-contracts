@@ -514,6 +514,10 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     }
     for (const hook of plan.hooks) claim(hook.typeName, hook.key);
     for (const { ref, id } of units.values()) {
+      // 欄の名前 __proto__ は、5 言語で同じ JSON にできない（JavaScript の object の特別な名前）。予約語と同じく生成エラーにする。
+      for (const t of walk(ref)) {
+        if (t.members?.some(m => m.name === '__proto__')) throw new Error(`${ref.public ?? id} declares the property '__proto__', which generated code cannot carry in every language. Rename it.`);
+      }
       // null を許す本文の単位は、中の構造体が利用者の名前を持つ（publish）。
       const root = ref.public ?? ref.inner?.public;
       if (!root) continue;
