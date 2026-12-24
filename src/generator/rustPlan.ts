@@ -85,7 +85,7 @@ export function rustPlan(context: ContextV1, reserved: readonly string[],
   const fields = operations.flatMap(op => op.fields);
   function hasInteger(type?: TypeRef): boolean {
     if (!type) return false;
-    return type.name === 'i64' || hasInteger(type.inner) || hasInteger(type.element) || !!type.members?.some(m => hasInteger(m.type));
+    return type.name === 'i64' || hasInteger(type.inner) || hasInteger(type.element) || hasInteger(type.restType) || !!type.members?.some(m => hasInteger(m.type));
   }
   const integer = fields.some(f => f.raw === 'i64' || f.raw === 'Vec<i64>') ||
     plan.handlerPlan?.operations.some(op => !plan.objects?.has(op.route.operationId) && hasInteger(op.body));

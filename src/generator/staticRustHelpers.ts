@@ -111,7 +111,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
       : 'pub use ' + t.internal + (t.internal!.endsWith('::' + t.public) ? '' : ' as ' + t.public) + ';');
   const rustWriters = ({ handlerPlan }: RenderContext) => responsesOf(handlerPlan).declarations;
   function needsWire(type?: TypeRef): boolean {
-    return (!!type?.inner && needsWire(type.inner)) || !!type?.wire || !!type?.rest || (!!type?.element && needsWire(type.element)) || !!type?.members?.some(m => needsWire(m.type));
+    return (!!type?.inner && needsWire(type.inner)) || !!type?.wire || (!!type?.rest && !type.restType?.name) || (!!type?.restType && needsWire(type.restType)) || (!!type?.element && needsWire(type.element)) || !!type?.members?.some(m => needsWire(m.type));
   }
   const rustHasRest = ({ handlerPlan }: RenderContext) =>
     [...handlerPlan.operations, ...handlerPlan.hooks].some(op => needsWire('body' in op ? op.body : undefined) || op.parameters.some(f => needsWire(f.type)));
@@ -181,7 +181,10 @@ export function rustBody(root: TypeRef, emit: BodyCheck): string {
       locals.push('let ' + (schema?.additionalProperties === false ? '' : 'mut ') + 'rest = std::collections::BTreeMap::new();');
       members.push(t.rest + ': rest');
     }
-    if (t.rest && schema?.additionalProperties !== false) {
+    const typed = t.restType?.name ? t.restType : undefined;
+    if (typed && schema?.additionalProperties !== false) {
+      arms.push('_ => { rest.insert(key, ' + build(typed, schema?.additionalProperties as SchemaV1 | undefined) + '); }');
+    } else if (t.rest && schema?.additionalProperties !== false) {
       arms.push('_ => { let Some(w) = wire_value(item) else { return invalid(); }; rest.insert(key, '
         + (t.optionalRest ? 'Some(w)' : 'w') + '); }');
     } else arms.push('_ => return invalid(),');
