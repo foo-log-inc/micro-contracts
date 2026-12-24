@@ -84,6 +84,9 @@ impl A for App {
     async fn extras(&self, input: ExtrasInput) -> Result<Extras> {
         Ok(input.body)
     }
+    async fn internal_names(&self, input: InternalNamesInput) -> Result<InternalNames> {
+        Ok(input.body)
+    }
 }
 
 impl Handlers for App {

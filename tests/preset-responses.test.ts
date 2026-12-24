@@ -149,9 +149,13 @@ describe('the TypeScript preset with names an object inherits', () => {
         responses: { '200': json({ type: 'object' }), '406': { description: 'page', content: { 'text/plain': { schema: { type: 'string' } } } } } } },
       '/header': { get: { operationId: 'header', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'header',
         responses: { '200': json({ type: 'object' }), '406': { description: 'page', content: { 'text/plain': { schema: { type: 'string' } } } } } } },
+      '/framework': { post: { operationId: 'framework', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'framework',
+        requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/FastifyRequest' } } } },
+        responses: { '200': json({ $ref: '#/components/schemas/FastifyReply' }), '404': json({ $ref: '#/components/schemas/FastifyInstance' }) } } },
       '/redirect': { get: { operationId: 'redirect', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'redirect',
         responses: { '204': { description: 'none' } } } },
-    } }));
+    }, components: { schemas: Object.fromEntries(['FastifyRequest', 'FastifyReply', 'FastifyInstance'].map(name =>
+      [name, { type: 'object', required: ['a'], properties: { a: { type: 'string' } } }])) } }));
     fs.writeFileSync(path.join(own, 'micro-contracts.config.yaml'), [
       'defaults: { outputs: { backend: { preset: ts, output: server } } }',
       'modules: { i: { openapi: api.yaml } }',
@@ -168,6 +172,7 @@ describe('the TypeScript preset with names an object inherits', () => {
       rest: () => ({ toString: 't', extra: 'e' }),
       deep: () => undefined,
       fail: () => { throw new Error('broken'); },
+      framework: (body: { a: string }) => ({ status: 200, body }),
       redirect: () => { throw new http.Respond(302, { headers: { location: '/x' } }); },
       stream: () => ({ status: 406, body: { body: new Readable({ read() { this.destroy(new Error('stream')); } }) } }),
       header: () => ({ status: 406, body: { headers: { 'x-note': 'a\nb' }, body: 'x' } }),
@@ -241,5 +246,24 @@ describe('the TypeScript preset with names an object inherits', () => {
     expect(JSON.parse(res.body)).toEqual({ own: true });
     expect((await app.inject({ method: 'POST', url: '/fail', payload: '{}', headers: { 'content-type': 'application/json' } })).statusCode).toBe(500);
     await app.close();
+  });
+
+  // @verifies FR-124
+  it('generates code that compiles strictly when components are named like the types of Fastify', async () => {
+    expect((await ownApp.inject({ method: 'POST', url: '/framework', payload: '{"a":"x"}',
+      headers: { 'content-type': 'application/json' } })).body).toBe('{"a":"x"}');
+    fs.writeFileSync(path.join(own, 'tsconfig.json'), JSON.stringify({
+      compilerOptions: { target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', strict: true, noEmit: true,
+        skipLibCheck: true, allowImportingTsExtensions: true, types: ['node'] },
+      include: ['server'],
+    }));
+    let diagnostics = '';
+    try {
+      execFileSync(process.execPath, [path.join(REPO_ROOT, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.json'],
+        { cwd: own, encoding: 'utf8', stdio: 'pipe' });
+    } catch (error) {
+      diagnostics = (error as { stdout: string }).stdout;
+    }
+    expect(diagnostics).toBe('');
   });
 });
