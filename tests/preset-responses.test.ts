@@ -1,7 +1,8 @@
 /**
- * What the generated TypeScript preset answers for the values a service returns,
- * and for input it refuses. Python and PHP: tests/python/test_responses.py and
- * tests/php/responses.php take the same contract.
+ * What the generated TypeScript preset answers for the values a service returns.
+ * The requests and the expected answers are tests/fixtures/responses/cases.json, which the
+ * Go, Rust, Python and PHP checks take as well (tests/go/responses_test.go, tests/rust/responses.rs,
+ * tests/python/test_responses.py, tests/php/responses.php).
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'child_process';
@@ -13,21 +14,49 @@ import Fastify, { type FastifyInstance } from 'fastify';
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = path.resolve(__dirname, '..');
+const FIXTURE = path.join(__dirname, 'fixtures/responses');
+type Case = {
+  id: string; method: 'GET' | 'POST'; url: string; body?: string; status: number; type?: string | null;
+  response?: string; decimal?: boolean; location?: string; except?: string[];
+};
+const cases = (JSON.parse(fs.readFileSync(path.join(FIXTURE, 'cases.json'), 'utf8')) as Case[])
+  .filter(c => !c.except?.includes('ts'));
 let dir: string;
 let app: FastifyInstance;
+let source = '';
+
+const user = { id: 1, name: 'a', nickname: null, createdAt: '2026-01-01T00:00:00Z' };
 
 beforeAll(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-responses-'));
   fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
-  fs.copyFileSync(path.join(__dirname, 'fixtures/responses/api.yaml'), path.join(dir, 'api.yaml'));
+  fs.copyFileSync(path.join(FIXTURE, 'api.yaml'), path.join(dir, 'api.yaml'));
   fs.writeFileSync(path.join(dir, 'micro-contracts.config.yaml'), [
     'defaults: { outputs: { backend: { preset: ts, output: server } } }',
     'modules: { user: { openapi: api.yaml } }',
   ].join('\n'));
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'dist/cli.js'), 'generate', '--no-manifest'], { cwd: dir, stdio: 'pipe' });
+  source = fs.readFileSync(path.join(dir, 'server/routes.ts'), 'utf8');
   const { registerRoutes } = await import(path.join(dir, 'server/routes.ts'));
+  const http = await import(path.join(dir, 'server/http.ts'));
   app = Fastify();
-  registerRoutes(app, { A: { empty: () => null, none: () => null, text: () => 's', nan: () => ({ x: NaN }), direct: () => null, input: () => null } }, {});
+  registerRoutes(app, { A: {
+    user: (body: unknown) => body,
+    getUser: (id: number) => id === 1 ? { status: 200, body: user } : { status: 404, body: { code: 'not_found' } },
+    users: (body: unknown) => body,
+    empty: () => undefined,
+    none: () => undefined,
+    nullable: () => null,
+    text: () => 's',
+    nan: () => ({ x: NaN }),
+    raw: () => ({ status: 406, body: { headers: { 'content-type': 'text/plain' }, body: '<p>x</p>' } }),
+    respond: () => { throw new http.Respond(201, { headers: { location: '/x' } }); },
+    error: () => { throw Object.assign(new Error('detail'), { statusCode: 418 }); },
+    range: (s: number) => s === 200 ? { status: 200 } : { status: s, body: { code: s >= 200 && s < 300 ? 'r' : 'd' } },
+    shapes: (body: unknown) => body,
+    nulls: (body: unknown) => body,
+    input: () => undefined,
+  } }, {});
 });
 
 afterAll(async () => {
@@ -35,26 +64,23 @@ afterAll(async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-const get = (url: string) => app.inject({ method: 'GET', url });
-
 describe('the TypeScript preset', () => {
-  // @verifies FR-107
-  it('answers a null result with no body at 204, and with JSON null at another status', async () => {
-    const empty = await get('/empty');
-    expect([empty.statusCode, empty.body]).toEqual([204, '']);
-    const none = await get('/none');
-    expect([none.statusCode, none.body]).toEqual([200, 'null']);
+  // @verifies FR-104, FR-106, FR-107, FR-124
+  it.each(cases)('answers $id as the shared cases expect', async c => {
+    const res = await app.inject({ method: c.method, url: c.url, payload: c.body,
+      headers: c.body === undefined ? {} : { 'content-type': 'application/json' } });
+    expect(res.statusCode).toBe(c.status);
+    if (c.response === undefined) return;
+    if (c.decimal) expect(JSON.parse(res.body)).toEqual(JSON.parse(c.response));
+    else expect(res.body).toBe(c.response);
+    expect(res.headers['content-type'] ?? null).toBe(c.type);
+    if (c.location) expect(res.headers.location).toBe(c.location);
   });
 
-  // @verifies CR-002
-  it('answers a string as text/plain, NaN as null, and refused input with a 400 JSON body', async () => {
-    const text = await get('/text');
-    expect([text.statusCode, text.headers['content-type'], text.body]).toEqual([200, 'text/plain; charset=utf-8', 's']);
-    const nan = await get('/nan');
-    expect([nan.statusCode, nan.body]).toEqual([200, '{"x":null}']);
-    for (const url of ['/input', '/input?n=a']) {
-      const refused = await get(url);
-      expect([refused.statusCode, refused.json().statusCode]).toEqual([400, 400]);
-    }
+  it('types each service by the responses its operation declares', () => {
+    expect(source).toContain('export type GetUserResult =');
+    expect(source).toContain('): GetUserResult | Promise<GetUserResult>;');
+    expect(source).toMatch(/"empty"\(\): void \| Promise<void>;/);
+    expect(source).toContain('| { status: 406; body: http.Raw }');
   });
 });

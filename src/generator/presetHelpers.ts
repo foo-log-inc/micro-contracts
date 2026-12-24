@@ -1,4 +1,5 @@
-import type { Field, HandlerPlan } from './handlerPlan.js';
+import type { Field, HandlerPlan, ResponseVariant } from './handlerPlan.js';
+import { tsWriter } from './responseWriters.js';
 import { phpPreset } from './phpPreset.js';
 import { goDirect } from "./goDirect.js";
 import { rustPlan } from "./rustPlan.js";
@@ -150,7 +151,9 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
   const { hooks, operations } = context.handlerPlan;
   const byOperation = new Map(operations.map(op => [op.route.operationId, op]));
   const byKey = new Map(hooks.map(h => [h.key, h]));
-  const groups = new Map<string, { method: string; signature: string }[]>();
+  const groups = new Map<string, { method: string; signature: string; returns: string }[]>();
+  const writer = tsWriter();
+  const aliases: string[] = [];
   const routes = planRoutes(context.routes).map(({ route }) => {
     const used = new Set<string>();
     const op = byOperation.get(route.operationId)!;
@@ -172,7 +175,9 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
       values.push('body as ' + type);
     }
     const methods = groups.get(route.service) ?? [];
-    methods.push({ method: route.serviceMethod, signature: signature.join(', ') });
+    const response = tsResponse(op, writer);
+    if (response.alias) aliases.push(response.alias);
+    methods.push({ method: route.serviceMethod, signature: signature.join(", "), returns: response.returns });
     groups.set(route.service, methods);
     const bodies = requests.get(route.operationId)!.bodies.map(b => ({
       media: b.media, check: b.emit('body', invalid).replaceAll('\n', '\n          '),
@@ -181,7 +186,50 @@ function tsPlan(context: TsContext, reserved: readonly string[]) {
     // 本文のある経路は Fastify の parser より前に引数を確定する。
     const early = route.body ? args : [];
     return { route, args: route.body ? [] : args, early, overlays, forwarded: route.body ? all : forwarded,
-      onRequest: route.body || overlays.length, values: values.join(', '), bodies, exactTest, multiple: bodies.length > 1 };
+      onRequest: route.body || overlays.length, values: values.join(", "), bodies, exactTest, multiple: bodies.length > 1,
+      respond: response.lines };
   });
-  return { hooks, routes, usesInput, services: Array.from(groups, ([name, methods]) => ({ name, methods })) };
+  return { hooks, routes, usesInput, services: Array.from(groups, ([name, methods]) => ({ name, methods })),
+    aliases, writers: writer.declarations() };
+}
+
+type Operation = HandlerPlan['operations'][number];
+
+// @implements FR-124
+// plan の変種を、TypeScript の型と応答を書く文にする。
+function tsResponse(op: Operation, writer: ReturnType<typeof tsWriter>) {
+  const { form, variants } = op.responses;
+  const bodyType = (v: ResponseVariant) => v.body.kind === 'json' ? v.body.type.name : v.body.kind === 'raw' ? 'http.Raw' : undefined;
+  const write = (v: ResponseVariant, value: string, status: string): string[] => {
+    switch (v.body.kind) {
+      case 'none': return ['return reply.code(' + status + ').send();'];
+      case 'raw': return ['return http.raw(reply, ' + value + ', ' + status + (v.body.mediaType ? ', ' + JSON.stringify(v.body.mediaType) : '') + ');'];
+      case 'json': return ['const routes_body = ' + writer.value(v.body.type, value, !!v.body.type.nullable) + ';',
+        'reply.code(' + status + ').header(\'content-type\', ' + JSON.stringify(v.body.contentType) + ');', 'return routes_body;'];
+    }
+  };
+  if (form === 'value') {
+    const [v] = variants;
+    const type = bodyType(v) ?? 'void';
+    return { returns: type + ' | Promise<' + type + '>', lines: write(v, 'result', String(v.status)) };
+  }
+  const name = op.name + 'Result';
+  const statusType = (v: ResponseVariant) => v.status !== undefined ? String(v.status) : v.range
+    ? Array.from({ length: 100 }, (_, i) => v.range!.min + i).filter(s => !v.range!.except.includes(s)).join(' | ') : 'number';
+  const alias = 'export type ' + name + ' =\n' + variants.map(v => {
+    const body = bodyType(v);
+    return '  | { status: ' + statusType(v) + (body ? '; body: ' + body : '') + ' }';
+  }).join('\n') + ';';
+  const lines: string[] = [];
+  const ordered = [...variants.filter(v => v.status !== undefined), ...variants.filter(v => v.range), ...variants.filter(v => !v.status && !v.range)];
+  for (const v of ordered) {
+    // 範囲と default は status の比較で型が絞られないため、変種の本文の型を明示する。
+    const value = v.status !== undefined ? 'result.body' : '(result as { body: ' + bodyType(v) + ' }).body';
+    const body = write(v, value, v.status !== undefined ? String(v.status) : 'result.status');
+    if (v.status !== undefined) lines.push('if (result.status === ' + v.status + ') {', ...body.map(l => '  ' + l), '}');
+    else if (v.range) lines.push('if (result.status >= ' + v.range.min + ' && result.status <= ' + v.range.max + ') {', ...body.map(l => '  ' + l), '}');
+    else lines.push(...body);
+  }
+  if (!ordered.some(v => !v.status && !v.range)) lines.push('return http.failed(reply, undefined);');
+  return { returns: name + ' | Promise<' + name + '>', lines, alias };
 }

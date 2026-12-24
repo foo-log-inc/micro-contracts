@@ -1,20 +1,145 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info: { title: responses, version: 1.0.0 }
 paths:
+  /user:
+    post:
+      operationId: user
+      x-micro-contracts-service: A
+      x-micro-contracts-method: user
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+  /user/{id}:
+    get:
+      operationId: getUser
+      x-micro-contracts-service: A
+      x-micro-contracts-method: getUser
+      parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ]
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '404': { description: none, content: { application/json: { schema: { $ref: '#/components/schemas/NotFound' } } } }
+  /users:
+    post:
+      operationId: users
+      x-micro-contracts-service: A
+      x-micro-contracts-method: users
+      requestBody: { required: true, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/User' } } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/User' } } } } }
   /empty:
     get: { operationId: empty, x-micro-contracts-service: A, x-micro-contracts-method: empty, responses: { '204': { description: none } } }
   /none:
     get: { operationId: none, x-micro-contracts-service: A, x-micro-contracts-method: none, responses: { '200': { description: ok } } }
+  /nullable:
+    get:
+      operationId: nullable
+      x-micro-contracts-service: A
+      x-micro-contracts-method: nullable
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { type: [object, 'null'], required: [code], properties: { code: { type: string } } } } } }
   /text:
-    get: { operationId: text, x-micro-contracts-service: A, x-micro-contracts-method: text, responses: { '200': { description: ok } } }
+    get:
+      operationId: text
+      x-micro-contracts-service: A
+      x-micro-contracts-method: text
+      responses: { '200': { description: ok, content: { application/json: { schema: { type: string } } } } }
   /nan:
-    get: { operationId: nan, x-micro-contracts-service: A, x-micro-contracts-method: nan, responses: { '200': { description: ok } } }
-  /direct:
-    get: { operationId: direct, x-micro-contracts-service: A, x-micro-contracts-method: direct, responses: { '200': { description: ok } } }
+    get:
+      operationId: nan
+      x-micro-contracts-service: A
+      x-micro-contracts-method: nan
+      responses: { '200': { description: ok, content: { application/json: { schema: { type: object, required: [x], properties: { x: { type: number } } } } } } }
+  /raw:
+    get:
+      operationId: raw
+      x-micro-contracts-service: A
+      x-micro-contracts-method: raw
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/NotFound' } } } }
+        '406': { description: page, content: { text/html: { schema: { type: string } } } }
+  /respond:
+    get:
+      operationId: respond
+      x-micro-contracts-service: A
+      x-micro-contracts-method: respond
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/NotFound' } } } } }
+  /error:
+    get:
+      operationId: error
+      x-micro-contracts-service: A
+      x-micro-contracts-method: error
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/NotFound' } } } } }
+  /range:
+    get:
+      operationId: range
+      x-micro-contracts-service: A
+      x-micro-contracts-method: range
+      parameters: [ { name: s, in: query, required: true, schema: { type: integer } } ]
+      responses:
+        '200': { description: ok }
+        2XX: { description: other, content: { application/json: { schema: { $ref: '#/components/schemas/NotFound' } } } }
+        default: { description: other, content: { application/json: { schema: { $ref: '#/components/schemas/NotFound' } } } }
+  /shapes:
+    post:
+      operationId: shapes
+      x-micro-contracts-service: A
+      x-micro-contracts-method: shapes
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Shapes' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Shapes' } } } }
+  /nulls:
+    post:
+      operationId: nulls
+      x-micro-contracts-service: A
+      x-micro-contracts-method: nulls
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Nulls' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Nulls' } } } }
   /input:
     get:
       operationId: input
       x-micro-contracts-service: A
       x-micro-contracts-method: input
       parameters: [ { name: n, in: query, required: true, schema: { type: integer } } ]
-      responses: { '200': { description: ok } }
+      responses: { '204': { description: none } }
+components:
+  schemas:
+    User:
+      type: object
+      required: [id, name, nickname, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        nickname: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        score: { type: number }
+    NotFound:
+      type: object
+      required: [code]
+      properties: { code: { type: string } }
+    All:
+      type: object
+      properties: { a: { type: string }, b: { type: integer } }
+    Lead:
+      type: object
+      required: [b]
+      properties: { a: { type: string }, b: { type: integer } }
+    Shapes:
+      type: object
+      required: [all, lead]
+      properties: { all: { $ref: '#/components/schemas/All' }, lead: { $ref: '#/components/schemas/Lead' } }
+    Pair:
+      type: object
+      required: [set, value]
+      properties: { set: { type: boolean }, value: { type: string } }
+    Nulls:
+      type: object
+      properties:
+        s: { type: [string, 'null'] }
+        i: { type: [integer, 'null'] }
+        n: { type: [number, 'null'] }
+        b: { type: [boolean, 'null'] }
+        o: { type: [object, 'null'], required: [code], properties: { code: { type: string } } }
+        l: { type: [array, 'null'], items: { type: integer } }
+        pair: { $ref: '#/components/schemas/Pair' }
