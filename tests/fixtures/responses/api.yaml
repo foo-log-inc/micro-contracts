@@ -125,6 +125,14 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Extras' } } } }
       responses:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Extras' } } } }
+  /internal-names:
+    post:
+      operationId: internalNames
+      x-micro-contracts-service: A
+      x-micro-contracts-method: internalNames
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/InternalNames' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/InternalNames' } } } }
 components:
   schemas:
     User:
@@ -184,3 +192,21 @@ components:
       type: object
       required: [ints, objects]
       properties: { ints: { $ref: '#/components/schemas/IntRest' }, objects: { $ref: '#/components/schemas/ObjectRest' } }
+    Route: { type: object, required: [v], properties: { v: { type: string } } }
+    Protocol: { type: object, required: [v], properties: { v: { type: string } } }
+    JSONResponse: { type: object, required: [v], properties: { v: { type: string } } }
+    Exception: { type: object, required: [v], properties: { v: { type: string } } }
+    StatusCode: { type: object, required: [v], properties: { v: { type: string } } }
+    HeaderMap: { type: object, required: [v], properties: { v: { type: string } } }
+    Future: { type: object, required: [v], properties: { v: { type: string } } }
+    InternalNames:
+      type: object
+      required: [route, protocol, jsonResponse, exception, statusCode, headerMap, future]
+      properties:
+        route: { $ref: '#/components/schemas/Route' }
+        protocol: { $ref: '#/components/schemas/Protocol' }
+        jsonResponse: { $ref: '#/components/schemas/JSONResponse' }
+        exception: { $ref: '#/components/schemas/Exception' }
+        statusCode: { $ref: '#/components/schemas/StatusCode' }
+        headerMap: { $ref: '#/components/schemas/HeaderMap' }
+        future: { $ref: '#/components/schemas/Future' }
