@@ -1,5 +1,6 @@
 import { bodyMedia } from '../generated/input/ts/input.js';
-import type { HandlerPlan, TypeRef } from './handlerPlan.js';
+import type { HandlerPlan, ResponseVariant, TypeRef } from './handlerPlan.js';
+import { goWriter } from './responseWriters.js';
 import type { directObject } from './staticRustHelpers.js';
 import { goBody } from './goBody.js';
 import type { planInputValidation } from "./preset.js";
@@ -44,6 +45,9 @@ export function goDirect(context: ContextV1, reserved: readonly string[],
     for (const field of group.parameters) types.set(field.parameter, field.type);
   }
   const bodies = new Map(plan.requests?.map(r => [r.op, r.bodies]));
+  const byRoute = new Map(plan.handlerPlan?.operations.map(op => [op.route, op]));
+  const writer = goWriter();
+  const tops = new Map<string, { fn: string; code: string }>();
   const methods = names([]);
   const hooks = names([]);
   const overlays = new Map(context.overlays.map(o => [o.key, {
@@ -100,7 +104,9 @@ export function goDirect(context: ContextV1, reserved: readonly string[],
     const request = bodies.get(route.operationId);
     const decode = typed && request ? goBody(method, typed, request[0].emit, plan.objects?.get(route.operationId)) : undefined;
     const bodyType = typed ? (route.body?.required ? '' : '*') + typed.name : 'any';
-    return [route, { method, bodyType, decode, steps, inputs, args: [...inputs, ...forwarded],
+    const op = byRoute.get(route);
+    const response = op && goResponse(op, method, writer, tops);
+    return [route, { method, bodyType, decode, steps, inputs, args: [...inputs, ...forwarded], response,
       shared: forwarded.filter(f => f.shared && f.check),
       exactMedia: route.body?.content.map(c => c.mediaType).filter(m => /^[a-z0-9!#$%&'*+.^_`|~-]+\/[a-z0-9!#$%&'*+.^_`|~-]+$/.test(m)),
       bodies: typed ? undefined : request?.map(b => ({ media: b.media, check: b.emit('body', invalid) })) }];
@@ -113,9 +119,74 @@ export function goDirect(context: ContextV1, reserved: readonly string[],
   const modules = [...new Set(allTypes.flatMap(name => name.match(/field\d+(?=\.)/g) ?? []))];
   const wire = allTypes.some(t => t.includes('ssotcheck.'));
   const usesWire = routeTypes.some(t => t.includes('ssotcheck.'));
-  return { routes, modules, wire, routeWire: usesWire || routes.some(r => r.decode?.generic.includes('ssotcheck.') || r.decode?.fast.includes('ssotcheck.')),
+  const results = routes.flatMap(r => r.response?.declarations ?? []);
+  const writers = [...writer.declarations(), ...[...tops.values()].map(t => t.code)];
+  const aliases = (plan.handlerPlan?.types ?? []).filter(t => t.internal).map(t => ({ name: t.public!, type: t.internal! }));
+  const named = (texts: string[]) => texts.join('\n').match(/field\d+(?=\.)/g) ?? [];
+  const routeModules = [...new Set([...modules, ...named(writers),
+    ...named(routes.flatMap(r => [r.decode?.generic ?? '', r.decode?.fast ?? '']))])];
+  const overlayModules = [...new Set([...modules, ...named(results), ...named(aliases.map(a => a.type)),
+    ...named(routes.map(r => r.response?.returns ?? ''))])];
+  return { results, writers, aliases, routeModules, overlayModules, sort: writer.uses.sort, routes, modules, wire, routeWire: usesWire || routes.some(r => r.decode?.generic.includes('ssotcheck.') || r.decode?.fast.includes('ssotcheck.')),
     typed: routes.some(r => r.decode), fast: routes.some(r => r.decode?.fast),
     hooks: [...overlays.values()], matches: routes.some(r => r.group !== null), body,
-    input: body || usesWire || fields.some(f => f.input && f.input.conversion !== 'identity'),
+    input: body || usesWire || writer.uses.wire || fields.some(f => f.input && f.input.conversion !== 'identity'),
     split: fields.some(f => f.input?.split) };
+}
+
+type Operation = HandlerPlan['operations'][number];
+
+// @implements FR-124
+// plan の変種を、Go の型と応答を書く文にする。
+function goResponse(op: Operation, method: string, writer: ReturnType<typeof goWriter>,
+  tops: Map<string, { fn: string; code: string }>) {
+  const { form, variants } = op.responses;
+  const name = method + 'Result';
+  // 本文を書く関数は、型と null の有無ごとに 1 つにする（ハンドラの w と書き出し先の w を分ける）。
+  const top = (type: TypeRef) => {
+    const key = type.name + (type.nullable && !type.inner ? '?' : '');
+    let fn = tops.get(key)?.fn;
+    if (!fn) {
+      fn = 'writeBody' + tops.size;
+
+      tops.set(key, { fn, code: 'func ' + fn + '(w *jsonWriter, v ' + type.name + ') {\n\t' + writer.value(type, 'v', !!type.nullable && !type.inner) + '\n}' });
+    }
+    return fn;
+  };
+  const bodyType = (v: ResponseVariant) => v.body.kind === 'json' ? v.body.type.name : v.body.kind === 'raw' ? 'Response' : undefined;
+  const write = (v: ResponseVariant, value: string, status: string): string[] => {
+    switch (v.body.kind) {
+      case 'none': return ['writeResponse(w, Response{Status: ' + status + '})'];
+      case 'raw': return [
+        'raw := ' + value, 'raw.Status = ' + status,
+        ...(v.body.mediaType ? ['raw.MediaType = ' + JSON.stringify(v.body.mediaType)] : []),
+        'writeResponse(w, raw)'];
+      case 'json': return ['out := &jsonWriter{b: make([]byte, 0, 256)}', top(v.body.type) + '(out, ' + value + ')',
+        'writeJSON(w, ' + status + ', ' + JSON.stringify(v.body.contentType) + ', out)'];
+    }
+  };
+  if (form === 'value') {
+    const [v] = variants;
+    const type = bodyType(v);
+    return {
+      returns: type ? '(' + type + ', error)' : 'error', declarations: [] as string[],
+      call: type ? 'result, err := ' : 'if err := ', suffix: type ? '' : '; err != nil { writeFailure(w, err); return }',
+      lines: [...(type ? ['if err != nil { writeFailure(w, err); return }'] : []), ...write(v, 'result', String(v.status))],
+    };
+  }
+  const declarations = ['type ' + name + ' interface{ is' + name + '() }'];
+  const cases: string[] = [];
+  for (const v of variants) {
+    const variant = method + v.suffix;
+    const body = bodyType(v);
+    const fields = [...(v.status === undefined ? ['Status int'] : []), ...(body ? ['Body ' + body] : [])];
+    declarations.push('type ' + variant + ' struct{ ' + fields.join('; ') + ' }', 'func (' + variant + ') is' + name + '() {}');
+    cases.push('case ' + variant + ':', ...write(v, 'v.Body', v.status !== undefined ? String(v.status) : 'v.Status').map(l => '\t' + l));
+  }
+  const used = variants.some(v => v.body.kind !== 'none' || v.status === undefined);
+  return {
+    returns: '(' + name + ', error)', declarations, call: 'result, err := ', suffix: '',
+    lines: ['if err != nil { writeFailure(w, err); return }', 'switch ' + (used ? 'v := ' : '') + 'result.(type) {', ...cases,
+      'default:', '\tw.WriteHeader(http.StatusInternalServerError)', '}'],
+  };
 }

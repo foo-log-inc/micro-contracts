@@ -33,7 +33,7 @@ func TestBodyShapes(t *testing.T) {
 			case "nullable":
 				v, code := decodeNullable(tc.Body)
 				status = code
-				if code == 0 && !(*v.A == "s" && *v.B.IntOrNil() == 4 && *v.C.Items[0].StringOrNil() == "x" && *v.D.StringOrNil() == "z") {
+				if code == 0 && !(*v.A == "s" && v.B.Set && *v.B.Value == 4 && v.C.Set && (*v.C.Value)[0] == "x" && v.D.Set && *v.D.Value == "z") {
 					t.Fatal(v)
 				}
 			case "nested":

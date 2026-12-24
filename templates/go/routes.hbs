@@ -201,9 +201,7 @@
 {{/if}}
 {{/inline}}
 {{#*inline "write"}}
-	if len(result.Body) > 0 { w.Header().Set("Content-Type", result.MediaType) }
-	w.WriteHeader(result.Status)
-	if len(result.Body) > 0 { _, _ = w.Write(result.Body) }
+	writeResponse(w, *result)
 {{/inline}}
 {{#if direct}}
 {{#with direct}}
@@ -216,7 +214,7 @@
 {{/if}}
 {{#*inline "router"}}
 import "net/http"
-{{#each modules}}
+{{#each routeModules}}
 import "{{@root.modulePath}}/types/{{this}}"
 {{/each}}
 {{#if routeWire}}
@@ -235,6 +233,9 @@ import "{{@root.modulePath}}/input"
 import "encoding/json"
 import "io"
 import "errors"
+{{/if}}
+{{#if sort}}
+import "sort"
 {{/if}}
 {{#if split}}
 import "strings"
@@ -268,6 +269,10 @@ var rejectUnknown = jsonv2.RejectUnknownMembers(true)
 {{{decode.fast}}}
 {{{decode.generic}}}
 {{/if}}
+{{/each}}
+{{#each writers}}
+{{{this}}}
+
 {{/each}}
 func NewHandler(svc Service, {{#if hooks.length}}hooks{{else}}_{{/if}} Hooks) http.Handler {
 {{#if hooks.length}}
@@ -354,8 +359,11 @@ func NewHandler(svc Service, {{#if hooks.length}}hooks{{else}}_{{/if}} Hooks) ht
 {{/unless}}
 {{/if}}
 {{/if}}
-			result := svc.{{method}}(r{{#each args}}, {{variable}}{{/each}}{{#if route.body}}, body{{/if}})
-			{{> write}}
+			{{!-- @implements FR-104, FR-106, FR-107, FR-124 --}}
+			{{{response.call}}}svc.{{method}}(r{{#each args}}, {{variable}}{{/each}}{{#if route.body}}, body{{/if}}){{{response.suffix}}}
+{{#each response.lines}}
+			{{{this}}}
+{{/each}}
 		})
 {{#if group includeZero=true}}
 		matches = append(matches, compilePath("{{uppercase route.method}}", {{{json (goPattern route.path)}}}, handler{{#each (goPathNames route.path)}}, {{{json this}}}{{/each}}))

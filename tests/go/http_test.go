@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 	"user/input"
@@ -28,16 +27,12 @@ type recordingService struct {
 	fail     string
 }
 
-func (s *recordingService) record(id string, params map[string]any) Response {
+func (s *recordingService) record(id string, params map[string]any) {
 	if s.fail == id {
 		panic(id)
 	}
 	s.calls = append(s.calls, id)
 	s.params = params
-	if id == "posts" {
-		return Response{Status: 200, MediaType: "application/json", Body: []byte("[]")}
-	}
-	return Response{Status: 204, MediaType: "application/json"}
 }
 
 // 共通の期待値と照らす時だけ、型付き引数を fixture の形式に戻す。
@@ -58,34 +53,19 @@ func add[T any](p params, group, key string, value *T) {
 	}
 }
 
-func (s *recordingService) Posts(_ *http.Request, id string, limit int64) Response {
-	return s.record("posts", params{"path": params{"id": id}, "query": params{"limit": limit}})
+func (s *recordingService) OrgSettings(_ *http.Request, org string) error {
+	s.record("orgSettings", params{"path": params{"org": org}})
+	return nil
 }
-func (s *recordingService) MyTab(_ *http.Request, tab, sid string) Response {
-	return s.record("myTab", params{"path": params{"tab": tab}, "cookie": params{"sid": sid}})
+func (s *recordingService) GetSecure(_ *http.Request, id string) error {
+	s.record("getSecure", params{"path": params{"id": id}})
+	return nil
 }
-func (s *recordingService) AdminPage(_ *http.Request, page, sid string) Response {
-	return s.record("adminPage", params{"path": params{"page": page}, "cookie": params{"sid": sid}})
-}
-func (s *recordingService) OrgSettings(_ *http.Request, org string) Response {
-	return s.record("orgSettings", params{"path": params{"org": org}})
-}
-func (s *recordingService) GetSecure(_ *http.Request, id string) Response {
-	return s.record("getSecure", params{"path": params{"id": id}})
-}
-func (s *recordingService) OpenOp(_ *http.Request, id string, limit *int64) Response {
-	return s.record("openOp", params{"path": params{"id": id}, "header": params{"X-Limit": limit}})
+func (s *recordingService) OpenOp(_ *http.Request, id string, limit *int64) error {
+	s.record("openOp", params{"path": params{"id": id}, "header": params{"X-Limit": limit}})
+	return nil
 }
 
-// 成功の status は service が返す値をそのまま使う。
-func statusResponse(kind string) Response {
-	status, _ := strconv.Atoi(kind)
-	return Response{Status: status, MediaType: "application/json", Body: []byte("null")}
-}
-func (s *recordingService) Created(_ *http.Request, kind string) Response {
-	return statusResponse(kind)
-}
-func (s *recordingService) Found(_ *http.Request, kind string) Response { return statusResponse(kind) }
 func forwardedParams(injected *int64, sid *string, values *[]int64, forwarded **[]string) params {
 	p := params{}
 	add(p, "query", "injected", injected)
@@ -94,15 +74,17 @@ func forwardedParams(injected *int64, sid *string, values *[]int64, forwarded **
 	add(p, "query", "forwarded", forwarded)
 	return p
 }
-func (s *recordingService) GetExtra(_ *http.Request, id string, injected *int64, sid *string, values *[]int64, forwarded **[]string) Response {
+func (s *recordingService) GetExtra(_ *http.Request, id string, injected *int64, sid *string, values *[]int64, forwarded **[]string) error {
 	p := forwardedParams(injected, sid, values, forwarded)
 	add(p, "path", "id", &id)
-	return s.record("getExtra", p)
+	s.record("getExtra", p)
+	return nil
 }
-func (s *recordingService) SharedValues(_ *http.Request, injected *int64, sid *string, values *[]int64, forwarded **[]string) Response {
-	return s.record("sharedValues", forwardedParams(injected, sid, values, forwarded))
+func (s *recordingService) SharedValues(_ *http.Request, injected *int64, sid *string, values *[]int64, forwarded **[]string) error {
+	s.record("sharedValues", forwardedParams(injected, sid, values, forwarded))
+	return nil
 }
-func (s *recordingService) Q(_ *http.Request, ids *[]int64, lim *int64, opt, composed, maybe, choice, single **int64, mixed *int64, mode, serial *ssotcheck.WireValue, modes *[]ssotcheck.WireValue, choices *[]int64, flag *bool, userName *int64, str *string, num *int64, ratio *float64) Response {
+func (s *recordingService) Q(_ *http.Request, ids *[]int64, lim *int64, opt, composed, maybe, choice, single **int64, mixed *int64, mode, serial *ssotcheck.WireValue, modes *[]ssotcheck.WireValue, choices *[]int64, flag *bool, userName *int64, str *string, num *int64, ratio *float64) error {
 	p := params{}
 	add(p, "query", "ids", ids)
 	add(p, "query", "lim", lim)
@@ -121,9 +103,10 @@ func (s *recordingService) Q(_ *http.Request, ids *[]int64, lim *int64, opt, com
 	add(p, "query", "s", str)
 	add(p, "header", "X-Num", num)
 	add(p, "query", "ratio", ratio)
-	return s.record("q", p)
+	s.record("q", p)
+	return nil
 }
-func (s *recordingService) Extra(_ *http.Request, ids *[]int64, csv, repeated **[]string, numbers, integers **[]int64, limit int64, code *string, one *int64, refs *[]int64) Response {
+func (s *recordingService) Extra(_ *http.Request, ids *[]int64, csv, repeated **[]string, numbers, integers **[]int64, limit int64, code *string, one *int64, refs *[]int64) error {
 	p := params{}
 	add(p, "query", "ids", ids)
 	add(p, "query", "csv", csv)
@@ -134,7 +117,8 @@ func (s *recordingService) Extra(_ *http.Request, ids *[]int64, csv, repeated **
 	add(p, "query", "code", code)
 	add(p, "query", "one", one)
 	add(p, "query", "refs", refs)
-	return s.record("extra", p)
+	s.record("extra", p)
+	return nil
 }
 
 func (s *recordingService) hook(name string, p params) {
@@ -272,7 +256,7 @@ func TestHTTP(t *testing.T) {
 			}
 			switch c.Status {
 			case http.StatusOK:
-				if w.Body.String() != "[]" || w.Result().Header.Get("Content-Type") != "application/json" {
+				if w.Body.String() != "[]" || w.Result().Header.Get("Content-Type") != "application/json; charset=utf-8" {
 					t.Fatalf("JSON 応答: %q %v", w.Body.String(), w.Result().Header)
 				}
 			case http.StatusNoContent:
@@ -391,7 +375,7 @@ func TestPanicPropagates(t *testing.T) {
 	}
 }
 
-// 契約にない code を含め、service が返した status を変えない。
+// 変種の status と、Respond で返した応答を確かめる。
 func TestServiceStatus(t *testing.T) {
 	if filepath.Base(filepath.Clean(os.Getenv("FIXTURES"))) != "preset" {
 		t.Skip("preset 専用の入力")
@@ -400,15 +384,20 @@ func TestServiceStatus(t *testing.T) {
 		URL, ResponseBody string
 		Status            int
 		Languages         []string
+		Headers           map[string]string
 	}
 	readCases(t, "responses.json", &rows)
 	s := &recordingService{overlays: params{}}
 	for _, row := range rows {
-		if !slices.Contains(row.Languages, "go") {
+		if len(row.Languages) > 0 && !slices.Contains(row.Languages, "go") {
 			continue
 		}
 		w := httptest.NewRecorder()
-		NewHandler(s, s).ServeHTTP(w, httptest.NewRequest(http.MethodGet, row.URL, nil))
+		r := httptest.NewRequest(http.MethodGet, row.URL, nil)
+		for name, value := range row.Headers {
+			r.Header.Set(name, value)
+		}
+		NewHandler(s, s).ServeHTTP(w, r)
 		if w.Code != row.Status || w.Body.String() != row.ResponseBody {
 			t.Fatalf("%s: %d %q", row.URL, w.Code, w.Body.String())
 		}
@@ -498,6 +487,11 @@ func fixtureValue(v reflect.Value) any {
 			if name == "Rest" {
 				for _, k := range field.MapKeys() {
 					out[k.String()] = fixtureValue(field.MapIndex(k))
+				}
+			} else if strings.HasPrefix(field.Type().Name(), "Nullable[") {
+				// 省略と null の両方を許す欄。欄が無ければ入れず、null は nil にする。
+				if field.FieldByName("Set").Bool() {
+					out[strings.ToLower(name[:1])+name[1:]] = fixtureValue(field.FieldByName("Value"))
 				}
 			} else if field.Kind() != reflect.Pointer || !field.IsNil() {
 				out[strings.ToLower(name[:1])+name[1:]] = fixtureValue(field)

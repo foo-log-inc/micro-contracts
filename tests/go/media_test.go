@@ -2,7 +2,6 @@
 package generated
 
 import (
-	"media/types/field0"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -12,9 +11,9 @@ import (
 
 type mediaService struct{ body any }
 
-func (s *mediaService) Receive(_ *http.Request, body any) Response {
+func (s *mediaService) Receive(_ *http.Request, body any) error {
 	s.body = body
-	return Response{Status: http.StatusNoContent}
+	return nil
 }
 
 func TestBodyMediaType(t *testing.T) {
@@ -50,9 +49,9 @@ func TestBodyMediaType(t *testing.T) {
 	}
 }
 
-func (s *mediaService) Create(_ *http.Request, body field0.Self) Response {
+func (s *mediaService) Create(_ *http.Request, body CreateBody) error {
 	s.body = body
-	return Response{Status: http.StatusNoContent}
+	return nil
 }
 
 func TestDirectBody(t *testing.T) {
@@ -93,9 +92,9 @@ func (s *mediaService) Edit(_ *http.Request, list []int64) *Response {
 	return nil
 }
 
-func (s *mediaService) Save(_ *http.Request, list []int64) Response {
+func (s *mediaService) Save(_ *http.Request, list []int64) error {
 	s.body = list
-	return Response{Status: http.StatusNoContent}
+	return nil
 }
 
 func TestSharedConstraint(t *testing.T) {
@@ -107,7 +106,7 @@ func TestSharedConstraint(t *testing.T) {
 	}
 }
 
-func (s *mediaService) Opaque(r *http.Request, body any) Response {
+func (s *mediaService) Opaque(r *http.Request, body any) error {
 	return s.Receive(r, body)
 }
 

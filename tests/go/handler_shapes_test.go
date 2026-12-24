@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"user/input/ssotcheck"
-	"user/types/field1"
 )
 
 type shapes struct {
@@ -43,7 +42,7 @@ func (s *shapes) Collect(_ *http.Request, list, tags, keys []ssotcheck.WireValue
 	return nil
 }
 
-func (s *shapes) Entries(_ *http.Request, ids, tags, keys []ssotcheck.WireValue, body field1.Self) Response {
+func (s *shapes) Entries(_ *http.Request, ids, tags, keys []ssotcheck.WireValue, body EntriesBody) error {
 	s.calls = append(s.calls, "entries")
 	s.check("ids", ids)
 	s.check("tags", tags)
@@ -52,14 +51,14 @@ func (s *shapes) Entries(_ *http.Request, ids, tags, keys []ssotcheck.WireValue,
 		s.t.Fatal(body.Rows)
 	}
 	first, second := body.Rows[0][0], body.Rows[0][1]
-	if first.Label != nil || second.Label != nil || first.Score == nil || second.Score != nil {
+	if first.Label != nil || second.Label != nil || !first.Score.Set || second.Score.Set {
 		s.t.Fatal("省略、既定値、null が一致しません")
 	}
 	if s.score {
-		if value := first.Score.IntOrNil(); value == nil || *value != 7 {
+		if value := first.Score.Value; value == nil || *value != 7 {
 			s.t.Fatal(first.Score)
 		}
-	} else if first.Score.WireType() != "null" {
+	} else if first.Score.Value != nil {
 		s.t.Fatal(first.Score)
 	}
 	if first.Extra == nil || len(first.Extra.Entries) != 1 || first.Extra.Entries[0].Key != "enabled" {
@@ -68,7 +67,7 @@ func (s *shapes) Entries(_ *http.Request, ids, tags, keys []ssotcheck.WireValue,
 	if b := first.Extra.Entries[0].Val.BoolOrNil(); b == nil || !*b {
 		s.t.Fatal(first.Extra)
 	}
-	return Response{Status: http.StatusNoContent}
+	return nil
 }
 
 func TestHandlerShapes(t *testing.T) {

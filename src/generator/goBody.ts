@@ -127,7 +127,9 @@ function assemble(type: TypeRef, validation: Validation) {
     const fields = t.members.map(m => {
       const target = dst + '.' + m.field;
       const field = m.nullable ? { name: '*' + m.type.name, json: false, inner: m.type } : m.type;
-      const put = m.optional ? `var member${n} ${m.type.name}
+      // 省略と null の両方を許す欄は、欄があれば Set を立て、null なら Value を nil のままにする。
+      const put = m.presence ? `${target}.Set = true
+        ${assign(field, props[m.name], item, target + ".Value")}` : m.optional ? `var member${n} ${m.type.name}
         ${assign(m.type, props[m.name], item, 'member' + n)}
         ${target} = &member${n}` : `seen${n}++
         ${assign(field, props[m.name], item, target)}`;

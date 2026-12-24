@@ -237,6 +237,8 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
         if (compiled.output.size && name === "mod.rs") source = source.replace("mod ssotcheck;", "pub(crate) mod ssotcheck;");
         write(lang === "php" || lang === "python" ? path.join(dir, name) : path.join(dir, "input", name), source);
       }
+      // 省略と null の両方を許す欄の型（Nullable）は、型の宣言と同じ input の package に置く。
+      if (lang === "go") write(path.join(dir, "input", "nullable.go"), fs.readFileSync(path.join(root, "leaves/go/nullable.go"), "utf8"));
     }
     write(output.output, renderTemplate(template, { ...data, modulePath }, output.id, output.output, reserved, extraHelpers));
     return;

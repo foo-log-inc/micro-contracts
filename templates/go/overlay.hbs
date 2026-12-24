@@ -3,21 +3,36 @@ package generated
 import "net/http"
 
 {{#with (goDirect @root)}}
-{{#each modules}}
+{{#each overlayModules}}
 import "{{@root.modulePath}}/types/{{this}}"
 {{/each}}
 {{#if wire}}
 import "{{@root.modulePath}}/input/ssotcheck"
 {{/if}}
+// Response は、契約に無い応答と、宣言した stream・JSON 以外の応答で送る物。
 type Response struct {
-	Status int
+	Status    int
 	MediaType string
-	Body []byte
+	Header    http.Header
+	Body      []byte
 }
+
+// Respond は、契約に無い応答。Service が error として返す。
+type Respond struct{ Response Response }
+
+func (*Respond) Error() string { return "respond" }
+
+{{#each aliases}}
+type {{name}} = {{{type}}}
+{{/each}}
+
+{{#each results}}
+{{{this}}}
+{{/each}}
 
 type Service interface {
 {{#each routes}}
-	{{method}}(*http.Request{{#each args}}, {{{type}}}{{/each}}{{#if route.body}}, {{{bodyType}}}{{/if}}) Response
+	{{method}}(*http.Request{{#each args}}, {{{type}}}{{/each}}{{#if route.body}}, {{{bodyType}}}{{/if}}) {{{response.returns}}}
 {{/each}}
 }
 
