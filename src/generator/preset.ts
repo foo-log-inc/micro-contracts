@@ -16,7 +16,7 @@ import { renderTemplate } from './templateProcessor.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, path.basename(here) === 'generator' ? '../..' : '..');
 const inputs = path.join(root, 'src/generated/input');
-const leaf = { go: 'http.go', python: 'http.py', php: 'Http.php', rust: 'http.rs', ts: 'http.ts' };
+const leaf = { go: 'http.go', php: 'Http.php', rust: 'http.rs', ts: 'http.ts' };
 
 const COMPONENT = '#/components/schemas/';
 function componentRefs(context: ContextV1): ComponentRefs {

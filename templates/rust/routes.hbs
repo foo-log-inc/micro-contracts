@@ -31,9 +31,17 @@ pub fn router(app: impl Handlers) -> Router {
     {{#each (rustOperations @root)}}
     {
         let app = app.clone();
-        let method = axum::routing::{{route.method}}(move |{{#if args.hasPath}}{{#unless @root.direct.suffix}}axum::extract::Path(path): axum::extract::Path<{{#if args.single}}String{{else}}Vec<String>{{/if}}>, {{/unless}}{{/if}}{{#if (and @root.direct.suffix args.hasPath)}}mut {{/if}}req: Request| {
+        let method = axum::routing::{{route.method}}(move |{{#if args.hasPath}}{{#unless @root.direct.suffix}}path: std::result::Result<axum::extract::Path<{{#if args.single}}String{{else}}Vec<String>{{/if}}>, axum::extract::rejection::PathRejection>, {{/unless}}{{/if}}{{#if (and @root.direct.suffix args.hasPath)}}mut {{/if}}req: Request| {
             let app = app.clone();
             async move {
+                {{#if args.hasPath}}
+                {{#unless @root.direct.suffix}}
+                let path = match path {
+                    Ok(axum::extract::Path(path)) => path,
+                    Err(error) => return error.status().into_response(),
+                };
+                {{/unless}}
+                {{/if}}
                 {{#if (and @root.direct.suffix args.hasPath)}}
                 let path = req.extensions_mut().remove::<super::suffix::Params>().unwrap().0;
                 {{/if}}
