@@ -9,9 +9,12 @@ export function cookie(request: FastifyRequest, name: string): string | undefine
 }
 
 /** 生成コードの入力の検査が断った要求。Fastify の既定の失敗の処理が statusCode の応答にする。 */
+// 型を消すだけで動く字にする（Node の型の除去で読める形。引数の欄の宣言を使わない）。
 export class InputError extends Error {
-  constructor(readonly statusCode: 400 | 415) {
+  readonly statusCode: 400 | 415;
+  constructor(statusCode: 400 | 415) {
     super(statusCode === 400 ? 'Invalid input' : 'Unsupported Media Type');
+    this.statusCode = statusCode;
   }
 }
 
@@ -28,8 +31,12 @@ export interface Raw {
 
 /** 契約に無い応答。Service と前処理が throw する。 */
 export class Respond extends Error {
-  constructor(readonly status: number, readonly response: Raw = {}) {
+  readonly status: number;
+  readonly response: Raw;
+  constructor(status: number, response: Raw = {}) {
     super('Respond');
+    this.status = status;
+    this.response = response;
   }
 }
 
