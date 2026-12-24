@@ -67,12 +67,13 @@ type RustResponse = { returns: string; variants: string[]; body: string };
 
 // @implements FR-124
 // plan の変種を、Service の返りの型と、経路が応答を書く文にする。
-export function rustResponses(operations: Operation[], rustName: (type: TypeRef) => string, fn: (name: string) => string) {
+export function rustResponses(operations: Operation[], rustName: (type: TypeRef) => string, fn: (name: string) => string,
+  status: string) {
   const writer = rustWriter();
   const byRoute = new Map<RouteV1, RustResponse>(operations.map(op => [op.route, response(op)]));
   function response({ name, responses: { form, variants } }: Operation): RustResponse {
     const call = 'app.' + fn(name) + '(input).await?';
-    const statusCode = (code: number | string) => 'StatusCode::from_u16(' + code + ')?';
+    const statusCode = (code: number | string) => status + '::from_u16(' + code + ')?';
     const answer = (value: string) => 'Ok::<Response, Error>(' + value + ')';
     const write = (v: ResponseVariant, status: string): string[] => {
       switch (v.body.kind) {

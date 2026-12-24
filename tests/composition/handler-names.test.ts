@@ -93,6 +93,22 @@ it('Rust の型の宣言が経路を付けずに使う Option・Vec と重なる
   }
 });
 
+it('Python の組み込みの例外の名前と重なる型の名前は生成エラーにする', async () => {
+  for (const name of ['Exception', 'ValueError', 'TypeError', 'RecursionError', 'OverflowError']) {
+    const typed = { ...context, schemas: { [name]: { type: 'object', properties: { a: { type: 'string' } } } },
+      routes: [{ ...route, body: undefined, responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/' + name } }] }] }] } as unknown as ContextV1;
+    await expect(compileHandlerPlan(typed, 'ts', 'm')).rejects.toThrow(/generated code uses/);
+  }
+});
+
+it('大文字と小文字だけが違う型の名前の重なりも生成エラーにする（PHP の class の名前は区別しない）', async () => {
+  const union = (service: string, method: string): RouteV1 => ({ ...route, operationId: service + method, service, serviceMethod: method, body: undefined,
+    responses: [{ status: '200', content: [] }, { status: '404', content: [] }] });
+  const clash = { ...context, services: [{ name: 'A', methods: ['getUser'] }, { name: 'B', methods: ['getuser'] }],
+    routes: [union('A', 'getUser'), union('B', 'getuser')] } as unknown as ContextV1;
+  await expect(compileHandlerPlan(clash, 'ts', 'm')).rejects.toThrow(/both name the type 'Getuser(Result|200)'/);
+});
+
 // 設計 3.4・3.5: 必須で null を許す欄は、Python・PHP の型でも必須の形にする。
 it('Python と PHP の型で、必須で null を許す欄は必須の形になる', async () => {
   const body = { required: true, content: [{ mediaType: 'application/json', schema: {

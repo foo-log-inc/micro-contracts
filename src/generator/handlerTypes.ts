@@ -385,8 +385,9 @@ function operationNames(routes: RouteV1[]) {
 const FIXED_NAMES = new Set(['Response', 'Respond', 'Raw', 'Services', 'Service', 'Hooks', 'Handlers', 'Http', 'Error',
   'Result', 'Request', 'Call', 'Outcome', 'Value', 'WireValue', 'NewHandler']);
 
-// ssot・BC が型の宣言（Rust の gen.rs）で経路を付けずに使う型の名前。micro の側で経路を付けられないため、利用者の型の名前に使えない。
-const SSOT_TYPE_NAMES = new Set(['Option', 'Vec']);
+// ssot・BC と生成コードが型の宣言や検査の文で経路を付けずに使う名前（Rust の Option・Vec、Python の組み込みの例外）。
+// micro の側で経路を付けられないため、利用者の型の名前に使えない。
+const SSOT_TYPE_NAMES = new Set(['Option', 'Vec', 'Exception', 'ValueError', 'TypeError', 'RecursionError', 'OverflowError']);
 
 const COMPONENT = '#/components/schemas/';
 function componentName(schema: SchemaV1): string | undefined {
@@ -432,9 +433,10 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       throw new Error(`The type '${public_}' would be named '${pascal}', which generated code uses. Rename the schema.`);
     }
     if (pascal) {
-      const other = named.get(pascal);
+      // PHP の class の名前は大文字と小文字を区別しないため、名前の重なりも区別せずに比べる。
+      const other = named.get(pascal.toLowerCase());
       if (other !== undefined) throw new Error(`The types '${other}' and '${public_}' both name the type '${pascal}' with different shapes. Rename one of them.`);
-      named.set(pascal, public_!);
+      named.set(pascal.toLowerCase(), public_!);
     }
     const id = 'field' + units.size;
     // ssot の型名と出力の場所は番号のまま持ち、利用者が書く名前（public）は別名で公開する。
@@ -498,11 +500,11 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     const reserved = reservedWords();
     const owner = new Map<string, string>();
     const claim = (name: string, by: string) => {
-      const other = owner.get(name);
+      const other = owner.get(name.toLowerCase());
       if (other !== undefined && other !== by) throw new Error(`${by} and ${other} both name the type '${name}'. Rename a schema, a property or an operation.`);
       if (FIXED_NAMES.has(name) || SSOT_TYPE_NAMES.has(name)) throw new Error(`${by} would name the type '${name}', which generated code uses. Rename it.`);
       if (reserved.has(name.toLowerCase())) throw new Error(`${by} would name the type '${name}', a reserved word of a generated language. Rename it.`);
-      owner.set(name, by);
+      owner.set(name.toLowerCase(), by);
     };
     for (const op of plan.operations) {
       if (op.responses.form === 'union') {
@@ -529,9 +531,9 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       const local = new Map<string, TypeRef>();
       for (const t of walk(ref)) {
         if (t === ref || !t.members || !t.public || t.public === root) continue;
-        const other = local.get(t.public);
+        const other = local.get(t.public.toLowerCase());
         if (other && other !== t) throw new Error(`Two nested types in '${root}' both name the type '${t.public}'. Rename a property.`);
-        local.set(t.public, t);
+        local.set(t.public.toLowerCase(), t);
         claim(t.public, root + ' (' + id + ')');
       }
     }

@@ -52,9 +52,10 @@ export function staticRustHelpers(reserved: readonly string[]) {
     : type.inner ? option(rustName(type.inner)) : type.element ? 'std::vec::Vec<' + rustName(type.element) + '>'
     : type.json ? 'serde_json::Value' : qualify(type.name);
   const responses = new WeakMap<HandlerPlan, ReturnType<typeof rustResponses>>();
-  function responsesOf(plan: HandlerPlan) {
+  function responsesOf({ handlerPlan: plan, staticPlan }: RenderContext) {
     let built = responses.get(plan);
-    if (!built) responses.set(plan, built = rustResponses(plan.operations, rustName, snake));
+    // 利用者の型の別名と重ならないように、status の型は完全な経路で書く。
+    if (!built) responses.set(plan, built = rustResponses(plan.operations, rustName, snake, staticPlan ? 'hyper::StatusCode' : 'axum::http::StatusCode'));
     return built;
   }
   function fields(params: Field[]) {
@@ -73,7 +74,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
     const byRoute = new Map(handlerPlan.operations.map(op => [op.route, op]));
     const byKey = new Map(handlerPlan.hooks.map((hook, id) => [hook.key, { ...hook, id }]));
     const ordered = staticPlan?.operations ?? planRoutes(handlerPlan.operations.map(op => op.route));
-    const answers = responsesOf(handlerPlan).byRoute;
+    const answers = responsesOf({ handlerPlan, staticPlan }).byRoute;
     return ordered.map(({ route, priority: index }) => {
       const spec = byRoute.get(route)!;
       const args = direct?.operations[index];
@@ -113,7 +114,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
   const rustAliases = ({ handlerPlan }: RenderContext) => handlerPlan.types.filter(t => t.internal)
     .map(t => !t.members ? 'pub type ' + t.public + ' = ' + qualify(t.internal!) + ';'
       : 'pub use ' + t.internal + (t.internal!.endsWith('::' + t.public) ? '' : ' as ' + t.public) + ';');
-  const rustWriters = ({ handlerPlan }: RenderContext) => responsesOf(handlerPlan).declarations;
+  const rustWriters = (context: RenderContext) => responsesOf(context).declarations;
   function needsWire(type?: TypeRef): boolean {
     return (!!type?.inner && needsWire(type.inner)) || !!type?.wire || (!!type?.rest && !type.restType?.name) || (!!type?.restType && needsWire(type.restType)) || (!!type?.element && needsWire(type.element)) || !!type?.members?.some(m => needsWire(m.type));
   }
