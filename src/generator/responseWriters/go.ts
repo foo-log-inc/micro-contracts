@@ -44,17 +44,14 @@ export function goWriter(): Writer & { uses: { wire: boolean; sort: boolean } } 
         else lines.push('\t' + sep + ' ' + key + ' ' + scalar(m.type, access) + ';' + flag);
       }
       if (type.restDeclared && type.rest) {
-        uses.sort = true;
+        // rest の欄は map の順で書く（並べ替えない）。
         const typed = type.restType && !type.restType.wire ? type.restType : undefined;
-        const read = typed ? 'item := v.' + type.rest + '[key]; ' + value(typed, 'item', !!type.optionalRest)
-          : type.optionalRest ? 'if item := v.' + type.rest + '[key]; item == nil { w.Raw("null") } else { w.Any(input.Unwrap(*item)) }'
-          : 'w.Any(input.Unwrap(v.' + type.rest + '[key]))';
+        const read = typed ? value(typed, 'item', !!type.optionalRest)
+          : type.optionalRest ? 'if item == nil { w.Raw("null") } else { w.Any(input.Unwrap(*item)) }'
+          : 'w.Any(input.Unwrap(item))';
         if (!typed) uses.wire = true;
-        lines.push('\tkeys := make([]string, 0, len(v.' + type.rest + '))',
-          '\tfor key := range v.' + type.rest + ' { keys = append(keys, key) }',
-          '\tsort.Strings(keys)',
-          '\tfor _, key := range keys { ' + (type.firstFlag ? "if !first { w.Byte(',') }; first = false;" : "w.Byte(',');") +
-            ' w.String(key); w.Byte(\':\'); ' + read + ' }');
+        lines.push('\tfor key, item := range v.' + type.rest + ' { ' + (type.firstFlag ? "if !first { w.Byte(',') }; first = false;" : "w.Byte(',');") +
+          ' w.String(key); w.Byte(\':\'); ' + read + ' }');
       }
       lines.push('\tw.Byte(\'}\')', '}');
       return lines.join('\n');
