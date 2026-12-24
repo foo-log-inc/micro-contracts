@@ -64,3 +64,8 @@ required-features = ["preset"]
 name = "names"
 path = "names.rs"
 required-features = ["preset"]
+
+[[test]]
+name = "static_responses"
+path = "static_responses.rs"
+required-features = ["static-server"]
