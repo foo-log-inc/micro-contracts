@@ -72,12 +72,17 @@ export function failed(reply: FastifyReply, error: unknown, operation: string) {
     }
   }
   reply.log.error({ operation, err: error }, 'operation failed');
-  reply.removeHeader('content-type');
+  // Service が渡した見出しは、送れない字を含み得るので全部外す。
+  for (const name of Object.keys(reply.getHeaders())) reply.removeHeader(name);
   return reply.code(500).send();
 }
 
-/** 入力を読む段の失敗。入力の検査が断った要求は Fastify に渡し、ほかは failed と同じにする。 */
-export function rejected(reply: FastifyReply, error: unknown, operation: string) {
-  if (error instanceof InputError) throw error;
+/**
+ * 経路の errorHandler。生成コードが受けなかった失敗（入力を読む段・送る段・Fastify の失敗）を 1 か所で扱う。
+ * 要求の誤り（400 番台。入力の検査と Fastify の本文の読み）は、親の失敗の処理（利用者の setErrorHandler か既定）に渡す。
+ */
+export function unhandled(error: unknown, reply: FastifyReply, operation: string) {
+  const status = error instanceof Error && 'statusCode' in error ? error.statusCode : undefined;
+  if (typeof status === 'number' && status >= 400 && status < 500) throw error;
   return failed(reply, error, operation);
 }
