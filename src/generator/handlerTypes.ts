@@ -125,7 +125,8 @@ function alias(lang: Exclude<Language, 'ts'>, text: string) {
     python: /^Self = (.+)$/m,
     php: /^\s*"Self" => "(.+)",$/m,
   }[lang];
-  const value = pattern.exec(text)?.[1];
+  // PHP の型は二重引用符の文字列で出るため、文字列の逃がし（逆斜線・二重引用符・ドル記号）を戻す。
+  const value = lang === 'php' ? phpUnquote(pattern.exec(text)?.[1]) : pattern.exec(text)?.[1];
   if (!value) throw new Error(`Missing ssot Self declaration for ${lang}`);
   return value;
 }
@@ -380,10 +381,17 @@ function operationNames(routes: RouteV1[]) {
   }
   return names;
 }
-
 /** 生成コードが使う名前。型の名前に使えない */
+// 生成コードが使う名前（5 言語の template・leaf の型の名前と、生成コードが取り込む名前）。型の名前に使えない
 const FIXED_NAMES = new Set(['Response', 'Respond', 'Raw', 'Services', 'Service', 'Hooks', 'Handlers', 'Http', 'Error',
-  'Result', 'Request', 'Call', 'Outcome', 'Value', 'WireValue']);
+  'Result', 'Request', 'Call', 'Outcome', 'Value', 'WireValue', 'Nullable', 'JsonWriter', 'NewHandler', 'Types',
+  // Python（Starlette・typing）
+  'Route', 'Protocol', 'Exception', 'JSONResponse',
+  // Rust（axum・hyper・std）
+  'Router', 'StatusCode', 'IntoResponse', 'HeaderMap', 'Future', 'Cow', 'Full', 'Segment', 'Hit', 'Decode', 'Decoder',
+  // Go・PHP・TypeScript の leaf
+  'Params', 'BodyMedia', 'InputError', 'NonFinite', 'Input', 'TextInput', 'Validators', 'Checks',
+  'FastifyInstance', 'FastifyReply', 'FastifyRequest']);
 
 const COMPONENT = '#/components/schemas/';
 function componentName(schema: SchemaV1): string | undefined {
@@ -586,7 +594,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       Object.assign(ref, rustType(text, id, type, schema, location));
       if (!ref.members && !type.includes('WireValue') && !text.includes('pub struct ')) continue;
     } else if (lang === 'php') {
-      const names = new Map([...text.matchAll(/^\s*"(\w+)" => "(.+)",$/gm)].map(m => [m[1], m[2]]));
+      const names = new Map([...text.matchAll(/^\s*"(\w+)" => "(.+)",$/gm)].map(m => [m[1], phpUnquote(m[2])!]));
       const expand = (value: string): string => value.replace(/\b\w+\b(?!\??:)/g, key =>
         names.has(key) ? expand(names.get(key)!) : key);
       ref.name = expand(type);
@@ -639,4 +647,9 @@ function reachableDicts(lines: string[]) {
   };
   visit('Self');
   return lines.filter(line => kept.has(/^(\w+) = /.exec(line)![1]));
+}
+
+/** PHP の二重引用符の文字列の中身を、元の字にする。 */
+function phpUnquote(text: string | undefined) {
+  return text?.replace(/\\([\\"$])/g, '$1');
 }
