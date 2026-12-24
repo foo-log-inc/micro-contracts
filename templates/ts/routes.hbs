@@ -62,12 +62,20 @@ export interface Services {
 {{#each services}}
   {{json name}}: {
 {{#each methods}}
-    {{json method}}({{signature}}): unknown;
+    {{json method}}({{signature}}): {{{returns}}};
 {{/each}}
   };
 {{/each}}
 }
 
+{{#each aliases}}
+{{{this}}}
+
+{{/each}}
+{{#each writers}}
+{{{this}}}
+
+{{/each}}
 export function registerRoutes(app: FastifyInstance, services: Services{{#if hooks.length}}, handlers: Handlers{{/if}}) {
 {{#each hooks}}
   {{!-- @implements FR-111 --}}
@@ -90,8 +98,13 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
 {{#each fields}}
 {{> field pathInfo=(fastifyPath ../../route.path)}}
 {{/each}}
-        const routes_result{{@index}} = {{property "handlers" name}}(req, reply{{#each fields}}, {{local}} as {{type}}{{/each}});
-        if (routes_result{{@index}}) await routes_result{{@index}};
+        {{!-- @implements FR-104 --}}
+        try {
+          const routes_result{{@index}} = {{property "handlers" name}}(req, reply{{#each fields}}, {{local}} as {{type}}{{/each}});
+          if (routes_result{{@index}}) await routes_result{{@index}};
+        } catch (error) {
+          return http.failed(reply, error);
+        }
         if (reply.sent) return reply;
 {{/each}}
 {{#each early}}
@@ -130,10 +143,15 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
 {{else}}
         if (req.body !== undefined) http.invalidInput();
 {{/if}}
-        const result = await {{property (property "services" route.service) route.serviceMethod}}({{this.values}});
-        {{!-- @implements FR-106, FR-107, CR-002 --}}
-        reply.code({{successStatus route.responses}});
-        return result;
+        {{!-- @implements FR-104, FR-106, FR-107, FR-124 --}}
+        try {
+          const result = await {{property (property "services" route.service) route.serviceMethod}}({{this.values}});
+{{#each respond}}
+          {{{this}}}
+{{/each}}
+        } catch (error) {
+          return http.failed(reply, error);
+        }
       },
     });
   }
