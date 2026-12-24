@@ -385,6 +385,9 @@ function operationNames(routes: RouteV1[]) {
 const FIXED_NAMES = new Set(['Response', 'Respond', 'Raw', 'Services', 'Service', 'Hooks', 'Handlers', 'Http', 'Error',
   'Result', 'Request', 'Call', 'Outcome', 'Value', 'WireValue', 'NewHandler']);
 
+// ssot・BC が型の宣言（Rust の gen.rs）で経路を付けずに使う型の名前。micro の側で経路を付けられないため、利用者の型の名前に使えない。
+const SSOT_TYPE_NAMES = new Set(['Option', 'Vec']);
+
 const COMPONENT = '#/components/schemas/';
 function componentName(schema: SchemaV1): string | undefined {
   const ref = typeof schema.$ref === 'string' ? schema.$ref : undefined;
@@ -497,7 +500,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     const claim = (name: string, by: string) => {
       const other = owner.get(name);
       if (other !== undefined && other !== by) throw new Error(`${by} and ${other} both name the type '${name}'. Rename a schema, a property or an operation.`);
-      if (FIXED_NAMES.has(name)) throw new Error(`${by} would name the type '${name}', which generated code uses. Rename it.`);
+      if (FIXED_NAMES.has(name) || SSOT_TYPE_NAMES.has(name)) throw new Error(`${by} would name the type '${name}', which generated code uses. Rename it.`);
       if (reserved.has(name.toLowerCase())) throw new Error(`${by} would name the type '${name}', a reserved word of a generated language. Rename it.`);
       owner.set(name, by);
     };
