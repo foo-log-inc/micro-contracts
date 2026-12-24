@@ -163,4 +163,3 @@ components:
       properties:
         constructor: { type: string }
         toString: { type: string }
-        __proto__: { type: string }

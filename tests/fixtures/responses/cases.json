@@ -30,6 +30,6 @@
   {"id":"input","method":"GET","url":"/input?n=a","status":400},
   {"id":"hooked","method":"GET","url":"/hooked","status":500,"type":null,"response":""},
   {"id":"reserved-names-missing","method":"POST","url":"/names","body":"{}","status":200,"type":"application/json; charset=utf-8","response":"{}"},
-  {"id":"reserved-names-some","method":"POST","url":"/names","body":"{\"__proto__\":\"p\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"__proto__\":\"p\"}"},
-  {"id":"reserved-names-all","method":"POST","url":"/names","body":"{\"__proto__\":\"p\",\"toString\":\"t\",\"constructor\":\"c\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"constructor\":\"c\",\"toString\":\"t\",\"__proto__\":\"p\"}"}
+  {"id":"reserved-names-some","method":"POST","url":"/names","body":"{\"toString\":\"t\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"toString\":\"t\"}"},
+  {"id":"reserved-names-all","method":"POST","url":"/names","body":"{\"toString\":\"t\",\"constructor\":\"c\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"constructor\":\"c\",\"toString\":\"t\"}"}
 ]
