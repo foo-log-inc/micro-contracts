@@ -75,9 +75,22 @@ impl A for App {
     async fn input(&self, _: InputInput) -> Result<()> {
         Ok(())
     }
+    async fn hooked(&self, _: HookedInput) -> Result<NotFound> {
+        Ok(not_found("h"))
+    }
+    async fn names(&self, input: NamesInput) -> Result<Names> {
+        Ok(input.body)
+    }
+    async fn extras(&self, input: ExtrasInput) -> Result<Extras> {
+        Ok(input.body)
+    }
 }
 
-impl Handlers for App {}
+impl Handlers for App {
+    async fn before_hooked_fail(&self, _: HookedFailHook) -> Result<std::result::Result<(), Response>> {
+        Err("hook".into())
+    }
+}
 
 #[tokio::test]
 async fn responses_http() {
