@@ -1,7 +1,7 @@
 import type { ParameterV1, RouteV1 } from '../generated/composition/types.js';
 
 /** 欄の区切り。none は前に欄が無い、always は前に必ず欄がある、written は前に書いた欄があるかで決まる。 */
-export type Comma = 'none' | 'always' | 'written';
+type Comma = 'none' | 'always' | 'written';
 
 export interface Member {
   /** JSON の欄名 */
@@ -38,6 +38,8 @@ export interface TypeRef {
   restType?: TypeRef;
   /** 利用者が書く型の名前（component の名前など）。Go・Rust・TypeScript は別名で、Python は取り込みの名前で公開する */
   public?: string;
+  /** public を別名にした時の、別名の先の型（ssot の型の名前） */
+  internal?: string;
   /** 値に null を許す（object の欄では Member.nullable を使う） */
   nullable?: boolean;
   element?: TypeRef;
@@ -52,7 +54,7 @@ export interface Field {
   nullable: boolean;
 }
 
-export type ResponseBody =
+type ResponseBody =
   | { kind: 'none' }
   /** contentType は送る Content-Type の字。5 言語で同じにする */
   | { kind: 'json'; mediaType: string; contentType: string; type: TypeRef }
@@ -79,6 +81,8 @@ export interface OperationResponses {
 export interface HandlerPlan {
   operations: { route: RouteV1; parameters: Field[]; body?: TypeRef; responses: OperationResponses; name: string }[];
   hooks: { key: string; name: string; parameters: Field[]; provides?: TypeRef }[];
+  /** 利用者の名前（TypeRef.public）を持つ型。Go と Rust は別名を宣言する */
+  types: TypeRef[];
 }
 
 /** 言語の欄名と型だけを持つ欄。省略・null・区切りは handlerTypes の structure が shape から入れる。 */

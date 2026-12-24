@@ -13,7 +13,7 @@ const suffix = { go: 'go', rust: 'rs', php: 'php', python: 'py' };
  * 省略と null の両方を許す欄を、言語の型（省略できて null も入る型）で書ける言語。
  * Go と Rust は、その欄を leaf の Nullable（欠け・null・値）で表す。additionalProperties の値の型も、この区別に合わせる。
  */
-export function typedAmbiguousFields(lang: Language) {
+function typedAmbiguousFields(lang: Language) {
   return lang === 'ts' || lang === 'python' || lang === 'php';
 }
 
@@ -389,10 +389,12 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       key: o.key, name: o.name, parameters: o.parameters.map(field),
       ...(o.provides && { provides: add(o.provides, false, identifier(o.name, 'pascal') + 'Provided') }),
     })),
+    types: [],
   };
   const output = new Map<string, string>();
   const finish = () => {
     for (const { ref, schema } of units.values()) structure(schema, ref);
+    plan.types = [...units.values()].map(u => u.ref).filter(ref => ref.public);
     return { plan, output };
   };
   if (!units.size) return finish();
@@ -442,6 +444,11 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     } else output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath, nullable) : rustDeclarations(text, nullable));
     if (lang === 'go') {
       if (ref.members) ref.name = id + '.Self';
+      // Go は、利用者の名前を package generated の別名にし、Service の型にもその名前を使う。
+      if (ref.public) {
+        ref.internal = ref.name;
+        ref.name = ref.public;
+      }
     } else if (lang === 'python') {
       ref.name = ref.public ?? name;
     } else {
