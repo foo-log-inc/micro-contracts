@@ -105,7 +105,7 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
           const routes_result{{@index}} = {{property "handlers" name}}(req, reply{{#each fields}}, {{local}} as {{type}}{{/each}});
           if (routes_result{{@index}}) await routes_result{{@index}};
         } catch (error) {
-          return http.failed(reply, error);
+          return http.failed(reply, error, {{json ../route.operationId}});
         }
         if (reply.sent) return reply;
 {{/each}}
@@ -124,7 +124,7 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
         (req as typeof req & { [slot{{id}}]: {{type}} })[slot{{id}}] = {{local}} as {{type}};
 {{/each}}
         } catch (error) {
-          return http.rejected(reply, error);
+          return http.rejected(reply, error, {{json route.operationId}});
         }
       },
 {{/if}}
@@ -156,10 +156,10 @@ export function registerRoutes(app: FastifyInstance, services: Services{{#if hoo
           {{{this}}}
 {{/each}}
         } catch (error) {
-          return http.failed(reply, error);
+          return http.failed(reply, error, {{json route.operationId}});
         }
         } catch (error) {
-          return http.rejected(reply, error);
+          return http.rejected(reply, error, {{json route.operationId}});
         }
       },
     });

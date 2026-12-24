@@ -119,6 +119,7 @@ describe('the TypeScript preset', () => {
 describe('the TypeScript preset with names an object inherits', () => {
   let own: string;
   let ownApp: FastifyInstance;
+  const logs: { operation?: string; err?: { message: string; stack: string } }[] = [];
   const inheritedNames = JSON.parse('{"constructor":{"name":"c"},"toString":"t","__proto__":"p"}');
 
   beforeAll(async () => {
@@ -136,6 +137,11 @@ describe('the TypeScript preset with names an object inherits', () => {
       '/deep': { post: { operationId: 'deep', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'deep',
         requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } },
         responses: { '204': { description: 'none' } } } },
+      '/fail': { post: { operationId: 'fail', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'fail',
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } },
+        responses: { '204': { description: 'none' } } } },
+      '/redirect': { get: { operationId: 'redirect', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'redirect',
+        responses: { '204': { description: 'none' } } } },
     } }));
     fs.writeFileSync(path.join(own, 'micro-contracts.config.yaml'), [
       'defaults: { outputs: { backend: { preset: ts, output: server } } }',
@@ -143,11 +149,14 @@ describe('the TypeScript preset with names an object inherits', () => {
     ].join('\n'));
     execFileSync(process.execPath, [path.join(REPO_ROOT, 'dist/cli.js'), 'generate', '--no-manifest'], { cwd: own, stdio: 'pipe' });
     const { registerRoutes } = await import(path.join(own, 'server/routes.ts'));
-    ownApp = Fastify();
+    const http = await import(path.join(own, 'server/http.ts'));
+    ownApp = Fastify({ logger: { level: 'error', stream: { write: (line: string) => { logs.push(JSON.parse(line)); } } } });
     registerRoutes(ownApp, { I: {
       named: (full: boolean | undefined) => full ? inheritedNames : {},
       rest: () => Object.assign(JSON.parse('{"toString":"t","__proto__":"p"}'), { extra: 'e' }),
       deep: () => undefined,
+      fail: () => { throw new Error('broken'); },
+      redirect: () => { throw new http.Respond(302, { headers: { location: '/x' } }); },
     } });
   });
 
@@ -177,5 +186,21 @@ describe('the TypeScript preset with names an object inherits', () => {
     const media = await ownApp.inject({ method: 'POST', url: '/deep', headers: { 'content-type': 'text/plain' }, payload: '{}' });
     expect(media.statusCode).toBe(415);
     expect(JSON.parse(media.body)).toEqual({ statusCode: 415, error: 'Unsupported Media Type', message: 'Unsupported Media Type' });
+  });
+
+  // @verifies FR-104
+  it('records a failure of an operation once, with its name and the exception and without the request', async () => {
+    logs.length = 0;
+    const res = await ownApp.inject({ method: 'POST', url: '/fail', payload: '{"note":"body-value"}',
+      headers: { 'content-type': 'application/json', 'x-note': 'header-value' } });
+    expect(res.statusCode).toBe(500);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({ operation: 'fail', err: { message: 'broken' } });
+    expect(logs[0].err?.stack).toContain('broken');
+    expect(JSON.stringify(logs)).not.toMatch(/body-value|header-value/);
+    // 入力の検査が断った要求と、契約に無い応答は記録しない。
+    expect((await ownApp.inject({ method: 'POST', url: '/fail', payload: '[]', headers: { 'content-type': 'application/json' } })).statusCode).toBe(400);
+    expect((await ownApp.inject({ url: '/redirect' })).statusCode).toBe(302);
+    expect(logs).toHaveLength(1);
   });
 });

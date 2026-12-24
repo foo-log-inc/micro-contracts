@@ -62,7 +62,8 @@ export function raw(reply: FastifyReply, response: Raw, status: number, media?: 
 }
 
 /** Respond はその応答を送り、ほかの失敗は本文も詳細も無い 500 にする。 */
-export function failed(reply: FastifyReply, error: unknown) {
+// サーバーの記録に残すのは、操作の名前と例外（文と stack）だけ。要求の値は書かない。
+export function failed(reply: FastifyReply, error: unknown, operation: string) {
   if (error instanceof Respond) {
     try {
       return raw(reply, error.response, error.status);
@@ -70,13 +71,13 @@ export function failed(reply: FastifyReply, error: unknown) {
       // 送れない status は 500 にする。
     }
   }
-  reply.log.error(error);
+  reply.log.error({ operation, err: error }, 'operation failed');
   reply.removeHeader('content-type');
   return reply.code(500).send();
 }
 
 /** 入力を読む段の失敗。入力の検査が断った要求は Fastify に渡し、ほかは failed と同じにする。 */
-export function rejected(reply: FastifyReply, error: unknown) {
+export function rejected(reply: FastifyReply, error: unknown, operation: string) {
   if (error instanceof InputError) throw error;
-  return failed(reply, error);
+  return failed(reply, error, operation);
 }

@@ -230,6 +230,6 @@ function tsResponse(op: Operation, writer: ReturnType<typeof tsWriter>) {
     else if (v.range) lines.push('if (result.status >= ' + v.range.min + ' && result.status <= ' + v.range.max + ') {', ...body.map(l => '  ' + l), '}');
     else lines.push(...body);
   }
-  if (!ordered.some(v => !v.status && !v.range)) lines.push('return http.failed(reply, undefined);');
+  if (!ordered.some(v => !v.status && !v.range)) lines.push('return http.failed(reply, undefined, ' + JSON.stringify(op.route.operationId) + ');');
   return { returns: name + ' | Promise<' + name + '>', lines, alias };
 }
