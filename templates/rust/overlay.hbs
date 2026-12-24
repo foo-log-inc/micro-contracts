@@ -1,13 +1,12 @@
 {{#if staticPlan}}
 pub use super::http::{Request, Response, Error};
 pub type Result<T> = std::result::Result<T, Error>;
-
 {{#if rust.after}}
-use hyper::{HeaderMap, StatusCode};
 
 pub struct Call<'a> {
     pub request: &'a Request,
 }
+use hyper::{HeaderMap, StatusCode};
 {{/if}}
 {{else}}
 pub use super::http::Response;

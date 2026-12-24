@@ -8,7 +8,7 @@ use http_body_util::Full;
 use serde_json::Value;
 use std::borrow::Cow;
 
-// 静的サーバーの Response と同じ型。経路の出口で 1 回だけ axum の Response にする。
+// 静的サーバーの Response と同じ型。生成した経路は、ハンドラとフックが返した応答を呼んだ所で axum の Response に変換する。
 pub type Response = axum::http::Response<Full<Bytes>>;
 
 pub fn status(code: StatusCode) -> Response {
@@ -58,7 +58,7 @@ pub fn split_query_array(value: Value) -> Value {
 
 // overlay の完了まで Request を消費しない。
 pub async fn json_body(req: Request) -> Result<Option<Value>, StatusCode> {
-    let bytes = Bytes::from_request(req, &()).await
+    let bytes = axum::body::Bytes::from_request(req, &()).await
         .map_err(|error| error.status())?;
     if bytes.is_empty() {
         return Ok(None);

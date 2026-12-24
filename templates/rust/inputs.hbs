@@ -283,7 +283,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     };
     let {{#if provides}}provided_{{slot}}{{else}}_{{/if}} = match app.before_{{fn}}(hook{{#each sources}}, &provided_{{this}}{{/each}}).await? {
         Ok(value) => value,
-        Err(response) => return Ok(response),
+        Err(response) => return Ok(response{{#unless ../static}}.into_response(){{/unless}}),
     };
     {{#if after}}
     completed = {{slot}} + 1;
@@ -311,7 +311,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{#unless static}}
     let bytes = match <axum::body::Bytes as axum::extract::FromRequest<()>>::from_request(req, &()).await {
         Ok(bytes) => (!bytes.is_empty()).then_some(bytes),
-        Err(error) => return Ok(http::status(error.status())),
+        Err(error) => return Ok(error.into_response()),
     };
     {{/unless}}
     let body = match bytes {
@@ -339,7 +339,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
             {{/if}}
             }
             {{/each}}
-            _ => return Ok(http::status(StatusCode::UNSUPPORTED_MEDIA_TYPE)),
+            _ => return Ok({{#if static}}http::status(StatusCode::UNSUPPORTED_MEDIA_TYPE){{else}}StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response(){{/if}}),
             }{{#unless route.body.required}}){{/unless}}
         }
     };
@@ -359,5 +359,5 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         },
         {{/if}}
     };
-    app.{{fn}}(input).await
+    app.{{fn}}(input).await{{#unless static}}.map(IntoResponse::into_response){{/unless}}
 {{/inline}}
