@@ -92,7 +92,7 @@ export function presetHelpers(reserved: readonly string[]) {
 }
 
 type TsCheck = { emit(value: string, invalid: string, knownType?: string): string };
-const invalid = "throw Object.assign(new Error('Invalid input'), { statusCode: 400 });";
+const invalid = 'throw new http.InputError(400);';
 
 type TsContext = ParameterContext & {
   handlerPlan: HandlerPlan;
