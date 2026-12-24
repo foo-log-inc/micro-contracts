@@ -57,6 +57,13 @@ pub async fn json_body(req: Request) -> Result<Option<Value>, StatusCode> {
     serde_json::from_slice(&bytes).map(Some).map_err(|_| StatusCode::BAD_REQUEST)
 }
 
+pub fn json(status: StatusCode, content_type: &'static str, body: Vec<u8>) -> Response {
+    let mut response = Response::new(axum::body::Body::from(body));
+    *response.status_mut() = status;
+    response.headers_mut().insert(axum::http::header::CONTENT_TYPE, axum::http::HeaderValue::from_static(content_type));
+    response
+}
+
 pub fn status(code: StatusCode) -> Response {
     code.into_response()
 }

@@ -6,7 +6,17 @@ use serde_json::Value;
 use std::sync::Arc;
 
 {{> integers direct}}
+{{> writers}}
 fn invalid() -> Result<Response> { Ok(StatusCode::BAD_REQUEST.into_response()) }
+
+{{!-- @implements FR-104 --}}
+// Respond だけを応答にする。ほかの失敗は、本文も詳細も無い 500。
+fn failure(error: Error) -> Response {
+    match error.downcast::<Respond>() {
+        Ok(respond) => respond.into_inner(),
+        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    }
+}
 
 pub fn router(app: impl Handlers) -> Router {
     let app = Arc::new(app);
@@ -26,7 +36,7 @@ pub fn router(app: impl Handlers) -> Router {
                 {{/if}}
                 async move {
                     {{> typedCall static=false suffix=@root.direct.suffix}}
-                }.await.unwrap_or_else(|_: Error| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+                }.await.unwrap_or_else(failure)
             }
         });
         {{#if @root.direct.suffix}}

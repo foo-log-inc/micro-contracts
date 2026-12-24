@@ -3,6 +3,7 @@ import type { rustPlan } from './rustPlan.js';
 import type { planInputValidation } from './preset.js';
 import type { HandlerPlan, Field, TypeRef } from './handlerPlan.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
+import { rustResponses } from './responseWriters/rust.js';
 import type { StaticPlan } from './staticServer.js';
 type Edge = StaticPlan['nodes'][number]['params'][number];
 
@@ -43,6 +44,15 @@ type RenderContext = { direct?: ReturnType<typeof rustPlan>; staticPlan?: Static
 export function staticRustHelpers(reserved: readonly string[]) {
   const snake = (name: string) => identifier(name, 'snake', reserved);
   const typeName = (type: TypeRef) => type.json ? 'Value' : type.name;
+  // 利用者の名前を持つ型は、overlay の別名（rustAliases）で書く。
+  const rustName = (type: TypeRef): string => type.public && type.internal ? type.public
+    : type.inner ? 'Option<' + rustName(type.inner) + '>' : type.element ? 'Vec<' + rustName(type.element) + '>' : type.name;
+  const responses = new WeakMap<HandlerPlan, ReturnType<typeof rustResponses>>();
+  function responsesOf(plan: HandlerPlan) {
+    let built = responses.get(plan);
+    if (!built) responses.set(plan, built = rustResponses(plan.operations, rustName, snake));
+    return built;
+  }
   function fields(params: Field[]) {
     const used = new Set<string>();
     return params.map(({ parameter, type, optional, nullable }) => {
@@ -56,43 +66,50 @@ export function staticRustHelpers(reserved: readonly string[]) {
   }
 
   function rustOperations({ staticPlan, handlerPlan, direct }: RenderContext) {
-    const services = new Map<string, number>();
     const byRoute = new Map(handlerPlan.operations.map(op => [op.route, op]));
     const byKey = new Map(handlerPlan.hooks.map((hook, id) => [hook.key, { ...hook, id }]));
     const ordered = staticPlan?.operations ?? planRoutes(handlerPlan.operations.map(op => op.route));
+    const answers = responsesOf(handlerPlan).byRoute;
     return ordered.map(({ route, priority: index }) => {
       const spec = byRoute.get(route)!;
       const args = direct?.operations[index];
-      if (!services.has(route.service)) services.set(route.service, services.size);
-      const service = 'Service' + identifier(route.service, 'pascal', reserved) + services.get(route.service);
+      const service = identifier(route.service, 'pascal', reserved);
       const planned = staticPlan?.operations[index];
       const hooks = route.overlays.map((key, slot) => {
         const hook = byKey.get(key)!;
         const step = planned?.hooks[slot];
-        return { ...hook, slot, field: snake(hook.name), fn: snake(hook.name) + '_' + index + '_' + slot,
+        return { ...hook, slot, field: snake(hook.name), fn: snake(spec.name + hook.typeName), typeName: spec.hooks[slot].name,
           parameters: hook.parameters.map(f => f.parameter), fields: fields(hook.parameters).map((f, i) => ({
             ...f, arg: args?.chain[slot].fields[i],
             clone: f.in !== 'header' && !['i64', 'f64', 'bool'].includes(f.ref.name),
           })),
-          result: hook.provides ? typeName(hook.provides) : '()', after: step?.after,
+          result: hook.provides ? rustName(hook.provides) : '()', after: step?.after,
           sources: (step?.uses ?? []).map(source => route.overlays.indexOf(source)) };
       });
       const parameters = spec.parameters.map(f => f.parameter);
-      const body = spec.body && typeName(spec.body);
-      return { index, route, captures: planned?.captures, parameters, service, fn: snake(route.serviceMethod) + '_' + index,
+      const body = spec.body && rustName(spec.body);
+      return { index, route, captures: planned?.captures, parameters, service, name: spec.name, fn: snake(spec.name),
         fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.args[i] })), bodyType: route.body?.required ? body : 'Option<' + body + '>',
-        args, hooks,
+        args, hooks, response: answers.get(route)!,
         provided: hooks.filter(h => h.provides), afters: hooks.filter(h => h.after).reverse() };
     });
   }
   function rustServices(context: RenderContext) {
-    const services = new Map<string, ReturnType<typeof rustOperations>>();
+    const services = new Map<string, { service: string; members: ReturnType<typeof rustOperations> }>();
     for (const op of rustOperations(context)) {
-      if (!services.has(op.service)) services.set(op.service, []);
-      services.get(op.service)!.push(op);
+      const found = services.get(op.service);
+      if (!found) services.set(op.service, { service: op.route.service, members: [op] });
+      else if (found.service !== op.route.service) {
+        throw new Error(`The services '${found.service}' and '${op.route.service}' both name the trait '${op.service}'. Rename one of them.`);
+      } else found.members.push(op);
     }
-    return Array.from(services, ([name, members]) => ({ name, members }));
+    return Array.from(services, ([name, { members }]) => ({ name, members }));
   }
+  // 利用者の名前の型。構造体は pub use、ほかは pub type で公開する。
+  const rustAliases = ({ handlerPlan }: RenderContext) => handlerPlan.types.filter(t => t.internal)
+    .map(t => !t.members ? 'pub type ' + t.public + ' = ' + t.internal + ';'
+      : 'pub use ' + t.internal + (t.internal!.endsWith('::' + t.public) ? '' : ' as ' + t.public) + ';');
+  const rustWriters = ({ handlerPlan }: RenderContext) => responsesOf(handlerPlan).declarations;
   function needsWire(type?: TypeRef): boolean {
     return (!!type?.inner && needsWire(type.inner)) || !!type?.wire || !!type?.rest || (!!type?.element && needsWire(type.element)) || !!type?.members?.some(m => needsWire(m.type));
   }
@@ -104,7 +121,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
     context.handlerPlan.hooks.some(h => h.provides?.json || h.parameters.some(f => f.type.json));
   const rustBorrow = (name: string) => name === "String" ? "&str" :
     name.startsWith("Vec<") ? "&[" + name.slice(4, -1) + "]" : "&" + name;
-  return { rustBorrow, rustHasRest, rustNeedsValue, rustBranches, rustOperations, rustServices };
+  return { rustAliases, rustBorrow, rustHasRest, rustNeedsValue, rustBranches, rustOperations, rustServices, rustWriters };
 }
 
 type BodyCheck = ReturnType<typeof planInputValidation>['requests'][number]['bodies'][number]['emit'];
@@ -157,8 +174,9 @@ export function rustBody(root: TypeRef, emit: BodyCheck): string {
       const mapped = build(type, properties?.[m.name]);
       return JSON.stringify(m.name) + ' => field_' + i + ' = Some(' + mapped + '),';
     });
-    const members = t.members.map((m, i) => m.field + ': ' + (m.optional ? 'field_' + i
-      : 'match field_' + i + ' { Some(value) => value, None => return invalid() }'));
+    const members = t.members.map((m, i) => m.field + ': ' + (m.presence ? 'field_' + i
+        + '.map_or(crate::input::json::Nullable::Missing, |v| v.map_or(crate::input::json::Nullable::Null, crate::input::json::Nullable::Value))'
+      : m.optional ? 'field_' + i : 'match field_' + i + ' { Some(value) => value, None => return invalid() }'));
     if (t.rest) {
       locals.push('let ' + (schema?.additionalProperties === false ? '' : 'mut ') + 'rest = std::collections::BTreeMap::new();');
       members.push(t.rest + ': rest');

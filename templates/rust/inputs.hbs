@@ -276,7 +276,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{#each fields}}
     {{> field arg suffix=../../suffix}}
     {{/each}}
-    let hook = Hook{{../index}}_{{slot}} {
+    let hook = {{typeName}} {
         {{#each fields}}
         {{field}}: {{arg.local}}{{#if clone}}.clone(){{/if}},
         {{/each}}
@@ -344,7 +344,7 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         }
     };
     {{/if}}
-    let input = Input{{index}} {
+    let input = {{name}}Input {
         {{#each fields}}
         {{field}}: {{arg.local}},
         {{/each}}
@@ -352,12 +352,19 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
         body,
         {{/if}}
         {{#if provided}}
-        provided: Provided{{index}} {
+        provided: {{name}}Provided {
             {{#each provided}}
             {{field}}: provided_{{slot}},
             {{/each}}
         },
         {{/if}}
     };
-    app.{{fn}}(input).await
+    {{!-- @implements FR-106, FR-107, FR-124 --}}
+    {{{response.body}}}
+{{/inline}}
+{{#*inline "writers"}}
+{{#each (rustWriters @root)}}
+{{{this}}}
+
+{{/each}}
 {{/inline}}
