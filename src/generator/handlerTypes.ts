@@ -381,17 +381,9 @@ function operationNames(routes: RouteV1[]) {
   }
   return names;
 }
-/** 生成コードが使う名前。型の名前に使えない */
-// 生成コードが使う名前（5 言語の template・leaf の型の名前と、生成コードが取り込む名前）。型の名前に使えない
+// 生成コードが公開する名前（利用者が字で書く API の型と関数）は利用者の型の名前に使えない。生成コードが内部で取り込む名前は別名にして重ならないようにする。
 const FIXED_NAMES = new Set(['Response', 'Respond', 'Raw', 'Services', 'Service', 'Hooks', 'Handlers', 'Http', 'Error',
-  'Result', 'Request', 'Call', 'Outcome', 'Value', 'WireValue', 'Nullable', 'JsonWriter', 'NewHandler', 'Types',
-  // Python（Starlette・typing）
-  'Route', 'Protocol', 'Exception', 'JSONResponse',
-  // Rust（axum・hyper・std）
-  'Router', 'StatusCode', 'IntoResponse', 'HeaderMap', 'Future', 'Cow', 'Full', 'Segment', 'Hit', 'Decode', 'Decoder',
-  // Go・PHP・TypeScript の leaf
-  'Params', 'BodyMedia', 'InputError', 'NonFinite', 'Input', 'TextInput', 'Validators', 'Checks',
-  'FastifyInstance', 'FastifyReply', 'FastifyRequest']);
+  'Result', 'Request', 'Call', 'Outcome', 'Value', 'WireValue', 'NewHandler']);
 
 const COMPONENT = '#/components/schemas/';
 function componentName(schema: SchemaV1): string | undefined {
