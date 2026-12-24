@@ -102,6 +102,13 @@ paths:
       x-micro-contracts-method: input
       parameters: [ { name: n, in: query, required: true, schema: { type: integer } } ]
       responses: { '204': { description: none } }
+  /hooked:
+    get:
+      operationId: hooked
+      x-micro-contracts-service: A
+      x-micro-contracts-method: hooked
+      x-middleware: [fail]
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/NotFound' } } } } }
   /names:
     post:
       operationId: names

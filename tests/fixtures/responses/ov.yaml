@@ -1,0 +1,4 @@
+overlay: 1.0.0
+info: { title: responses, version: '1' }
+actions:
+  - target: "$.paths[*][*][?(@.x-middleware contains 'fail')]"
