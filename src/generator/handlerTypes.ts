@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { load } from 'js-yaml';
 import { goDeclarations, goType } from "./goBody.js";
 import type { ContextV1, ParameterV1, RouteV1, SchemaV1 } from '../generated/composition/types.js';
 import { member, presenceShapes, type HandlerPlan, type Member, type OperationResponses, type ResponseVariant, type TypeRef } from './handlerPlan.js';
@@ -55,9 +59,8 @@ function shape(schema: SchemaV1, schemas: ContextV1['schemas'], parents = new Se
       if (child.default !== undefined && mode === 'parameter') required.add(key);
       const value = nullable && typeof field.type === 'string' ? { ...field, type: [field.type, 'null'] } : field;
       if (mode !== 'integers' && !options.typed && nullable && !required.has(key)) {
-        // Go と Rust は、必須で null を許す値として型を作り、欄の型を Nullable に替える（goDeclarations・rustDeclarations）。
+        // Go と Rust は、省略できて null を許す値として型を作り、欄の型を Nullable に替える（goDeclarations・rustDeclarations）。
         presenceShapes.add(value);
-        required.add(key);
       }
       Object.defineProperty(properties, key, { enumerable: true, value });
     }
@@ -128,25 +131,23 @@ function alias(lang: Exclude<Language, 'ts'>, text: string) {
 }
 
 // SSOT の出力に現れる型名と欄の対応を、生成時に同じモジュールの中で解決する。欄の省略・null・区切りは structure が決める。
-function rustType(text: string, id: string, root: string, schema: SchemaV1, location: string,
-  nullable = new Map<string, Set<string>>(), names = new Map<string, string>(), typeName?: string): TypeRef {
+function rustType(text: string, id: string, root: string, schema: SchemaV1, location: string): TypeRef {
   const structs = new Map([...text.matchAll(/^pub struct (\w+) \{\n([^]*?)^\}/gm)].map(m => [m[1], m[2]]));
-  const resolve = (raw: string, shape: SchemaV1, path: string, typeName?: string): TypeRef => {
+  const resolve = (raw: string, shape: SchemaV1, path: string): TypeRef => {
     const option = /^Option<(.+)>$/.exec(raw);
     if (option) {
-      const inner = resolve(option[1], shape, path, typeName);
+      const inner = resolve(option[1], shape, path);
       return { name: 'Option<' + inner.name + '>', json: false, inner };
     }
     const vector = /^Vec<(.+)>$/.exec(raw);
     if (vector) {
-      const element = resolve(vector[1], (shape.items ?? {}) as SchemaV1, path + '[]', typeName && typeName + 'Item');
+      const element = resolve(vector[1], (shape.items ?? {}) as SchemaV1, path + '[]');
       return { name: 'Vec<' + element.name + '>', json: false, element };
     }
     if (raw === 'WireValue') return { name: 'crate::input::ssotcheck::WireValue', json: false, wire: true };
     if (['String', 'bool', 'i64', 'f64'].includes(raw)) return { name: raw, json: false };
     const block = structs.get(raw);
     if (block === undefined) throw new Error(path + ': SSOT の構造体を解決できません: ' + raw);
-    if (typeName && !names.has(raw)) names.set(raw, typeName);
     const members: Member[] = [];
     const ref: TypeRef = { name: 'crate::validators::types::' + id + '::' + raw, json: false, members };
     const properties = (shape.properties ?? {}) as Record<string, SchemaV1>;
@@ -160,13 +161,12 @@ function rustType(text: string, id: string, root: string, schema: SchemaV1, loca
       const child = properties[key];
       if (!child) throw new Error(path + '.' + key + ': SSOT の欄に対応する宣言がありません');
       const inner = match[2].replace(/^Option<(.+)>$/, '$1');
-      if (presenceShapes.has(child)) nullable.set(raw, (nullable.get(raw) ?? new Set()).add(key));
-      members.push(member(key, match[1], resolve(inner, child, path + '.' + key, typeName && typeName + identifier(key, 'pascal'))));
+      members.push(member(key, match[1], resolve(inner, child, path + '.' + key)));
     }
     if (members.length !== Object.keys(properties).length) throw new Error(path + ': SSOT の欄と宣言が一致しません');
     return ref;
   };
-  return resolve(root, schema, location, typeName);
+  return resolve(root, schema, location);
 }
 
 
@@ -193,33 +193,78 @@ function renameTypes(text: string, names: Map<string, string>) {
   }).join('\n');
 }
 
-// Go と Rust の構造体に、利用者の名前（public）と ssot の型の名前（internal）を入れる。
+// Go と Rust の構造体に、ssot の型の名前（internal）を入れる。利用者の名前（public）は structure が入れている。
 // Go は package generated の別名を使うため、型の名前を public にし、入れ子の型の名前からも package を外す。
 function publish(ref: TypeRef, lang: 'go' | 'rust', id: string, nested: TypeRef[]) {
-  const prefix = lang === 'go' ? id + '.' : 'crate::validators::types::' + id + '::';
-  const seen = new Set<TypeRef>();
-  const visit = (t: TypeRef | undefined, root: boolean) => {
-    if (!t || seen.has(t)) return;
-    seen.add(t);
-    if (t.members && t.name.startsWith(prefix) && !root) {
-      t.public = t.name.slice(prefix.length);
+  const prefix = typePrefix(lang, id);
+  // null を許す本文は、中の構造体が利用者の名前を持ち、本文の型はその null を許す形（*T・Option<T>）にする。
+  if (ref.inner?.members) delete ref.public;
+  if (ref.public) ref.internal = lang === 'go' && ref.members ? prefix + 'Self' : ref.name;
+  for (const t of walk(ref)) {
+    if (t !== ref && t.members && t.public) {
       t.internal = t.name;
       nested.push(t);
     }
-    for (const m of t.members ?? []) visit(m.type, false);
-    visit(t.element, false);
-    visit(t.inner, false);
     if (lang === 'go') t.name = t.name.replaceAll(prefix, '');
-  };
-  // null を許す本文は、中の構造体に利用者の名前を付け、本文の型はその null を許す形（*T・Option<T>）にする。
-  const pointer = !!ref.inner?.members;
-  if (pointer) delete ref.public;
-  if (ref.public) ref.internal = lang === 'go' && ref.members ? prefix + 'Self' : ref.name;
-  visit(ref, true);
+  }
   if (lang === 'go' && ref.public) ref.name = ref.public;
 }
-// 欄の並び・省略・null・区切りと値の種類を、shape から一度だけ決める。Go と Rust の欄名と型は SSOT の出力から入っている。
-function structure(schema: SchemaV1, ref: TypeRef) {
+
+const typePrefix = (lang: 'go' | 'rust', id: string) => lang === 'go' ? id + '.' : 'crate::validators::types::' + id + '::';
+
+/** 型の木の TypeRef を、親から子の順に 1 回ずつ並べる。 */
+function walk(ref: TypeRef): TypeRef[] {
+  const seen = new Set<TypeRef>();
+  const visit = (t: TypeRef | undefined): TypeRef[] => {
+    if (!t || seen.has(t)) return [];
+    seen.add(t);
+    return [t, ...(t.members ?? []).flatMap(m => visit(m.type)), ...visit(t.element), ...visit(t.inner), ...visit(t.restType)];
+  };
+  return visit(ref);
+}
+
+/** structure が付けた利用者の名前を、ssot の構造体の名前との対応にする（Go・Rust）。 */
+function structNames(ref: TypeRef, prefix: string) {
+  const names = new Map<string, string>();
+  for (const t of walk(ref)) {
+    if (t.members && t.public && t.name.startsWith(prefix) && !names.has(t.name.slice(prefix.length))) names.set(t.name.slice(prefix.length), t.public);
+  }
+  return names;
+}
+
+/** structure が付けた Nullable の印を、構造体ごとの欄の名前にする（goDeclarations・rustDeclarations が使う）。 */
+function nullableFields(ref: TypeRef, prefix: string) {
+  const fields = new Map<string, Set<string>>();
+  for (const t of walk(ref)) {
+    const keys = (t.members ?? []).filter(m => m.presence).map(m => m.name);
+    if (keys.length && t.name.startsWith(prefix)) fields.set(t.name.slice(prefix.length), new Set(keys));
+  }
+  return fields;
+}
+
+/** Python の TypedDict の名前を、shape の位置から structure と同じ規則の名前にする。 */
+function pythonNames(text: string, schema: SchemaV1, root: string) {
+  const dicts = new Map([...text.matchAll(/^(\w+) = _bc_typing\.TypedDict\("\w+", \{(.*)\}\)$/gm)].map(m => [m[1], m[2]]));
+  const names = new Map<string, string>();
+  const visit = (type: string, node: SchemaV1, name: string) => {
+    const kinds = Array.isArray(node.type) ? node.type : [node.type];
+    if (kinds.includes('array')) return visit(type, (node.items ?? {}) as SchemaV1, name + 'Item');
+    if (!kinds.includes('object') || !node.properties) return;
+    const raw = [...type.matchAll(/\b\w+\b/g)].map(m => m[0]).find(word => dicts.has(word));
+    if (!raw || names.has(raw)) return;
+    names.set(raw, name);
+    const entries = new Map([...dicts.get(raw)!.matchAll(/"((?:[^"\\]|\\.)*)": (.*?)(?=, "(?:[^"\\]|\\.)*": |$)/g)].map(m => [JSON.parse('"' + m[1] + '"'), m[2]]));
+    for (const [key, child] of Object.entries(node.properties as Record<string, SchemaV1>)) {
+      visit(entries.get(key) ?? '', child, name + identifier(key, 'pascal'));
+    }
+  };
+  visit(/^Self = (.+)$/m.exec(text)?.[1] ?? '', schema, root);
+  return names;
+}
+// 欄の並び・省略・null・区切りと値の種類と、入れ子の型の利用者の名前を、shape から一度だけ決める。
+// 入れ子の object は親の名前＋欄の名前（pascal）、一覧の要素は親の名前＋Item、additionalProperties の値は親の名前＋Value。
+// Go と Rust の欄名と型は SSOT の出力から入っている。
+function structure(schema: SchemaV1, ref: TypeRef, name?: string) {
   if (ref.json) return;
   const types = Array.isArray(schema.type) ? schema.type : [schema.type];
   const kind = types.find(t => t !== 'null') as TypeRef['kind'] | undefined;
@@ -230,25 +275,26 @@ function structure(schema: SchemaV1, ref: TypeRef) {
   if (types.includes('null')) ref.nullable = true;
   if (kind === 'array') {
     target.element ??= { name: '', json: false };
-    structure((schema.items ?? {}) as SchemaV1, target.element);
+    structure((schema.items ?? {}) as SchemaV1, target.element, name && name + 'Item');
     return;
   }
   if (kind !== 'object' || !schema.properties) return;
+  if (name) target.public = name;
   const properties = schema.properties as Record<string, SchemaV1>;
   const required = new Set(schema.required as string[] | undefined);
   const known = new Map((target.members ?? []).map(m => [m.name, m]));
   const names = Object.keys(properties);
   const optional = (name: string) => presenceShapes.has(properties[name]) || !required.has(name);
   const first = names.findIndex(name => !optional(name));
-  target.members = names.map((name, i) => {
-    const child = properties[name];
-    const m = known.get(name) ?? member(name, name, Object.keys(child).length ? { name: '', json: false } : { name: '', json: true });
-    m.key = JSON.stringify(name) + ':';
-    m.optional = optional(name);
+  target.members = names.map((key, i) => {
+    const child = properties[key];
+    const m = known.get(key) ?? member(key, key, Object.keys(child).length ? { name: '', json: false } : { name: '', json: true });
+    m.key = JSON.stringify(key) + ':';
+    m.optional = optional(key);
     m.nullable = presenceShapes.has(child) || Array.isArray(child.type);
     if (presenceShapes.has(child)) m.presence = true;
     m.comma = first < 0 || i < first ? 'written' : i === 0 ? 'none' : i === first ? 'written' : 'always';
-    structure(child, m.type);
+    structure(child, m.type, name && name + identifier(key, 'pascal'));
     return m;
   });
   if (first !== 0) target.firstFlag = true;
@@ -256,7 +302,7 @@ function structure(schema: SchemaV1, ref: TypeRef) {
   if (additional === true || (additional !== null && typeof additional === 'object')) target.restDeclared = true;
   if (additional !== null && typeof additional === 'object' && Object.keys(additional).length) {
     target.restType ??= { name: '', json: false };
-    structure(additional as SchemaV1, target.restType);
+    structure(additional as SchemaV1, target.restType, name && name + 'Value');
   }
 }
 
@@ -414,6 +460,13 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     return [...remainingParameters(route, context.overlays), ...forwarded.values()].map(field);
   }
   const names = operationNames(context.routes);
+  const hookNames = new Map<string, string>();
+  for (const o of context.overlays) {
+    const typeName = identifier(o.name, 'pascal');
+    const other = [...hookNames].find(([, n]) => n === typeName)?.[0];
+    if (other !== undefined) throw new Error(`The overlays '${other}' and '${o.key}' both name the hook '${typeName}'. Rename one of them.`);
+    hookNames.set(o.key, typeName);
+  }
   const plan: HandlerPlan = {
     operations: context.routes.map(route => {
       const base = names.get(route)!;
@@ -421,19 +474,48 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
         route, name: base, parameters: serviceParameters(route),
         ...(route.body && { body: route.body.content.length === 1 ? add(route.body.content[0].schema ?? {}, true, base + 'Body') : opaque }),
         responses: planResponses(route, base, (schema, name) => add(schema, true, name), context.schemas),
+        hooks: route.overlays.map(key => ({ key, name: base + hookNames.get(key)! + 'Hook' })),
       };
     }),
     hooks: context.overlays.map(o => ({
-      key: o.key, name: o.name, parameters: o.parameters.map(field),
-      ...(o.provides && { provides: add(o.provides, false, identifier(o.name, 'pascal') + 'Provided') }),
+      key: o.key, name: o.name, typeName: hookNames.get(o.key)!, parameters: o.parameters.map(field),
+      ...(o.provides && { provides: add(o.provides, false, hookNames.get(o.key)! + 'Provided') }),
     })),
     types: [],
   };
+  // @implements FR-124
+  // 計画が付ける型の名前（和・変種・前処理の引数）と、利用者の型の名前（component・インライン・入れ子）を、
+  // 5 言語の予約語と生成コードの名前に照らす。どれか 1 つの言語と重なれば生成エラーにする（名前を 5 言語で同じにする）。
+  function checkNames() {
+    const reserved = reservedWords();
+    const owner = new Map<string, string>();
+    const claim = (name: string, by: string) => {
+      const other = owner.get(name);
+      if (other !== undefined && other !== by) throw new Error(`${by} and ${other} both name the type '${name}'. Rename a schema, a property or an operation.`);
+      if (FIXED_NAMES.has(name)) throw new Error(`${by} would name the type '${name}', which generated code uses. Rename it.`);
+      if (reserved.has(name.toLowerCase())) throw new Error(`${by} would name the type '${name}', a reserved word of a generated language. Rename it.`);
+      owner.set(name, by);
+    };
+    for (const op of plan.operations) {
+      if (op.responses.form === 'union') {
+        claim(op.name + 'Result', op.route.operationId);
+        for (const v of op.responses.variants) claim(op.name + v.suffix, op.route.operationId);
+      }
+      for (const hook of op.hooks) claim(hook.name, op.route.operationId);
+    }
+    for (const hook of plan.hooks) claim(hook.typeName, hook.key);
+    for (const { ref, id } of units.values()) {
+      if (!ref.public) continue;
+      claim(ref.public, ref.public);
+      for (const t of walk(ref)) if (t !== ref && t.members && t.public && t.public !== ref.public) claim(t.public, ref.public + ' (' + id + ')');
+    }
+  }
   const output = new Map<string, string>();
   // 入れ子の構造体のうち、利用者の名前を持つ物（Go と Rust）
   const nested: TypeRef[] = [];
   const finish = () => {
-    for (const { ref, schema } of units.values()) structure(schema, ref);
+    for (const { ref, schema } of units.values()) structure(schema, ref, ref.public);
+    checkNames();
     plan.types = [...[...units.values()].map(u => u.ref).filter(ref => ref.public), ...nested];
     return { plan, output };
   };
@@ -459,26 +541,22 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   for (const { ref, schema, id, name } of units.values()) {
     const file = `types/${lang === 'php' ? name : id}/gen.${suffix[lang]}`;
     let text = source.readText(file);
-    const nullable = new Map<string, Set<string>>();
     let type = alias(lang, text);
     const location = locations.get(ref) ?? id;
-    if ((lang === 'rust' || lang === 'go') && ref.public) {
-      // 構造体の名前を、利用者の名前と欄の名前から付け直す（ssot の番号の名前を出さない）。
-      const names = new Map<string, string>();
-      (lang === 'go' ? goType : rustType)(text, id, type, schema, location, new Map(), names, ref.public);
-      for (const derived of names.values()) {
-        if (derived === ref.public) continue;
-        const other = named.get(derived);
-        if (other !== undefined || FIXED_NAMES.has(derived)) {
-          throw new Error(`${location}: the nested type '${derived}' is named like ${other ? `'${other}'` : 'a name generated code uses'}. Rename a schema or a property.`);
-        }
-        named.set(derived, location);
+    if ((lang === 'rust' || lang === 'go' || lang === 'python') && ref.public) {
+      // 構造体の名前を、structure が shape から付けた利用者の名前にする（ssot の番号の名前を出さない）。
+      let names: Map<string, string>;
+      if (lang === 'python') names = pythonNames(text, schema, ref.public);
+      else {
+        const first = (lang === 'go' ? goType : rustType)(text, id, type, schema, location);
+        structure(schema, first, ref.public);
+        names = structNames(first, typePrefix(lang, id));
       }
       text = renameTypes(text, names);
       type = alias(lang, text);
     }
     if (lang === 'rust') {
-      Object.assign(ref, rustType(text, id, type, schema, location, nullable));
+      Object.assign(ref, rustType(text, id, type, schema, location));
       if (!ref.members && !type.includes('WireValue') && !text.includes('pub struct ')) continue;
     } else if (lang === 'php') {
       const names = new Map([...text.matchAll(/^\s*"(\w+)" => "(.+)",$/gm)].map(m => [m[1], m[2]]));
@@ -487,7 +565,7 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
       ref.name = expand(type);
       continue;
     } else if (lang === 'go') {
-      Object.assign(ref, goType(text, id, type, schema, location, nullable));
+      Object.assign(ref, goType(text, id, type, schema, location));
       if (!ref.name.includes(id + '.')) continue;
     } else if (type !== name && !(lang === 'python' && text.includes('_bc_typing.TypedDict('))) {
       ref.name = type;
@@ -497,7 +575,11 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     if (lang === 'python') {
       const declarations = text.split('\n').filter(line => /^\w+ = _bc_typing\.TypedDict\(/.test(line) || line.startsWith('Self = '));
       output.set(file, ['import typing as _bc_typing', '', ...declarations, ''].join('\n'));
-    } else output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath, nullable) : rustDeclarations(text, nullable));
+    } else {
+      structure(schema, ref, ref.public);
+      const nullable = nullableFields(ref, typePrefix(lang, id));
+      output.set(file, lang === 'go' ? goDeclarations(text, id, modulePath, nullable) : rustDeclarations(text, nullable));
+    }
     if (lang === 'python') {
       ref.name = ref.public ?? name;
       continue;
@@ -508,4 +590,13 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
   }
   if (modules.length) output.set('types/mod.rs', modules.join('\n') + '\n');
   return finish();
+}
+
+const tables = path.resolve(path.dirname(fileURLToPath(import.meta.url)), path.basename(path.dirname(fileURLToPath(import.meta.url))) === 'generator' ? '../..' : '..', 'tables');
+let reserved: Set<string> | undefined;
+/** 5 言語の予約語の和（tables/<lang>/reserved.yaml。小文字で比べる）。 */
+function reservedWords() {
+  reserved ??= new Set((['go', 'rust', 'php', 'python', 'ts'] as const).flatMap(lang =>
+    (load(fs.readFileSync(path.join(tables, lang, "reserved.yaml"), "utf8")) as unknown[]).map(word => String(word).toLowerCase())));
+  return reserved;
 }

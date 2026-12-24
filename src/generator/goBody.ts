@@ -1,28 +1,24 @@
 import type { planInputValidation } from './preset.js';
 import type { SchemaV1 } from '../generated/composition/types.js';
-import { member, presenceShapes, type TypeRef } from './handlerPlan.js';
+import { member, type TypeRef } from './handlerPlan.js';
 import type { directObject } from './staticRustHelpers.js';
-import { identifier } from '../generated/routing/index.js';
 
 // 生成された Go の型名と欄名をそのまま使う。欠落と null の扱いは共通の shape が決める。
-export function goType(text: string, id: string, root: string, schema: SchemaV1, location: string,
-  nullable = new Map<string, Set<string>>(), names = new Map<string, string>(), typeName?: string): TypeRef {
+export function goType(text: string, id: string, root: string, schema: SchemaV1, location: string): TypeRef {
   const structs = new Map([...text.matchAll(/^type (\w+) struct \{\n([^]*?)^\}/gm)].map(m => [m[1], m[2]]));
-  // typeName は利用者の名前。入れ子の構造体は、親の名前と欄の名前（一覧の要素は Item）で名前を付ける。
-  function resolve(raw: string, shape: SchemaV1, path: string, typeName?: string): TypeRef {
+  function resolve(raw: string, shape: SchemaV1, path: string): TypeRef {
     if (raw.startsWith('*')) {
-      const inner = resolve(raw.slice(1), shape, path, typeName);
+      const inner = resolve(raw.slice(1), shape, path);
       return { name: '*' + inner.name, json: false, inner };
     }
     if (raw.startsWith('[]')) {
-      const element = resolve(raw.slice(2), (shape.items ?? {}) as SchemaV1, path + '[]', typeName && typeName + 'Item');
+      const element = resolve(raw.slice(2), (shape.items ?? {}) as SchemaV1, path + '[]');
       return { name: '[]' + element.name, json: false, element };
     }
     if (raw === 'ssotcheck.WireValue') return { name: raw, json: false, wire: true };
     if (['string', 'bool', 'int64', 'float64'].includes(raw)) return { name: raw, json: false };
     const block = structs.get(raw);
     if (block === undefined) throw new Error(path + ': Go の型が見つかりません ' + raw);
-    if (typeName && !names.has(raw)) names.set(raw, typeName);
     const members: NonNullable<TypeRef['members']> = [];
     const ref: TypeRef = { name: id + '.' + raw, json: false, members };
     const props = (shape.properties ?? {}) as Record<string, SchemaV1>;
@@ -38,14 +34,12 @@ export function goType(text: string, id: string, root: string, schema: SchemaV1,
         continue;
       }
       if (!Object.hasOwn(props, name)) throw new Error(path + ': Go の欄に対応する宣言がありません ' + name);
-      if (presenceShapes.has(props[name])) nullable.set(raw, (nullable.get(raw) ?? new Set()).add(name));
-      members.push(member(name, field, resolve(type.replace(/^\*/, ''), props[name], path + '.' + name,
-        typeName && typeName + identifier(name, 'pascal'))));
+      members.push(member(name, field, resolve(type.replace(/^\*/, ''), props[name], path + '.' + name)));
     }
     if (members.length !== Object.keys(props).length) throw new Error(path + ': Go の欄と宣言が一致しません');
     return ref;
   }
-  return resolve(root, schema, location, typeName);
+  return resolve(root, schema, location);
 }
 
 const invalid = 'return result, http.StatusBadRequest';

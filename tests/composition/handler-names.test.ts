@@ -1,0 +1,46 @@
+import { expect, it } from 'vitest';
+import type { ContextV1, RouteV1 } from '../../src/generated/composition/types.js';
+import { compileHandlerPlan } from '../../src/generator/handlerTypes.js';
+
+const ambiguous = { type: ['string', 'null'] };
+const route: RouteV1 = {
+  method: 'post', path: '/pairs', operationId: 'pairs', service: 'A', serviceMethod: 'pairs', published: false,
+  parameters: [], overlays: [],
+  body: { required: true, content: [{ mediaType: 'application/json', schema: {
+    type: 'object', required: ['kept', 'dropped', 'pair'],
+    properties: {
+      kept: { type: 'object', required: ['x'], properties: { x: ambiguous } },
+      dropped: { type: 'object', properties: { x: ambiguous } },
+      pair: { type: 'object', required: ['set', 'value'], properties: { set: { type: 'boolean' }, value: { type: 'string' } } },
+    },
+  } }] },
+  responses: [{ status: '204', content: [] }],
+};
+const context = { contextVersion: 1, moduleName: 'm', schemas: {}, overlays: [], services: [{ name: 'A', methods: ['pairs'] }],
+  routes: [route] } as unknown as ContextV1;
+
+// @verifies FR-124
+it('Nullable の印は、省略と null の両方を許す欄だけに付き、同じ形の必須の欄と set・value の欄には付かない', async () => {
+  const { plan, output } = await compileHandlerPlan(context, 'rust', 'm');
+  const text = [...output.values()].join('\n');
+  const struct = (name: string) => new RegExp('pub struct ' + name + ' \\{\\n([^]*?)^\\}', 'm').exec(text)?.[1] ?? '';
+  expect(struct('PairsBodyKept')).toMatch(/pub x: Option<String>, \/\/ "x"/);
+  expect(struct('PairsBodyDropped')).toMatch(/pub x: crate::input::json::Nullable<String>, \/\/ "x"/);
+  expect(struct('PairsBodyPair')).toMatch(/pub set: bool, \/\/ "set"/);
+  expect(text).not.toMatch(/\bT\d+\b|Field\d+ \{/);
+  const body = plan.operations[0].body!;
+  const members = new Map(body.members!.map(m => [m.name, m.type.members!.map(x => [x.name, !!x.presence])]));
+  expect(members.get('kept')).toEqual([['x', false]]);
+  expect(members.get('dropped')).toEqual([['x', true]]);
+});
+
+it('計画が付ける型の名前と、利用者の型の名前の重なりは生成エラーにする', async () => {
+  const union: RouteV1 = { ...route, operationId: 'get', serviceMethod: 'get', body: undefined,
+    responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/Get200' } }] },
+      { status: '404', content: [] }] };
+  const clash = { ...context, schemas: { Get200: { type: 'object', properties: { a: { type: 'string' } } } }, routes: [union] } as unknown as ContextV1;
+  await expect(compileHandlerPlan(clash, 'rust', 'm')).rejects.toThrow(/both name the type 'Get200'/);
+  const word = { ...context, schemas: { Match: { type: 'object', properties: { a: { type: 'string' } } } },
+    routes: [{ ...union, responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/Match' } }] }] }] } as unknown as ContextV1;
+  await expect(compileHandlerPlan(word, 'ts', 'm')).rejects.toThrow(/reserved word/);
+});

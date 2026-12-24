@@ -79,8 +79,14 @@ export interface OperationResponses {
 }
 
 export interface HandlerPlan {
-  operations: { route: RouteV1; parameters: Field[]; body?: TypeRef; responses: OperationResponses; name: string }[];
-  hooks: { key: string; name: string; parameters: Field[]; provides?: TypeRef }[];
+  /**
+   * name は操作の名前（Service のメソッドと型の名前の元。Service をまたいで重なる時だけ Service の名前を前に付ける）。
+   * hooks は、この操作に掛かる前処理ごとの引数の型の名前（<操作の名前><前処理の名前>Hook）。
+   */
+  operations: { route: RouteV1; parameters: Field[]; body?: TypeRef; responses: OperationResponses; name: string;
+    hooks: { key: string; name: string }[] }[];
+  /** typeName は前処理の名前（pascal。重なりは生成エラー） */
+  hooks: { key: string; name: string; typeName: string; parameters: Field[]; provides?: TypeRef }[];
   /** 利用者の名前（TypeRef.public）を持つ型。Go と Rust は別名を宣言する */
   types: TypeRef[];
 }
