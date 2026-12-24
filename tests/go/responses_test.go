@@ -62,6 +62,9 @@ func (responses) Input(*http.Request, int64) error                    { return n
 func (responses) Hooked(*http.Request) (NotFound, error)              { return NotFound{Code: "h"}, nil }
 func (responses) Names(_ *http.Request, body Names) (Names, error)    { return body, nil }
 func (responses) Extras(_ *http.Request, body Extras) (Extras, error) { return body, nil }
+func (responses) InternalNames(_ *http.Request, body InternalNames) (InternalNames, error) {
+	return body, nil
+}
 
 // Fail は前処理の失敗を返す。
 func (responses) Fail(*http.Request) (*Response, error) { return nil, errors.New("hook") }

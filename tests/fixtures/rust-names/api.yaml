@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info: { title: names, version: 1.0.0 }
+# 生成した Rust が取り込む名前と同じ component。配列の欄も持つ。
+paths:
+  /future: { post: { operationId: future, x-micro-contracts-service: A, x-micro-contracts-method: future, requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Future' } } } }, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Future' } } } } } } }
+  /status-code: { post: { operationId: statusCode, x-micro-contracts-service: A, x-micro-contracts-method: statusCode, requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/StatusCode' } } } }, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/StatusCode' } } } } } } }
+  /header-map: { post: { operationId: headerMap, x-micro-contracts-service: A, x-micro-contracts-method: headerMap, requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/HeaderMap' } } } }, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/HeaderMap' } } } } } } }
+  /router: { post: { operationId: router, x-micro-contracts-service: A, x-micro-contracts-method: router, requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Router' } } } }, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Router' } } } } } } }
+  /arc: { post: { operationId: arc, x-micro-contracts-service: A, x-micro-contracts-method: arc, requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Arc' } } } }, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Arc' } } } } } } }
+components:
+  schemas:
+    Future: &item { type: object, required: [a, l], properties: { a: { type: string }, l: { type: array, items: { type: string } } } }
+    StatusCode: *item
+    HeaderMap: *item
+    Router: *item
+    Arc: *item

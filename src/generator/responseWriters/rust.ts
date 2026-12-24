@@ -16,7 +16,8 @@ function rustWriter(): Writer & { uses: { wire: boolean; value: boolean } } {
       case 'boolean': return 'w.bool(' + deref(v) + ')';
       case 'array': {
         const element = type.element!;
-        return "w.byte(b'['); for (i, item) in " + v + '.iter().enumerate() { if i > 0 { w.byte(b\',\'); } ' +
+        // & を付けたまま iter() を呼ぶと、結合が &(v.iter()) になる。
+        return "w.byte(b'['); for (i, item) in " + v.replace(/^&/, '') + '.iter().enumerate() { if i > 0 { w.byte(b\',\'); } ' +
           value(element, 'item') + "; } w.byte(b']')";
       }
       default: return object(type) + '(w, ' + v + ')';

@@ -43,10 +43,14 @@ type RenderContext = { direct?: ReturnType<typeof rustPlan>; staticPlan?: Static
 
 export function staticRustHelpers(reserved: readonly string[]) {
   const snake = (name: string) => identifier(name, 'snake', reserved);
-  const typeName = (type: TypeRef) => type.json ? 'Value' : type.name;
+  // std の型は完全な経路で書く（利用者の型の別名が同じ名前を持てる）。
+  const option = (name: string) => 'std::option::Option<' + name + '>';
+  const qualify = (text: string) => text.replace(/(?<![:\w])(Option|Vec|String)(?!\w)/g, name =>
+    ({ Option: 'std::option::Option', Vec: 'std::vec::Vec', String: 'std::string::String' })[name]!);
   // 利用者の名前を持つ型は、overlay の別名（rustAliases）で書く。
   const rustName = (type: TypeRef): string => type.public && type.internal ? type.public
-    : type.inner ? 'Option<' + rustName(type.inner) + '>' : type.element ? 'Vec<' + rustName(type.element) + '>' : type.name;
+    : type.inner ? option(rustName(type.inner)) : type.element ? 'std::vec::Vec<' + rustName(type.element) + '>'
+    : type.json ? 'serde_json::Value' : qualify(type.name);
   const responses = new WeakMap<HandlerPlan, ReturnType<typeof rustResponses>>();
   function responsesOf(plan: HandlerPlan) {
     let built = responses.get(plan);
@@ -60,8 +64,8 @@ export function staticRustHelpers(reserved: readonly string[]) {
       let field = base;
       for (let i = 1; used.has(field); i++) field = base + '_' + i;
       used.add(field);
-      const value = nullable ? 'Option<' + typeName(type) + '>' : typeName(type);
-      return { ...parameter, parameter, field, optional, ref: type, type: optional ? 'Option<' + value + '>' : value };
+      const value = nullable ? option(rustName(type)) : rustName(type);
+      return { ...parameter, parameter, field, optional, ref: type, type: optional ? option(value) : value };
     });
   }
 
@@ -89,7 +93,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
       const parameters = spec.parameters.map(f => f.parameter);
       const body = spec.body && rustName(spec.body);
       return { index, route, captures: planned?.captures, parameters, service, name: spec.name, fn: snake(spec.name),
-        fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.args[i] })), bodyType: route.body?.required ? body : 'Option<' + body + '>',
+        fields: fields(spec.parameters).map((f, i) => ({ ...f, arg: args?.args[i] })), bodyType: route.body?.required ? body : option(body!),
         args, hooks, response: answers.get(route)!,
         provided: hooks.filter(h => h.provides), afters: hooks.filter(h => h.after).reverse() };
     });
@@ -107,7 +111,7 @@ export function staticRustHelpers(reserved: readonly string[]) {
   }
   // 利用者の名前の型。構造体は pub use、ほかは pub type で公開する。
   const rustAliases = ({ handlerPlan }: RenderContext) => handlerPlan.types.filter(t => t.internal)
-    .map(t => !t.members ? 'pub type ' + t.public + ' = ' + t.internal + ';'
+    .map(t => !t.members ? 'pub type ' + t.public + ' = ' + qualify(t.internal!) + ';'
       : 'pub use ' + t.internal + (t.internal!.endsWith('::' + t.public) ? '' : ' as ' + t.public) + ';');
   const rustWriters = ({ handlerPlan }: RenderContext) => responsesOf(handlerPlan).declarations;
   function needsWire(type?: TypeRef): boolean {
@@ -115,13 +119,9 @@ export function staticRustHelpers(reserved: readonly string[]) {
   }
   const rustHasRest = ({ handlerPlan }: RenderContext) =>
     [...handlerPlan.operations, ...handlerPlan.hooks].some(op => needsWire('body' in op ? op.body : undefined) || op.parameters.some(f => needsWire(f.type)));
-  const rustNeedsValue = (context: RenderContext) =>
-    rustHasRest(context) ||
-    context.handlerPlan.operations.some(op => op.body?.json || op.parameters.some(f => f.type.json)) ||
-    context.handlerPlan.hooks.some(h => h.provides?.json || h.parameters.some(f => f.type.json));
-  const rustBorrow = (name: string) => name === "String" ? "&str" :
-    name.startsWith("Vec<") ? "&[" + name.slice(4, -1) + "]" : "&" + name;
-  return { rustAliases, rustBorrow, rustHasRest, rustNeedsValue, rustBranches, rustOperations, rustServices, rustWriters };
+  const rustBorrow = (name: string) => name === 'std::string::String' ? '&str' :
+    name.startsWith('std::vec::Vec<') ? '&[' + name.slice('std::vec::Vec<'.length, -1) + ']' : '&' + name;
+  return { rustAliases, rustBorrow, rustHasRest, rustBranches, rustOperations, rustServices, rustWriters };
 }
 
 type BodyCheck = ReturnType<typeof planInputValidation>['requests'][number]['bodies'][number]['emit'];

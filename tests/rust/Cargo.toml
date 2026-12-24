@@ -59,3 +59,8 @@ required-features = ["handler-shapes"]
 name = "responses"
 path = "responses.rs"
 required-features = ["preset"]
+
+[[test]]
+name = "names"
+path = "names.rs"
+required-features = ["preset"]
