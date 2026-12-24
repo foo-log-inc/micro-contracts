@@ -25,6 +25,13 @@ pub fn status(code: StatusCode) -> Response {
     response
 }
 
+pub fn json(status: StatusCode, content_type: &'static str, body: Vec<u8>) -> Response {
+    let mut response = Response::new(Full::new(Bytes::from(body)));
+    *response.status_mut() = status;
+    response.headers_mut().insert(header::CONTENT_TYPE, header::HeaderValue::from_static(content_type));
+    response
+}
+
 // ハンドラとフックの失敗は後段にだけ渡す。panic=unwind の場合も同じ順序で終了する。
 pub async fn invoke<T>(call: impl Future<Output = Result<T>>) -> Result<T> {
     let mut call = std::pin::pin!(call);
@@ -50,20 +57,25 @@ pub struct Outcome {
 
 impl Outcome {
     {{!-- @implements FR-104 --}}
+    // Respond だけを応答にし、後処理には失敗として渡さない。ほかの失敗は、本文も詳細も無い 500。
     pub fn new(result: Result<Response>) -> Self {
-        match result {
-            Ok(response) => Self {
-                response,
-                {{#if after}}
-                error: None,
-                {{/if}}
+        let response = match result {
+            Ok(response) => response,
+            Err(error) => match error.downcast::<super::overlay::Respond>() {
+                Ok(respond) => respond.into_inner(),
+                Err({{#if after}}error{{else}}_{{/if}}) => return Self {
+                    response: status(StatusCode::INTERNAL_SERVER_ERROR),
+                    {{#if after}}
+                    error: Some(error),
+                    {{/if}}
+                },
             },
-            Err({{#if after}}error{{else}}_{{/if}}) => Self {
-                response: status(StatusCode::INTERNAL_SERVER_ERROR),
-                {{#if after}}
-                error: Some(error),
-                {{/if}}
-            },
+        };
+        Self {
+            response,
+            {{#if after}}
+            error: None,
+            {{/if}}
         }
     }
 

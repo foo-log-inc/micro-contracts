@@ -15,8 +15,6 @@ mod routes {
     include!(concat!(env!("RUST_BODY_SHAPES_DIR"), "/routes.rs"));
 }
 
-use http::Response;
-use hyper::StatusCode;
 use overlay::*;
 use serde_json::Value;
 use std::{
@@ -29,15 +27,15 @@ use std::{
 struct App(Arc<Mutex<Vec<&'static str>>>, Value);
 
 impl App {
-    fn done(&self, name: &'static str) -> http::Result<Response> {
+    fn done(&self, name: &'static str) -> http::Result<Value> {
         self.0.lock().unwrap().push(name);
-        Ok(http::status(StatusCode::OK))
+        Ok(Value::Null)
     }
 }
 
-impl ServiceShapes0 for App {
-    async fn scalars_0(&self, _: Input0) -> http::Result<Response> { self.done("scalars") }
-    async fn nullable_1(&self, input: Input1) -> http::Result<Response> {
+impl Shapes for App {
+    async fn scalars(&self, _: ScalarsInput) -> http::Result<Value> { self.done("scalars") }
+    async fn nullable(&self, input: NullableInput) -> http::Result<Value> {
         use input::ssotcheck::WireValue;
         assert_eq!(input.body.a.as_deref(), self.1["a"].as_str());
         match (self.1.get("b"), input.body.b) {
@@ -48,12 +46,12 @@ impl ServiceShapes0 for App {
         }
         self.done("nullable")
     }
-    async fn nested_2(&self, _: Input2) -> http::Result<Response> { self.done("nested") }
-    async fn reference_3(&self, _: Input3) -> http::Result<Response> { self.done("reference") }
-    async fn lists_4(&self, _: Input4) -> http::Result<Response> { self.done("lists") }
-    async fn extras_5(&self, _: Input5) -> http::Result<Response> { self.done("extras") }
-    async fn whole_list_6(&self, _: Input6) -> http::Result<Response> { self.done("whole_list") }
-    async fn whole_nullable_7(&self, _: Input7) -> http::Result<Response> { self.done("whole_nullable") }
+    async fn nested(&self, _: NestedInput) -> http::Result<Value> { self.done("nested") }
+    async fn reference(&self, _: ReferenceInput) -> http::Result<Value> { self.done("reference") }
+    async fn lists(&self, _: ListsInput) -> http::Result<Value> { self.done("lists") }
+    async fn extras(&self, _: ExtrasInput) -> http::Result<Value> { self.done("extras") }
+    async fn whole_list(&self, _: WholeListInput) -> http::Result<Value> { self.done("whole_list") }
+    async fn whole_nullable(&self, _: WholeNullableInput) -> http::Result<Value> { self.done("whole_nullable") }
 }
 
 impl Handlers for App {}

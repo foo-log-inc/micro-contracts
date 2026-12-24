@@ -27,5 +27,11 @@
   {"id":"nullable-missing","method":"POST","url":"/nulls","body":"{}","status":200,"type":"application/json; charset=utf-8","response":"{}"},
   {"id":"nullable-null","method":"POST","url":"/nulls","body":"{\"s\":null,\"i\":null,\"n\":null,\"b\":null,\"o\":null,\"l\":null}","status":200,"type":"application/json; charset=utf-8","response":"{\"s\":null,\"i\":null,\"n\":null,\"b\":null,\"o\":null,\"l\":null}"},
   {"id":"nullable-value","method":"POST","url":"/nulls","body":"{\"s\":\"v\",\"i\":3,\"n\":1.5,\"b\":false,\"o\":{\"code\":\"c\"},\"l\":[1,2],\"pair\":{\"set\":false,\"value\":\"p\"}}","status":200,"type":"application/json; charset=utf-8","response":"{\"s\":\"v\",\"i\":3,\"n\":1.5,\"b\":false,\"o\":{\"code\":\"c\"},\"l\":[1,2],\"pair\":{\"set\":false,\"value\":\"p\"}}","decimal":true},
-  {"id":"input","method":"GET","url":"/input?n=a","status":400}
+  {"id":"input","method":"GET","url":"/input?n=a","status":400},
+  {"id":"hooked","method":"GET","url":"/hooked","status":500,"type":null,"response":""},
+  {"id":"reserved-names-missing","method":"POST","url":"/names","body":"{}","status":200,"type":"application/json; charset=utf-8","response":"{}"},
+  {"id":"reserved-names-some","method":"POST","url":"/names","body":"{\"toString\":\"t\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"toString\":\"t\"}"},
+  {"id":"reserved-names-all","method":"POST","url":"/names","body":"{\"toString\":\"t\",\"constructor\":\"c\"}","status":200,"type":"application/json; charset=utf-8","response":"{\"constructor\":\"c\",\"toString\":\"t\"}"},
+  {"id":"extras","method":"POST","url":"/extras","body":"{\"objects\":{\"y\":{\"code\":\"c\"},\"name\":\"n\"},\"ints\":{\"x\":2,\"id\":1}}","status":200,"type":"application/json; charset=utf-8","response":"{\"ints\":{\"id\":1,\"x\":2},\"objects\":{\"name\":\"n\",\"y\":{\"code\":\"c\"}}}"},
+  {"id":"extras-undeclared-only","method":"POST","url":"/extras","body":"{\"ints\":{\"id\":1,\"x\":2},\"objects\":{\"y\":{\"code\":\"c\"}}}","status":200,"type":"application/json; charset=utf-8","response":"{\"ints\":{\"id\":1,\"x\":2},\"objects\":{\"y\":{\"code\":\"c\"}}}"}
 ]

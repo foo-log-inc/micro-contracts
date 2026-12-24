@@ -62,3 +62,25 @@ it('Rust が宣言する入力の型・Service の trait の名前と、利用�
   await expect(compileHandlerPlan(typed('PairsInput'), 'ts', 'm')).rejects.toThrow(/both name the type 'PairsInput'/);
   await expect(compileHandlerPlan(typed('A'), 'ts', 'm')).rejects.toThrow(/both name the type 'A'/);
 });
+
+it('欄の名前 __proto__ を宣言した契約は生成エラーにする', async () => {
+  const body = { required: true, content: [{ mediaType: 'application/json', schema: { type: 'object', properties: { inner: {
+    type: 'object', properties: JSON.parse('{"__proto__": {"type": "string"}}') } } } }] };
+  const proto = { ...context, routes: [{ ...route, body }] } as unknown as ContextV1;
+  await expect(compileHandlerPlan(proto, 'ts', 'm')).rejects.toThrow(/'__proto__'/);
+});
+
+it('PHP の型の字は、ssot の二重引用符の文字列の逃がしを戻して持つ', async () => {
+  const body = { required: true, content: [{ mediaType: 'application/json', schema: { type: 'object', properties: { 'a$b': { type: 'string' } } } }] };
+  const { plan } = await compileHandlerPlan({ ...context, routes: [{ ...route, body }] } as unknown as ContextV1, 'php', 'm');
+  expect(plan.operations[0].body!.name).toContain("'a$b'?:");
+  expect(plan.operations[0].body!.name).not.toContain('\\');
+});
+
+it('Python と Rust の生成コードの名前と重なる型の名前は生成エラーにする', async () => {
+  for (const name of ['Route', 'Protocol', 'Exception', 'Router']) {
+    const typed = { ...context, schemas: { [name]: { type: 'object', properties: { a: { type: 'string' } } } },
+      routes: [{ ...route, body: undefined, responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/' + name } }] }] }] } as unknown as ContextV1;
+    await expect(compileHandlerPlan(typed, 'ts', 'm')).rejects.toThrow(/generated code uses/);
+  }
+});

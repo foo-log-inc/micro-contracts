@@ -4,7 +4,7 @@ pub mod http { include!(concat!(env!("RUST_PRESET_DIR"), "/http.rs")); }
 mod input { include!(concat!(env!("RUST_PRESET_DIR"), "/input/mod.rs")); }
 mod validators { include!(concat!(env!("RUST_PRESET_DIR"), "/validators.rs")); }
 
-use axum::{body::Body, extract::Request, http::StatusCode, response::Response};
+use axum::{body::Body, extract::Request, response::Response};
 use input::ssotcheck::WireValue as Wire;
 use overlay::*;
 use serde_json::{json, Value};
@@ -22,7 +22,7 @@ fn strings(items: &[Wire]) -> Value {
 }
 
 impl Handlers for App {
-    async fn before_collect_0_0(&self, p: Hook0_0) -> overlay::Result<std::result::Result<(), Response>> {
+    async fn before_entries_collect(&self, p: EntriesCollectHook) -> overlay::Result<std::result::Result<(), Response>> {
         self.1.lock().unwrap().push("collect");
         assert_eq!(strings(&p.header_x_list), self.0["X-List"]);
         assert_eq!(strings(&p.query_tags), self.0["tags"]);
@@ -31,8 +31,8 @@ impl Handlers for App {
     }
 }
 
-impl ServiceShapes0 for App {
-    async fn entries_0(&self, p: Input0) -> overlay::Result<Response> {
+impl Shapes for App {
+    async fn entries(&self, p: EntriesInput) -> overlay::Result<()> {
         self.1.lock().unwrap().push("entries");
         assert_eq!(strings(&p.path_ids), self.0["ids"]);
         assert_eq!(strings(&p.query_tags), self.0["tags"]);
@@ -43,7 +43,7 @@ impl ServiceShapes0 for App {
         assert!(rows[0][1].label.is_none());
         assert!(rows[0][1].score.is_none());
         assert!(rows[1].is_empty());
-        Ok(http::response(StatusCode::NO_CONTENT, None))
+        Ok(())
     }
 }
 

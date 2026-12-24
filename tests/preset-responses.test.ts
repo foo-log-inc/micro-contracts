@@ -114,3 +114,68 @@ describe('the TypeScript preset', () => {
     expect(diagnostics).toBe('');
   });
 });
+
+// 共通の組に無い、TypeScript の object が元から持つ名前と、入力を読む段の失敗。
+describe('the TypeScript preset with names an object inherits', () => {
+  let own: string;
+  let ownApp: FastifyInstance;
+  const inheritedNames = JSON.parse('{"constructor":{"name":"c"},"toString":"t","__proto__":"p"}');
+
+  beforeAll(async () => {
+    own = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-inherited-'));
+    fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(own, 'node_modules'), 'dir');
+    const named = { type: 'object', properties: {
+      constructor: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } },
+      toString: { type: 'string' }, ['__proto__']: { type: 'string' } } };
+    const json = (schema: object) => ({ description: 'ok', content: { 'application/json': { schema } } });
+    fs.writeFileSync(path.join(own, 'api.yaml'), JSON.stringify({ openapi: '3.1.0', info: { title: 'i', version: '1' }, paths: {
+      '/named': { get: { operationId: 'named', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'named',
+        parameters: [{ name: 'full', in: 'query', schema: { type: 'boolean' } }], responses: { '200': json(named) } } },
+      '/rest': { get: { operationId: 'rest', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'rest',
+        responses: { '200': json({ ...named, additionalProperties: { type: 'string' } }) } } },
+      '/deep': { post: { operationId: 'deep', 'x-micro-contracts-service': 'I', 'x-micro-contracts-method': 'deep',
+        requestBody: { required: true, content: { 'application/json': { schema: { type: 'object' } } } },
+        responses: { '204': { description: 'none' } } } },
+    } }));
+    fs.writeFileSync(path.join(own, 'micro-contracts.config.yaml'), [
+      'defaults: { outputs: { backend: { preset: ts, output: server } } }',
+      'modules: { i: { openapi: api.yaml } }',
+    ].join('\n'));
+    execFileSync(process.execPath, [path.join(REPO_ROOT, 'dist/cli.js'), 'generate', '--no-manifest'], { cwd: own, stdio: 'pipe' });
+    const { registerRoutes } = await import(path.join(own, 'server/routes.ts'));
+    ownApp = Fastify();
+    registerRoutes(ownApp, { I: {
+      named: (full: boolean | undefined) => full ? inheritedNames : {},
+      rest: () => Object.assign(JSON.parse('{"toString":"t","__proto__":"p"}'), { extra: 'e' }),
+      deep: () => undefined,
+    } });
+  });
+
+  afterAll(async () => {
+    await ownApp?.close();
+    fs.rmSync(own, { recursive: true, force: true });
+  });
+
+  // @verifies FR-124
+  it('writes an optional field named like an Object property only when the value has it', async () => {
+    expect((await ownApp.inject({ url: '/named' })).body).toBe('{}');
+    expect((await ownApp.inject({ url: '/named?full=true' })).body)
+      .toBe('{"constructor":{"name":"c"},"toString":"t","__proto__":"p"}');
+    expect((await ownApp.inject({ url: '/rest' })).body).toBe('{"toString":"t","__proto__":"p","extra":"e"}');
+  });
+
+  // @verifies FR-104
+  it('answers a failure while reading the input like any other failure, and a rejected input as before', async () => {
+    const depth = 20000;
+    const deep = await ownApp.inject({ method: 'POST', url: '/deep', headers: { 'content-type': 'application/json' },
+      payload: '{"x":' + '['.repeat(depth) + ']'.repeat(depth) + '}' });
+    expect(deep.statusCode).toBe(500);
+    expect(deep.body).toBe('');
+    const invalid = await ownApp.inject({ method: 'POST', url: '/deep', headers: { 'content-type': 'application/json' }, payload: '[]' });
+    expect(invalid.statusCode).toBe(400);
+    expect(JSON.parse(invalid.body)).toEqual({ statusCode: 400, error: 'Bad Request', message: 'Invalid input' });
+    const media = await ownApp.inject({ method: 'POST', url: '/deep', headers: { 'content-type': 'text/plain' }, payload: '{}' });
+    expect(media.statusCode).toBe(415);
+    expect(JSON.parse(media.body)).toEqual({ statusCode: 415, error: 'Unsupported Media Type', message: 'Unsupported Media Type' });
+  });
+});
