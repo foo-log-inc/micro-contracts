@@ -1,12 +1,12 @@
 import type { ContextV1 } from '../generated/composition/types.js';
 import { bodyIntegers } from './handlerTypes.js';
-import { lowestSuccess } from '../types.js';
 import { bodyMedia } from '../generated/input/ts/input.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
-import type { Field, HandlerPlan, TypeRef } from './handlerPlan.js';
+import type { Field, HandlerPlan, ResponseVariant, TypeRef } from './handlerPlan.js';
 import { canonicalMedia, type inputDeclarations, pythonConstant } from './inputDeclarations.js';
 import { paramIndex } from './presetHelpers.js';
 import type { planInputValidation } from './preset.js';
+import { pythonWrap, pythonWriter } from './responseWriters/python.js';
 
 type TypedContext = ContextV1 & { handlerPlan?: HandlerPlan };
 type Plan = TypedContext & ReturnType<typeof planInputValidation> & { inputs: ReturnType<typeof inputDeclarations> };
@@ -43,7 +43,9 @@ export function pythonHooks(context: TypedContext, reserved: readonly string[]) 
       names.add(name);
       return { name, type: types.annotation(type, optional || nullable) };
     });
-    return { key: o.key, name: symbol(o.name), fields };
+    const name = symbol(o.name);
+    const args = ['self', 'request: Request', ...fields.map(f => f.name + ': ' + f.type)];
+    return { signature: pythonWrap('async def ' + name + '(', args, ') -> Response | None: ...', 4) };
   });
   return { hooks, typing: types.typing(), imports: types.imports() };
 }
@@ -55,12 +57,50 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
   const hooks = new Map(context.handlerPlan!.hooks.map(h => [h.key, h]));
   const requests = new Map(context.requests.map(r => [r.op, r]));
   let hasJson = false, usesInput = false;
+  const writer = pythonWriter();
+  const variants: string[][] = [];
+  const failed = ['except Exception as error:', '    return _failed(error)'];
+
+  // @implements FR-104, FR-106, FR-107, FR-124
+  // plan の変種を、Python の型と応答を書く文にする。
+  function respond(op: HandlerPlan['operations'][number], call: string[]) {
+    const bodyType = ({ body }: ResponseVariant) =>
+      body.kind === 'json' ? types.annotation(body.type, false) : body.kind === 'raw' ? 'Response' : undefined;
+    const write = ({ body }: ResponseVariant, value: string, status: string, indent: number) => {
+      if (body.kind === 'none') return ['return Response(status_code=' + status + ')'];
+      if (body.kind === 'raw') return ['return _raw(' + [value, status, ...(body.mediaType ? [JSON.stringify(body.mediaType)] : [])].join(', ') + ')'];
+      return pythonWrap('return _json(', [writer.value(body.type, value, !!body.type.nullable), status, JSON.stringify(body.contentType)], ')', indent);
+    };
+    const { form, variants: declared } = op.responses;
+    if (form === 'value') {
+      const [v] = declared;
+      const type = bodyType(v);
+      const [first, ...rest] = call;
+      return { returns: type ?? 'None', lines: ['try:',
+        ...[(type ? 'result = ' : '') + first, ...rest, ...write(v, 'result', String(v.status), 12)].map(line => '    ' + line), ...failed] };
+    }
+    const lines = ['try:', '    result = ' + call[0], ...call.slice(1).map(line => '    ' + line)];
+    for (const v of declared) {
+      const name = op.name + v.suffix;
+      const type = bodyType(v);
+      const fields = [...(v.status === undefined ? ['status: int'] : []), ...(type ? ['body: ' + type] : [])];
+      variants.push(['@dataclass(slots=True)', 'class ' + name + ':', ...(fields.length ? fields : ['pass']).map(line => '    ' + line)]);
+      lines.push('    if type(result) is ' + name + (v.status === undefined && v.body.kind !== 'raw' ? ' and result.status in range(100, 600)' : '') + ':',
+        ...write(v, 'result.body', v.status === undefined ? 'result.status' : String(v.status), 16).map(line => '        ' + line));
+    }
+    const names = declared.map(v => op.name + v.suffix);
+    const alias = op.name + 'Result = ' + names.join(' | ');
+    variants.push(alias.length <= 100 ? [alias] : [op.name + 'Result = (', ...names.map((name, i) => '    ' + (i ? '| ' : '') + name), ')']);
+    return { returns: op.name + 'Result', lines: [...lines, ...failed, 'return Response(status_code=500)'] };
+  }
   const endpoints = planRoutes(context.routes).map(({ route }) => {
     const steps: string[] = [];
     const names = new Set(['request', 'handlers', 'services', 'body', 'media', 'raw', 'refusal', 'result',
       'self', 'input', 'json', '_JsonNumber', '_finite', '_number', 'float', 'int', 'type', 'bool', 'str',
-      'range', 'enumerate', 'dict', 'list', 're', 'Response', 'JSONResponse', 'len', 'isinstance', 'ValueError', 'RecursionError', 'OverflowError']);
+      'range', 'enumerate', 'dict', 'list', 're', 'Response', 'Exception', 'len', 'isinstance', 'ValueError', 'RecursionError', 'OverflowError',
+      '_json', '_send', '_raw', '_failed']);
     const operation = operations.get(route)!;
+    for (const v of operation.responses.variants) names.add(operation.name + v.suffix);
     const values = new Map<Field['parameter'], string>();
     function read({parameter: p}: Field) {
       const existing = values.get(p);
@@ -68,7 +108,7 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       const id = paramIndex(p, context);
       const d = context.inputs[id];
       let name = symbol(p.name);
-      while (names.has(name) || /^_body(?:Index|Item)\d+$/.test(name)) name = p.in + '_' + name;
+      while (names.has(name) || /^_(?:body(?:Index|Item)\d+$|write_)/.test(name)) name = p.in + '_' + name;
       names.add(name);
       if (d.conversion !== 'identity') usesInput = true;
       const query = p.in === 'query';
@@ -107,8 +147,10 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     for (const key of route.overlays) {
       const hook = hooks.get(key)!;
       const fields = hook.parameters.map(read);
-      steps.push('refusal = await handlers.' + symbol(hook.name) + '(request' + fields.map(name => ', ' + name).join('') + ')',
-        'if refusal is not None:', '    return refusal');
+      // @implements FR-104
+      steps.push('try:',
+        ...pythonWrap('refusal = await handlers.' + symbol(hook.name) + '(', ['request', ...fields], ')', 12).map(line => '    ' + line),
+        '    if refusal is not None:', '        return _send(refusal)', ...failed);
     }
     const args = operation.parameters.map(field => ({
       name: read(field), type: types.annotation(field.type, field.optional || field.nullable),
@@ -145,7 +187,12 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
       if (request.bodies.length) steps.push('    else:', '        return Response(status_code=415)');
       else steps.push('    return Response(status_code=415)');
     }
-    return { route, service: symbol(route.service), method: symbol(route.serviceMethod), args, steps };
+    const service = symbol(route.service);
+    const method = symbol(route.serviceMethod);
+    const response = respond(operation, pythonWrap('await services.' + service + '.' + method + '(', args.map(a => a.name), ')', 21));
+    steps.push(...response.lines);
+    return { route, service, method, steps,
+      signature: pythonWrap('async def ' + method + '(', ['self', ...args.map(a => a.name + ': ' + a.type)], ') -> ' + response.returns + ': ...', 4) };
   });
   const services = new Map<string, Map<string, typeof endpoints[number]>>();
   for (const endpoint of endpoints) {
@@ -153,9 +200,11 @@ export function pythonPlan(context: Plan, reserved: readonly string[]) {
     methods.set(endpoint.method, endpoint);
     services.set(endpoint.service, methods);
   }
-  const jsonResponse = endpoints.some(({route}) => lowestSuccess(route.responses.map(r => r.status)) !== '204');
+  const kinds = new Set(context.handlerPlan!.operations.flatMap(op => op.responses.variants.map(v => v.body.kind)));
+  const writesJson = kinds.has('json');
   return {
-    endpoints, usesInput, jsonResponse, typing: types.typing(), hasHooks: hooks.size > 0, imports: types.imports(), hasJson,
+    endpoints, usesInput, typing: types.typing(), hasHooks: hooks.size > 0, imports: types.imports(), hasJson,
+    json: hasJson || writesJson, writesJson, writesRaw: kinds.has('raw'), variants, writers: writer.declarations(),
     services: Array.from(services, ([name, methods]) => ({ name, methods: [...methods.values()] })),
   };
 }

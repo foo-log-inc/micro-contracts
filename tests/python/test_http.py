@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from urllib.parse import unquote
 
 from starlette.applications import Starlette
+from starlette.exceptions import HTTPException
 from starlette.responses import Response
 
 
@@ -52,6 +53,7 @@ async def send_request(app, case, *, json_body=False):
 
 # @verifies CR-001
 async def check_routes(routes):
+    m = sys.modules[routes.__module__]
     calls = []
     inputs = {}
 
@@ -67,6 +69,7 @@ async def check_routes(routes):
     async def activate(id, sid, body):
         calls.append("activate")
         assert body == {"title": "ok"} and (id, sid) == ("1", "ok")
+        return m.Activate204()
 
     async def posts(id, limit):
         calls.append("posts")
@@ -76,6 +79,7 @@ async def check_routes(routes):
     async def my_tab(tab, sid):
         calls.append("myTab")
         assert (tab, sid) == ("posts", "ok")
+        return m.MyTab204()
 
     async def org_settings(org):
         calls.append("orgSettings")
@@ -83,6 +87,7 @@ async def check_routes(routes):
 
     async def admin_page(page, sid):
         calls.append("adminPage")
+        return m.AdminPage204()
 
     services = SimpleNamespace(
         User=SimpleNamespace(posts=posts, myTab=my_tab, orgSettings=org_settings, adminPage=admin_page),
@@ -201,7 +206,6 @@ async def check_preset(routes):
         if "overlayParams" in case:
             assert overlays == {"injected": expected(case["overlayParams"]["injected"], "X-Ten " + forwarded)}, (case, overlays)
     # @verifies FR-105
-    # @verifies FR-105
     inputs.clear()
     case = {"method": "POST", "url": "/secure/1",
             "headers": {"x-key": "ok", "x-ten": "2", "content-type": "application/json"},
@@ -231,37 +235,52 @@ async def check_preset(routes):
     for item in unmet:
         print("本文の整数の範囲 未達", item)
     assert not (unmet and os.environ.get("BODY_RANGE_STRICT")), unmet
-    # 入力が正常なら、フックとサービスが送出した ValueError は呼び出し元まで届く。
+    # @verifies FR-104
+    # フックとサービスの失敗の応答。続く処理は呼ばない。
+    m = sys.modules[routes.__module__]
     valid = next(c for c in cases if c.get("operationId") == "postSecure" and c.get("status") == 204)
-    error = ValueError("アプリケーションの例外")
+    original = (services.A.postSecure, handlers.second)
+    count = 0
+    for error, status, content in (
+        (ValueError("detail"), 500, b""),
+        (HTTPException(418, "detail"), 500, b""),
+        (m.Respond(Response("r", status_code=409)), 409, b"r"),
+        (m.Respond(Response("r", status_code=1000)), 500, b""),
+        (m.Respond("r"), 500, b""),
+    ):
+        async def fail(*args):
+            raise error
 
-    async def fail(*args):
-        raise error
-
-    services.A.postSecure = fail
-    for target in ("postSecure", "second"):
-        if target == "second":
-            handlers.second = fail
-        calls.clear()
-        try:
-            await send_request(app, valid)
-        except ValueError as caught:
-            assert caught is error
-            assert calls == (["first", "second"] if target == "postSecure" else ["first"])
-        else:
-            raise AssertionError(target)
-    print(f"追加 HTTP {len(cases)} 件・例外伝播 2 件合格")
+        for target in ("postSecure", "second"):
+            services.A.postSecure, handlers.second = (fail, original[1]) if target == "postSecure" else (original[0], fail)
+            calls.clear()
+            _, *actual = await send_request(app, valid)
+            assert actual == [status, content], (target, error, actual)
+            assert calls == (["first", "second"] if target == "postSecure" else ["first"]), (target, calls)
+            count += 1
+    services.A.postSecure, handlers.second = original
+    print(f"追加 HTTP {len(cases)} 件・失敗の応答 {count} 件合格")
     await check_responses(routes, services, SimpleNamespace(first=first, second=second, injected=injected))
 
 
 async def check_responses(routes, services, handlers):
-    """成功の status は契約の最小の成功の code。null は、204 では本文なし、ほかはその status の JSON の null。"""
-    async def respond(kind):
-        if kind == "response":
-            return Response("direct", status_code=202)
-        return {"object": {"a": 1}, "null": None, "string": "x"}[kind]
+    """宣言した変種の status と、型の無い値の本文。契約に無い応答は Respond で返す。"""
+    m = sys.modules[routes.__module__]
+    values = {"object": {"a": 1}, "null": None, "string": "x"}
 
-    services.A.created = services.A.found = respond
+    async def created(kind):
+        if kind == "202":
+            return m.Created202(None)
+        if kind == "299":
+            raise m.Respond(Response("null", status_code=299, media_type="application/json"))
+        return m.Created201(values.get(kind))
+
+    async def found(kind):
+        if kind == "response":
+            raise m.Respond(Response("direct", status_code=202))
+        return values[kind]
+
+    services.A.created, services.A.found = created, found
     app = Starlette(routes=routes(services, handlers))
     rows = [
         {**row, **row.get("overrides", {}).get("python", {})}
