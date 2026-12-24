@@ -1,57 +1,130 @@
 <?php
 declare(strict_types=1);
 
+use MicroContracts\{AService, GetUser200, GetUser404, Range200, Range2XX, RangeDefault, Raw200, Raw406, Respond};
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Response;
 
+// Service の返り値への応答。
 // php tests/php/responses.php <tests/fixtures/responses/api.yaml から php preset で生成したディレクトリ>
+// 要求と期待は同じフォルダの cases.json で、TypeScript・Go・Rust・Python の試験と同じ物を使う。
 require __DIR__ . '/vendor/autoload.php';
 $register = require realpath($argv[1]) . '/routes.php';
+$diagnostics = [];
+set_error_handler(static function (int $level, string $message) use (&$diagnostics): bool {
+    $diagnostics[] = $message;
+    return true;
+});
 
-$services = new class implements MicroContracts\Services {
-    public MicroContracts\AService $a;
+// 操作ごとの処理を $run から差し替える。
+final class Operations implements MicroContracts\Services, AService
+{
+    public AService $a { get => $this; }
+    /** @param array<string, Closure> $run */
+    public function __construct(private array $run) {}
+    public function user(object $body): object { return $this->run['user']($body); }
+    public function getUser(int|float $id): GetUser200|GetUser404 { return $this->run['getUser']($id); }
+    public function users(array $body): array { return $this->run['users']($body); }
+    public function empty_(): void {}
+    public function none(): void {}
+    public function nullable(): object|null { return $this->run['nullable'](); }
+    public function text(): string { return $this->run['text'](); }
+    public function nan(): object { return $this->run['nan'](); }
+    public function raw(): Raw200|Raw406 { return $this->run['raw'](); }
+    public function respond(): object { return $this->run['respond'](); }
+    public function error(): object { return $this->run['error'](); }
+    public function range(int|float $s): Range200|Range2XX|RangeDefault { return $this->run['range']($s); }
+    public function shapes(object $body): object { return $this->run['shapes']($body); }
+    public function nulls(object $body): object { return $this->run['nulls']($body); }
+    public function input(int|float $n): void {}
+}
 
-    public function __construct()
-    {
-        $this->a = new class implements MicroContracts\AService {
-            public function empty_(): mixed { return null; }
-            public function none(): mixed { return null; }
-            public function text(): mixed { return 's'; }
-            public function nan(): mixed { return ['x' => NAN]; }
-            public function direct(): mixed
-            {
-                $response = (new Response())->withStatus(201);
-                $response->getBody()->write('direct');
-                return $response;
-            }
-            public function input(int|float $n): mixed { return null; }
-        };
+function response(int $status, string $body, array $headers = []): Response
+{
+    $response = new Response($status);
+    foreach ($headers as $name => $value) $response = $response->withHeader($name, $value);
+    $response->getBody()->write($body);
+    return $response;
+}
+
+$echo = static fn(mixed $body) => $body;
+$user = (object) ['id' => 1, 'name' => 'a', 'nickname' => null, 'createdAt' => '2026-01-01T00:00:00Z'];
+$code = static fn(string $value) => (object) ['code' => $value];
+$run = [
+    'user' => $echo, 'users' => $echo, 'shapes' => $echo, 'nulls' => $echo,
+    'getUser' => static fn($id) => $id === 1 ? new GetUser200($user) : new GetUser404($code('not_found')),
+    'nullable' => static fn() => null,
+    'text' => static fn() => 's',
+    'nan' => static fn() => (object) ['x' => NAN],
+    'raw' => static fn() => new Raw406(response(299, '<p>x</p>', ['Content-Type' => 'text/plain'])),
+    'respond' => static fn() => throw new Respond(response(201, '', ['Location' => '/x'])),
+    'error' => static fn() => throw new RuntimeException('x'),
+    'range' => static fn($s) => match (true) {
+        $s === 200 => new Range200(),
+        $s >= 200 && $s < 300 => new Range2XX($s, $code('r')),
+        default => new RangeDefault($s, $code('d')),
+    },
+];
+$send = static function (array $run, string $method, string $url, ?string $body = null) use ($register) {
+    $app = AppFactory::create();
+    $register($app, new Operations($run));
+    $app->addRoutingMiddleware();
+    $request = (new ServerRequestFactory())->createServerRequest($method, $url);
+    if ($body !== null) {
+        $request = $request->withHeader('Content-Type', 'application/json');
+        $request->getBody()->write($body);
     }
+    return $app->handle($request);
 };
-
-$app = AppFactory::create();
-$register($app, $services);
-$app->addRoutingMiddleware();
-$app->addErrorMiddleware(false, false, false);
-$get = static function (string $url) use ($app): array {
-    $request = (new ServerRequestFactory())->createServerRequest('GET', $url);
-    parse_str($request->getUri()->getQuery(), $query);
-    $response = $app->handle($request->withQueryParams($query));
-    return [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), (string) $response->getBody()];
-};
-$expect = static function (string $url, array $actual, array $expected): void {
+$type = static fn($response) => $response->hasHeader('Content-Type') ? $response->getHeaderLine('Content-Type') : null;
+$expect = static function (string $name, mixed $actual, mixed $expected): void {
     if ($actual !== $expected) {
-        throw new RuntimeException("$url の応答が異なります " . json_encode($actual));
+        throw new RuntimeException("$name が一致しません " . var_export($actual, true) . ' / ' . var_export($expected, true));
     }
 };
 
-// @verifies FR-107, CR-002
-$expect('/empty', [$get('/empty')[0], $get('/empty')[2]], [204, '']);
-$expect('/none', $get('/none'), [200, 'application/json', 'null']);
-$expect('/direct', [$get('/direct')[0], $get('/direct')[2]], [201, 'direct']);
-$expect('/text', $get('/text'), [200, 'application/json', '"s"']);
-$expect('/nan', [$get('/nan')[0]], [500]);
-$expect('/input', [$get('/input')[0]], [400]);
-$expect('/input?n=a', [$get('/input?n=a')[0]], [400]);
-echo "応答 7 件合格\n";
+// @verifies FR-104, FR-106, FR-107, FR-124
+$cases = json_decode(file_get_contents(__DIR__ . '/../fixtures/responses/cases.json'), true, flags: JSON_THROW_ON_ERROR);
+$cases = array_filter($cases, static fn(array $case) => !in_array('php', $case['except'] ?? [], true));
+foreach ($cases as $case) {
+    $response = $send($run, $case['method'], $case['url'], $case['body'] ?? null);
+    $body = (string) $response->getBody();
+    $expect($case['id'] . ' の status', $response->getStatusCode(), $case['status']);
+    if (!isset($case['response'])) continue;
+    if ($case['decimal'] ?? false) {
+        $expect($case['id'] . ' の本文', json_decode($body, true, flags: JSON_THROW_ON_ERROR), json_decode($case['response'], true));
+    } else {
+        $expect($case['id'] . ' の本文', $body, $case['response']);
+    }
+    $expect($case['id'] . ' の Content-Type', $type($response), $case['type']);
+    if (isset($case['location'])) $expect($case['id'] . ' の Location', $response->getHeaderLine('Location'), $case['location']);
+}
+echo '応答 ' . count($cases) . " 件合格\n";
+
+// JSON の字のまま書く文字。
+$response = $send([...$run, 'text' => static fn() => "\u{2028}\u{2029}/<é"], 'GET', '/text');
+$expect('text の本文', (string) $response->getBody(), "\"\u{2028}\u{2029}/<é\"");
+
+// 宣言に無い型の値を返す実装。
+$undeclared = [
+    'getUser' => ['/user/1', [$user, null, static fn() => new Raw200($code('x')), response(200, 'x'),
+        static fn() => new GetUser200((object) ['id' => 1]), static fn() => new GetUser404($user), static fn() => new GetUser200([])]],
+    'nullable' => ['/nullable', ['x', 1, [], new stdClass(), (object) ['other' => 1]]],
+    'nan' => ['/nan', [null, [], new stdClass(), (object) ['x' => INF]]],
+    'text' => ['/text', [1, null, ['x'], response(200, 'x')]],
+    'raw' => ['/raw', [static fn() => new Raw406('x'), static fn() => new Raw200(response(200, 'x')), response(200, 'x')]],
+    'respond' => ['/respond', [null, 'x', [], (object) ['other' => 'x']]],
+    'range' => ['/range?s=1', [static fn() => new Range2XX('250', $code('x')), static fn() => new RangeDefault(404, new stdClass())]],
+];
+$count = 0;
+foreach ($undeclared as $name => [$url, $values]) {
+    foreach ($values as $i => $value) {
+        $returns = $value instanceof Closure ? $value : static fn() => $value;
+        $response = $send([...$run, $name => $returns], 'GET', $url);
+        $expect("$name の $i 件目", [$response->getStatusCode(), $type($response), (string) $response->getBody()], [500, null, '']);
+        ++$count;
+    }
+}
+echo "宣言に無い型の値 $count 件合格\n";
+$expect('PHP の警告', $diagnostics, []);

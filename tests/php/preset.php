@@ -60,82 +60,83 @@ final class Services implements MicroContracts\Services, MicroContracts\AService
     public MicroContracts\AService $a { get => $this; }
     public function __construct(private stdClass $trace) {}
 
-    private function record(string $name, array $params): null
+    private function record(string $name, array $params): void
     {
         $this->trace->calls[] = $name;
         $this->trace->params = $params;
-        return null;
     }
 
-    public function getSecure(string $id): null
+    public function getSecure(string $id): void
     {
-        return $this->record(__FUNCTION__, ['path' => compact('id')]);
+        $this->record(__FUNCTION__, ['path' => compact('id')]);
     }
 
-    public function postSecure(string $id, mixed $body): null
+    public function postSecure(string $id, mixed $body): void
     {
         $this->trace->body = $body;
-        return $this->record(__FUNCTION__, ['path' => compact('id')]);
+        $this->record(__FUNCTION__, ['path' => compact('id')]);
     }
 
     public function nullDefaults(int|float|null $int, int|float|null $num, ?bool $flag, ?string $text, ?array $ints,
-        ?array $texts, int|float|null $xCount, ?string $session): null
+        ?array $texts, int|float|null $xCount, ?string $session): void
     {
-        return $this->record(__FUNCTION__, ['query' => compact('int', 'num', 'flag', 'text', 'ints', 'texts'),
+        $this->record(__FUNCTION__, ['query' => compact('int', 'num', 'flag', 'text', 'ints', 'texts'),
             'header' => ['X-Count' => $xCount], 'cookie' => compact('session')]);
     }
 
-    public function openOp(string $id, int|float|null $xLimit): null
+    public function openOp(string $id, int|float|null $xLimit): void
     {
-        return $this->record(__FUNCTION__, ['path' => compact('id'), 'header' => ['X-Limit' => $xLimit]]);
+        $this->record(__FUNCTION__, ['path' => compact('id'), 'header' => ['X-Limit' => $xLimit]]);
     }
 
-    public function getExtra(string $id, int|float|null $injected, ?string $sid, ?array $values, ?array $forwarded): null
+    public function getExtra(string $id, int|float|null $injected, ?string $sid, ?array $values, ?array $forwarded): void
     {
-        return $this->record(__FUNCTION__, ['path' => compact('id'), 'cookie' => compact('sid'),
+        $this->record(__FUNCTION__, ['path' => compact('id'), 'cookie' => compact('sid'),
             'query' => compact('injected', 'values', 'forwarded')]);
     }
 
-    public function sharedValues(int|float|null $injected, ?string $sid, ?array $values, ?array $forwarded): null
+    public function sharedValues(int|float|null $injected, ?string $sid, ?array $values, ?array $forwarded): void
     {
-        return $this->record(__FUNCTION__, ['cookie' => compact('sid'), 'query' => compact('injected', 'values', 'forwarded')]);
+        $this->record(__FUNCTION__, ['cookie' => compact('sid'), 'query' => compact('injected', 'values', 'forwarded')]);
     }
 
-    private function respond(string $kind): mixed
+    private const VALUES = ['object' => ['a' => 1], 'null' => null, 'string' => 'x'];
+
+    // 契約に無い応答は Respond で返す。
+    private function respond(int $status, string $body): never
     {
-        if ($kind === 'response') {
-            $response = new Response(202);
-            $response->getBody()->write('direct');
-            return $response;
-        }
-        return ['object' => ['a' => 1], 'null' => null, 'string' => 'x'][$kind];
+        $response = new Response($status);
+        $response->getBody()->write($body);
+        throw new MicroContracts\Respond($response);
     }
 
-    public function created(string $kind): mixed
+    public function created(string $kind): MicroContracts\Created201|MicroContracts\Created202
     {
-        return $this->respond($kind);
+        if ($kind === '299') $this->respond(299, 'null');
+        return $kind === '202' ? new MicroContracts\Created202(null) : new MicroContracts\Created201(self::VALUES[$kind] ?? null);
     }
 
     public function found(string $kind): mixed
     {
-        return $this->respond($kind);
+        if ($kind === 'response') $this->respond(202, 'direct');
+        return self::VALUES[$kind];
     }
 
     public function q(?array $ids, mixed $lim, int|float|null $opt, mixed $composed, mixed $maybe,
         mixed $choice, mixed $single, mixed $mixed, mixed $mode, mixed $serial, ?array $modes, ?array $choices,
-        ?bool $flag, int|float|null $userName, ?string $s, int|float|null $xNum, int|float|null $ratio): null
+        ?bool $flag, int|float|null $userName, ?string $s, int|float|null $xNum, int|float|null $ratio): void
     {
         $query = compact('ids', 'lim', 'opt', 'composed', 'maybe', 'choice', 'single', 'mixed', 'mode',
             'serial', 'modes', 'choices', 'flag', 's');
         $query['user.name'] = $userName;
         $query['ratio'] = $ratio;
-        return $this->record(__FUNCTION__, ['query' => $query, 'header' => ['X-Num' => $xNum]]);
+        $this->record(__FUNCTION__, ['query' => $query, 'header' => ['X-Num' => $xNum]]);
     }
 
     public function extra(?array $ids, ?array $csv, ?array $repeated, ?array $numbers, ?array $integers,
-        int|float|null $limit, ?string $code, mixed $one, ?array $refs): null
+        int|float|null $limit, ?string $code, mixed $one, ?array $refs): void
     {
-        return $this->record(__FUNCTION__, ['query' => compact('ids', 'csv', 'repeated', 'numbers', 'integers',
+        $this->record(__FUNCTION__, ['query' => compact('ids', 'csv', 'repeated', 'numbers', 'integers',
             'limit', 'code', 'one', 'refs')]);
     }
 }
@@ -251,7 +252,7 @@ if ($unmet && getenv('BODY_RANGE_STRICT')) throw new RuntimeException('本文の
 $trace->calls = $trace->overlays = [];
 $app->handle($factory->createServerRequest('GET', '/q?s=%ff'));
 if (($trace->params['query']['s'] ?? null) !== "\xff") throw new RuntimeException('不正な UTF-8 の引数が不一致');
-// 成功の status は契約の最小の成功の code。null は、204 では本文なし、ほかはその status の JSON の null。
+// 宣言した変種の status と、型の無い値の本文。
 $responses = array_filter($responses, static fn(array $row) => in_array('php', $row['languages'] ?? ['php'], true));
 $failures = [];
 foreach ($responses as $row) {

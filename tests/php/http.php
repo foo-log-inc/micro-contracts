@@ -26,7 +26,8 @@ final class Overlay implements MicroContracts\Hooks
     {
         $this->trace[] = 'session';
         if ($sid === 'deny') return new Response(401);
-        if ($sid === 'throw') throw new InvalidArgumentException('フック例外');
+        if ($sid === 'throw') throw new InvalidArgumentException('x');
+        if ($sid === 'respond') throw new MicroContracts\Respond(new Response(409));
         if ($sid !== 'ok') throw new RuntimeException('session の引数が異なります');
         return null;
     }
@@ -47,37 +48,38 @@ final class Services implements MicroContracts\Services, MicroContracts\UserServ
 
     public function __construct(private ArrayObject $trace) {}
 
-    public function posts(string $id, int|float|null $limit): array
+    public function posts(string $id, int|float $limit): array
     {
         $this->trace[] = __FUNCTION__;
         $this->received = compact('id', 'limit');
         return [];
     }
 
-    public function myTab(string $tab, string $sid): null
+    public function myTab(string $tab, string $sid): MicroContracts\MyTab204
     {
         $this->trace[] = __FUNCTION__;
-        return null;
+        return new MicroContracts\MyTab204();
     }
 
-    public function activate(string $id, string $sid, mixed $body): null
+    public function activate(string $id, string $sid, object $body): MicroContracts\Activate204
     {
         $this->trace[] = __FUNCTION__;
         if (($body->title ?? null) !== 'ok') throw new RuntimeException('本文が異なります');
-        if ($id === 'throw') throw new JsonException('本体例外');
-        return null;
+        if ($id === 'throw') throw new JsonException('x');
+        if ($id === 'http') throw new Slim\Exception\HttpNotFoundException((new ServerRequestFactory())->createServerRequest('GET', '/'), 'x');
+        if ($id === 'respond') throw new MicroContracts\Respond(new Response(409));
+        return new MicroContracts\Activate204();
     }
 
-    public function orgSettings(string $org): null
+    public function orgSettings(string $org): void
     {
         $this->trace[] = __FUNCTION__;
-        return null;
     }
 
-    public function adminPage(string $page, string $sid): null
+    public function adminPage(string $page, string $sid): MicroContracts\AdminPage204
     {
         $this->trace[] = __FUNCTION__;
-        return null;
+        return new MicroContracts\AdminPage204();
     }
 }
 
@@ -114,30 +116,31 @@ foreach ($cases as $i => $case) {
     if (isset($case['params']) && $services->received !== $case['params']) {
         throw new RuntimeException("HTTP 例 $i の引数が異なります");
     }
-    if ($case['status'] === 200 && ((string) $response->getBody() !== '[]' || $response->getHeaderLine('Content-Type') !== 'application/json')) {
+    if ($case['status'] === 200 && ((string) $response->getBody() !== '[]' || $response->getHeaderLine('Content-Type') !== 'application/json; charset=utf-8')) {
         throw new RuntimeException("HTTP 例 $i の JSON 応答が異なります");
     }
 }
 echo '生成先単体の Slim HTTP 試験 ' . count($cases) . " 件合格\n";
 
-// 利用者の例外は入力違反の 400 に変換せず、その時点で処理を終える。
+// @verifies FR-104
+// 失敗の応答を 5 言語で同じにする。
 foreach ([
-    ['throw', '1', '{', InvalidArgumentException::class, 'フック例外', ['session']],
-    ['ok', 'throw', '{"title":"ok"}', JsonException::class, '本体例外', ['session', 'tenant', 'activate']],
-] as [$sid, $id, $body, $exception, $message, $calls]) {
+    ['throw', '1', 500, ['session']],
+    ['respond', '1', 409, ['session']],
+    ['ok', 'throw', 500, ['session', 'tenant', 'activate']],
+    ['ok', 'http', 500, ['session', 'tenant', 'activate']],
+    ['ok', 'respond', 409, ['session', 'tenant', 'activate']],
+] as [$sid, $id, $status, $calls]) {
     $trace->exchangeArray([]);
     $request = (new ServerRequestFactory())->createServerRequest('POST', "/items/$id:activate")
         ->withCookieParams(['sid' => $sid])
         ->withHeader('x-tenant', '2')
         ->withHeader('Content-Type', 'application/json');
-    $request->getBody()->write($body);
-    try {
-        $app->handle($request);
-        throw new RuntimeException("$message が伝播しませんでした");
-    } catch (InvalidArgumentException|JsonException $error) {
-        if ($error::class !== $exception || $error->getMessage() !== $message || $trace->getArrayCopy() !== $calls) {
-            throw new RuntimeException("$message の型、内容または呼び出し順が異なります", 0, $error);
-        }
+    $request->getBody()->write('{"title":"ok"}');
+    $response = $app->handle($request);
+    $actual = [$response->getStatusCode(), $response->hasHeader('Content-Type'), (string) $response->getBody(), $trace->getArrayCopy()];
+    if ($actual !== [$status, false, '', $calls]) {
+        throw new RuntimeException("失敗の応答 $sid $id が一致しません " . json_encode($actual));
     }
 }
-echo "例外伝播試験 2 件合格\n";
+echo "失敗の応答 5 件合格\n";

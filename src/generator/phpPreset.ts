@@ -2,9 +2,10 @@ import type { ContextV1, ParameterV1 } from '../generated/composition/types.js';
 import { identifier, planRoutes } from '../generated/routing/index.js';
 
 import type { planInputValidation } from "./preset.js";
-import type { Field, HandlerPlan } from './handlerPlan.js';
+import type { Field, HandlerPlan, ResponseVariant } from './handlerPlan.js';
 import { bodyIntegers } from './handlerTypes.js';
 import { canonicalMedia, type inputDeclarations } from "./inputDeclarations.js";
+import { phpWrap, phpWriter } from './responseWriters/php.js';
 
 type PhpContext = ContextV1 & Partial<ReturnType<typeof planInputValidation>> & {
   inputs?: ReturnType<typeof inputDeclarations>;
@@ -20,6 +21,47 @@ function signatureType(type: string, optional: boolean, body = false) {
   return nullable && base !== 'mixed' ? base + '|null' : base;
 }
 
+/** 言語の型で表せない object と一覧の中身を PHPDoc に書く。 */
+function docType(type: string, optional = false) {
+  if (!type.startsWith('object{') && !type.startsWith('list<')) return undefined;
+  return type.replaceAll('*/', '* /') + (optional && !type.endsWith('|null') ? '|null' : '');
+}
+
+const bodyOf = ({ body }: ResponseVariant) => body.kind === 'json'
+  ? { type: signatureType(body.type.name, false, true), doc: docType(body.type.name) }
+  : body.kind === 'raw' ? { type: 'Response', doc: undefined } : undefined;
+
+// @implements FR-104, FR-106, FR-107, FR-124
+// plan の変種を、PHP の型と応答を書く文にする。
+function respond(op: HandlerPlan['operations'][number], call: string, writer: ReturnType<typeof phpWriter>,
+  quote: (s: string) => string) {
+  const write = ({ body }: ResponseVariant, value: string, status: string, indent: number) => {
+    const response = '$response' + (status === '200' ? '' : '->withStatus(' + status + ')');
+    if (body.kind === 'none') return ['return ' + response + ';'];
+    if (body.kind === 'raw') return ['return Http::raw(' + [value, status, ...(body.mediaType ? [quote(body.mediaType)] : [])].join(', ') + ');'];
+    return phpWrap('return Http::json(', [response, quote(body.contentType), writer.value(body.type, value, !!body.type.nullable)], ');', indent);
+  };
+  const { form, variants } = op.responses;
+  if (form === 'value') {
+    const [v] = variants;
+    const body = bodyOf(v);
+    return { returns: body?.type ?? 'void', doc: body?.doc, classes: [] as { name: string; doc: string | undefined; fields: string }[],
+      lines: [(body ? '$result = ' : '') + call + ';', ...write(v, '$result', String(v.status), 12)] };
+  }
+  const classes = variants.map(v => {
+    const body = bodyOf(v);
+    const fields = [...(v.status === undefined ? ['public readonly int $status'] : []), ...(body ? ['public readonly ' + body.type + ' $body'] : [])];
+    return { name: op.name + v.suffix, doc: body?.doc, fields: fields.join(', ') };
+  });
+  // 和は言語の型のため、最後の変種は比べずに書く。
+  const lines = variants.flatMap((v, i) => {
+    const last = i === variants.length - 1;
+    const body = write(v, '$result->body', v.status === undefined ? '$result->status' : String(v.status), last ? 12 : 16);
+    return last ? body : ['if ($result instanceof ' + classes[i].name + ') {', ...body.map(line => '    ' + line), '}'];
+  });
+  return { returns: classes.map(c => c.name).join('|'), doc: undefined, classes, lines: ['$result = ' + call + ';', ...lines] };
+}
+
 // 操作・フックごとに宣言順の引数を決める。フックで取得した値は同じ局所変数で引き渡す。
 export function phpPreset(root: PhpContext, reserved: readonly string[],
   index: (p: ParameterV1, c: ContextV1) => number, quote: (s: string) => string) {
@@ -27,13 +69,15 @@ export function phpPreset(root: PhpContext, reserved: readonly string[],
   const pascal = (s: string) => identifier(s, 'pascal', reserved);
   const overlays = new Map(root.handlerPlan!.hooks.map(o => [o.key, o]));
   const requests = new Map(root.requests?.map(r => [r.op, r]));
-  type Method = { args: string; bodyDoc?: string };
+  type Method = { args: string; bodyDoc?: string; returnDoc?: string; returns?: string };
+  const writer = phpWriter(quote);
+  const variants: ReturnType<typeof respond>['classes'] = [];
   const services = root.services.map(s => ({ name: camel(s.name), type: pascal(s.name) + 'Service', methods: new Map<string, Method>() }));
   const byService = new Map(root.services.map((s, i) => [s.name, services[i]]));
   const hooks = new Map<string, Method>();
   const operations = new Map(root.handlerPlan!.operations.map(op => [op.route, op]));
   const routes = planRoutes(root.routes).map(({ route }) => {
-    const used = new Set(['request', 'response', 'args', 'services', 'hooks', 'result', 'body', 'media', 'raw', 'query', 'i', 'item', 'this', 'GLOBALS']);
+    const used = new Set(['request', 'response', 'args', 'services', 'hooks', 'result', 'body', 'media', 'raw', 'query', 'i', 'item', 'respond', 'this', 'GLOBALS']);
     const taken = new Map<string, string>();
     let readQuery = false;
     const fields = (params: Field[]) => params.map(({ parameter: p, type, optional, nullable }) => {
@@ -80,19 +124,20 @@ export function phpPreset(root: PhpContext, reserved: readonly string[],
       const type = operation.body?.name ?? 'mixed';
       const optional = !route.body.required;
       decl.push(signatureType(type, optional, true) + ' $body');
-      if (type.startsWith('object{') || type.startsWith('list<')) {
-        bodyDoc = type.replaceAll('*/', '* /') + (optional && !type.endsWith('|null') ? '|null' : '');
-      }
+      bodyDoc = docType(type, optional);
     }
-    service.methods.set(method, { args: decl.join(', '), bodyDoc });
+    const response = respond(operation, '$services->' + service.name + '->' + method + '(' + call.join(', ') + ')', writer, quote);
+    variants.push(...response.classes);
+    service.methods.set(method, { args: decl.join(', '), bodyDoc, returnDoc: response.doc, returns: response.returns });
     const bodies = requests.get(route.operationId)?.bodies.map((b, i) => ({
       media: b.media, check: b.emit("$body", invalid),
       integers: bodyIntegers(route.body!.content[i].schema ?? {}, root.schemas, quote),
     }));
     const normalize = bodies?.filter(b => canonicalMedia(b.media)).map(b => '$media !== ' + quote(b.media)).join(' && ');
-    return { ...route, normalize, service: service.name, methodName: method, chain, args, call: call.join(', '), bodies,
+    return { ...route, normalize, chain, args, bodies, respond: response.lines,
       pathArgs: route.parameters.some(p => p.in === 'path') };
   });
   const methods = (items: Map<string, Method>) => Array.from(items, ([name, method]) => ({ name, ...method }));
-  return { routes, hooks: methods(hooks), services: services.map(s => ({ ...s, methods: methods(s.methods) })) };
+  return { routes, hooks: methods(hooks), services: services.map(s => ({ ...s, methods: methods(s.methods) })),
+    variants, writers: writer.declarations() };
 }

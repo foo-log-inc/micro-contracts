@@ -4,40 +4,39 @@ declare(strict_types=1);
 use MicroContracts\Http;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
+use Slim\Psr7\Response;
 
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/../../leaves/php/Http.php';
 
 $app = AppFactory::create();
-$app->post('/items/{id}:activate', static function ($request, $response) {
-    [$present, $body] = Http::jsonBody($request);
-    return Http::jsonResponse($response, [
-        Http::parameter($request, 'path', 'id'),
-        Http::parameter($request, 'query', 'id'),
-        Http::parameter($request, 'header', 'x-tenant'),
-        Http::parameter($request, 'cookie', 'sid'),
-        Http::parameter($request, 'query', 'absent'),
-        $present, $body,
-    ]);
-})->add(static function ($request, $next) use ($app) {
-    return $request->getCookieParams()['sid'] === 'deny'
-        ? $app->getResponseFactory()->createResponse(401) : $next->handle($request);
+$app->get('/items/{id}', static fn($request, $response) => Http::json($response, 'application/json', Http::query($request)));
+$app->get('/raw/{status}', static function ($request, $response, array $args) {
+    $response = new Response(299, null);
+    $response->getBody()->write('例');
+    return Http::raw($response->withHeader('Content-Type', 'text/plain'), (int) $args['status'],
+        $args['status'] === '200' ? 'text/html' : null);
 });
 
-foreach (['deny' => '{', 'ok' => '{"title":"例"}', 'empty' => '', 'null' => 'null'] as $sid => $raw) {
-    $request = (new ServerRequestFactory())->createServerRequest('POST', '/items/1:activate?id=2')
-        ->withCookieParams(['sid' => $sid])->withHeader('X-Tenant', '3');
-    $request->getBody()->write($raw);
-    $response = $app->handle($request);
-    if ($sid === 'deny') {
-        if ($response->getStatusCode() !== 401) throw new RuntimeException('拒否時の応答が異なる');
-        continue;
-    }
-    $expected = [[true, '1'], [true, '2'], [true, '3'], [true, $sid], [false, null],
-        $raw !== '', $sid === 'ok' ? ['title' => '例'] : null];
-    if ($response->getStatusCode() !== 200 || $response->getHeaderLine('Content-Type') !== 'application/json'
-        || json_decode((string) $response->getBody(), true) !== $expected) {
-        throw new RuntimeException("要求と応答の変換が異なる $sid " . $response->getBody());
+foreach ([
+    ['/items/1?id=2&a.b=%E4%BE%8B&id=3&empty', 200, 'application/json', '{"id":["2","3"],"a.b":"例","empty":""}'],
+    ['/items/1?u=a/b', 200, 'application/json', '{"u":"a/b"}'],
+    ['/raw/200', 200, 'text/html', '例'],
+    ['/raw/404', 404, 'text/plain', '例'],
+] as $i => [$url, $status, $type, $body]) {
+    $response = $app->handle((new ServerRequestFactory())->createServerRequest('GET', $url));
+    $actual = [$response->getStatusCode(), $response->getHeaderLine('Content-Type'), (string) $response->getBody()];
+    if ($actual !== [$status, $type, $body]) {
+        throw new RuntimeException("要求と応答の変換が異なる $i " . json_encode($actual, JSON_UNESCAPED_UNICODE));
     }
 }
 echo "Slim の要求と応答 4 件合格\n";
+
+// 必須の欄は、null の値と無い欄を分ける。
+if (Http::required((object) ['a' => null], 'a') !== null) throw new RuntimeException('null の欄が一致しません');
+try {
+    Http::required(new stdClass(), 'a');
+    throw new RuntimeException('無い欄が検出されません');
+} catch (UnexpectedValueException) {
+    echo "必須の欄 2 件合格\n";
+}

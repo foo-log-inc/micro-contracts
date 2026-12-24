@@ -58,7 +58,7 @@ def operations(m):
         raise m.Respond(Response(status_code=201, headers={"location": "/x"}))
 
     async def error():
-        raise RuntimeError("detail")
+        raise RuntimeError("x")
 
     async def in_range(s):
         if s == 200:
@@ -118,7 +118,7 @@ async def check(routes):
             count += 1
     print(f"宣言に無い型の値 {count} 件合格")
 
-    # 取り消しは応答にせず、呼び出し元へ伝える。
+    # asyncio の取り消し。
     async def cancelled():
         raise asyncio.CancelledError
 
@@ -128,4 +128,4 @@ async def check(routes):
     except asyncio.CancelledError:
         print("取り消し 1 件合格")
     else:
-        raise AssertionError("取り消しが伝わりません")
+        raise AssertionError("取り消しの件が一致しません")

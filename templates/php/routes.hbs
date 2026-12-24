@@ -62,15 +62,53 @@ require_once __DIR__ . '/overlay.php';
 {{/unless}}
 {{/each}}
 {{/inline}}
+{{!-- @implements FR-104 --}}
+{{#*inline "failed"}}
+        } catch (Respond $respond) {
+            return $respond->response;
+        } catch (\Throwable) {
+            return $response->withStatus(500);
+        }
+{{/inline}}
 {{#*inline "routes"}}
+/** 契約に無い応答。サービスとフックが throw する。 */
+final class Respond extends \RuntimeException
+{
+    public function __construct(public readonly Response $response)
+    {
+        parent::__construct('respond');
+    }
+}
+
+{{#each variants}}
+{{#if fields}}
+final class {{name}}
+{
+{{#if doc}}
+    /** @param {{{doc}}} $body */
+{{/if}}
+    public function __construct({{{fields}}}) {}
+}
+{{else}}
+final class {{name}} {}
+{{/if}}
+
+{{/each}}
 {{#each services}}
 interface {{type}}
 {
 {{#each methods}}
-{{#if bodyDoc}}
+{{#if (and bodyDoc returnDoc)}}
+    /**
+     * @param {{{bodyDoc}}} $body
+     * @return {{{returnDoc}}}
+     */
+{{else if bodyDoc}}
     /** @param {{{bodyDoc}}} $body */
+{{else if returnDoc}}
+    /** @return {{{returnDoc}}} */
 {{/if}}
-    public function {{name}}({{{args}}}): mixed;
+    public function {{name}}({{{args}}}): {{{returns}}};
 {{/each}}
 }
 
@@ -82,12 +120,19 @@ interface Services
 {{/each}}
 }
 
+{{#each writers}}
+{{{this}}}
+
+{{/each}}
 return static function (App $app, Services $services{{#if hooks.length}}, Hooks $hooks{{/if}}): void {
 {{#each routes}}
     $app->{{method}}({{{phpString path}}}, static function (Request $request, Response $response{{#if pathArgs}}, array $args{{/if}}) use ($services{{#if chain.length}}, $hooks{{/if}}): Response {
 {{#each chain}}
 {{> fields}}
-        if (($result = $hooks->{{method}}({{{call}}})) !== null) return $result;
+        try {
+            $result = $hooks->{{method}}({{{call}}});
+            if ($result !== null) return $result;
+{{> failed}}
 {{/each}}
 {{> fields}}
 {{#if body}}
@@ -118,16 +163,11 @@ return static function (App $app, Services $services{{#if hooks.length}}, Hooks 
             {{#if bodies.length}}else {{/if}}{ return $response->withStatus(415); }
         }
 {{/if}}
-        $result = $services->{{service}}->{{methodName}}({{{call}}});
-        if ($result instanceof Response) return $result;
-{{!-- @implements FR-106, FR-107, CR-002 --}}
-{{#with (successStatus responses) as |status|}}
-{{#if (eq status "204")}}
-        return $response->withStatus(204);
-{{else}}
-        return Http::jsonResponse($response{{#if (ne status "200")}}->withStatus({{status}}){{/if}}, $result);
-{{/if}}
-{{/with}}
+        try {
+{{#each respond}}
+            {{{this}}}
+{{/each}}
+{{> failed}}
     })->setName({{{phpString operationId}}});
 {{/each}}
 };

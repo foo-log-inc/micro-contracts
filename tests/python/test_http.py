@@ -236,14 +236,14 @@ async def check_preset(routes):
         print("本文の整数の範囲 未達", item)
     assert not (unmet and os.environ.get("BODY_RANGE_STRICT")), unmet
     # @verifies FR-104
-    # フックとサービスの失敗の応答。続く処理は呼ばない。
+    # 失敗の応答を 5 言語で同じにする。
     m = sys.modules[routes.__module__]
     valid = next(c for c in cases if c.get("operationId") == "postSecure" and c.get("status") == 204)
     original = (services.A.postSecure, handlers.second)
     count = 0
     for error, status, content in (
-        (ValueError("detail"), 500, b""),
-        (HTTPException(418, "detail"), 500, b""),
+        (ValueError("x"), 500, b""),
+        (HTTPException(418, "x"), 500, b""),
         (m.Respond(Response("r", status_code=409)), 409, b"r"),
         (m.Respond(Response("r", status_code=1000)), 500, b""),
         (m.Respond("r"), 500, b""),
