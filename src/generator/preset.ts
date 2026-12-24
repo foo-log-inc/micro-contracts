@@ -157,7 +157,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
       };
       const emitter = createValidationEmitter({ lang, scope: "request" });
       const plan = planInputValidation(context, lang, emitter.emitValidation);
-      const direct = helpers.phpPreset({ ...data, ...plan, inputs: inputDeclarations(context) });
+      const direct = helpers.phpPreset({ ...data, ...plan, inputs: inputDeclarations(context, true) });
       write(output.output, renderTemplate(template, { ...data, modulePath, direct, support: emitter.finish() },
         output.id, output.output, reserved, extraHelpers));
     } else if ((lang === "rust" || lang === "go" || lang === "python") && output.part === "routes") {
@@ -181,7 +181,7 @@ export async function renderPreset(output: ResolvedOutputConfig, context: Contex
         }
       }
       const valueBody = lang === "rust" && context.routes.some(r => r.body && !objects.has(r.operationId));
-      const args = { ...data, modulePath, ...plan, inputs: inputDeclarations(context), objects, visitors: [...visitors], valueBody, fullRustInput };
+      const args = { ...data, modulePath, ...plan, inputs: inputDeclarations(context, true), objects, visitors: [...visitors], valueBody, fullRustInput };
       const direct = lang === "go" ? helpers.goDirect(args) : lang === 'python' ? pythonPlan(args, reserved) : helpers.rustPlan(args);
       const routes = renderTemplate(template, { ...args, direct,
         ...(staticPlan && { headerTimeoutSeconds: output.config.headerTimeoutSeconds ?? 30,

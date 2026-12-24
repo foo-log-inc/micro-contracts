@@ -8,7 +8,7 @@ export function canonicalMedia(media: string) {
 }
 
 // HTTP 層は取得した値を渡す。型・既定値・単複・空文字の扱いは宣言ごとに確定する。
-function declaration(p: ParameterV1, id: number) {
+function declaration(p: ParameterV1, id: number, nullDefault: boolean) {
   const array = p.kind === 'array';
   const kind = array ? p.itemKind : p.kind;
   return {
@@ -20,19 +20,21 @@ function declaration(p: ParameterV1, id: number) {
     split: array && p.in === 'query' && !p.effectiveExplode,
     emptyAsNull: p.nullable && p.kind !== 'string',
     explicitNull: () => coerce(p.kind, p.itemKind, true, null, false, null),
-    fallback: p.hasDefault ? coerce(p.kind, p.itemKind, false, null, true, p.defaultValue) : undefined,
+    fallback: !p.hasDefault ? undefined : nullDefault && p.nullable && p.defaultValue === null ? null
+      : coerce(p.kind, p.itemKind, false, null, true, p.defaultValue),
   };
 }
 
 type Declaration = ReturnType<typeof declaration>;
 
-export function inputDeclarations(context: ContextV1) {
+// nullDefault: null を許す引数の既定値 null を、型の値に変換せず null のまま渡す。
+export function inputDeclarations(context: ContextV1, nullDefault = false) {
   const entries: Declaration[] = [];
   for (const group of [context.overlays, context.routes]) {
     for (const { parameters } of group) {
       for (const p of parameters) {
         const id = paramIndex(p, context);
-        entries[id] ??= declaration(p, id);
+        entries[id] ??= declaration(p, id, nullDefault);
       }
     }
   }
