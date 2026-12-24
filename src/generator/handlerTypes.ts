@@ -505,9 +505,19 @@ export async function compileHandlerPlan(context: ContextV1, lang: Language, mod
     }
     for (const hook of plan.hooks) claim(hook.typeName, hook.key);
     for (const { ref, id } of units.values()) {
-      if (!ref.public) continue;
-      claim(ref.public, ref.public);
-      for (const t of walk(ref)) if (t !== ref && t.members && t.public && t.public !== ref.public) claim(t.public, ref.public + ' (' + id + ')');
+      // null を許す本文の単位は、中の構造体が利用者の名前を持つ（publish）。
+      const root = ref.public ?? ref.inner?.public;
+      if (!root) continue;
+      claim(root, root);
+      // 同じ単位の中でも、別の位置の 2 つの入れ子が同じ名前になれば重なりとする（例: 欄 bC と、欄 b の中の欄 c）。
+      const local = new Map<string, TypeRef>();
+      for (const t of walk(ref)) {
+        if (t === ref || !t.members || !t.public || t.public === root) continue;
+        const other = local.get(t.public);
+        if (other && other !== t) throw new Error(`Two nested types in '${root}' both name the type '${t.public}'. Rename a property.`);
+        local.set(t.public, t);
+        claim(t.public, root + ' (' + id + ')');
+      }
     }
   }
   const output = new Map<string, string>();

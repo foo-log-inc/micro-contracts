@@ -44,3 +44,14 @@ it('計画が付ける型の名前と、利用者の型の名前の重なりは�
     routes: [{ ...union, responses: [{ status: '200', content: [{ mediaType: 'application/json', schema: { $ref: '#/components/schemas/Match' } }] }] }] } as unknown as ContextV1;
   await expect(compileHandlerPlan(word, 'ts', 'm')).rejects.toThrow(/reserved word/);
 });
+
+it.each([
+  ['欄 bC と、欄 b の中の欄 c', { bC: { type: 'object', properties: { d: { type: 'string' } } },
+    b: { type: 'object', properties: { c: { type: 'object', properties: { d: { type: 'string' } } } } } }, 'PairsBodyBC'],
+  ['欄 xItem と、欄 x の一覧の要素', { xItem: { type: 'object', properties: { d: { type: 'string' } } },
+    x: { type: 'array', items: { type: 'object', properties: { d: { type: 'integer' } } } } }, 'PairsBodyXItem'],
+])('同じ単位の中で、別の位置の入れ子の名前が重なれば生成エラーにする（%s）', async (_, properties, name) => {
+  const body = { required: true, content: [{ mediaType: 'application/json', schema: { type: 'object', properties } }] };
+  const clash = { ...context, routes: [{ ...route, body }] } as unknown as ContextV1;
+  await expect(compileHandlerPlan(clash, 'ts', 'm')).rejects.toThrow(new RegExp(`both name the type '${name}'`));
+});
