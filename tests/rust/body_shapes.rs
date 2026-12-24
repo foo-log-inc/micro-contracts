@@ -16,12 +16,10 @@ mod routes {
 }
 
 use http::Response;
-use hyper::{server::conn::http1, service::service_fn, StatusCode};
-use hyper_util::rt::TokioIo;
+use hyper::StatusCode;
 use overlay::*;
 use serde_json::Value;
 use std::{
-    convert::Infallible,
     io::{Read, Write},
     net::{SocketAddr, TcpStream},
     sync::{Arc, Mutex},
@@ -89,15 +87,14 @@ async fn valid_bodies_reach_the_handler() {
         let addr = listener.local_addr().unwrap();
         let (o, b) = (op.clone(), body.clone());
         let client = tokio::task::spawn_blocking(move || status(addr, &o, &b));
-        let (socket, _) = listener.accept().await.unwrap();
         let app = App(Arc::default(), case["body"].clone());
         let calls = app.0.clone();
-        let service = service_fn(move |req| {
+        let server = tokio::spawn(routes::listen(listener, move |req| {
             let app = app.clone();
-            async move { Ok::<_, Infallible>(routes::serve(&app, req).await) }
-        });
-        http1::Builder::new().serve_connection(TokioIo::new(socket), service).await.unwrap();
+            async move { routes::serve(&app, req).await }
+        }));
         assert_eq!(client.await.unwrap(), "200", "{op} {body}");
+        server.abort();
         assert_eq!(calls.lock().unwrap().as_slice(), [op.as_str()], "{op} {body}");
     }
 }

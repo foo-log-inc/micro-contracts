@@ -1,7 +1,7 @@
 id: FR-101
 level: L1
-name: "本文の上限を超える要求は 413 を返す"
-description: "要求の本文の上限は既定 1 MiB で、超える要求には 413 を返す。"
+name: "Rust の静的サーバーは本文の上限を超える要求に 413 を返す"
+description: "Rust の静的サーバーは、要求の本文の上限が既定 1 MiB で、超える要求には 413 を返す。"
 type: functional
 priority: must
 category: request
@@ -263,13 +263,16 @@ relationNotes: []
 id: FR-112
 level: L1
 name: "本文が必須でない操作は本文の無い要求を受ける"
-description: "requestBody の required が true でない操作は、本文の無い要求を受け、service の入力に data を持たせない。TypeScript の starter の Fastify と Lambda が対象。"
+description: "requestBody の required が true でない操作は、本文の無い要求を受け、service の入力に data を持たせない。TypeScript の starter の Fastify と Lambda が対象。本文があって Content-Type が無い要求は、JSON でない Content-Type と同じく 415 にする（型付き Handler の 5 言語と Rust の静的サーバー）。本文の無い要求と空の本文は変えない。"
 type: functional
 priority: must
 category: request
 acceptanceCriteria:
   - id: FR-112-01
     description: "本文の無い要求で service が呼ばれ、data が無い"
+    verificationMethod: test
+  - id: FR-112-02
+    description: "本文があって Content-Type が無い要求は 415 になる"
     verificationMethod: test
 implementsTargets: []
 satisfiesTargets: []
@@ -503,6 +506,32 @@ category: failure
 acceptanceCriteria:
   - id: FR-122-01
     description: "status を持つ失敗はその status、持たない失敗は 500 を返す"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-123
+level: L1
+name: "Go と Python は利用者が掛けた本文の上限を超える要求に 413 を返す"
+description: "Go と Python の生成したサーバーは本文の大きさに上限を設けず、利用者が middleware で掛けた上限を超える要求には 413 を返す。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-123-01
+    description: "Go は http.MaxBytesHandler で包むと、長さの分かる本文と長さの分からない本文の両方で 413 になる"
+    verificationMethod: test
+  - id: FR-123-02
+    description: "Python は上限の middleware を足すと、長さの分かる本文と長さの分からない本文の両方で 413 になる"
     verificationMethod: test
 implementsTargets: []
 satisfiesTargets: []
@@ -1435,6 +1464,44 @@ category: config
 acceptanceCriteria:
   - id: FR-706-01
     description: "ほかの preset の server: static と、正の整数でない bodyLimit が失敗する"
+    verificationMethod: test
+implementsTargets: []
+satisfiesTargets: []
+refinesTargets: []
+verifiesTargets: []
+verifiedByTargets: []
+dependsOnTargets: []
+usesTargets: []
+includesTargets: []
+tracesTargets: []
+relatedToTargets: []
+relationNotes: []
+---
+id: FR-707
+level: L1
+name: "Rust の静的サーバーは接続の入口で header の時間切れと上限を掛ける"
+description: "Rust の静的サーバーの生成物は、接続を受けて流す入口 routes::listen(listener, handler) を持つ。listener と、要求を受けて応答を返す関数（routes::serve を呼ぶ関数）を受け、接続ごとに hyper の server の Builder に timer、header の読み取りの時間切れ、1 行と header の上限を設定して処理する。時間切れは既定 30 秒で、keep-alive で次の要求を待つ時間にも掛かる。上限は既定で約 65536 バイト（まとめて届くと少し超えて受ける事がある。正確に切る検査は足さない）で、超えた要求には hyper の動きのまま 431 を返す。accept の失敗で listen を終わらせない（その接続だけの失敗は続け、ほかの失敗は少し待ってから続ける）。接続の処理の失敗（時間切れを含む）は捨てる。accept した接続ごとに 1 回 TCP_NODELAY を設定し（要求ごとの処理は増やさない。設定に失敗した場合は、その接続をそのまま続ける）、設定の項目は足さない。値は outputs.<key>.config の headerTimeoutSeconds（秒。1 以上の整数）と headerLimit（バイト。hyper の下限の 8192 以上の整数）で替えられ、範囲の外は生成が失敗する。時間切れを無効にする指定は無い。routes::serve(app, req) は接続を自分で持つ利用者のために残し、その場合の時間切れは利用者が設定する。README と docs/static-server.md に、これと、30 秒を前段の接続の待ち時間より長くする事と、本文の送信を終えない接続は外側で切る事を書く。header の読み取りの時間切れは生成するサーバーが持ち、本文の送信の時間切れは外側（前段か、利用者のコード）が持つ。本文を読む経路では、本文の読み取りの失敗（chunk の誤り・途中の切断）に 400 を返す。本文を最後まで読んだ要求（chunk を含む）の接続は保ち、読み切っていない場合と誤りで止まった場合は閉じる（迷う場合は閉じる）。"
+type: functional
+priority: must
+category: request
+acceptanceCriteria:
+  - id: FR-707-01
+    description: "header を送り終えない接続は、設定した時間で切れる"
+    verificationMethod: test
+  - id: FR-707-02
+    description: "上限の 2 倍以上の header の要求は 431 になる"
+    verificationMethod: test
+  - id: FR-707-03
+    description: "本文を読む経路で、chunk の誤りと途中の切断は 400 になる"
+    verificationMethod: test
+  - id: FR-707-04
+    description: "headerTimeoutSeconds と headerLimit を指定すると生成物の値が替わり、指定しない場合は 30 秒と 65536 バイトになる。範囲の外の値は生成が失敗する"
+    verificationMethod: test
+  - id: FR-707-05
+    description: "accept の失敗と接続ごとの失敗（時間切れを含む）の後も、listen は次の接続を受ける"
+    verificationMethod: test
+  - id: FR-707-06
+    description: "chunk の要求を同じ接続で続けて送ると接続が保たれ、本文を読み切らずに応答した接続は閉じる"
     verificationMethod: test
 implementsTargets: []
 satisfiesTargets: []

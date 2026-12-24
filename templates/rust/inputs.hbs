@@ -290,9 +290,16 @@ impl<'de> serde::de::Visitor<'de> for Decode{{id}} {
     {{/if}}
     {{/each}}
     {{#if (and static route.body)}}
+    {{!-- @implements FR-707 --}}
     let bytes = match http::body(req, {{@root.staticPlan.bodyLimit}}).await {
-        Ok(value) => value,
-        Err(status) => return Ok(http::status(status)),
+        Ok(value) => {
+            *close = false;
+            value
+        }
+        Err(status) => {
+            *close = true;
+            return Ok(http::status(status));
+        }
     };
     {{> collect args.afterBody}}
     {{/if}}

@@ -11,7 +11,7 @@ mod validators {
 mod overlay {
     include!(concat!(env!("RUST_STATIC_DIR"), "/overlay.rs"));
 }
-// 同一契約で本文上限だけを変える。検査、型、入力変換、HTTP 処理は共有する。
+// 同一契約で接続設定と本文上限を変える。検査、型、入力変換、HTTP 処理は共有する。
 macro_rules! server {
     ($module:ident, $dir:literal) => {
         mod $module {
@@ -28,15 +28,13 @@ macro_rules! server {
     };
 }
 server!(routes, "RUST_STATIC_DIR"); // bodyLimit = 16
-server!(integer_routes, "RUST_STATIC_INTEGER_DIR"); // bodyLimit = 32
+server!(integer_routes, "RUST_STATIC_INTEGER_DIR"); // bodyLimit = 32, headerTimeoutSeconds = 1, headerLimit = 8192
 
 use http::{Error, Response};
-use hyper::{server::conn::http1, service::service_fn, HeaderMap, StatusCode};
-use hyper_util::rt::TokioIo;
+use hyper::{HeaderMap, StatusCode};
 use overlay::*;
 use serde_json::{json, Value};
 use std::{
-    convert::Infallible,
     io::{Read, Write},
     net::{SocketAddr, TcpStream},
     sync::{Arc, Mutex},
@@ -289,6 +287,82 @@ async fn run(case: Value) {
     run_with_limit::<16>(case).await;
 }
 
+// @verifies FR-707
+#[tokio::test]
+async fn listen_continues_after_connection_errors() {
+    use std::io::{BufRead, BufReader};
+    use std::time::Instant;
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let app = App(Arc::new(Mutex::new(
+        json!({"params":{}, "calls":[], "after":[], "provided":{}}),
+    )));
+    let server = tokio::spawn(integer_routes::listen(listener, move |req| {
+        let app = app.clone();
+        async move { integer_routes::serve(&app, req).await }
+    }));
+    tokio::task::spawn_blocking(move || {
+        let start = Instant::now();
+        let deadline = start + Duration::from_secs(3);
+        let connect = || {
+            let socket = TcpStream::connect_timeout(&addr, deadline.duration_since(Instant::now())).unwrap();
+            socket.set_read_timeout(Some(deadline.duration_since(Instant::now()))).unwrap();
+            socket
+        };
+        let mut idle = connect();
+        idle.write_all(b"GET /users/me HTTP/1.1\r\nHost: ").unwrap();
+        assert_eq!(idle.read(&mut [0]).unwrap(), 0);
+        assert!(start.elapsed() >= Duration::from_secs(1));
+
+        let status = |request: &str, short: bool, expected: u16| {
+            let mut socket = connect();
+            socket.write_all(request.as_bytes()).unwrap();
+            if short {
+                socket.shutdown(std::net::Shutdown::Write).unwrap();
+            }
+            let mut line = String::new();
+            BufReader::new(socket).read_line(&mut line).unwrap();
+            assert!(line.starts_with(&format!("HTTP/1.1 {expected} ")), "{line:?}");
+        };
+        let get = "GET /users/me HTTP/1.1\r\nHost: localhost\r\n";
+        status(&format!("{get}X-Label: {}\r\n\r\n", "x".repeat(16384)), false, 431);
+        let post = "POST /submit HTTP/1.1\r\nHost: localhost\r\nCookie: sid=one\r\nContent-Type: application/json\r\n";
+        status(&format!("{post}Content-Length: 8\r\n\r\n{{\"n\":1}}"), true, 400);
+        status(&format!("{post}Transfer-Encoding: chunked\r\n\r\nZ\r\n"), false, 400);
+        status(&format!("{get}\r\n"), false, 200);
+
+        // @verifies FR-707
+        // 同じ接続で二つの本文を読み切り、次の本文の途中終了で接続を閉じる。
+        let mut client = BufReader::new(connect());
+        let header = format!("{post}Transfer-Encoding: chunked\r\n\r\n");
+        for n in [1, 2] {
+            write!(client.get_mut(), "{header}7\r\n{{\"n\":{n}}}\r\n0\r\n\r\n").unwrap();
+            let mut line = String::new();
+            client.read_line(&mut line).unwrap();
+            assert!(line.starts_with("HTTP/1.1 200 "), "{line:?}");
+            loop {
+                line.clear();
+                assert_ne!(client.read_line(&mut line).unwrap(), 0);
+                if line == "\r\n" {
+                    break;
+                }
+                assert!(!line.to_ascii_lowercase().starts_with("connection: close"));
+            }
+            let mut body = [0; 2];
+            client.read_exact(&mut body).unwrap();
+            assert_eq!(&body, b"{}");
+        }
+        write!(client.get_mut(), "{header}7\r\n{{").unwrap();
+        client.get_mut().shutdown(std::net::Shutdown::Write).unwrap();
+        let mut response = String::new();
+        client.read_to_string(&mut response).unwrap();
+        assert!(response.starts_with("HTTP/1.1 400 "), "{response:?}");
+        assert!(response.to_ascii_lowercase().contains("\r\nconnection: close\r\n"));
+    }).await.unwrap();
+    server.abort();
+}
+
 async fn run_with_limit<const LIMIT: usize>(case: Value) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -296,12 +370,11 @@ async fn run_with_limit<const LIMIT: usize>(case: Value) {
         exchange(addr, &case);
         case
     });
-    let (socket, _) = listener.accept().await.unwrap();
     let app = App(Arc::new(Mutex::new(
         json!({"params":{}, "calls":[], "after":[], "provided":{}}),
     )));
     let trace = app.0.clone();
-    let serve = service_fn(move |req| {
+    let handler = move |req| {
         let app = app.clone();
         async move {
             let names = [
@@ -316,18 +389,20 @@ async fn run_with_limit<const LIMIT: usize>(case: Value) {
             ];
             let selected = if LIMIT == 32 { integer_routes::selected } else { routes::selected };
             app.0.lock().unwrap()["operationId"] = json!(selected(&req).map(|i| names[i]));
-            Ok::<_, Infallible>(if LIMIT == 32 {
+            if LIMIT == 32 {
                 integer_routes::serve(&app, req).await
             } else {
                 routes::serve(&app, req).await
-            })
+            }
         }
-    });
-    http1::Builder::new()
-        .serve_connection(TokioIo::new(socket), serve)
-        .await
-        .unwrap();
+    };
+    let server = if LIMIT == 32 {
+        tokio::spawn(integer_routes::listen(listener, handler))
+    } else {
+        tokio::spawn(routes::listen(listener, handler))
+    };
     let case = client.await.unwrap();
+    server.abort();
     let actual = trace.lock().unwrap();
     for field in ["operationId", "params", "calls", "provided", "after", "receivedN"] {
         if let Some(expected) = case["expect"].get(field) {

@@ -346,6 +346,8 @@ Create `micro-contracts.config.yaml`. All paths support `{module}` placeholder.
 | python | Starlette | 非対応 |
 | php | Slim | 非対応 |
 
+Rust の `routes::listen(listener, handler)` は TCP_NODELAY を設定します。接続を自分で管理する場合や TCP_NODELAY を使わない場合は、`routes::serve(app, req)` を使い、header の読み取り時間を自分で制限してください。
+
 経路の優先順、本文の上限、前後のフックと運用上の注意は[静的 HTTP サーバー](docs/static-server.md)を参照してください。
 Rust のサービスとフックには、操作ごとの `Input` と `Hook` を渡します。型が未指定の配列要素は `WireValue`、本文で省略と `null` の両方を許す欄は `Option<WireValue>` で表します。
 Rust で小数の最終桁まで正確な読み取りが必要な場合は、serde_json の `float_roundtrip` を有効にしてください。整数表記の値は i64 の範囲内で正確に読み取れます。

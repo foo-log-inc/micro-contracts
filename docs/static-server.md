@@ -1,6 +1,6 @@
 # 静的 HTTP サーバー
 
-OpenAPI と overlay から、経路の選択、入力の検査、前後のフック、ハンドラの呼び出しを行う関数を生成する。HTTP の解析と通信は Rust の hyper 1 が担う。起動、TLS、タイムアウト、接続数の制限、圧縮、送信結果の記録はアプリケーション側で設定する。
+OpenAPI と overlay から、経路の選択、入力の検査、前後のフック、ハンドラの呼び出しを行う関数を生成する。HTTP の解析と通信は Rust の hyper 1 が担う。起動、TLS、接続数の制限、圧縮、送信結果の記録はアプリケーション側で設定する。
 
 ## 設定
 
@@ -25,7 +25,14 @@ modules:
 
 ### Rust の生成物
 
-Rust の静的出力では hyper 1、http-body-util、serde、serde_json、form_urlencoded、percent-encoding、regex を使用する。試験で使う依存版は `tests/rust/Cargo.lock` にある。生成した `http`、`routes`、`overlay`、`input`、`validators` をクレートのルートに置き、hyper のサービスから `routes::serve(&app, request)` を呼ぶ。フックとサービスの実装例は `tests/rust/static.rs` を参照する。
+`routes::listen(listener, handler)` は Tokio の TCP listener と、要求を受けて応答を返す非同期関数を受け取る。Tokio の `net`、`rt`、`time` と hyper-util の `tokio` を有効にする。手動で Tokio runtime を構築する場合は `enable_all` で時計と I/O を有効にする（`#[tokio::main]` では既定で有効）。時計が無効な場合、タイマーの使用時に panic する。
+
+接続ごとに TCP_NODELAY を設定し、設定に失敗しても処理を続ける。接続の受け付けに失敗した場合や個々の接続が時間切れになった場合も、`listen` は次の接続を受け付ける。
+
+- `outputs.<key>.config.headerTimeoutSeconds` は header の読み取り時間を秒で指定する。1 以上の整数で、既定は 30 秒。keep-alive で次の要求を待つ時間にも適用する。前段のプロキシやロードバランサーが接続を再利用する場合は、その接続の待ち時間（idle timeout）より長く設定する。短いと、閉じた接続に要求が送られて失敗することがある。
+- `outputs.<key>.config.headerLimit` は要求行と header を読む hyper のバッファ上限をバイト単位で指定する。8192 以上の整数で、既定は 65536（64 KiB）。まとめて届いた場合は設定値を超えて受け取ることがある。hyper が上限超過と判定すると 431 を返す。
+
+Rust の静的出力では hyper 1、hyper-util、tokio、http-body-util、serde、serde_json、form_urlencoded、percent-encoding、regex を使用する。試験で使う依存版は `tests/rust/Cargo.lock` にある。生成した `http`、`routes`、`overlay`、`input`、`validators` をクレートのルートに置き、`routes::listen` に渡した handler から `routes::serve(&app, request)` を呼ぶ。接続を自分で管理する場合は、hyper のサービスから `routes::serve` を直接呼ぶ。フックとサービスの実装例は `tests/rust/static.rs` を参照する。
 
 型付きハンドラでは、必須のスカラー欄だけで表現できる JSON オブジェクトを、生成した serde Visitor で構造体に直接復号する。重複キーは最後の値で確定し、追加のプロパティは契約に従って保持する。それ以外の本文では、入れ子のオブジェクトや配列の要素も、JSON 値から取り出すときに検査して型付きの値を組み立てる。複合制約などで部分木全体が必要な場合は、その部分木を先に検査する。
 
@@ -76,7 +83,7 @@ Rust の静的出力では hyper 1、http-body-util、serde、serde_json、form_
 - パス引数にはスラッシュ、`..`、NUL が入り得る。ファイル名などに使う前にハンドラで検査する。
 - 404、405、壊れたパスによる 400 ではフックが動かない。全要求の記録や共通の応答 header は外側で扱う。
 - HEAD は GET のフックを通る。メソッドで処理を分ける場合も両者を同じに扱う。
-- タイムアウトと接続数の上限を外側で設定する。
+- 本文の送信に対するタイムアウトと接続数の上限は前段またはアプリケーションで設定する。接続を自分で管理して `routes::serve` を直接呼ぶ場合は、header のタイムアウトも自分で設定する。
 - 本文の上限は 1 要求ごとに適用する。同時に処理する件数に応じてメモリが必要になる。
 - CORS の事前確認は外側で応答する。対象の経路が存在する場合、未処理の OPTIONS は 405 になる。
 - 署名付き Webhook など、元のバイト列を必要とする検証には対応していない。

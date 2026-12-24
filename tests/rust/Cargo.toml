@@ -28,7 +28,7 @@ generated = []
 handler-shapes = []
 suffix = ["generated"]
 preset = []
-static-server = ["tokio/net"]
+static-server = ["tokio/net", "tokio/time"]
 
 [[test]]
 name = "generated"

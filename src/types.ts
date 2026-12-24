@@ -676,8 +676,11 @@ function resolveOutputs(
         throw new Error(`outputs.${key}.server requires static and a rust preset`);
       }
       // @implements FR-706
-      if (Object.hasOwn(settings, 'bodyLimit') && (!variant || !Number.isInteger(settings.bodyLimit) || Number(settings.bodyLimit) < 1)) {
-        throw new Error(`outputs.${key}.config.bodyLimit requires server: static and a positive integer`);
+      // @implements FR-707
+      for (const [name, min] of [['bodyLimit', 1], ['headerTimeoutSeconds', 1], ['headerLimit', 8192]] as const) {
+        if (Object.hasOwn(settings, name) && (!variant || !Number.isInteger(settings[name]) || Number(settings[name]) < min)) {
+          throw new Error(`outputs.${key}.config.${name} requires server: static and an integer >= ${min}`);
+        }
       }
     }
     checkServer(id, server, config);
