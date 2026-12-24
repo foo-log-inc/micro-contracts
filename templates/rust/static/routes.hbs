@@ -5,6 +5,7 @@ use serde_json::Value;
 {{/if}}
 
 {{> integers direct}}
+{{> writers}}
 {{#if rust.validate}}
 {{!-- @implements FR-102 --}}
 fn invalid() -> Result<Response> { Ok(http::status(StatusCode::BAD_REQUEST)) }

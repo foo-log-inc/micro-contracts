@@ -8,8 +8,15 @@ export function cookie(request: FastifyRequest, name: string): string | undefine
   }
 }
 
+/** 生成コードの入力の検査が断った要求。Fastify の既定の失敗の処理が statusCode の応答にする。 */
+export class InputError extends Error {
+  constructor(readonly statusCode: 400 | 415) {
+    super(statusCode === 400 ? 'Invalid input' : 'Unsupported Media Type');
+  }
+}
+
 export function invalidInput(): never {
-  throw Object.assign(new Error('Invalid input'), { statusCode: 400 });
+  throw new InputError(400);
 }
 
 // @implements FR-104, FR-124
@@ -37,8 +44,7 @@ export function json(value: unknown): string {
 
 /** 数の欄。有限でない数は 500 にする。 */
 export function number(value: number): string {
-  if (Number.isFinite(value)) return String(value);
-  return typeof value === 'number' ? fail() : json(value);
+  return Number.isFinite(value) ? String(value) : fail();
 }
 
 export function list<T>(items: readonly T[], write: (item: T) => string): string {
@@ -67,4 +73,10 @@ export function failed(reply: FastifyReply, error: unknown) {
   reply.log.error(error);
   reply.removeHeader('content-type');
   return reply.code(500).send();
+}
+
+/** 入力を読む段の失敗。入力の検査が断った要求は Fastify に渡し、ほかは failed と同じにする。 */
+export function rejected(reply: FastifyReply, error: unknown) {
+  if (error instanceof InputError) throw error;
+  return failed(reply, error);
 }
