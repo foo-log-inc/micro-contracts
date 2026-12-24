@@ -46,7 +46,7 @@ fn wire_json(v: input::ssotcheck::WireValue) -> Value {
     }
 }
 
-fn received_body(body: validators::types::field6::Self_) -> Value {
+fn received_body(body: overlay::Post) -> Value {
     let mut value = json!({"title":body.title});
     for (k, v) in [("n",body.n), ("narrow",body.narrow), ("nested",body.nested), ("open",body.open), ("plain",body.plain),
         ("wholeEnum",body.wholeEnum), ("wholeConst",body.wholeConst), ("wholeStep",body.wholeStep),
@@ -62,9 +62,15 @@ fn received_body(body: validators::types::field6::Self_) -> Value {
     }
     for (k, v) in [("alternative",body.alternative), ("choices",body.choices), ("conditional",body.conditional),
         ("either",body.either), ("exact",body.exact), ("excluded",body.excluded), ("negated",body.negated),
-        ("nullable",body.nullable), ("owner",body.owner), ("parent",body.parent), ("pet",body.pet),
-        ("withNull",body.withNull), ("withoutNull",body.withoutNull)] {
+        ("nullable",body.nullable), ("owner",body.owner), ("parent",body.parent), ("pet",body.pet)] {
         if let Some(x) = v { value[k] = wire_json(x); }
+    }
+    for (k, v) in [("withNull",body.withNull), ("withoutNull",body.withoutNull)] {
+        match v {
+            input::json::Nullable::Missing => {}
+            input::json::Nullable::Null => value[k] = Value::Null,
+            input::json::Nullable::Value(n) => value[k] = json!(n),
+        }
     }
     if let Some(items) = body.unique { value["unique"] = Value::Array(items.into_iter().map(wire_json).collect()); }
     if let Some(closed) = body.closed {
@@ -149,106 +155,130 @@ async fn preset_http() {
 }
 
 impl App {
-    fn service(&self, op: &str, params: Value) -> Response {
+    fn service(&self, op: &str, params: Value) -> Result<()> {
         let mut trace = self.0.lock().unwrap();
         trace.calls.push(op.into());
         trace.service = Some(params);
-        http::status(StatusCode::NO_CONTENT)
+        Ok(())
+    }
+
+    fn stop(deny: bool, status: StatusCode) -> Result<std::result::Result<(), Response>> {
+        Ok(if deny { Err(http::response(status, None)) } else { Ok(()) })
     }
 }
 
 use overlay::*;
 
+// responses.json の kind ごとの戻り値。契約に無い status は Respond で返す。
+fn kind_value(kind: &str) -> Value {
+    match kind {
+        "object" => json!({"a":1}),
+        "string" => json!("x"),
+        _ => Value::Null,
+    }
+}
+
+fn respond(status: u16, body: &'static str) -> Result<Error> {
+    let response = Response::builder().status(status).header("content-type", "application/json").body(Body::from(body))?;
+    Ok(Respond::new(response).into())
+}
+
 impl overlay::Handlers for App {
-    async fn before_first_0_0(&self, p: Hook0_0) -> Result<std::result::Result<(), Response>> {
+    async fn before_get_secure_first(&self, p: GetSecureFirstHook) -> Result<std::result::Result<(), Response>> {
         self.record("first", &json!({"header":{"X-Key":p.header_x_key}}));
-        Ok(if p.header_x_key == "deny" { Err(http::response(StatusCode::UNAUTHORIZED, None)) } else { Ok(()) })
+        Self::stop(p.header_x_key == "deny", StatusCode::UNAUTHORIZED)
     }
 
-    async fn before_second_0_1(&self, p: Hook0_1) -> Result<std::result::Result<(), Response>> {
+    async fn before_get_secure_second(&self, p: GetSecureSecondHook) -> Result<std::result::Result<(), Response>> {
         self.record("second", &json!({"header":{"X-Ten":p.header_x_ten}}));
-        Ok(if p.header_x_ten == 9 { Err(http::response(StatusCode::FORBIDDEN, None)) } else { Ok(()) })
+        Self::stop(p.header_x_ten == 9, StatusCode::FORBIDDEN)
     }
 
-    async fn before_first_1_0(&self, p: Hook1_0) -> Result<std::result::Result<(), Response>> {
+    async fn before_post_secure_first(&self, p: PostSecureFirstHook) -> Result<std::result::Result<(), Response>> {
         self.record("first", &json!({"header":{"X-Key":p.header_x_key}}));
-        Ok(if p.header_x_key == "deny" { Err(http::response(StatusCode::UNAUTHORIZED, None)) } else { Ok(()) })
+        Self::stop(p.header_x_key == "deny", StatusCode::UNAUTHORIZED)
     }
 
-    async fn before_second_1_1(&self, p: Hook1_1) -> Result<std::result::Result<(), Response>> {
+    async fn before_post_secure_second(&self, p: PostSecureSecondHook) -> Result<std::result::Result<(), Response>> {
         self.record("second", &json!({"header":{"X-Ten":p.header_x_ten}}));
-        Ok(if p.header_x_ten == 9 { Err(http::response(StatusCode::FORBIDDEN, None)) } else { Ok(()) })
+        Self::stop(p.header_x_ten == 9, StatusCode::FORBIDDEN)
     }
 
-    async fn before_injected_3_0(&self, p: Hook3_0) -> Result<std::result::Result<(), Response>> {
+    async fn before_get_extra_injected(&self, p: GetExtraInjectedHook) -> Result<std::result::Result<(), Response>> {
         self.record("injected", &json!({"header":{"X-Ten":p.header_x_ten},"query":{"injected":p.query_injected,
             "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}}));
         Ok(Ok(()))
     }
 
-    async fn before_injected_8_0(&self, p: Hook8_0) -> Result<std::result::Result<(), Response>> {
+    async fn before_shared_values_injected(&self, p: SharedValuesInjectedHook) -> Result<std::result::Result<(), Response>> {
         self.record("injected", &json!({"header":{"X-Ten":p.header_x_ten},"query":{"injected":p.query_injected,
             "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}}));
         Ok(Ok(()))
     }
 }
 
-impl ServiceA0 for App {
-    async fn get_secure_0(&self, p: Input0) -> Result<Response> {
-        Ok(self.service("getSecure", json!({"path":{"id":p.path_id}})))
+impl A for App {
+    async fn get_secure(&self, p: GetSecureInput) -> Result<()> {
+        self.service("getSecure", json!({"path":{"id":p.path_id}}))
     }
 
-    async fn post_secure_1(&self, p: Input1) -> Result<Response> {
+    async fn post_secure(&self, p: PostSecureInput) -> Result<()> {
         self.0.lock().unwrap().body = p.body.map(received_body).unwrap_or(Value::Null);
-        let response = self.service("postSecure", json!({"path":{"id":p.path_id}}));
+        self.service("postSecure", json!({"path":{"id":p.path_id}}))?;
         assert!(self.0.lock().unwrap().fail != "postSecure", "postSecure");
-        Ok(response)
+        Ok(())
     }
 
-    async fn created_4(&self, p: Input4) -> Result<Response> {
-        // static.rs の success と同じ文で応答を作る。
-        let mut response = Response::new("null".into());
-        *response.status_mut() = StatusCode::from_u16(p.path_kind.parse().unwrap()).unwrap();
-        response.headers_mut().insert("content-type", "application/json".parse()?);
-        Ok(response)
+    async fn created(&self, p: CreatedInput) -> Result<CreatedResult> {
+        match p.path_kind.as_str() {
+            "202" => Ok(CreatedResult::S202(Value::Null)),
+            "299" => Err(respond(299, "null")?),
+            kind => Ok(CreatedResult::S201(kind_value(kind))),
+        }
     }
 
-    async fn found_5(&self, p: Input5) -> Result<Response> {
-        Ok(http::response(StatusCode::from_u16(p.path_kind.parse().unwrap()).unwrap(), Some(Value::Null)))
+    async fn found(&self, p: FoundInput) -> Result<Value> {
+        if p.path_kind == "response" {
+            return Err(respond(202, "direct")?);
+        }
+        match p.path_kind.parse() {
+            Ok(status) => Err(respond(status, "null")?),
+            Err(_) => Ok(kind_value(&p.path_kind)),
+        }
     }
 
-    async fn null_defaults_9(&self, p: Input9) -> Result<Response> {
-        Ok(self.service("nullDefaults", json!({"query":{"int":p.query_int,"num":p.query_num,"flag":p.query_flag,
+    async fn null_defaults(&self, p: NullDefaultsInput) -> Result<()> {
+        self.service("nullDefaults", json!({"query":{"int":p.query_int,"num":p.query_num,"flag":p.query_flag,
             "text":p.query_text,"ints":p.query_ints,"texts":p.query_texts},"header":{"X-Count":p.header_x_count},
-            "cookie":{"session":p.cookie_session}})))
+            "cookie":{"session":p.cookie_session}}))
     }
 
-    async fn open_op_2(&self, p: Input2) -> Result<Response> {
-        Ok(self.service("openOp", json!({"path":{"id":p.path_id},"header":{"X-Limit":p.header_x_limit}})))
+    async fn open_op(&self, p: OpenOpInput) -> Result<()> {
+        self.service("openOp", json!({"path":{"id":p.path_id},"header":{"X-Limit":p.header_x_limit}}))
     }
 
-    async fn get_extra_3(&self, p: Input3) -> Result<Response> {
-        Ok(self.service("getExtra", json!({"path":{"id":p.path_id},"query":{"injected":p.query_injected,
-            "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}})))
+    async fn get_extra(&self, p: GetExtraInput) -> Result<()> {
+        self.service("getExtra", json!({"path":{"id":p.path_id},"query":{"injected":p.query_injected,
+            "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}}))
     }
 
-    async fn shared_values_8(&self, p: Input8) -> Result<Response> {
-        Ok(self.service("sharedValues", json!({"query":{"injected":p.query_injected,
-            "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}})))
+    async fn shared_values(&self, p: SharedValuesInput) -> Result<()> {
+        self.service("sharedValues", json!({"query":{"injected":p.query_injected,
+            "values":p.query_values,"forwarded":p.query_forwarded},"cookie":{"sid":p.cookie_sid}}))
     }
 
-    async fn q_6(&self, p: Input6) -> Result<Response> {
+    async fn q(&self, p: QInput) -> Result<()> {
         let modes = p.query_modes.map(|items| items.into_iter().map(|x| x.string_or_none()).collect::<Vec<_>>());
-        Ok(self.service("q", json!({"query":{"ids":p.query_ids,"lim":p.query_lim,"opt":p.query_opt,
+        self.service("q", json!({"query":{"ids":p.query_ids,"lim":p.query_lim,"opt":p.query_opt,
             "composed":p.query_composed,"maybe":p.query_maybe,"choice":p.query_choice,"single":p.query_single,
             "mixed":p.query_mixed,"mode":p.query_mode,"serial":p.query_serial,"modes":modes,"choices":p.query_choices,
-            "flag":p.query_flag,"user.name":p.query_user_name,"s":p.query_s,"ratio":p.query_ratio},"header":{"X-Num":p.header_x_num}})))
+            "flag":p.query_flag,"user.name":p.query_user_name,"s":p.query_s,"ratio":p.query_ratio},"header":{"X-Num":p.header_x_num}}))
     }
 
-    async fn extra_7(&self, p: Input7) -> Result<Response> {
-        Ok(self.service("extra", json!({"query":{"ids":p.query_ids,"csv":p.query_csv,"repeated":p.query_repeated,
+    async fn extra(&self, p: ExtraInput) -> Result<()> {
+        self.service("extra", json!({"query":{"ids":p.query_ids,"csv":p.query_csv,"repeated":p.query_repeated,
             "numbers":p.query_numbers,"integers":p.query_integers,"limit":p.query_limit,"code":p.query_code,
-            "one":p.query_one,"refs":p.query_refs}})))
+            "one":p.query_one,"refs":p.query_refs}}))
     }
 }
 
@@ -270,8 +300,12 @@ async fn body_media_variants() {
 #[tokio::test]
 async fn service_status_is_unchanged() {
     let rows: Vec<Value> = serde_json::from_str(include_str!("../fixtures/context/preset/responses.json")).unwrap();
-    for row in rows.iter().filter(|row| row["languages"].as_array().is_some_and(|l| l.contains(&json!("rust")))) {
-        let req = Request::get(row["url"].as_str().unwrap()).body(Body::empty()).unwrap();
+    for row in &rows {
+        let mut req = Request::get(row["url"].as_str().unwrap());
+        for (key, value) in row["headers"].as_object().into_iter().flatten() {
+            req = req.header(key, value.as_str().unwrap());
+        }
+        let req = req.body(Body::empty()).unwrap();
         let res = routes::router(App::default()).oneshot(req).await.unwrap();
         assert_eq!(json!(res.status().as_u16()), row["status"], "{row}");
         let body = axum::body::to_bytes(res.into_body(), 16).await.unwrap();
